@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import menuPageSource from "../admin/pages/MenuPage.tsx?raw";
 import routeHeadSource from "../public/routing/publicRouteHeadImpl.ts?raw";
 import routesSource from "../routes.tsx?raw";
-import sitemapSource from "../../api/sitemap.mjs?raw";
+import sitemapSource from "../../server/publicSitemap/core.mjs?raw";
+import vercelSitemapSource from "../../api/sitemap.mjs?raw";
+import cloudflareSitemapSource from "../../cloudflare/web-parity/sitemap-candidate.mjs?raw";
 import workerRouterSource from "../../cloudflare/public-api/src/router.ts?raw";
 
 describe("public route registry governance", () => {
@@ -15,7 +17,9 @@ describe("public route registry governance", () => {
   });
 
   it("derives sitemap static routes from the shared registry", () => {
-    expect(sitemapSource).toContain('from "../config/public-routes.json"');
+    expect(sitemapSource).toContain('from "../../config/public-routes.json"');
+    expect(vercelSitemapSource).toContain('from "../server/publicSitemap/core.mjs"');
+    expect(cloudflareSitemapSource).toContain('from "../../server/publicSitemap/core.mjs"');
     expect(sitemapSource).toContain("route?.indexable === true && route?.sitemap === true");
     expect(sitemapSource).not.toMatch(/STATIC_INDEXABLE_ROUTES\s*=\s*\[/);
   });
