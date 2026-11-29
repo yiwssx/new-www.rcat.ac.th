@@ -1,6 +1,6 @@
 # Cloudflare failover functional parity — #760
 
-**Status: ACTIVE — F1/F2 verified; F3a source checks passed; F3b SSR candidate in review.**
+**Status: ACTIVE — F1/F2 verified; F3a/F3b source CI passed; F3b workerd gate in progress.**
 
 Issue: [#760](https://github.com/yiwssx/new-www.rcat.ac.th/issues/760). Retain full CMS/Auth/Media/Complaint parity and live failover/return acceptance. Do not reopen #796 or the closed staging experiment.
 
@@ -13,14 +13,14 @@ Issue: [#760](https://github.com/yiwssx/new-www.rcat.ac.th/issues/760). Retain f
 
 ## Ordered acceptance gates
 
-| Gate                                                     | Status             | Evidence / next step                                                                                                                                |
-| -------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| F0 — primary recovery and source identity reconciliation | COMPLETE           | Historical primary release and old standby checkout matched.                                                                                        |
-| F1 — standby release identity, lightweight read contract | COMPLETE           | #798, exact-head CI PASS.                                                                                                                           |
-| F2 — reviewed public read-only standby refresh           | COMPLETE           | Owner-approved release and independent provider readback above.                                                                                     |
-| F3 — source-first parity contract and implementation     | IN PROGRESS        | Draft #799: F3a source checks PASS; F3b shared SSR transport and candidate in review, no runtime wiring. Then authentication and dependent proxies. |
-| F4 — integrated parity/security evidence                 | PENDING            | Required CI, negative and side-effect/duplicate prevention tests, SSR/SEO/browser behavior and authorized field checks.                             |
-| F5 — controlled real failover, return and closure        | PENDING / APPROVAL | Separate maintenance window, explicit rollback and real transition evidence. Synthetic evidence is not a substitute.                                |
+| Gate                                                     | Status             | Evidence / next step                                                                                                           |
+| -------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| F0 — primary recovery and source identity reconciliation | COMPLETE           | Historical primary release and old standby checkout matched.                                                                   |
+| F1 — standby release identity, lightweight read contract | COMPLETE           | #798, exact-head CI PASS.                                                                                                      |
+| F2 — reviewed public read-only standby refresh           | COMPLETE           | Owner-approved release and independent provider readback above.                                                                |
+| F3 — source-first parity contract and implementation     | IN PROGRESS        | Draft #799: F3a/F3b source CI PASS; isolated built-SSR workerd gate queued next, no production wiring. Then protected proxies. |
+| F4 — integrated parity/security evidence                 | PENDING            | Required CI, negative and side-effect/duplicate prevention tests, SSR/SEO/browser behavior and authorized field checks.        |
+| F5 — controlled real failover, return and closure        | PENDING / APPROVAL | Separate maintenance window, explicit rollback and real transition evidence. Synthetic evidence is not a substitute.           |
 
 ## F3a — shared sitemap core (source only)
 
@@ -35,6 +35,8 @@ Issue: [#760](https://github.com/yiwssx/new-www.rcat.ac.th/issues/760). Retain f
 - Optional `PublicReadTransport` flows from SSR runtime -> Router context -> public route loader/query options -> `getPublicJson`. Browser and Vercel defaults unchanged; no global fetch/env mutations, no serialization of a binding into hydration data. The candidate creates one bounded transport per request. Legacy lookup uses the same transport. Keep request-local Router/QueryClient/Emotion and hydration keys.
 - `cloudflare/web-parity/ssr-candidate.ts` handles only direct canonical public URLs/methods, excludes internal rewrite markers and private/static endpoints, strips caller credential/forwarding headers, preserves actual renderer status, canonical redirect and CSP nonce, sends no-store/noindex on errors, rejects unsafe redirect targets. `ssr-transport.ts` uses the existing bound API only; fixed GET allowlist (no analytics writes), combined cancellation, redirect rejection, sanitized response headers and provisional 16-read / 2 MiB per-response / 8 MiB aggregate limits. Not imported by deployed Workers or gateway.
 - Node transport suite 5/5 locally: path/query/credential boundaries, HTTP errors/redirects, streamed and aggregate budgets, cancellation. Actual React renderer candidate tests added to existing `src/test/vercelSsrCutover.test.tsx` with fixture service binding and global network fetch disabled. Require full CI (including SSR tests), real Workers compatibility, asset packaging, no-JS and hydration browser tests, CPU/memory/cost/cache evidence before activation; no claim of actual Workers runtime parity yet. Current Emotion finalizer buffers full SSR HTML; validate bounded Worker memory/CPU before enabling.
+- Exact head `d9b1a72007b4165bb970daa54805ab6b631f7d46`: [CI 46279462096](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46279462096) 11/11 PASS; full unit 2,968 + 47 tests PASS (SSR cutover fixtures 16/16); Functional E2E 149/149; [offline failover 46279462086](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46279462086) 93/93 plus existing dry runs PASS. These logs do not demonstrate workerd SSR compatibility.
+- Added an isolated workerd gate in the existing offline workflow: shared fixture payloads, production Vite manifest and SSR build, explicit Wrangler dry-run and Miniflare using the locked Wrangler runtime. Local fixture Service Binding only, denied unbound egress, no production resources, persistent preview, cache or route activation. Assert actual HTML, nonce isolation, document size/existing asset references, no-store, method/status/redirect guards, and provisional fixture read counts. New gate awaits CI; asset serving/hydration, production CPU/memory/billing/D1 and cache behavior remain unproven.
 - Keep existing candidate/source-only change in #799; merge impacts Vercel runtime build and requires separate approval. No gateway, DNS, D1, credentials or live route changes.
 
 ## Remaining F3 contract inventory
@@ -49,4 +51,4 @@ Issue: [#760](https://github.com/yiwssx/new-www.rcat.ac.th/issues/760). Retain f
 
 No source work authorizes production. Do not change institutional DNS/NS, siblings, routes, Vercel settings, production D1, Apps Script, Drive, paid plans or credentials. Reuse existing protected gates and `X-RCAT-Request-ID`; keep #713 independent. No new persistent Preview and no browser direct Apps Script.
 
-Next: verify the updated #799 exact head CI and offline checks; resolve actual failures. Then prove Worker SSR runtime compatibility/cache strategy offline and proceed to protected feature slices. F3 remains incomplete until all acceptance tests and deployment decisions are covered.
+Next: verify the new exact-head #799 CI and isolated workerd gate logs (including bundle and fixture read/HTML size evidence); fix any runtime incompatibility. Then validate asset serving, hydration and cache/limits and proceed to protected feature slices. F3 remains incomplete until all acceptance tests and deployment decisions are covered.

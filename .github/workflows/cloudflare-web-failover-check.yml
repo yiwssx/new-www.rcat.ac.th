@@ -59,6 +59,11 @@ jobs:
           VITE_PUBLIC_IMAGE_DELIVERY_BASE_URL: https://rcat-image-production.rcat-digital.workers.dev
           VITE_PUBLIC_IMAGE_DELIVERY_INTENTS: portrait,carousel,intro-gate
         run: pnpm build
+      - name: Verify built SSR candidate inside isolated workerd (fixture binding, no deployment)
+        env:
+          CLOUDFLARE_SEND_METRICS: "false"
+          CLOUDFLARE_CF_FETCH_ENABLED: "false"
+        run: node --experimental-strip-types --test cloudflare/web-parity/ssr-workerd.node-check.mjs
       - name: Check static CSR bootstrap and offline Wrangler bundling
         shell: bash
         run: |

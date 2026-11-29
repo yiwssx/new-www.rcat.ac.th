@@ -1,0 +1,223 @@
+// F3b: exercise the built React renderer in local workerd, never a deployed Worker.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { test } from "node:test";
+import { publicSsrFixtureResponse } from "../../src/test/fixtures/publicSsrFixtures.ts";
+
+const COMPATIBILITY_DATE = "2026-10-29"; // Match the existing standby date; test nodejs_compat explicitly.
+const COMPATIBILITY_FLAGS = ["nodejs_compat"];
+const ORIGIN = "https://www.rcat.ac.th";
+const ENTRY = "ssr-workerd-entry.js";
+
+function buildCandidate(directory) {
+  const viteDir = path.join(directory, "vite");
+  const bundleDir = path.join(directory, "bundle");
+  const config = path.join(directory, "wrangler.json");
+  // ASVS 1.2.2: fixed argv, no shell interpolation. Dry-run only, no account, routes or remote bindings.
+  const env = {
+    ...process.env,
+    CLOUDFLARE_SEND_METRICS: "false",
+    CLOUDFLARE_CF_FETCH_ENABLED: "false",
+    VITE_CLOUDFLARE_PUBLIC_API_URL: "https://fixture-only.invalid"
+  };
+  delete env.CLOUDFLARE_API_TOKEN;
+  delete env.CLOUDFLARE_API_KEY;
+  delete env.CF_API_TOKEN;
+  delete env.CF_API_KEY;
+  const run = (args) => execFileSync("pnpm", ["exec", ...args], { env, stdio: "inherit", timeout: 180_000 });
+  run(["vite", "build", "--ssr", "cloudflare/web-parity/ssr-workerd-entry.ts", "--outDir", viteDir]);
+  assert.ok(statSync(path.join(viteDir, ENTRY)).size > 0);
+  writeFileSync(
+    config,
+    JSON.stringify({
+      name: "rcat-ssr-runtime-smoke-local-only",
+      main: "vite/" + ENTRY,
+      compatibility_date: COMPATIBILITY_DATE,
+      compatibility_flags: COMPATIBILITY_FLAGS,
+      workers_dev: false,
+      preview_urls: false,
+      send_metrics: false
+    })
+  );
+  run(["wrangler", "deploy", "--config", config, "--dry-run", "--outdir", bundleDir]);
+  return { scriptPath: path.join(bundleDir, ENTRY), modulesRoot: bundleDir };
+}
+
+function clientAssets() {
+  const manifest = JSON.parse(readFileSync("dist/.vite/manifest.json", "utf8"));
+  const entry = manifest["index.html"] ?? Object.values(manifest).find((chunk) => chunk.isEntry);
+  assert.ok(entry?.file && entry.css?.length, "missing built client entry or stylesheet");
+  const files = [entry.file, ...entry.css];
+  for (const file of files) {
+    // ASVS 2.2.1: only validated build-manifest asset paths may be resolved on disk.
+    assert.match(file, /^assets\/[\w.-]+-[\w-]+\.(?:js|css)$/);
+    assert.ok(statSync(path.resolve("dist", file)).size > 0, "empty or missing client asset");
+  }
+  return files.map((file) => "/" + file);
+}
+
+test(
+  "actual workerd public SSR, production asset references and isolated service binding",
+  { timeout: 300_000 },
+  async () => {
+    const assets = clientAssets();
+    mkdirSync("server-build", { recursive: true });
+    const directory = mkdtempSync(path.resolve("server-build", "failover-ssr-"));
+    let mf;
+    const apiCalls = [];
+    const outboundCalls = [];
+    try {
+      const bundle = buildCandidate(directory);
+      // Use the locked Wrangler runtime dependency, not a separately installed or drifting workerd version.
+      const require = createRequire(import.meta.url);
+      const wranglerRequire = createRequire(require.resolve("wrangler"));
+      const { Miniflare, Response: LocalResponse } = wranglerRequire("miniflare");
+      mf = new Miniflare({
+        name: "ssr-runtime-test",
+        host: "127.0.0.1",
+        port: 0,
+        cf: false,
+        modules: true,
+        modulesRules: [{ type: "ESModule", include: ["**/*.js"] }],
+        ...bundle,
+        compatibilityDate: COMPATIBILITY_DATE,
+        compatibilityFlags: COMPATIBILITY_FLAGS,
+        cacheAPI: false,
+        // Actual workerd dispatch to a fixture-backed service binding; no production storage is bound.
+        serviceBindings: {
+          async PUBLIC_API(request) {
+            const url = new URL(request.url);
+            apiCalls.push(url.pathname);
+            assert.equal(url.origin, "https://rcat-public-api-preview.rcat-digital.workers.dev");
+            assert.equal(request.method, "GET");
+            assert.equal(request.headers.get("accept"), "application/json");
+            for (const name of ["authorization", "cookie", "x-forwarded-host"]) {
+              assert.equal(request.headers.get(name), null, "caller credentials/forwarding data crossed binding");
+            }
+            if (url.pathname === "/api/public/content/unavailable-news") {
+              return LocalResponse.json({ error: "fixture unavailable" }, { status: 503 });
+            }
+            const response = publicSsrFixtureResponse(url);
+            return new LocalResponse(await response.arrayBuffer(), {
+              status: response.status,
+              headers: Object.fromEntries(response.headers)
+            });
+          }
+        },
+        // ASVS 4.2.1: all unbound egress is intercepted and denied, never forwarded.
+        outboundService(request) {
+          outboundCalls.push(new URL(request.url).origin);
+          return new LocalResponse(null, { status: 502 });
+        }
+      });
+      const dispatch = (pathname, init = {}) => mf.dispatchFetch(ORIGIN + pathname, { redirect: "manual", ...init });
+      const nonces = new Set();
+      const assertDocument = async (pathname, witness, measure = true) => {
+        const before = apiCalls.length;
+        const response = await dispatch(pathname, {
+          headers: {
+            Cookie: "request-secret-smoke",
+            Authorization: "Bearer request-secret-smoke",
+            "X-Forwarded-Host": "attacker.invalid"
+          }
+        });
+        assert.equal(response.status, 200, pathname);
+        const html = await response.text();
+        assert.ok(html.startsWith("<!DOCTYPE html>"), pathname);
+        assert.ok(html.includes(witness), "missing fixture content: " + pathname);
+        assert.ok(html.includes(ORIGIN + pathname), "missing canonical URL: " + pathname);
+        assert.ok(html.includes('data-rcat-client-entry="true"'));
+        assert.ok(html.includes('data-rcat-client-stylesheet="true"'));
+        for (const asset of assets) assert.ok(html.includes(asset), "missing manifest asset reference: " + asset);
+        const nonce = html.match(/nonce="([^"]+)"/)?.[1];
+        assert.match(nonce ?? "", /^[A-Za-z0-9_-]{32}$/);
+        assert.ok(response.headers.get("content-security-policy")?.includes("'nonce-" + nonce + "'"));
+        assert.ok(!nonces.has(nonce), "nonce reused across requests");
+        nonces.add(nonce);
+        assert.equal(response.headers.get("x-rcat-ssr-mode"), "candidate");
+        assert.equal(response.headers.get("cache-control"), "no-store");
+        assert.equal(response.headers.has("set-cookie"), false);
+        assert.ok(!html.includes("request-secret-smoke") && !html.includes("attacker.invalid"), "caller header leaked");
+        const bytes = Buffer.byteLength(html, "utf8");
+        if (measure) {
+          const reads = apiCalls.slice(before);
+          assert.ok(reads.length > 0 && reads.length <= 16, "fixture read budget");
+          if (pathname.startsWith("/content/")) assert.ok(!reads.includes("/api/public/home"));
+          console.log("WORKERD_SSR_DOCUMENT", pathname, bytes, "bytes", reads.length, "reads (sequential)");
+        }
+        return bytes;
+      };
+
+      // Serial measurements are evidence for fixture read counts, not production D1/CPU quotas.
+      await assertDocument("/", "RCAT");
+      const detailBytes = await assertDocument(
+        "/content/published-news",
+        "เนื้อหาที่ crawler ต้องเห็นโดยไม่ใช้ JavaScript"
+      );
+      assert.ok(detailBytes <= 192 * 1024, "existing representative SSR detail document budget");
+      await assertDocument("/organization/rcat-2569-business", "แผนกวิชาบริหารธุรกิจ");
+      await assertDocument("/privacy-policy", "ประกาศเกี่ยวกับความเป็นส่วนตัวในการใช้เว็บไซต์");
+
+      const legacy = await dispatch("/published-news");
+      assert.equal(legacy.status, 301);
+      assert.equal(legacy.headers.get("location"), "/content/published-news");
+      const missing = await dispatch("/organization/draft-unit");
+      assert.equal(missing.status, 404);
+      assert.equal(missing.headers.get("x-robots-tag"), "noindex, nofollow");
+      await missing.text();
+      const search = await dispatch("/search?q=rice");
+      assert.equal(search.status, 200);
+      assert.equal(search.headers.get("x-robots-tag"), "noindex, follow");
+      await search.text();
+      const head = await dispatch("/content/published-news", { method: "HEAD" });
+      assert.equal(head.status, 200);
+      assert.equal(await head.text(), "");
+
+      const beforeProtected = apiCalls.length;
+      for (const pathname of [
+        "/admin",
+        "/%61dmin",
+        "/api/ssr?_rcatPath=/news",
+        "/news?_rcatPath=/admin",
+        "/content/%2Fadmin"
+      ]) {
+        const response = await dispatch(pathname);
+        assert.equal(response.status, 404, pathname);
+        assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow");
+        await response.text();
+      }
+      const post = await dispatch("/news", { method: "POST" });
+      assert.equal(post.status, 405);
+      assert.equal(post.headers.get("allow"), "GET, HEAD");
+      assert.equal(apiCalls.length, beforeProtected);
+
+      const unavailable = await dispatch("/content/unavailable-news");
+      assert.equal(unavailable.status, 503);
+      assert.equal(unavailable.headers.get("cache-control"), "no-store");
+      assert.equal(unavailable.headers.get("x-robots-tag"), "noindex, nofollow");
+      await unavailable.text();
+
+      // Overlap real isolate requests and verify each complete page plus distinct CSP nonces.
+      await Promise.all([
+        assertDocument("/content/published-news", "เนื้อหาที่ crawler ต้องเห็นโดยไม่ใช้ JavaScript", false),
+        assertDocument("/organization/rcat-2569-business", "แผนกวิชาบริหารธุรกิจ", false)
+      ]);
+      assert.ok(apiCalls.includes("/api/public/content/published-news"));
+      assert.ok(apiCalls.includes("/api/public/organization/rcat-2569-business"));
+      assert.deepEqual(outboundCalls, [], "unbound SSR egress attempted");
+      console.log(
+        "WORKERD_SSR_RUNTIME=PASS",
+        "fixture service calls:",
+        apiCalls.length,
+        "unbound egress:",
+        outboundCalls.length
+      );
+    } finally {
+      await mf?.dispose();
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }
+);
