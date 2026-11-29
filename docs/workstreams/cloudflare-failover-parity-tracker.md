@@ -1,8 +1,8 @@
-# Cloudflare failover functional parity — #760
+# Cloudflare failover functional parity — #800
 
-**Status: ACTIVE — F1/F2 verified; F3a/F3b source CI passed; F3b workerd gate in progress.**
+**Status: ACTIVE — F0–F2 incident recovery complete; F3a/F3b source CI passed; F3b workerd gate blocked.**
 
-Issue: [#760](https://github.com/yiwssx/new-www.rcat.ac.th/issues/760). Retain full CMS/Auth/Media/Complaint parity and live failover/return acceptance. Do not reopen #796 or the closed staging experiment.
+Active issue: [#800](https://github.com/yiwssx/new-www.rcat.ac.th/issues/800). Owner-approved scope split (2026-11-29): emergency [#760](https://github.com/yiwssx/new-www.rcat.ac.th/issues/760) recovery is complete; all incomplete F3–F5 acceptance gates transfer here, not waived. Retain full CMS/Auth/Media/Complaint parity and live failover/return acceptance. Do not reopen #796 or the closed staging experiment.
 
 ## Verified baseline (2026-11-29)
 
@@ -13,14 +13,14 @@ Issue: [#760](https://github.com/yiwssx/new-www.rcat.ac.th/issues/760). Retain f
 
 ## Ordered acceptance gates
 
-| Gate                                                     | Status             | Evidence / next step                                                                                                           |
-| -------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| F0 — primary recovery and source identity reconciliation | COMPLETE           | Historical primary release and old standby checkout matched.                                                                   |
-| F1 — standby release identity, lightweight read contract | COMPLETE           | #798, exact-head CI PASS.                                                                                                      |
-| F2 — reviewed public read-only standby refresh           | COMPLETE           | Owner-approved release and independent provider readback above.                                                                |
-| F3 — source-first parity contract and implementation     | IN PROGRESS        | Draft #799: F3a/F3b source CI PASS; isolated built-SSR workerd gate queued next, no production wiring. Then protected proxies. |
-| F4 — integrated parity/security evidence                 | PENDING            | Required CI, negative and side-effect/duplicate prevention tests, SSR/SEO/browser behavior and authorized field checks.        |
-| F5 — controlled real failover, return and closure        | PENDING / APPROVAL | Separate maintenance window, explicit rollback and real transition evidence. Synthetic evidence is not a substitute.           |
+| Gate                                                     | Status             | Evidence / next step                                                                                                                  |
+| -------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| F0 — primary recovery and source identity reconciliation | COMPLETE           | Historical primary release and old standby checkout matched.                                                                          |
+| F1 — standby release identity, lightweight read contract | COMPLETE           | #798, exact-head CI PASS.                                                                                                             |
+| F2 — reviewed public read-only standby refresh           | COMPLETE           | Owner-approved release and independent provider readback above.                                                                       |
+| F3 — source-first parity contract and implementation     | IN PROGRESS        | Draft #799: F3a/F3b source CI PASS; isolated built-SSR workerd gate blocked before SSR, no production wiring. Then protected proxies. |
+| F4 — integrated parity/security evidence                 | PENDING            | Required CI, negative and side-effect/duplicate prevention tests, SSR/SEO/browser behavior and authorized field checks.               |
+| F5 — controlled real failover, return and closure        | PENDING / APPROVAL | Separate maintenance window, explicit rollback and real transition evidence. Synthetic evidence is not a substitute.                  |
 
 ## F3a — shared sitemap core (source only)
 
@@ -37,6 +37,7 @@ Issue: [#760](https://github.com/yiwssx/new-www.rcat.ac.th/issues/760). Retain f
 - Node transport suite 5/5 locally: path/query/credential boundaries, HTTP errors/redirects, streamed and aggregate budgets, cancellation. Actual React renderer candidate tests added to existing `src/test/vercelSsrCutover.test.tsx` with fixture service binding and global network fetch disabled. Require full CI (including SSR tests), real Workers compatibility, asset packaging, no-JS and hydration browser tests, CPU/memory/cost/cache evidence before activation; no claim of actual Workers runtime parity yet. Current Emotion finalizer buffers full SSR HTML; validate bounded Worker memory/CPU before enabling.
 - Exact head `d9b1a72007b4165bb970daa54805ab6b631f7d46`: [CI 46279462096](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46279462096) 11/11 PASS; full unit 2,968 + 47 tests PASS (SSR cutover fixtures 16/16); Functional E2E 149/149; [offline failover 46279462086](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46279462086) 93/93 plus existing dry runs PASS. These logs do not demonstrate workerd SSR compatibility.
 - Added an isolated workerd gate in the existing offline workflow: shared fixture payloads, production Vite manifest and SSR build, explicit Wrangler dry-run and Miniflare using the locked Wrangler runtime. Local fixture Service Binding only, denied unbound egress, no production resources, persistent preview, cache or route activation. Assert actual HTML, nonce isolation, document size/existing asset references, no-store, method/status/redirect guards, and provisional fixture read counts. [First workerd gate 46280743650](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46280743650) at `c4b81d2945f72368b439034f0fe1cadbe60bfc34`: Vite client/SSR build and Wrangler dry-run PASS (9,050.71 KiB raw / 1,598.54 KiB gzip); runtime failed at Miniflare 5 beta constructor schema before executing SSR. Use the locked SDK's `convertV4MiniflareOptions` adapter and disable dev registry advertisement; rerun without dropping any assertions or changing dependencies. Runtime, asset serving/hydration, production CPU/memory/billing/D1 and cache behavior remain unproven.
+- Exact source head `9798103e8381a363621d29e90fa5b9fbdde11eb8`: [required CI 46280985706](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46280985706) 11/11 PASS; [workerd gate 46280985756](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46280985756) FAILED before SSR (Miniflare 5 adapter cannot convert v4 `modulesRules` without losing behavior). Bundle passed, actual runtime render is not proven. Resolve under #800; do not weaken the runtime gate.
 - Keep existing candidate/source-only change in #799; merge impacts Vercel runtime build and requires separate approval. No gateway, DNS, D1, credentials or live route changes.
 
 ## Remaining F3 contract inventory
@@ -51,4 +52,4 @@ Issue: [#760](https://github.com/yiwssx/new-www.rcat.ac.th/issues/760). Retain f
 
 No source work authorizes production. Do not change institutional DNS/NS, siblings, routes, Vercel settings, production D1, Apps Script, Drive, paid plans or credentials. Reuse existing protected gates and `X-RCAT-Request-ID`; keep #713 independent. No new persistent Preview and no browser direct Apps Script.
 
-Next: verify the new exact-head #799 CI and isolated workerd gate after correcting Miniflare v5 construction (including bundle and fixture read/HTML size evidence); fix any further runtime incompatibility. Then validate asset serving, hydration and cache/limits and proceed to protected feature slices. F3 remains incomplete until all acceptance tests and deployment decisions are covered.
+Next: under #800 resolve the Miniflare v5 `modulesRules` conversion failure and rerun exact-head required CI and isolated workerd runtime gate (including bundle and fixture read/HTML size evidence); fix any further runtime incompatibility. Then validate asset serving, hydration and cache/limits and proceed to protected feature slices. F3 remains incomplete until all acceptance tests and deployment decisions are covered.
