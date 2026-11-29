@@ -138,6 +138,7 @@ test(
     const outboundCalls = [];
     const protectedCalls = [];
     let failProtectedWrite = false;
+    let redirectProtectedWrite = false;
     const session = "s".repeat(43);
     const csrf = "c".repeat(43);
     const cookie = "__Host-rcat_cms_session=" + session + "; __Host-rcat_cms_csrf=" + csrf;
@@ -202,6 +203,11 @@ test(
                   assert.equal(request.method, "PATCH");
                   assert.equal(request.headers.get("x-rcat-cms-csrf-token"), csrf);
                   assert.equal(request.headers.get("x-rcat-expected-revision"), "7");
+                  if (redirectProtectedWrite)
+                    return new LocalResponse(null, {
+                      status: 307,
+                      headers: { Location: "https://attacker.invalid/collect" }
+                    });
                   if (failProtectedWrite)
                     return LocalResponse.json({ error: "synthetic write outcome unavailable" }, { status: 502 });
                   return LocalResponse.json({ error: "revision conflict" }, { status: 409 });
@@ -424,9 +430,26 @@ test(
         headers: { "Content-Type": "application/json", Origin: ORIGIN, "X-Forwarded-For": "203.0.113.99" },
         body: JSON.stringify({ identifier: "fixture@example.invalid", password: "fixture-only" })
       });
+      const loginPayload = await login.json();
+      if (login.status !== 200) {
+        const knownErrors = new Set([
+          "CMS authentication upstream request failed",
+          "CMS authentication upstream response is invalid",
+          "Protected request outcome unavailable; do not automatically retry",
+          "CMS authentication is unavailable"
+        ]);
+        console.error(
+          "WORKERD_PROTECTED_LOGIN_FAILURE",
+          JSON.stringify({
+            status: login.status,
+            error: knownErrors.has(loginPayload.error) ? loginPayload.error : "other",
+            fixtureCalls: protectedCalls.length
+          })
+        );
+      }
       assert.equal(login.status, 200);
       assert.equal(login.headers.getSetCookie().length, 3);
-      assert.equal((await login.json()).user.role, "editor");
+      assert.equal(loginPayload.user.role, "editor");
       const privateHeaders = {
         Cookie: cookie,
         "X-RCAT-CSRF-Token": csrf,
@@ -453,6 +476,13 @@ test(
       assert.equal(ambiguous.status, 502);
       await ambiguous.text();
       assert.equal(protectedCalls.length, before + 2);
+      redirectProtectedWrite = true;
+      const redirected = await dispatch(adminPath, adminRequest);
+      redirectProtectedWrite = false;
+      assert.equal(redirected.status, 502, "protected redirect must fail without following");
+      assert.equal(redirected.headers.get("location"), null);
+      await redirected.text();
+      assert.equal(protectedCalls.length, before + 3);
       const media = await dispatch("/api/apps-script-proxy", { headers: privateHeaders });
       assert.equal(media.status, 200);
       await media.text();

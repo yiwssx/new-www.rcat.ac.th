@@ -43,6 +43,8 @@ function fixture(respond = () => Response.json({ error: "unexpected upstream" },
       env,
       trustedClientIp: "192.0.2.17",
       async fetchImpl(input, options) {
+        // Simulate the locked workerd constructor's redirect-mode restriction on every fixture call.
+        if (options.redirect === "error") throw new TypeError("Unsupported redirect mode: error");
         const call = { url: new URL(input), ...options, headers: new Headers(options.headers) };
         calls.push(call);
         return respond(call);
@@ -81,6 +83,7 @@ test("CMS login preserves cookie multiplicity, secure attributes, MFA and sessio
     assert.equal(call.headers.get("x-rcat-cms-auth-proxy-secret"), env.CMS_AUTH_PROXY_SECRET);
     assert.equal(call.headers.get("x-rcat-cms-client-ip"), "192.0.2.17");
     assert.equal(call.headers.get("cookie"), null);
+    assert.equal(call.redirect, "manual");
     if (call.url.pathname.endsWith("/login"))
       return Response.json(
         { user },
@@ -239,4 +242,40 @@ test("CSP, health and bounded protected responses have no cache or unapproved fe
   assert.equal(result.status, 502);
   assert.equal(result.headers.get("cache-control"), "no-store");
   assert.equal(oversize.calls.length, 1);
+});
+
+test("Workerd-compatible manual redirect rejects all Fetch redirect statuses without forwarding or replay", async () => {
+  const path = "/api/admin-proxy?path=" + encodeURIComponent("/api/admin/content/fixture");
+  for (const status of [301, 302, 303, 307, 308]) {
+    let canceled = false;
+    const f = fixture((call) => {
+      assert.equal(call.url.origin, worker);
+      assert.equal(call.redirect, "manual");
+      return new Response(
+        new ReadableStream({
+          cancel() {
+            canceled = true;
+          }
+        }),
+        {
+          status,
+          headers: { Location: "https://attacker.invalid/collect" }
+        }
+      );
+    });
+    const result = await f.dispatch(path, json("PATCH", { title: "fixture" }, authHeaders));
+    assert.equal(result.status, 502);
+    assert.equal(result.headers.get("location"), null);
+    assert.equal(f.calls.length, 1);
+    assert.equal(canceled, true);
+  }
+  // HEAD-like 304 is not a redirect under Fetch; preserve the canonical status.
+  const notModified = fixture((call) => {
+    assert.equal(call.redirect, "manual");
+    return new Response(null, { status: 304, headers: { ETag: '"unchanged"' } });
+  });
+  const result = await notModified.dispatch(path, { headers: authHeaders });
+  assert.equal(result.status, 304);
+  assert.equal(result.headers.get("etag"), '"unchanged"');
+  assert.equal(notModified.calls.length, 1);
 });

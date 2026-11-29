@@ -30,6 +30,7 @@ const BROWSER_HEADERS = [
 // Provisional adapter budget. The existing admin streaming/download contract still requires
 // a real workerd integration and large export evidence before any activation.
 const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
+const FETCH_REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
 function failure(status, requestId) {
   return Response.json(
@@ -162,11 +163,25 @@ export async function handleProtectedCandidate(request, { env, fetchImpl, truste
   // The shared handlers retain their own approved upstream protocols, auth, lifecycle, revision and bridge rules.
   const options = {
     env,
-    fetchImpl: (input, init = {}) =>
-      fetchImpl(input, {
+    async fetchImpl(input, init = {}) {
+      // Workerd rejects the Fetch "error" redirect mode at Request construction.
+      // ASVS 1.2.2 / 4.1.3: emulate it with one manual dispatch and reject redirect responses;
+      // never downgrade to follow or forward a protected request to a redirect target.
+      const rejectRedirect = init.redirect === "error";
+      const upstream = await fetchImpl(input, {
         ...init,
+        ...(rejectRedirect ? { redirect: "manual" } : {}),
         signal: init.signal ? AbortSignal.any([request.signal, init.signal]) : request.signal
-      })
+      });
+      if (
+        rejectRedirect &&
+        (FETCH_REDIRECT_STATUSES.has(upstream.status) || upstream.type === "opaqueredirect" || upstream.redirected)
+      ) {
+        await upstream.body?.cancel().catch(() => undefined);
+        throw new TypeError("Protected upstream redirect rejected");
+      }
+      return upstream;
+    }
   };
   try {
     if (auth) {
