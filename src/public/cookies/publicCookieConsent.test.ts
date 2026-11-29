@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePublicCookieConsent } from "./publicCookieConsent";
+import { parsePublicCookieConsent, readPublicCookieConsent, savePublicCookieConsent } from "./publicCookieConsent";
 
 const now = Date.UTC(2026, 9, 21, 0, 0, 0);
 
@@ -25,6 +25,24 @@ describe("public cookie consent persistence", () => {
   it("keeps an explicit rejection and an explicit acceptance distinct", () => {
     expect(parsePublicCookieConsent(record({ analytics: false }), now)?.analytics).toBe(false);
     expect(parsePublicCookieConsent(record(), now)?.analytics).toBe(true);
+  });
+
+  it("removes only optional analytics storage, including all content-view throttles, on rejection", () => {
+    window.localStorage.clear();
+    try {
+      window.localStorage.setItem("rcat.cms.viewed.content-1", "123");
+      window.localStorage.setItem("rcat.cms.viewed.content-2", "456");
+      window.localStorage.setItem("rcat.site.visitor.id", "visitor");
+      window.localStorage.setItem("rcat.cms.display.settings.v2", "keep");
+      savePublicCookieConsent(false);
+      expect(readPublicCookieConsent()?.analytics).toBe(false);
+      expect(window.localStorage.getItem("rcat.cms.viewed.content-1")).toBeNull();
+      expect(window.localStorage.getItem("rcat.cms.viewed.content-2")).toBeNull();
+      expect(window.localStorage.getItem("rcat.site.visitor.id")).toBeNull();
+      expect(window.localStorage.getItem("rcat.cms.display.settings.v2")).toBe("keep");
+    } finally {
+      window.localStorage.clear();
+    }
   });
 
   it("expires decisions after 180 days", () => {

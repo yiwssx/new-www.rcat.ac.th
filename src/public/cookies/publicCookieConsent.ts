@@ -1,6 +1,7 @@
 export const PUBLIC_COOKIE_CONSENT_STORAGE_KEY = "rcat.cookie.consent.v1";
 export const PUBLIC_COOKIE_CONSENT_OPEN_EVENT = "rcat:cookie-preferences:open";
 export const PUBLIC_COOKIE_CONSENT_CHANGE_EVENT = "rcat:cookie-preferences:changed";
+export const PUBLIC_CONTENT_VIEW_STORAGE_PREFIX = "rcat.cms.viewed.";
 
 const COOKIE_CONSENT_VERSION = 1;
 const CONSENT_VALIDITY_MS = 180 * 24 * 60 * 60 * 1000;
@@ -107,6 +108,16 @@ function clearOptionalAnalyticsStorage() {
     } catch {
       // Disabling analytics must not break public navigation.
     }
+  }
+
+  // Optional per-content view throttles share the same consent boundary.
+  try {
+    for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+      const key = window.localStorage.key(index);
+      if (key?.startsWith(PUBLIC_CONTENT_VIEW_STORAGE_PREFIX)) window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Storage failure cannot block withdrawal or public navigation.
   }
 
   // Best-effort cleanup for Google cookies accessible from this origin.
