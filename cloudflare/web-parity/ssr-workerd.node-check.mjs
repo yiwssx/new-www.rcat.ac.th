@@ -230,6 +230,12 @@ test(
     const directory = mkdtempSync(path.resolve("server-build", "failover-ssr-"));
     let mf;
     const approvedExternalCalls = [];
+    // ASVS 4.2.1: compare URL-parsed origins as exact set members, not substrings.
+    const approvedFixtureOrigins = new Set([
+      "https://script.google.com",
+      "https://script.googleusercontent.com",
+      "https://api.github.com"
+    ]);
     const apiCalls = [];
     const analyticsCalls = [];
     let failAnalytics = false;
@@ -551,11 +557,7 @@ test(
             const origin = new URL(request.url).origin;
             // Real production egress policy is exercised; only explicit fixture
             // origins receive local responses. All unknown network calls fail.
-            if (
-              ["https://script.google.com", "https://script.googleusercontent.com", "https://api.github.com"].includes(
-                origin
-              )
-            ) {
+            if (approvedFixtureOrigins.has(origin)) {
               approvedExternalCalls.push(origin);
               return protectedFixture(request);
             }
@@ -997,9 +999,7 @@ test(
       assert.ok(apiCalls.includes("/api/public/content/published-news"));
       assert.ok(apiCalls.includes("/api/public/organization/rcat-2569-business"));
       assert.deepEqual(outboundCalls, [], "unapproved egress attempted");
-      assert.ok(approvedExternalCalls.includes("https://script.google.com"));
-      assert.ok(approvedExternalCalls.includes("https://script.googleusercontent.com"));
-      assert.ok(approvedExternalCalls.includes("https://api.github.com"));
+      assert.deepEqual(new Set(approvedExternalCalls), approvedFixtureOrigins, "every exact approved origin exercised");
       console.log(
         "WORKERD_PRODUCTION_EGRESS=PASS",
         "approved fixture requests:",
