@@ -215,12 +215,24 @@ test(
     const directory = mkdtempSync(path.resolve("server-build", "failover-ssr-"));
     let mf;
     const apiCalls = [];
+    const analyticsCalls = [];
+    let failAnalytics = false;
     let fixtureContentRevision = "";
     let oversizedContent = false;
     const outboundCalls = [];
     const protectedCalls = [];
     let failProtectedWrite = false;
     let redirectProtectedWrite = false;
+    let cmsWriteMode = "conflict";
+    let cmsRevision = 7;
+    const cmsAudit = [];
+    let allowMediaWrite = false;
+    const bridgeWrites = [];
+    const attachment = {
+      fileName: "fixture.pdf",
+      mimeType: "application/pdf",
+      data: Buffer.from("%PDF-1.4\nfixture").toString("base64")
+    };
     let browserAuthScenario = false;
     let browserSessionActive = false;
     let browserChallengeActive = false;
@@ -342,10 +354,25 @@ test(
                     }
                   );
                 }
+                if (url.pathname === "/api/admin/audit-log") return LocalResponse.json({ items: cmsAudit });
                 if (url.pathname === "/api/admin/content/fixture") {
+                  if (request.method === "GET")
+                    return LocalResponse.json({ item: { id: "fixture", revision: cmsRevision } });
                   assert.equal(request.method, "PATCH");
                   assert.equal(request.headers.get("x-rcat-cms-csrf-token"), csrf);
-                  assert.equal(request.headers.get("x-rcat-expected-revision"), "7");
+                  const expectedRevision = Number(request.headers.get("x-rcat-expected-revision"));
+                  if (cmsWriteMode !== "conflict") {
+                    if (expectedRevision !== cmsRevision)
+                      return LocalResponse.json({ error: "revision conflict" }, { status: 409 });
+                    const payload = await request.json();
+                    const requestId = request.headers.get("x-rcat-request-id");
+                    assert.match(requestId, /^[0-9a-f-]{36}$/);
+                    cmsAudit.push({ requestId, revision: ++cmsRevision, title: payload.title });
+                    if (cmsWriteMode === "lost")
+                      return LocalResponse.json({ error: "synthetic committed outcome lost" }, { status: 502 });
+                    return LocalResponse.json({ item: { id: "fixture", revision: cmsRevision, title: payload.title } });
+                  }
+                  assert.equal(expectedRevision, 7);
                   if (redirectProtectedWrite)
                     return new LocalResponse(null, {
                       status: 307,
@@ -358,12 +385,49 @@ test(
                 if (url.pathname === "/api/admin/capabilities")
                   return LocalResponse.json({ role: "editor", capabilities: ["media.read"] });
                 if (url.pathname === "/api/admin/media-bridge-authorization")
-                  return LocalResponse.json({ error: "reauthentication required", assurance: "mfa" }, { status: 428 });
+                  return allowMediaWrite
+                    ? new LocalResponse(null, { status: 204 })
+                    : LocalResponse.json({ error: "reauthentication required", assurance: "mfa" }, { status: 428 });
                 if (url.pathname === "/api/admin/runtime-incidents") return LocalResponse.json({ items: [] });
               }
-              if (url.origin === "https://script.google.com" && url.pathname === "/macros/s/fixture-complaint/exec") {
+              if (url.origin === "https://script.google.com") {
                 assert.equal(request.method, "POST");
-                return LocalResponse.json({ ok: true, message: "fixture only" });
+                assert.match(request.headers.get("content-type") || "", /^text\/plain/);
+                const payload = await request.json();
+                let resource;
+                if (url.pathname === "/macros/s/fixture-media/exec") {
+                  assert.equal(payload.appsScriptBridgeToken, "fixture-bridge-token");
+                  assert.equal(payload.authToken, undefined);
+                  resource = url.searchParams.get("resource");
+                  assert.ok(
+                    ["media-delete", "media-upload-start", "media-upload-chunk", "media-upload-status"].includes(
+                      resource
+                    )
+                  );
+                } else {
+                  assert.equal(url.pathname, "/macros/s/fixture-complaint/exec");
+                  assert.deepEqual(payload.files, [attachment]);
+                  assert.equal(payload.appsScriptBridgeToken, undefined);
+                  resource = "complaint";
+                }
+                bridgeWrites.push(resource);
+                return new LocalResponse(null, {
+                  status: 302,
+                  headers: { Location: "https://script.googleusercontent.com/macros/echo?fixture=" + resource }
+                });
+              }
+              if (url.origin === "https://script.googleusercontent.com") {
+                assert.equal(url.pathname, "/macros/echo");
+                assert.equal(request.method, "GET");
+                assert.equal(await request.text(), "");
+                assert.equal(request.headers.get("cookie"), null);
+                assert.equal(request.headers.get("authorization"), null);
+                assert.equal(request.headers.get("content-type"), null);
+                return LocalResponse.json({
+                  ok: true,
+                  message: "fixture only",
+                  resource: url.searchParams.get("fixture")
+                });
               }
               if (url.origin === "https://api.github.com") return LocalResponse.json({});
               assert.fail("Unexpected protected fixture upstream: " + url.origin + url.pathname);
@@ -372,10 +436,52 @@ test(
               const url = new URL(request.url);
               apiCalls.push(url.pathname);
               assert.equal(url.origin, "https://rcat-public-api-preview.rcat-digital.workers.dev");
-              assert.equal(request.method, "GET");
               assert.equal(request.headers.get("accept"), "application/json");
               for (const name of ["authorization", "cookie", "x-forwarded-host"]) {
                 assert.equal(request.headers.get(name), null, "caller credentials/forwarding data crossed binding");
+              }
+              if (request.method === "POST") {
+                assert.equal(request.headers.get("origin"), ORIGIN);
+                assert.equal(request.headers.get("cf-connecting-ip"), "192.0.2.17");
+                assert.match(request.headers.get("content-type") || "", /^application\/json/);
+                const body = await request.json();
+                analyticsCalls.push({ path: url.pathname, body });
+                if (failAnalytics)
+                  return new LocalResponse(null, {
+                    status: 307,
+                    headers: { Location: "https://attacker.invalid/collect" }
+                  });
+                if (url.pathname === "/api/public/content-view") {
+                  assert.equal(body.slug, "published-news");
+                  return LocalResponse.json({
+                    id: "content-published",
+                    slug: body.slug,
+                    viewCount: 12,
+                    lastViewedAt: now
+                  });
+                }
+                if (url.pathname === "/api/public/runtime-incident")
+                  return LocalResponse.json({ accepted: true }, { status: 202 });
+                if (url.pathname === "/api/public/site-view" || url.pathname === "/api/public/presence")
+                  return LocalResponse.json(
+                    { recorded: true, day: "2026-11-29", onlineUsers: 1 },
+                    { status: url.pathname.endsWith("site-view") ? 201 : 200 }
+                  );
+                assert.fail("Unexpected public write: " + url.pathname);
+              }
+              assert.equal(request.method, "GET");
+              if (url.pathname === "/api/public/visitor-stats") {
+                return LocalResponse.json({
+                  enabled: false,
+                  usersToday: 0,
+                  usersYesterday: 0,
+                  usersThisMonth: 0,
+                  usersThisYear: 0,
+                  totalUsers: 0,
+                  totalViews: 0,
+                  onlineUsers: 0,
+                  updatedAt: now
+                });
               }
               if (url.pathname === "/api/public/content/unavailable-news") {
                 return LocalResponse.json({ error: "fixture unavailable" }, { status: 503 });
@@ -579,8 +685,68 @@ test(
       assert.equal(protectedCalls.length, protectedBeforeShell, "private CSR performed server-side authentication");
       console.log("WORKERD_PRIVATE_CSR=PASS", "exact shell bytes:", shell.length);
       // Browser check reuses the same Workerd runtime and actual assets binding.
+      const publicCallBefore = analyticsCalls.length;
       await verifyWorkerdBrowser(dispatch, assets);
+      assert.equal(
+        analyticsCalls.slice(publicCallBefore).filter((call) => call.path === "/api/public/content-view").length,
+        1
+      );
       await verifyPrivateCsrBrowser(dispatch, assets);
+
+      // Every public write route is dispatched through the same canonical binding.
+      const read = await dispatch("/api/public/content/published-news", {
+        headers: { Cookie: "private", Authorization: "Bearer ignored" }
+      });
+      assert.equal(read.status, 200);
+      assert.equal((await read.json()).item.slug, "published-news");
+      assert.equal(read.headers.get("cache-control"), "no-store");
+      const readHead = await dispatch("/api/public/content/published-news", { method: "HEAD" });
+      assert.equal(readHead.status, 200);
+      assert.equal(await readHead.text(), "");
+      const analyticsHeaders = {
+        "Content-Type": "application/json",
+        Origin: ORIGIN,
+        Cookie: "private",
+        "X-Forwarded-For": "203.0.113.55"
+      };
+      const analyticsBefore = analyticsCalls.length;
+      for (const [path, body, status] of [
+        ["site-view", { visitorId: "fixture-visitor", path: "/" }, 201],
+        ["presence", { visitorId: "fixture-visitor", path: "/" }, 200],
+        ["content-view", { slug: "published-news" }, 200],
+        ["runtime-incident", { kind: "runtime_error", surface: "public", pathname: "/", errorName: "Error" }, 202]
+      ]) {
+        const response = await dispatch("/api/public/" + path, {
+          method: "POST",
+          headers: analyticsHeaders,
+          body: JSON.stringify(body)
+        });
+        assert.equal(response.status, status);
+        await response.text();
+      }
+      assert.equal(analyticsCalls.length, analyticsBefore + 4);
+      const blocked = await dispatch("/api/public/site-view", {
+        method: "POST",
+        headers: { ...analyticsHeaders, Origin: "https://attacker.invalid" },
+        body: "{}"
+      });
+      assert.equal(blocked.status, 403);
+      assert.equal(analyticsCalls.length, analyticsBefore + 4);
+      failAnalytics = true;
+      const redirectedAnalytics = await dispatch("/api/public/site-view", {
+        method: "POST",
+        headers: analyticsHeaders,
+        body: "{}"
+      });
+      failAnalytics = false;
+      assert.equal(redirectedAnalytics.status, 502);
+      assert.equal(redirectedAnalytics.headers.get("location"), null);
+      assert.equal(analyticsCalls.length, analyticsBefore + 5);
+      console.log(
+        "WORKERD_PUBLIC_API=PASS",
+        "consent-positive browser content view, four analytics routes, no write replay"
+      );
+
       assert.equal(protectedCalls.length, protectedBeforeShell, "unauthenticated browser reached canonical fixture");
 
       // Real workerd sitemap uses canonical service-binding reads, never CSR or a cached nonce document.
@@ -654,6 +820,35 @@ test(
       assert.equal(redirected.headers.get("location"), null);
       await redirected.text();
       assert.equal(protectedCalls.length, before + 3);
+      cmsWriteMode = "success";
+      const saved = await dispatch(adminPath, adminRequest);
+      assert.equal(saved.status, 200);
+      assert.equal((await saved.json()).item.revision, 8);
+      assert.equal(cmsAudit[0].requestId, saved.headers.get("x-rcat-request-id"));
+      assert.equal((await dispatch(adminPath, adminRequest)).status, 409, "stale replay");
+      assert.equal(cmsAudit.length, 1);
+      cmsWriteMode = "lost";
+      const lostBefore = protectedCalls.length;
+      const lost = await dispatch(adminPath, {
+        ...adminRequest,
+        headers: { ...privateHeaders, "X-RCAT-Expected-Revision": "8" }
+      });
+      assert.equal(lost.status, 502);
+      assert.equal(protectedCalls.length, lostBefore + 1);
+      assert.equal(cmsAudit.length, 2);
+      assert.equal(cmsAudit[1].requestId, lost.headers.get("x-rcat-request-id"));
+      const reconcile = await dispatch(adminPath, { headers: privateHeaders });
+      assert.equal(reconcile.status, 200);
+      assert.equal((await reconcile.json()).item.revision, 9);
+      const audit = await dispatch("/api/admin-proxy?path=" + encodeURIComponent("/api/admin/audit-log"), {
+        headers: privateHeaders
+      });
+      assert.equal(audit.status, 200);
+      assert.deepEqual((await audit.json()).items, cmsAudit);
+      console.log(
+        "WORKERD_CMS_MUTATION=PASS",
+        "synthetic revision, request ID, audit and ambiguous response reconciliation"
+      );
       const media = await dispatch("/api/apps-script-proxy", { headers: privateHeaders });
       assert.equal(media.status, 200);
       await media.text();
@@ -664,6 +859,22 @@ test(
       });
       assert.equal(stepUp.status, 428);
       await stepUp.text();
+      allowMediaWrite = true;
+      for (const [resource, payload, upstreamResource] of [
+        ["startMediaUpload", { name: "fixture", fileName: "fixture.png", mimeType: "image/png" }, "media-upload-start"],
+        ["uploadMediaChunk", { uploadId: "fixture", chunkBase64: "AAAA", offset: 0 }, "media-upload-chunk"],
+        ["queryMediaUploadStatus", { uploadId: "fixture" }, "media-upload-status"],
+        ["deleteMedia", { id: "fixture", authToken: "untrusted" }, "media-delete"]
+      ]) {
+        const response = await dispatch("/api/apps-script-proxy", {
+          method: "POST",
+          headers: privateHeaders,
+          body: JSON.stringify({ resource, payload })
+        });
+        assert.equal(response.status, 200, resource);
+        assert.equal((await response.json()).resource, upstreamResource);
+      }
+      allowMediaWrite = false;
       const complaint = await dispatch("/api/complaint", {
         method: "POST",
         headers: { "Content-Type": "application/json", Origin: ORIGIN },
@@ -672,11 +883,19 @@ test(
           name: "Fixture",
           phone: "0000000000",
           complaint: "fixture only",
-          files: []
+          files: [attachment]
         })
       });
       assert.equal(complaint.status, 200);
       await complaint.text();
+      assert.deepEqual(bridgeWrites, [
+        "media-upload-start",
+        "media-upload-chunk",
+        "media-upload-status",
+        "media-delete",
+        "complaint"
+      ]);
+      console.log("WORKERD_MEDIA_COMPLAINT=PASS", "five synthetic bridge writes, one POST each plus read-only result");
       const health = await dispatch("/api/health-aggregation", { headers: privateHeaders });
       assert.equal(health.status, 200);
       await health.text();

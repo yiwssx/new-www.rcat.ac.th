@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import type { PublicReadTransport } from "../../src/features/public-read/request";
 
 const PUBLIC_API_ORIGIN = "https://rcat-public-api-preview.rcat-digital.workers.dev";
@@ -32,6 +33,10 @@ function isDetailRead(pathname: string) {
   }
 }
 
+function isPublicReadPath(pathname: string) {
+  return STATIC_READ_PATHS.has(pathname) || isDetailRead(pathname);
+}
+
 export function createSsrPublicReadTransport(
   publicApi: PublicApiServiceBinding,
   requestSignal: AbortSignal
@@ -43,11 +48,7 @@ export function createSsrPublicReadTransport(
     if (!path.startsWith("/api/public/") || path.length > 4096 || path.includes("#") || path.includes("\\"))
       throw new Error("Invalid SSR read path");
     const url = new URL(path, PUBLIC_API_ORIGIN);
-    if (
-      url.origin !== PUBLIC_API_ORIGIN ||
-      url.pathname !== path.split("?", 1)[0] ||
-      (!STATIC_READ_PATHS.has(url.pathname) && !isDetailRead(url.pathname))
-    )
+    if (url.origin !== PUBLIC_API_ORIGIN || url.pathname !== path.split("?", 1)[0] || !isPublicReadPath(url.pathname))
       throw new Error("Unsupported SSR read path");
     if (++reads > MAX_READS) throw new Error("SSR read budget exceeded");
     const combinedSignal = AbortSignal.any([requestSignal, signal]);
@@ -85,4 +86,144 @@ export function createSsrPublicReadTransport(
     );
     return new Response(body, { status: response.status, headers: { "Content-Type": contentType } });
   };
+}
+
+// Browser-facing candidate: the canonical Worker still owns all validation, rate
+// limiting, analytics and persistence. No direct D1 access or alternate runtime.
+const SITE_ORIGIN = "https://www.rcat.ac.th";
+const ANALYTICS_PATHS = new Set([
+  "/api/public/site-view",
+  "/api/public/presence",
+  "/api/public/content-view",
+  "/api/public/runtime-incident"
+]);
+const MAX_ANALYTICS_BYTES = 16 * 1024;
+
+function publicApiError(status: number, error: string, headers?: Record<string, string>) {
+  return Response.json(
+    { error },
+    {
+      status,
+      headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...headers }
+    }
+  );
+}
+
+async function boundedAnalyticsBody(request: Request) {
+  const length = request.headers.get("content-length");
+  if (length !== null && (!/^\d+$/.test(length) || Number(length) > MAX_ANALYTICS_BYTES)) return null;
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const bytes = new Uint8Array(MAX_ANALYTICS_BYTES);
+  let used = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return bytes.slice(0, used);
+      if (used + value.byteLength > bytes.length) {
+        await reader.cancel();
+        return null;
+      }
+      bytes.set(value, used);
+      used += value.byteLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+export async function handlePublicApiCandidate(
+  request: Request,
+  env: { PUBLIC_API?: PublicApiServiceBinding },
+  trustedClientIp?: string
+): Promise<Response> {
+  const url = new URL(request.url);
+  const write = ANALYTICS_PATHS.has(url.pathname);
+  const read = isPublicReadPath(url.pathname);
+  if (
+    url.origin !== SITE_ORIGIN ||
+    url.username ||
+    url.password ||
+    (!write && !read) ||
+    url.pathname.length + url.search.length > 4096 ||
+    [...url.searchParams.keys()].some((key) => key.startsWith("_rcat") || key === "_vercel_share") ||
+    (write && url.search)
+  )
+    return publicApiError(404, "Public API route unavailable");
+  const origin = request.headers.get("Origin");
+  if (origin !== null && origin !== SITE_ORIGIN) return publicApiError(403, "origin is not allowed");
+  const allow = write ? "POST, OPTIONS" : "GET, HEAD, OPTIONS";
+  if (request.method === "OPTIONS")
+    return new Response(null, { status: 204, headers: { Allow: allow, "Cache-Control": "no-store" } });
+  if (write ? request.method !== "POST" : !["GET", "HEAD"].includes(request.method))
+    return publicApiError(405, "method not allowed", { Allow: allow });
+  if (!env.PUBLIC_API || typeof env.PUBLIC_API.fetch !== "function")
+    return publicApiError(503, "Public API binding unavailable");
+
+  const headers = new Headers({ Accept: "application/json" });
+  let body: Uint8Array<ArrayBuffer> | undefined;
+  if (write) {
+    // ASVS 4.1.3: the caller must supply trusted provider context, never a
+    // browser header. Missing IP cannot silently disable canonical rate limiting.
+    if (!trustedClientIp || !isIP(trustedClientIp)) return publicApiError(503, "Analytics client identity unavailable");
+    const contentType = request.headers.get("content-type") || "";
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType)) return publicApiError(415, "JSON required");
+    const data = await boundedAnalyticsBody(request).catch(() => null);
+    if (!data) return publicApiError(413, "Analytics request body exceeds budget or is unavailable");
+    body = data;
+    headers.set("Content-Type", contentType);
+    headers.set("CF-Connecting-IP", trustedClientIp);
+    if (origin !== null) headers.set("Origin", origin);
+  }
+
+  try {
+    request.signal.throwIfAborted();
+    // Exactly one dispatch. HEAD maps to the canonical GET-only read routes.
+    const response = await env.PUBLIC_API.fetch(
+      new Request(PUBLIC_API_ORIGIN + url.pathname + url.search, {
+        method: write ? "POST" : "GET",
+        headers,
+        body,
+        redirect: "manual",
+        signal: request.signal
+      })
+    );
+    const contentType = response.headers.get("content-type") || "";
+    if (
+      response.redirected ||
+      (response.status >= 300 && response.status < 400) ||
+      !/^application\/json(?:\s*;|$)/i.test(contentType) ||
+      !response.body
+    ) {
+      await response.body?.cancel().catch(() => undefined);
+      return publicApiError(502, "Public API outcome unavailable; do not automatically retry");
+    }
+    const safeHeaders = new Headers({
+      "Content-Type": contentType,
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "X-Robots-Tag": "noindex, nofollow"
+    });
+    for (const name of ["X-RCAT-Request-ID", "Retry-After"]) {
+      const value = response.headers.get(name);
+      if (value !== null) safeHeaders.set(name, value);
+    }
+    if (request.method === "HEAD") {
+      await response.body.cancel();
+      return new Response(null, { status: response.status, headers: safeHeaders });
+    }
+    let bytes = 0;
+    const bounded = response.body.pipeThrough(
+      new TransformStream<Uint8Array, Uint8Array>({
+        transform(chunk, controller) {
+          bytes += chunk.byteLength;
+          if (bytes > MAX_TOTAL_BYTES) throw new Error("Public API response budget exceeded");
+          controller.enqueue(chunk);
+        }
+      })
+    );
+    return new Response(bounded, { status: response.status, headers: safeHeaders });
+  } catch {
+    return publicApiError(502, "Public API outcome unavailable; do not automatically retry");
+  }
 }

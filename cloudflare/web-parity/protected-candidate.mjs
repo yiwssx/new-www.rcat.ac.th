@@ -179,11 +179,50 @@ export async function handleProtectedCandidate(request, { env, fetchImpl, truste
       // ASVS 1.2.2 / 4.1.3: emulate it with one manual dispatch and reject redirect responses;
       // never downgrade to follow or forward a protected request to a redirect target.
       const rejectRedirect = init.redirect === "error";
+      const target = new URL(input);
+      // Google ContentService returns its output at a one-time googleusercontent
+      // URL. Follow only that read-only result, never replay the original POST or
+      // send bridge credentials/complaint data to a redirect destination.
+      const appsScriptPost =
+        init.redirect === "follow" &&
+        init.method === "POST" &&
+        target.origin === "https://script.google.com" &&
+        /^\/macros\/s\/[^/]+\/exec$/.test(target.pathname);
+      const signal = init.signal ? AbortSignal.any([request.signal, init.signal]) : request.signal;
       const upstream = await fetchImpl(input, {
         ...init,
-        ...(rejectRedirect ? { redirect: "manual" } : {}),
-        signal: init.signal ? AbortSignal.any([request.signal, init.signal]) : request.signal
+        ...(rejectRedirect || appsScriptPost ? { redirect: "manual" } : {}),
+        signal
       });
+      if (
+        appsScriptPost &&
+        (FETCH_REDIRECT_STATUSES.has(upstream.status) || upstream.redirected || upstream.type === "opaqueredirect")
+      ) {
+        const location = upstream.headers.get("location");
+        await upstream.body?.cancel().catch(() => undefined);
+        if (upstream.redirected || ![302, 303].includes(upstream.status) || !location)
+          throw new TypeError("Apps Script write redirect rejected");
+        const resultUrl = new URL(location);
+        if (
+          resultUrl.origin !== "https://script.googleusercontent.com" ||
+          resultUrl.pathname !== "/macros/echo" ||
+          resultUrl.username ||
+          resultUrl.password ||
+          resultUrl.hash
+        )
+          throw new TypeError("Apps Script result origin rejected");
+        const result = await fetchImpl(resultUrl, {
+          method: "GET",
+          headers: { Accept: "application/json" },
+          redirect: "manual",
+          signal
+        });
+        if (FETCH_REDIRECT_STATUSES.has(result.status) || result.redirected || result.type === "opaqueredirect") {
+          await result.body?.cancel().catch(() => undefined);
+          throw new TypeError("Apps Script result redirect rejected");
+        }
+        return result;
+      }
       if (
         rejectRedirect &&
         (FETCH_REDIRECT_STATUSES.has(upstream.status) || upstream.type === "opaqueredirect" || upstream.redirected)

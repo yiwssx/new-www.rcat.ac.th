@@ -352,3 +352,45 @@ test("authorized canonical backup download streams >8 MiB with cancellation and 
   await assert.rejects(incomplete.arrayBuffer(), /fixture stream failed/);
   assert.equal(failed.calls.length, 1, "failed download replayed");
 });
+
+test("Apps Script ContentService redirects retrieve only the one-time result, never replay POST or disclose body", async () => {
+  const valid = "https://script.googleusercontent.com/macros/echo?user_content_key=fixture";
+  const payload = {
+    ...complaint,
+    files: [
+      {
+        fileName: "fixture.pdf",
+        mimeType: "application/pdf",
+        data: Buffer.from("%PDF-1.4\nfixture").toString("base64")
+      }
+    ]
+  };
+  for (const [status, location, expected] of [
+    [302, valid, 200],
+    [303, valid, 200],
+    [307, valid, 502],
+    [308, valid, 502],
+    [302, "https://attacker.invalid/macros/echo", 502],
+    [302, "https://script.googleusercontent.com.attacker.invalid/macros/echo", 502],
+    [302, "https://script.googleusercontent.com/other", 502]
+  ]) {
+    const { dispatch, calls } = fixture((call) => {
+      if (call.url.origin === "https://script.google.com") {
+        assert.equal(call.method, "POST");
+        assert.equal(call.redirect, "manual");
+        assert.deepEqual(JSON.parse(call.body).files, payload.files);
+        return new Response(null, { status, headers: { Location: location } });
+      }
+      assert.equal(call.url.href, valid);
+      assert.equal(call.method, "GET");
+      assert.equal(call.body, undefined);
+      assert.deepEqual([...call.headers], [["accept", "application/json"]]);
+      assert.equal(call.redirect, "manual");
+      return Response.json({ ok: true, message: "fixture only" });
+    });
+    const response = await dispatch("/api/complaint", json("POST", payload, { Origin: ORIGIN }));
+    assert.equal(response.status, expected, location);
+    assert.equal(calls.filter((call) => call.method === "POST").length, 1);
+    assert.equal(calls.length, expected === 200 ? 2 : 1);
+  }
+});

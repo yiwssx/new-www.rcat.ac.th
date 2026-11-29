@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createSsrPublicReadTransport } from "./ssr-transport.ts";
+import { createSsrPublicReadTransport, handlePublicApiCandidate } from "./ssr-transport.ts";
 
 const EXPECTED_ORIGIN = "https://rcat-public-api-preview.rcat-digital.workers.dev";
 const signal = new AbortController().signal;
@@ -147,4 +147,144 @@ test("original request and downstream deadline both terminate the binding reques
   );
   await assert.rejects(() => transport("/api/public/home", signal), { name: "AbortError" });
   assert.equal(called, false);
+});
+
+const SITE = "https://www.rcat.ac.th";
+const trustedIp = "192.0.2.17";
+const analytics = ["site-view", "presence", "content-view", "runtime-incident"];
+function publicRequest(path, init) {
+  return new Request(SITE + "/api/public/" + path, init);
+}
+function publicFixture(
+  respond = () =>
+    Response.json(
+      { recorded: true },
+      {
+        status: 201,
+        headers: { "Set-Cookie": "private=fixture", "X-RCAT-Request-ID": "fixture-id", "Retry-After": "60" }
+      }
+    )
+) {
+  const calls = [];
+  return {
+    calls,
+    env: {
+      PUBLIC_API: {
+        async fetch(request) {
+          calls.push(request);
+          return respond(request);
+        }
+      }
+    }
+  };
+}
+function writeRequest(path, headers = {}, body = '{"fixture":true}') {
+  return publicRequest(path, {
+    method: "POST",
+    body,
+    headers: {
+      "Content-Type": "application/json",
+      Origin: SITE,
+      Cookie: "private=fixture",
+      Authorization: "Bearer ignored",
+      "CF-Connecting-IP": "203.0.113.2",
+      "X-Forwarded-For": "203.0.113.3",
+      ...headers
+    }
+  });
+}
+
+test("public API analytics: exact four POST paths, original body and origin, trusted IP only and one dispatch", async () => {
+  const fixture = publicFixture();
+  for (const path of analytics) {
+    const response = await handlePublicApiCandidate(writeRequest(path), fixture.env, trustedIp);
+    assert.equal(response.status, 201);
+    assert.deepEqual(await response.json(), { recorded: true });
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("set-cookie"), null);
+    assert.equal(response.headers.get("retry-after"), "60");
+    assert.equal(response.headers.get("x-rcat-request-id"), "fixture-id");
+    const sent = fixture.calls.at(-1);
+    assert.equal(sent.url, EXPECTED_ORIGIN + "/api/public/" + path);
+    assert.equal(sent.method, "POST");
+    assert.equal(sent.redirect, "manual");
+    assert.deepEqual(
+      [...sent.headers],
+      [
+        ["accept", "application/json"],
+        ["cf-connecting-ip", trustedIp],
+        ["content-type", "application/json"],
+        ["origin", SITE]
+      ]
+    );
+    assert.deepEqual(await sent.json(), { fixture: true });
+  }
+  assert.equal(fixture.calls.length, 4);
+});
+
+test("public API rejects wrong host, paths, methods, origins, untrusted IP, and oversized payload before dispatch", async () => {
+  const fixture = publicFixture();
+  for (const [request, status, ip = trustedIp] of [
+    [new Request("https://attacker.invalid/api/public/site-view", { method: "POST" }), 404],
+    [writeRequest("admin"), 404],
+    [writeRequest("content/%2Fadmin"), 404],
+    [writeRequest("site-view?_rcatPath=admin"), 404],
+    [writeRequest("site-view?other=1"), 404],
+    [writeRequest("home"), 405],
+    [publicRequest("site-view"), 405],
+    [writeRequest("presence", { Origin: "https://attacker.invalid" }), 403],
+    [writeRequest("content-view", { "Content-Type": "text/plain" }), 415],
+    [writeRequest("site-view"), 503, ""],
+    [writeRequest("site-view"), 503, "203.0.113.2, 203.0.113.3"],
+    [writeRequest("site-view", {}, "x".repeat(16385)), 413],
+    [writeRequest("presence", { "Content-Length": "99999" }), 413]
+  ]) {
+    const response = await handlePublicApiCandidate(request, fixture.env, ip);
+    assert.equal(response.status, status, request.url);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+  }
+  assert.equal(fixture.calls.length, 0);
+  const unavailable = await handlePublicApiCandidate(writeRequest("site-view"), {}, trustedIp);
+  assert.equal(unavailable.status, 503);
+});
+
+test("public API GET/HEAD/OPTIONS use canonical reads without credentials and keep no-store", async () => {
+  const fixture = publicFixture(() => Response.json({ data: "fixture" }));
+  for (const method of ["GET", "HEAD", "OPTIONS"]) {
+    const response = await handlePublicApiCandidate(
+      publicRequest("organization/%E0%B8%9D%E0%B9%88%E0%B8%B2%E0%B8%A2?view=index", {
+        method,
+        headers: { Cookie: "private", Authorization: "Bearer ignored", "X-Forwarded-For": "spoof", Origin: SITE }
+      }),
+      fixture.env
+    );
+    assert.equal(response.status, method === "OPTIONS" ? 204 : 200);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(await response.text(), method === "GET" ? '{"data":"fixture"}' : "");
+  }
+  assert.equal(fixture.calls.length, 2);
+  for (const request of fixture.calls) {
+    assert.equal(request.method, "GET");
+    assert.deepEqual([...request.headers], [["accept", "application/json"]]);
+  }
+});
+
+test("public API preserves canonical rate-limit failures and never retries redirect or uncertain writes", async () => {
+  for (const [respond, status] of [
+    [() => Response.json({ error: "rate limited" }, { status: 429, headers: { "Retry-After": "60" } }), 429],
+    [() => new Response(null, { status: 307, headers: { Location: "https://attacker.invalid" } }), 502],
+    [
+      () => {
+        throw new Error("response lost after write");
+      },
+      502
+    ],
+    [() => new Response("non-json", { status: 200 }), 502]
+  ]) {
+    const fixture = publicFixture(respond);
+    const response = await handlePublicApiCandidate(writeRequest("site-view"), fixture.env, trustedIp);
+    assert.equal(response.status, status);
+    assert.equal(response.headers.get("location"), null);
+    assert.equal(fixture.calls.length, 1);
+  }
 });

@@ -1,10 +1,8 @@
 // Real Chromium against the isolated Workerd renderer/Assets binding.
 // Every browser request is fulfilled in-process or denied; never route.continue/fetch.
 import assert from "node:assert/strict";
-import { publicSsrFixtureResponse } from "../../src/test/fixtures/publicSsrFixtures.ts";
 
 const ORIGIN = "https://www.rcat.ac.th";
-const FIXTURE_API_ORIGIN = "https://rcat-web-standby.rcat-digital.workers.dev";
 const DETAIL_PATH = "/content/published-news";
 const DETAIL_TEXT = "เนื้อหาที่ crawler ต้องเห็นโดยไม่ใช้ JavaScript";
 
@@ -29,7 +27,11 @@ export async function verifyWorkerdBrowser(dispatch, assets) {
     args: ["--host-resolver-rules=MAP * ~NOTFOUND", "--disable-background-networking", "--no-proxy-server"]
   });
   try {
-    for (const javaScriptEnabled of [false, true]) {
+    for (const { javaScriptEnabled, analytics } of [
+      { javaScriptEnabled: false, analytics: false },
+      { javaScriptEnabled: true, analytics: false },
+      { javaScriptEnabled: true, analytics: true }
+    ]) {
       const context = await browser.newContext({
         javaScriptEnabled,
         serviceWorkers: "block",
@@ -38,6 +40,8 @@ export async function verifyWorkerdBrowser(dispatch, assets) {
       const documents = [];
       const servedAssets = new Set();
       const reads = [];
+      const writes = [];
+      const telemetryScripts = [];
       const denied = [];
       const errors = [];
       const failedResponses = [];
@@ -54,30 +58,56 @@ export async function verifyWorkerdBrowser(dispatch, assets) {
         page.on("console", (message) => {
           if (message.type() === "error") errors.push(message.text());
         });
-        // No optional analytics or persisted identity in the fixture browser.
-        await context.addInitScript(() => {
+        // Independent browsers with a previously recorded explicit consent choice.
+        await context.addInitScript((accepted) => {
           localStorage.setItem(
             "rcat.cookie.consent.v1",
-            JSON.stringify({ version: 1, analytics: false, decidedAt: new Date().toISOString() })
+            JSON.stringify({ version: 1, analytics: accepted, decidedAt: new Date().toISOString() })
           );
-        });
+        }, analytics);
         await context.route("**/*", async (route) => {
           const request = route.request();
           const url = new URL(request.url());
           const method = request.method();
+          // The existing browser suite also mocks provider analytics scripts.
+          // Only the accepted-consent case may request these exact script resources;
+          // nothing is sent to Google/Vercel and no external code is executed.
+          const providerScript =
+            request.resourceType() === "script" &&
+            method === "GET" &&
+            ((url.origin === "https://www.googletagmanager.com" && ["/gtm.js", "/gtag/js"].includes(url.pathname)) ||
+              (url.origin === "https://va.vercel-scripts.com" &&
+                /^\/(?:v1\/script|v1\/speed-insights\/script|speed-insights\/script)\.js$/.test(url.pathname)) ||
+              (url.origin === ORIGIN && /^\/_vercel\/(?:insights|speed-insights)\/script\.js$/.test(url.pathname)));
+          if (analytics && providerScript) {
+            telemetryScripts.push(url.origin + url.pathname);
+            await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
+            return;
+          }
           if (url.origin === ORIGIN && ["GET", "HEAD"].includes(method)) {
             if (request.resourceType() === "document") documents.push(url.pathname);
+            if (url.pathname.startsWith("/api/public/")) reads.push(url.pathname);
             const response = await dispatch(url.pathname + url.search, { method });
             if (response.headers.get("x-rcat-ssr-asset") === "candidate") servedAssets.add(url.pathname);
             await fulfillResponse(route, response);
             return;
           }
-          // The existing CSR build points at the standby API. Fulfill only fixture GETs;
-          // never contact that hostname, forward cookies, or allow browser writes.
-          if (url.origin === FIXTURE_API_ORIGIN && method === "GET" && url.pathname.startsWith("/api/public/")) {
-            reads.push(url.pathname);
-            const response = publicSsrFixtureResponse(url);
-            await fulfillResponse(route, response, { "access-control-allow-origin": ORIGIN });
+          // Only the explicitly opted-in browser can reach the three optional
+          // analytics endpoints; forward the actual request body through workerd.
+          if (
+            analytics &&
+            url.origin === ORIGIN &&
+            method === "POST" &&
+            ["/api/public/content-view", "/api/public/site-view", "/api/public/presence"].includes(url.pathname) &&
+            !url.search
+          ) {
+            const response = await dispatch(url.pathname, {
+              method,
+              headers: await request.allHeaders(),
+              body: request.postData()
+            });
+            writes.push({ path: url.pathname, status: response.status });
+            await fulfillResponse(route, response);
             return;
           }
           denied.push(method + " " + url.origin + url.pathname);
@@ -105,6 +135,19 @@ export async function verifyWorkerdBrowser(dispatch, assets) {
           await page.locator(".MuiDrawer-root").getByRole("button", { name: "ปิดเมนูหลัก", exact: true }).click();
           await drawerText.waitFor({ state: "hidden", timeout: 15_000 });
           await detail.waitFor({ state: "visible" });
+          if (analytics) {
+            // Witness the real application's successful response and persisted throttle.
+            await page.waitForFunction(
+              () => Object.keys(localStorage).some((key) => key.startsWith("rcat.cms.viewed.")),
+              undefined,
+              { timeout: 15_000 }
+            );
+            assert.deepEqual(
+              writes.filter((entry) => entry.path === "/api/public/content-view"),
+              [{ path: "/api/public/content-view", status: 200 }]
+            );
+            assert.ok(writes.every((entry) => entry.status >= 200 && entry.status < 300));
+          }
           for (const asset of assets) assert.ok(servedAssets.has(asset), "browser did not load " + asset);
           assert.ok(!reads.includes("/api/public/content/published-news"), "hydration refetched fresh SSR detail");
         } else {
@@ -112,11 +155,17 @@ export async function verifyWorkerdBrowser(dispatch, assets) {
           assert.deepEqual(reads, [], "no-JS document made a browser API request");
         }
         assert.deepEqual(documents, [DETAIL_PATH], "unexpected document navigation/reload");
+        if (!analytics) {
+          assert.deepEqual(writes, [], "rejected analytics dispatched");
+          assert.deepEqual(telemetryScripts, [], "rejected provider script loaded");
+        }
         assert.deepEqual(denied, [], "unexpected browser network request (denied)");
         assert.deepEqual(errors, [], "browser console/page errors");
         console.log(
           "WORKERD_SSR_BROWSER=PASS",
-          javaScriptEnabled ? "hydrated mobile" : "no JavaScript",
+          javaScriptEnabled ? (analytics ? "hydrated mobile opted-in" : "hydrated mobile") : "no JavaScript",
+          "analytics writes",
+          writes.length,
           "assets",
           servedAssets.size,
           "fixture reads",
@@ -133,6 +182,9 @@ export async function verifyWorkerdBrowser(dispatch, assets) {
           "WORKERD_SSR_BROWSER_FAILURE",
           JSON.stringify({
             javaScriptEnabled,
+            analytics,
+            writes,
+            telemetryScripts,
             documents,
             assetCount: servedAssets.size,
             reads,

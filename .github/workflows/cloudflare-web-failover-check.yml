@@ -55,9 +55,9 @@ jobs:
         run: |
           node --check cloudflare/web-failover/standby-smoke.mjs
           node --check cloudflare/web-failover/origin-readiness.mjs
-      - name: Build standalone React/Vite CSR
+      - name: Build isolated candidate React/Vite client (canonical same-origin API)
         env:
-          VITE_CLOUDFLARE_PUBLIC_API_URL: https://rcat-web-standby.rcat-digital.workers.dev
+          VITE_CLOUDFLARE_PUBLIC_API_URL: https://www.rcat.ac.th
           VITE_PUBLIC_IMAGE_DELIVERY_BASE_URL: https://rcat-image-production.rcat-digital.workers.dev
           VITE_PUBLIC_IMAGE_DELIVERY_INTENTS: portrait,carousel,intro-gate
         run: pnpm build
@@ -68,6 +68,12 @@ jobs:
           CLOUDFLARE_SEND_METRICS: "false"
           CLOUDFLARE_CF_FETCH_ENABLED: "false"
         run: node --experimental-strip-types --test cloudflare/web-parity/ssr-workerd.node-check.mjs
+      - name: Rebuild legacy standby client for its unchanged dry-run gate
+        env:
+          VITE_CLOUDFLARE_PUBLIC_API_URL: https://rcat-web-standby.rcat-digital.workers.dev
+          VITE_PUBLIC_IMAGE_DELIVERY_BASE_URL: https://rcat-image-production.rcat-digital.workers.dev
+          VITE_PUBLIC_IMAGE_DELIVERY_INTENTS: portrait,carousel,intro-gate
+        run: pnpm build
       - name: Check static CSR bootstrap and offline Wrangler bundling
         shell: bash
         run: |

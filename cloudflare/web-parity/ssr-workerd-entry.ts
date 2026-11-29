@@ -3,7 +3,7 @@ import { handlePublicSsrCandidate } from "./ssr-candidate";
 import { handleProtectedCandidate, isProtectedCandidatePath } from "./protected-candidate.mjs";
 import { handlePrivateCsrCandidate, isPrivateCsrCandidatePath } from "./private-csr-candidate.mjs";
 import { handleSitemapCandidate } from "./sitemap-candidate.mjs";
-import type { PublicApiServiceBinding } from "./ssr-transport";
+import { handlePublicApiCandidate, type PublicApiServiceBinding } from "./ssr-transport";
 
 const ORIGIN = "https://www.rcat.ac.th";
 const ROOT_ASSETS = new Set(["/rcat-logo-128.png", "/mourning-ribbon.svg", "/favicon.ico"]);
@@ -20,6 +20,7 @@ export default {
     }
   ) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/public/")) return handlePublicApiCandidate(request, env, "192.0.2.17");
     if (url.pathname === "/sitemap.xml") return handleSitemapCandidate(request, env);
     if (isProtectedCandidatePath(url.pathname)) {
       const fixture = env.PROTECTED_FIXTURE;
