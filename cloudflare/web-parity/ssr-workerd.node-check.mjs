@@ -1,9 +1,19 @@
 // F3b: exercise the built React renderer in local workerd, never a deployed Worker.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync
+} from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import os from "node:os";
 import { test } from "node:test";
 import { publicSsrFixtureResponse } from "../../src/test/fixtures/publicSsrFixtures.ts";
 
@@ -43,8 +53,62 @@ function buildCandidate(directory) {
     })
   );
   run(["wrangler", "deploy", "--config", config, "--dry-run", "--outdir", bundleDir]);
-  return { scriptPath: path.join(bundleDir, ENTRY), modulesRoot: bundleDir };
+  return { modules: collectBundleModules(bundleDir), modulesRoot: bundleDir };
 }
+
+// Wrangler 4.153 / Miniflare 5's adapter does not implement v4 modulesRules or
+// transitive discovery. Supply the actual dry-run output as an explicit ESModule
+// manifest with the entry first. Reject unknown module types instead of
+// silently omitting executable files or widening the module resolution root.
+function collectBundleModules(root) {
+  const paths = [];
+  function walk(directory) {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const file = path.join(directory, entry.name);
+      if (entry.isDirectory()) {
+        walk(file);
+      } else {
+        assert.ok(entry.isFile(), "unexpected non-file in Wrangler bundle: " + file);
+        if (entry.name.endsWith(".map") || (directory === root && entry.name === "README.md")) continue;
+        assert.match(entry.name, /\.(?:js|mjs)$/, "unexpected Wrangler bundle module type: " + file);
+        paths.push(file);
+      }
+    }
+  }
+  walk(root);
+  const main = path.join(root, ENTRY);
+  assert.ok(paths.includes(main), "missing Wrangler bundle entry");
+  assert.ok(statSync(main).size > 0, "empty Wrangler bundle entry");
+  return [main, ...paths.filter((file) => file !== main).sort()].map((file) => ({
+    type: "ESModule",
+    path: file
+  }));
+}
+
+test("explicit Wrangler bundle manifest preserves entry and chunks and rejects unknown modules", () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), "rcat-ssr-modules-"));
+  try {
+    mkdirSync(path.join(root, "chunk"));
+    writeFileSync(path.join(root, ENTRY), 'export { default } from "./chunk/dependency.js";');
+    writeFileSync(path.join(root, "chunk/dependency.js"), "export default {};");
+    writeFileSync(path.join(root, ENTRY + ".map"), "{}");
+    writeFileSync(path.join(root, "README.md"), "Wrangler dry-run output");
+    assert.deepEqual(collectBundleModules(root), [
+      { type: "ESModule", path: path.join(root, ENTRY) },
+      { type: "ESModule", path: path.join(root, "chunk/dependency.js") }
+    ]);
+    writeFileSync(path.join(root, "unclassified.bin"), "unknown");
+    assert.throws(() => collectBundleModules(root), /unexpected Wrangler bundle module type/);
+    rmSync(path.join(root, "unclassified.bin"));
+    symlinkSync(path.join(root, ENTRY), path.join(root, "linked.js"));
+    assert.throws(() => collectBundleModules(root), /unexpected non-file/);
+    rmSync(path.join(root, "linked.js"));
+    rmSync(path.join(root, ENTRY));
+    assert.throws(() => collectBundleModules(root), /missing Wrangler bundle entry/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 function clientAssets() {
   const manifest = JSON.parse(readFileSync("dist/.vite/manifest.json", "utf8"));
@@ -84,8 +148,6 @@ test(
           host: "127.0.0.1",
           port: 0,
           cf: false,
-          modules: true,
-          modulesRules: [{ type: "ESModule", include: ["**/*.js"] }],
           ...bundle,
           compatibilityDate: COMPATIBILITY_DATE,
           compatibilityFlags: COMPATIBILITY_FLAGS,
