@@ -16,7 +16,9 @@ import path from "node:path";
 import os from "node:os";
 import { test } from "node:test";
 import { publicSsrFixtureResponse } from "../../src/test/fixtures/publicSsrFixtures.ts";
-import { verifyWorkerdBrowser } from "./ssr-workerd-browser-check.mjs";
+import { verifyPrivateCsrBrowser, verifyWorkerdBrowser } from "./ssr-workerd-browser-check.mjs";
+import { handlePrivateCsrCandidate, isPrivateCsrCandidatePath } from "./private-csr-candidate.mjs";
+import vercel from "../../vercel.json" with { type: "json" };
 
 const COMPATIBILITY_DATE = "2026-10-29"; // Match the existing standby date; test nodejs_compat explicitly.
 const COMPATIBILITY_FLAGS = ["nodejs_compat"];
@@ -108,6 +110,82 @@ test("explicit Wrangler bundle manifest preserves entry and chunks and rejects u
     assert.throws(() => collectBundleModules(root), /missing Wrangler bundle entry/);
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("private CSR shell derives existing Vercel routes and fails closed without asset fallback", async () => {
+  const calls = [];
+  const assetHtml = '<!doctype html><html><div id="root"></div></html>';
+  const env = {
+    ASSETS: {
+      async fetch(request) {
+        calls.push(request);
+        return new Response(request.method === "HEAD" ? null : assetHtml, {
+          headers: {
+            "Content-Type": "text/html",
+            "Cache-Control": "public, max-age=3600",
+            "CDN-Cache-Control": "public",
+            "Set-Cookie": "never-forward=fixture"
+          }
+        });
+      }
+    }
+  };
+  for (const pathname of ["/login", "/activate-account", "/reset-password", "/admin", "/admin/content/edit-123"]) {
+    assert.equal(isPrivateCsrCandidatePath(pathname), true);
+    const response = await handlePrivateCsrCandidate(
+      new Request(ORIGIN + pathname + "?fixture=query", {
+        headers: { Cookie: "fixture", Authorization: "Bearer fixture", "X-Forwarded-Host": "attacker.invalid" }
+      }),
+      env
+    );
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), assetHtml);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow");
+    assert.equal(response.headers.has("set-cookie"), false);
+    assert.equal(response.headers.has("cdn-cache-control"), false);
+    for (const { key, value } of vercel.headers.find(({ source }) => source === "/(.*)").headers)
+      assert.equal(response.headers.get(key), value);
+  }
+  const head = await handlePrivateCsrCandidate(new Request(ORIGIN + "/login", { method: "HEAD" }), env);
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), "");
+  assert.equal(calls.length, 6);
+  for (const request of calls) {
+    assert.equal(request.url, ORIGIN + "/index.html");
+    assert.deepEqual([...request.headers], []);
+  }
+  for (const path of [
+    "/",
+    "/adminish",
+    "/%61dmin",
+    "/admin/%2Ffoo",
+    "/api/admin-proxy",
+    "/csr.html",
+    "/login?_rcatPath=/admin"
+  ]) {
+    const response = await handlePrivateCsrCandidate(new Request(ORIGIN + path), env);
+    assert.equal(response.status, 404, path);
+  }
+  assert.equal((await handlePrivateCsrCandidate(new Request("https://attacker.invalid/login"), env)).status, 404);
+  const post = await handlePrivateCsrCandidate(new Request(ORIGIN + "/admin", { method: "POST" }), env);
+  assert.equal(post.status, 405);
+  assert.equal(post.headers.get("allow"), "GET, HEAD");
+  assert.equal(calls.length, 6, "invalid requests fetched the shell");
+  assert.equal((await handlePrivateCsrCandidate(new Request(ORIGIN + "/login"), {})).status, 503);
+  for (const response of [
+    new Response(null, { status: 404 }),
+    new Response(null, { status: 307, headers: { Location: "https://attacker.invalid" } }),
+    new Response("unexpected", { headers: { "Content-Type": "application/json" } })
+  ]) {
+    const failed = await handlePrivateCsrCandidate(new Request(ORIGIN + "/login"), {
+      ASSETS: { fetch: async () => response }
+    });
+    assert.equal(failed.status, 503);
+    assert.equal(failed.headers.get("location"), null);
+    assert.equal(failed.headers.get("cache-control"), "no-store");
+    assert.equal(await failed.text(), "");
   }
 });
 
@@ -367,7 +445,7 @@ test(
 
       const beforeProtected = apiCalls.length;
       for (const pathname of [
-        "/admin",
+        "/admin/%2Fprivate",
         "/%61dmin",
         "/api/ssr?_rcatPath=/news",
         "/news?_rcatPath=/admin",
@@ -409,8 +487,36 @@ test(
       assert.equal(missingAsset.status, 404);
       assert.equal(await missingAsset.text(), "");
       assert.equal((await dispatch("/assets/not-a-real-build-asset.js", { method: "POST" })).status, 405);
+      // Private routes use the exact standalone CSR build, never SSR or an authenticated payload.
+      const readsBeforeShell = apiCalls.length;
+      const protectedBeforeShell = protectedCalls.length;
+      const shell = readFileSync("dist/index.html");
+      for (const pathname of ["/login", "/activate-account", "/reset-password", "/admin", "/admin/content"]) {
+        const response = await dispatch(pathname + "?fixture=query", {
+          headers: { Cookie: cookie, Authorization: "Bearer ignored", "X-Forwarded-Host": "attacker.invalid" }
+        });
+        assert.equal(response.status, 200, pathname);
+        assert.equal(response.headers.get("x-rcat-csr-mode"), "candidate-private");
+        assert.equal(response.headers.get("cache-control"), "no-store");
+        assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow");
+        assert.equal(response.headers.has("set-cookie"), false);
+        assert.equal(response.headers.has("x-rcat-ssr-mode"), false);
+        for (const { key, value } of vercel.headers.find(({ source }) => source === "/(.*)").headers)
+          assert.equal(response.headers.get(key), value);
+        assert.deepEqual(Buffer.from(await response.arrayBuffer()), shell);
+        const head = await dispatch(pathname, { method: "HEAD" });
+        assert.equal(head.status, 200);
+        assert.equal(await head.text(), "");
+        assert.equal((await dispatch(pathname, { method: "POST" })).status, 405);
+      }
+      assert.equal((await dispatch("/login?_rcatCmsRoute=login")).status, 404);
+      assert.equal(apiCalls.length, readsBeforeShell, "private CSR requested public structured data");
+      assert.equal(protectedCalls.length, protectedBeforeShell, "private CSR performed server-side authentication");
+      console.log("WORKERD_PRIVATE_CSR=PASS", "exact shell bytes:", shell.length);
       // Browser check reuses the same Workerd runtime and actual assets binding.
       await verifyWorkerdBrowser(dispatch, assets);
+      await verifyPrivateCsrBrowser(dispatch, assets);
+      assert.equal(protectedCalls.length, protectedBeforeShell, "unauthenticated browser reached canonical fixture");
 
       // Real workerd sitemap uses canonical service-binding reads, never CSR or a cached nonce document.
       const sitemap = await dispatch("/sitemap.xml", {

@@ -148,3 +148,119 @@ export async function verifyWorkerdBrowser(dispatch, assets) {
     await browser.close();
   }
 }
+
+// An anonymous browser must receive the real CSR application, not a public SSR document
+// or a fabricated logged-in shell. Only same-origin assets and real anonymous session reads are allowed.
+export async function verifyPrivateCsrBrowser(dispatch, assets) {
+  const { chromium } = await import("@playwright/test");
+  const browser = await chromium.launch({
+    args: ["--host-resolver-rules=MAP * ~NOTFOUND", "--disable-background-networking", "--no-proxy-server"]
+  });
+  try {
+    const context = await browser.newContext({
+      serviceWorkers: "block",
+      viewport: { width: 390, height: 844 }
+    });
+    const documents = [];
+    const privateDocuments = new Set(["/login", "/activate-account", "/reset-password", "/admin/content"]);
+    const servedAssets = new Set();
+    const sessions = [];
+    const denied = [];
+    const errors = [];
+    try {
+      await context.addInitScript(() => {
+        localStorage.setItem(
+          "rcat.cookie.consent.v1",
+          JSON.stringify({ version: 1, analytics: false, decidedAt: new Date().toISOString() })
+        );
+      });
+      const page = await context.newPage();
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => {
+        if (message.type() !== "error") return;
+        // Chromium reports the intentionally unauthorized anonymous session read.
+        // Only that exact resource/status is expected; all application errors remain failures.
+        if (message.location().url === ORIGIN + "/api/cms-auth/session" && /401/.test(message.text())) return;
+        errors.push(message.text());
+      });
+      await context.route("**/*", async (route) => {
+        const request = route.request();
+        const url = new URL(request.url());
+        if (url.origin === ORIGIN && request.method() === "GET") {
+          if (url.pathname === "/api/cms-auth/session" && !url.search) {
+            const response = await dispatch(url.pathname);
+            sessions.push(response.status);
+            await fulfillResponse(route, response);
+            return;
+          }
+          if (
+            (request.resourceType() === "document" && privateDocuments.has(url.pathname)) ||
+            /^\/(?:assets|fonts)\//.test(url.pathname) ||
+            ["/rcat-logo-128.png", "/mourning-ribbon.svg", "/favicon.ico"].includes(url.pathname)
+          ) {
+            if (request.resourceType() === "document") documents.push(url.pathname);
+            const response = await dispatch(url.pathname + url.search);
+            if (response.headers.get("x-rcat-ssr-asset") === "candidate") servedAssets.add(url.pathname);
+            await fulfillResponse(route, response);
+            return;
+          }
+        }
+        denied.push(request.method() + " " + url.origin + url.pathname);
+        await route.abort("blockedbyclient");
+      });
+      // Load each auth screen from a fresh document; do not submit credentials, tokens or writes.
+      const screens = [
+        ["/login", "อีเมลหรือชื่อผู้ใช้"],
+        ["/activate-account", "รหัสเชิญ"],
+        ["/reset-password", "รหัสตั้งรหัสผ่านใหม่"],
+        ["/admin/content", "อีเมลหรือชื่อผู้ใช้"]
+      ];
+      for (const [pathname, label] of screens) {
+        const response = await page.goto(ORIGIN + pathname, { waitUntil: "load" });
+        assert.equal(response?.status(), 200, pathname);
+        assert.equal(response?.headers()["x-rcat-csr-mode"], "candidate-private");
+        await page.getByLabel(label).waitFor({ state: "visible", timeout: 15_000 });
+        assert.equal(await page.locator("html").getAttribute("data-rcat-ssr"), null);
+        assert.equal(new URL(page.url()).pathname, pathname.startsWith("/admin") ? "/login" : pathname);
+      }
+      assert.deepEqual(
+        documents,
+        screens.map(([pathname]) => pathname),
+        "browser unexpectedly reloaded or navigated"
+      );
+      assert.ok(sessions.length >= 2, "login and protected admin did not check canonical session contract");
+      assert.ok(
+        sessions.every((status) => status === 401),
+        "anonymous session must fail closed"
+      );
+      for (const asset of assets) assert.ok(servedAssets.has(asset), "private browser did not load " + asset);
+      assert.deepEqual(denied, [], "private browser attempted unexpected network requests");
+      assert.deepEqual(errors, [], "private browser console/page errors");
+      console.log(
+        "WORKERD_PRIVATE_BROWSER=PASS",
+        "anonymous routes:",
+        documents.length,
+        "401 session checks:",
+        sessions.length,
+        "assets:",
+        servedAssets.size
+      );
+    } catch (error) {
+      console.error(
+        "WORKERD_PRIVATE_BROWSER_FAILURE",
+        JSON.stringify({
+          documents,
+          assetCount: servedAssets.size,
+          sessions,
+          denied,
+          errors: errors.map((message) => message.slice(0, 350))
+        })
+      );
+      throw error;
+    } finally {
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+}

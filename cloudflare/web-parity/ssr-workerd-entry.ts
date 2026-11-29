@@ -1,6 +1,7 @@
 // Only used by the offline workerd smoke. No deploy workflow imports this module.
 import { handlePublicSsrCandidate } from "./ssr-candidate";
 import { handleProtectedCandidate, isProtectedCandidatePath } from "./protected-candidate.mjs";
+import { handlePrivateCsrCandidate, isPrivateCsrCandidatePath } from "./private-csr-candidate.mjs";
 import { handleSitemapCandidate } from "./sitemap-candidate.mjs";
 import type { PublicApiServiceBinding } from "./ssr-transport";
 
@@ -36,6 +37,7 @@ export default {
         fetchImpl: (input: string | URL, init: RequestInit) => fixture.fetch(new Request(input, init))
       });
     }
+    if (isPrivateCsrCandidatePath(url.pathname)) return handlePrivateCsrCandidate(request, env);
     const staticPath =
       ROOT_ASSETS.has(url.pathname) || /^\/(?:assets|fonts)\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/.test(url.pathname);
     if (url.origin !== ORIGIN || !staticPath) return handlePublicSsrCandidate(request, env);
