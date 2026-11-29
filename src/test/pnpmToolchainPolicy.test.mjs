@@ -60,7 +60,8 @@ describe("pnpm manifest toolchain policy", () => {
         }
       }
     }
-    expect(setupCount).toBe(18);
+    // #800 adds one manifest-managed setup for the manual-only private release.
+    expect(setupCount).toBe(19);
     expect(exceptionCount).toBe(3);
   });
 });

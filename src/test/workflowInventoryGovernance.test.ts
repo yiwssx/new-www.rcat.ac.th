@@ -15,6 +15,7 @@ const expectedWorkflows = [
   "apps-script-production-rollback.yml",
   "ci.yml",
   "cloudflare-web-failover-check.yml",
+  "cloudflare-web-parity-candidate.yml",
   "cloudflare-web-standby.yml",
   "dependency-status-sync.yml",
   "image-production-worker.yml",
@@ -30,7 +31,40 @@ const expectedWorkflows = [
 describe("workflow inventory governance", () => {
   it("keeps the active workflow surface intentionally bounded", () => {
     expect(workflowFiles).toEqual(expectedWorkflows);
-    expect(workflowFiles).toHaveLength(14);
+    expect(workflowFiles).toHaveLength(15);
+  });
+
+  it("permits initial private parity provisioning only as a protected exact-SHA manual operation", () => {
+    // #800: one narrowly scoped release workflow, never a new automatic deploy lane.
+    const candidate = readWorkflow("cloudflare-web-parity-candidate.yml");
+    const triggerBlock = candidate.match(/^on:\n([\s\S]*?)\npermissions:/m)?.[1] ?? "";
+    expect(triggerBlock.match(/^  [a-z_]+:\s*$/gm)).toEqual(["  workflow_dispatch:"]);
+    expect(candidate).toContain("permissions:\n  contents: read");
+    expect(candidate).toContain("if: github.ref == 'refs/heads/main'");
+    expect(candidate).toContain("environment: cloudflare-web-standby");
+    expect(candidate).toContain("group: rcat-cloudflare-web-standby");
+    expect(candidate).toContain('test "$CONFIRMATION" = "DEPLOY_PRIVATE_PARITY_ONLY"');
+    expect(candidate).toContain('test "$EXPECTED_SHA" = "$GITHUB_SHA"');
+    expect(candidate).toContain("persist-credentials: false");
+    expect(candidate).not.toMatch(
+      /continue-on-error:|wrangler\s+(?:d1|delete)|clasp\s+(?:push|deploy)|vercel\s+--prod/
+    );
+    const [build = "", provision = ""] = candidate.split(
+      "      - name: Provision two new private Workers only and read back provider settings"
+    );
+    expect(build).not.toContain("secrets.");
+    expect(build).toContain("ssr-workerd.node-check.mjs");
+    expect(provision).toContain("private-release.mjs prepare");
+    expect(provision).toContain("private-release.mjs verify");
+    const deployTargets = [...candidate.matchAll(/pnpm exec wrangler deploy --config (\S+)/g)].map((match) => match[1]);
+    expect(deployTargets).toEqual([
+      "cloudflare/web-parity/wrangler.candidate.json",
+      "cloudflare/web-parity/wrangler.controlled-gateway.json",
+      "cloudflare/web-parity/wrangler.candidate.json",
+      "cloudflare/web-parity/wrangler.controlled-gateway.json"
+    ]);
+    expect(build.match(/--dry-run/g)).toHaveLength(2);
+    expect(provision.match(/--secrets-file/g)).toHaveLength(2);
   });
 
   it("does not restore retired branch-mutating, phase-specific, or duplicate workflows", () => {
