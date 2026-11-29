@@ -32,13 +32,21 @@ export async function verifyWorkerdBrowser(dispatch, assets) {
         serviceWorkers: "block",
         viewport: { width: 390, height: 844 }
       });
+      const documents = [];
+      const servedAssets = new Set();
+      const reads = [];
+      const denied = [];
+      const errors = [];
+      const failedResponses = [];
+      let page;
       try {
-        const documents = [];
-        const servedAssets = new Set();
-        const reads = [];
-        const denied = [];
-        const errors = [];
-        const page = await context.newPage();
+        page = await context.newPage();
+        page.on("response", (response) => {
+          if (response.status() >= 400) {
+            const url = new URL(response.url());
+            failedResponses.push(response.status() + " " + url.origin + url.pathname);
+          }
+        });
         page.on("pageerror", (error) => errors.push(error.message));
         page.on("console", (message) => {
           if (message.type() === "error") errors.push(message.text());
@@ -79,16 +87,25 @@ export async function verifyWorkerdBrowser(dispatch, assets) {
         await detail.waitFor({ state: "visible", timeout: 15_000 });
         assert.equal(await page.locator("html").getAttribute("data-rcat-ssr"), "true");
         assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), ORIGIN + DETAIL_PATH);
+        const drawerText = page.getByText("ยังไม่มีรายการเมนู", { exact: true });
+        const compactMenu = page.getByTestId("public-main-menu-compact");
         if (javaScriptEnabled) {
-          // Observable interactive React state: the compact menu opens a real Drawer.
-          // The server-only HTML has the closed menu; no document reload may mask failed hydration.
-          await page.getByRole("button", { name: "เปิดเมนูหลัก", exact: true }).click();
-          await page.getByText("ยังไม่มีรายการเมนู", { exact: true }).waitFor({ state: "visible", timeout: 15_000 });
-          await page.getByRole("button", { name: "ปิดเมนูหลัก", exact: true }).last().click();
+          // MUI's kept-mounted portal is client-only (asserted by the no-JS control).
+          // A visible SSR button alone is not proof that React has attached handlers.
+          await drawerText.waitFor({ state: "attached", timeout: 15_000 });
+          assert.equal(await drawerText.isVisible(), false, "drawer must start closed");
+          assert.deepEqual(errors, [], "browser errors before interaction");
+          console.log("WORKERD_SSR_HYDRATION_READY", "client-only Drawer portal attached");
+          // Exactly one real click after the client readiness witness. Do not retry a lost click.
+          await compactMenu.getByRole("button", { name: "เปิดเมนูหลัก", exact: true }).click();
+          await drawerText.waitFor({ state: "visible", timeout: 15_000 });
+          await page.locator(".MuiDrawer-root").getByRole("button", { name: "ปิดเมนูหลัก", exact: true }).click();
+          await drawerText.waitFor({ state: "hidden", timeout: 15_000 });
           await detail.waitFor({ state: "visible" });
           for (const asset of assets) assert.ok(servedAssets.has(asset), "browser did not load " + asset);
           assert.ok(!reads.includes("/api/public/content/published-news"), "hydration refetched fresh SSR detail");
         } else {
+          assert.equal(await drawerText.count(), 0, "client-only Drawer portal present in no-JS document");
           assert.deepEqual(reads, [], "no-JS document made a browser API request");
         }
         assert.deepEqual(documents, [DETAIL_PATH], "unexpected document navigation/reload");
@@ -102,6 +119,27 @@ export async function verifyWorkerdBrowser(dispatch, assets) {
           "fixture reads",
           reads.length
         );
+      } catch (error) {
+        // Fixture-only diagnostics are emitted even when an interaction times out.
+        const menu = await page
+          ?.locator('[data-testid="public-main-menu-compact"] button')
+          .first()
+          .getAttribute("aria-label", { timeout: 1_000 })
+          .catch(() => null);
+        console.error(
+          "WORKERD_SSR_BROWSER_FAILURE",
+          JSON.stringify({
+            javaScriptEnabled,
+            documents,
+            assetCount: servedAssets.size,
+            reads,
+            denied,
+            failedResponses,
+            errors: errors.map((message) => message.slice(0, 350)),
+            menu
+          })
+        );
+        throw error;
       } finally {
         await context.close();
       }
