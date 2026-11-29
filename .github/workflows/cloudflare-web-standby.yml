@@ -156,6 +156,10 @@ jobs:
       - name: Build independent CSR public standby
         run: pnpm build
 
+      - name: Prepare exact-source standby release witness
+        if: ${{ env.TARGET == 'standby' }}
+        run: node cloudflare/web-failover/prepare-standby-release.mjs
+
       - name: Check CSR output without Vercel SSR cutover
         shell: bash
         run: |
@@ -333,5 +337,6 @@ jobs:
         run: |
           set -euo pipefail
           export STANDBY_BASE_URL="https://$SERVICE.$CF_WORKERS_SUBDOMAIN.workers.dev"
+          export STANDBY_EXPECTED_SHA="$GITHUB_SHA"
           node cloudflare/web-failover/standby-smoke.mjs
           echo "PASS: live public standby and browser smoke at $STANDBY_BASE_URL" >> "$GITHUB_STEP_SUMMARY"

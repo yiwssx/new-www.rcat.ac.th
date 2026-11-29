@@ -4,10 +4,18 @@
 
 import assert from "node:assert/strict";
 import { assertPublicApiContract } from "./public-api-contract.mjs";
+import {
+  matchesStandbyReleaseSha,
+  readStandbyReleaseManifest,
+  standbyEntryPath,
+  STANDBY_RELEASE_PATH
+} from "./standby-release.mjs";
 
 const base = process.env.STANDBY_BASE_URL?.trim() ?? "";
 const browserEnabled = process.env.RUN_BROWSER_SMOKE === "true";
 const root = new URL(base);
+const expectedSha = process.env.STANDBY_EXPECTED_SHA;
+assert.match(expectedSha || "", /^[0-9a-f]{40}$/, "STANDBY_EXPECTED_SHA must be the reviewed main commit");
 
 if (
   root.protocol !== "https:" ||
@@ -58,6 +66,15 @@ assert.deepEqual(
 );
 console.log("PASS health and standby mode");
 
+const releaseResponse = await request(STANDBY_RELEASE_PATH + "?sha=" + expectedSha, {
+  headers: { Accept: "application/json", "Cache-Control": "no-cache" }
+});
+status(releaseResponse, 200, "Standby release witness");
+assert.match(releaseResponse.headers.get("cache-control") ?? "", /\bno-store\b/i);
+const release = await readStandbyReleaseManifest(releaseResponse);
+assert.ok(matchesStandbyReleaseSha(release, expectedSha), "Live standby must serve the exact reviewed main SHA");
+console.log("PASS standby exact SHA " + release.sha);
+
 const htmlResponse = await request("/news");
 status(htmlResponse, 200, "News CSR document");
 assert.match(htmlResponse.headers.get("content-type") ?? "", /text\/html/i);
@@ -67,8 +84,8 @@ assert.match(html, /id=["']root["']/);
 assert.match(html, /noindex/i);
 console.log("PASS CSR HTML, noindex and root");
 
-const scriptPath = html.match(/<script\b[^>]*\bsrc=["'](\/assets\/[^"']+\.js)["']/i)?.[1];
-assert.ok(scriptPath, "CSR entry must reference a content-hashed JS asset");
+const scriptPath = standbyEntryPath(html);
+assert.equal(scriptPath, release.entry, "Live CSR entry must match the standby release witness");
 const scriptResponse = await request(scriptPath);
 status(scriptResponse, 200, "Hashed JS asset");
 assert.doesNotMatch(scriptResponse.headers.get("content-type") ?? "", /text\/html/i);
@@ -88,6 +105,20 @@ for (const path of ["/api/public/home", "/api/public/shell"]) {
   assertPublicApiContract(path, payload);
   console.log("PASS " + path + " (public data + CORS)");
 }
+
+// Exercise the lightweight contract through the deployed standby's existing
+// binding, not the expensive legacy organization chart endpoint.
+const organizationIndex = await request("/api/public/organization?view=index", {
+  headers: { Origin: root.origin, Accept: "application/json" }
+});
+status(organizationIndex, 200, "Organization index");
+assert.match(organizationIndex.headers.get("content-type") ?? "", /application\/json/i);
+assert.equal(organizationIndex.headers.get("access-control-allow-origin"), root.origin);
+assert.equal(organizationIndex.headers.get("x-rcat-failover"), "standby-public-api");
+const index = await organizationIndex.json();
+assert.ok(Array.isArray(index.items), "Expected published organization index");
+assert.ok(!Object.hasOwn(index, "positions"), "Lightweight organization index must omit positions");
+console.log("PASS lightweight organization index through standby");
 
 for (const path of ["/admin", "/api/cms-auth/session", "/sitemap.xml"]) {
   const response = await request(path);
