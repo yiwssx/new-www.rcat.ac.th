@@ -4,6 +4,8 @@
 // In gateway mode this MUST run as a Cloudflare Route over the existing Vercel origin.
 // A workers.dev hostname has no underlying route origin and cannot validate gateway mode.
 
+import { readStandbyReleaseManifest, STANDBY_RELEASE_PATH } from "./standby-release.mjs";
+
 const FAILOVER_STATUSES = new Set([502, 503, 504]);
 const PRIVATE_PATH =
   /^\/(?:api(?:\/|$)|admin(?:\/|$)|login\/?$|activate-account\/?$|reset-password\/?$|sitemap\.xml$|_rcat(?:\/|$))/i;
@@ -119,6 +121,33 @@ async function standbyResponse(request, env, reason) {
   }
 }
 
+async function standbyReleaseResponse(request, env) {
+  if (request.method !== "GET" && request.method !== "HEAD") return notAvailable("standby-read-only", true);
+  if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") return notAvailable("standby-release-unavailable", true);
+  try {
+    // Only a fixed, build-generated asset can attest this release. No cookie,
+    // authorization, request query, or other caller headers reach the binding.
+    const asset = await env.ASSETS.fetch(
+      new Request(new URL(STANDBY_RELEASE_PATH, request.url), { redirect: "manual" })
+    );
+    const manifest = await readStandbyReleaseManifest(asset);
+    // ASVS 3.2.1 / 3.4.4: JSON only, never serve a SPA fallback as a witness.
+    return new Response(request.method === "HEAD" ? null : JSON.stringify(manifest), {
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Robots-Tag": "noindex, nofollow",
+        "Content-Security-Policy": "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; sandbox",
+        "Strict-Transport-Security": "max-age=31536000",
+        "Referrer-Policy": "no-referrer"
+      }
+    });
+  } catch {
+    return notAvailable("standby-release-unavailable", true);
+  }
+}
+
 export async function handleRequest(request, env, fetchPrimary = fetch) {
   const url = new URL(request.url);
   const mode = env.FAILOVER_MODE === "auto" ? "auto" : "standby";
@@ -134,6 +163,7 @@ export async function handleRequest(request, env, fetchPrimary = fetch) {
   }
 
   if (mode === "standby") {
+    if (url.pathname === STANDBY_RELEASE_PATH) return standbyReleaseResponse(request, env);
     if (isPublicReadPath(url.pathname)) return publicReadResponse(request, env);
     return standbyResponse(request, env, "standby");
   }

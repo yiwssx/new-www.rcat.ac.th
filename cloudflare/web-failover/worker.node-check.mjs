@@ -2,6 +2,122 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { handleRequest } from "./worker.mjs";
+import {
+  createStandbyReleaseManifest,
+  matchesStandbyReleaseSha,
+  readStandbyReleaseManifest,
+  standbyEntryPath,
+  STANDBY_RELEASE_PATH
+} from "./standby-release.mjs";
+
+const STANDBY_SHA = "a".repeat(40);
+const STANDBY_ENTRY = "/assets/index-BXDrH3fi.js";
+const STANDBY_ENV = {
+  GITHUB_ACTIONS: "true",
+  GITHUB_REPOSITORY: "yiwssx/new-www.rcat.ac.th",
+  GITHUB_REF: "refs/heads/main",
+  GITHUB_SHA: STANDBY_SHA
+};
+
+function releaseManifest() {
+  return createStandbyReleaseManifest(STANDBY_ENV, STANDBY_SHA, STANDBY_ENTRY);
+}
+
+test("release witness requires trusted exact main checkout and hashed local asset", () => {
+  const entry = standbyEntryPath('<script type="module" src="/assets/index-BXDrH3fi.js"></script>');
+  assert.equal(entry, STANDBY_ENTRY);
+  const manifest = createStandbyReleaseManifest(STANDBY_ENV, STANDBY_SHA, entry);
+  assert.ok(matchesStandbyReleaseSha(manifest, STANDBY_SHA));
+  assert.equal(matchesStandbyReleaseSha(manifest, "b".repeat(40)), false);
+  assert.equal(matchesStandbyReleaseSha(manifest, ""), false);
+  for (const mismatch of [
+    { GITHUB_ACTIONS: "false" },
+    { GITHUB_REPOSITORY: "other/repo" },
+    { GITHUB_REF: "refs/heads/feature" },
+    { GITHUB_SHA: "b".repeat(40) }
+  ]) {
+    assert.throws(() => createStandbyReleaseManifest({ ...STANDBY_ENV, ...mismatch }, STANDBY_SHA, entry));
+  }
+  for (const invalid of ["https://evil.example/index.js", "/assets/../index-abcdef.js", "/assets/index.js"]) {
+    assert.throws(() => standbyEntryPath('<script src="' + invalid + '"></script>'));
+    assert.throws(() => createStandbyReleaseManifest(STANDBY_ENV, STANDBY_SHA, invalid));
+  }
+});
+
+test("release reader rejects wrong provider, malformed, oversized or non-JSON evidence", async () => {
+  const manifest = releaseManifest();
+  assert.deepEqual(await readStandbyReleaseManifest(Response.json(manifest)), manifest);
+  for (const response of [
+    Response.json({ ...manifest, provider: "vercel" }),
+    Response.json({ ...manifest, extra: "not allowed" }),
+    Response.json({ ...manifest, sha: "invalid" }),
+    Response.json({ ...manifest, entry: "/assets/../index-abcdef.js" }),
+    Response.json({ ...manifest, entry: "a".repeat(2050) }),
+    Response.json(manifest, { status: 404 }),
+    new Response("<html>SPA fallback</html>", { headers: { "Content-Type": "text/html" } }),
+    new Response("{", { headers: { "Content-Type": "application/json" } })
+  ]) {
+    await assert.rejects(readStandbyReleaseManifest(response));
+  }
+});
+
+test("standby release witness serves only the built asset without credentials or cache", async () => {
+  let calls = 0;
+  const env = {
+    FAILOVER_MODE: "standby",
+    ASSETS: {
+      async fetch(request) {
+        calls++;
+        assert.equal(new URL(request.url).pathname, STANDBY_RELEASE_PATH);
+        assert.equal(new URL(request.url).search, "");
+        assert.equal(request.method, "GET");
+        assert.equal(request.headers.get("Cookie"), null);
+        assert.equal(request.headers.get("Authorization"), null);
+        return Response.json(releaseManifest(), { headers: { "Set-Cookie": "ignored=1", "Cache-Control": "public" } });
+      }
+    }
+  };
+  const url = "https://standby.example.net" + STANDBY_RELEASE_PATH;
+  const response = await handleRequest(
+    new Request(url + "?sha=ignored", { headers: { Cookie: "private=1", Authorization: "Bearer ignored" } }),
+    env
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+  assert.equal(response.headers.get("X-Robots-Tag"), "noindex, nofollow");
+  assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(response.headers.get("Set-Cookie"), null);
+  assert.deepEqual(await response.json(), releaseManifest());
+  const head = await handleRequest(new Request(url, { method: "HEAD" }), env);
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), "");
+  const post = await handleRequest(new Request(url, { method: "POST", body: "{}" }), env);
+  assert.equal(post.status, 503);
+  assert.equal(calls, 2);
+});
+
+test("standby witness fails closed for absent or invalid assets, never proxies private data", async () => {
+  const url = "https://standby.example.net" + STANDBY_RELEASE_PATH;
+  for (const assets of [
+    undefined,
+    { fetch: async () => new Response("<html>Fallback</html>", { headers: { "Content-Type": "text/html" } }) },
+    {
+      fetch: async () => {
+        throw new Error("unavailable");
+      }
+    }
+  ]) {
+    const response = await handleRequest(new Request(url), { FAILOVER_MODE: "standby", ASSETS: assets });
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+  }
+  const response = await handleRequest(
+    new Request(url),
+    { FAILOVER_MODE: "auto" },
+    async () => new Response("", { status: 503 })
+  );
+  assert.equal(response.status, 503);
+});
 
 function setup(mode = "auto") {
   let assetCalls = 0;
