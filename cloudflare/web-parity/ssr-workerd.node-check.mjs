@@ -74,45 +74,50 @@ test(
       // Use the locked Wrangler runtime dependency, not a separately installed or drifting workerd version.
       const require = createRequire(import.meta.url);
       const wranglerRequire = createRequire(require.resolve("wrangler"));
-      const { Miniflare, Response: LocalResponse } = wranglerRequire("miniflare");
-      mf = new Miniflare({
-        name: "ssr-runtime-test",
-        host: "127.0.0.1",
-        port: 0,
-        cf: false,
-        modules: true,
-        modulesRules: [{ type: "ESModule", include: ["**/*.js"] }],
-        ...bundle,
-        compatibilityDate: COMPATIBILITY_DATE,
-        compatibilityFlags: COMPATIBILITY_FLAGS,
-        cacheAPI: false,
-        // Actual workerd dispatch to a fixture-backed service binding; no production storage is bound.
-        serviceBindings: {
-          async PUBLIC_API(request) {
-            const url = new URL(request.url);
-            apiCalls.push(url.pathname);
-            assert.equal(url.origin, "https://rcat-public-api-preview.rcat-digital.workers.dev");
-            assert.equal(request.method, "GET");
-            assert.equal(request.headers.get("accept"), "application/json");
-            for (const name of ["authorization", "cookie", "x-forwarded-host"]) {
-              assert.equal(request.headers.get(name), null, "caller credentials/forwarding data crossed binding");
+      const { Miniflare, convertV4MiniflareOptions, Response: LocalResponse } = wranglerRequire("miniflare");
+      // Wrangler 4.153 locks Miniflare 5 beta; use its own v4-to-v5 schema adapter.
+      assert.equal(typeof convertV4MiniflareOptions, "function", "expected locked Miniflare v5 converter");
+      mf = new Miniflare(
+        convertV4MiniflareOptions({
+          name: "ssr-runtime-test",
+          unsafeRegisterWorker: false,
+          host: "127.0.0.1",
+          port: 0,
+          cf: false,
+          modules: true,
+          modulesRules: [{ type: "ESModule", include: ["**/*.js"] }],
+          ...bundle,
+          compatibilityDate: COMPATIBILITY_DATE,
+          compatibilityFlags: COMPATIBILITY_FLAGS,
+          cacheAPI: false,
+          // Actual workerd dispatch to a fixture-backed service binding; no production storage is bound.
+          serviceBindings: {
+            async PUBLIC_API(request) {
+              const url = new URL(request.url);
+              apiCalls.push(url.pathname);
+              assert.equal(url.origin, "https://rcat-public-api-preview.rcat-digital.workers.dev");
+              assert.equal(request.method, "GET");
+              assert.equal(request.headers.get("accept"), "application/json");
+              for (const name of ["authorization", "cookie", "x-forwarded-host"]) {
+                assert.equal(request.headers.get(name), null, "caller credentials/forwarding data crossed binding");
+              }
+              if (url.pathname === "/api/public/content/unavailable-news") {
+                return LocalResponse.json({ error: "fixture unavailable" }, { status: 503 });
+              }
+              const response = publicSsrFixtureResponse(url);
+              return new LocalResponse(await response.arrayBuffer(), {
+                status: response.status,
+                headers: Object.fromEntries(response.headers)
+              });
             }
-            if (url.pathname === "/api/public/content/unavailable-news") {
-              return LocalResponse.json({ error: "fixture unavailable" }, { status: 503 });
-            }
-            const response = publicSsrFixtureResponse(url);
-            return new LocalResponse(await response.arrayBuffer(), {
-              status: response.status,
-              headers: Object.fromEntries(response.headers)
-            });
+          },
+          // ASVS 4.2.1: all unbound egress is intercepted and denied, never forwarded.
+          outboundService(request) {
+            outboundCalls.push(new URL(request.url).origin);
+            return new LocalResponse(null, { status: 502 });
           }
-        },
-        // ASVS 4.2.1: all unbound egress is intercepted and denied, never forwarded.
-        outboundService(request) {
-          outboundCalls.push(new URL(request.url).origin);
-          return new LocalResponse(null, { status: 502 });
-        }
-      });
+        })
+      );
       const dispatch = (pathname, init = {}) => mf.dispatchFetch(ORIGIN + pathname, { redirect: "manual", ...init });
       const nonces = new Set();
       const assertDocument = async (pathname, witness, measure = true) => {
