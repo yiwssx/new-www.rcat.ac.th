@@ -1,5 +1,5 @@
-import { randomBytes } from "node:crypto";
 import React from "react";
+import type { PublicReadTransport } from "./features/public-read/request";
 import { RouterServer, createRequestHandler, renderRouterToStream } from "@tanstack/react-router/ssr/server";
 import AppProviders from "./AppProviders";
 import { createEmotionSsrResponseFinalizer } from "./emotionSsr";
@@ -7,9 +7,15 @@ import { applyPublicSsrHttpSemantics } from "./public/routing/publicHttpSemantic
 import { createAppRuntime } from "./runtime";
 import { buildContentSecurityPolicy } from "./security/cspPolicy";
 
-export async function renderSsrResponse(request: Request) {
-  const cspNonce = randomBytes(24).toString("base64url");
-  const runtime = createAppRuntime({ documentMode: true, cspNonce });
+export async function renderSsrResponse(
+  request: Request,
+  { publicReadTransport }: { publicReadTransport?: PublicReadTransport } = {}
+) {
+  // 192 bits of randomness; use the common Web Crypto API in both server runtimes.
+  const cspNonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_");
+  const runtime = createAppRuntime({ documentMode: true, cspNonce, publicReadTransport });
   const finalizeEmotionSsrResponse = createEmotionSsrResponseFinalizer(runtime.emotionCache);
   const handler = createRequestHandler({
     request,

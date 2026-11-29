@@ -1,4 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
+import type { PublicReadTransport } from "./features/public-read/request";
 import { createRootRouteWithContext, createRoute, createRouter } from "@tanstack/react-router";
 import {
   AccountSecurityPage,
@@ -80,12 +81,14 @@ import { dehydrateAppQueryClient, hydrateAppQueryClient } from "./queryHydration
 export interface AppRouterContext {
   queryClient: QueryClient;
   documentMode: boolean;
+  publicReadTransport?: PublicReadTransport;
 }
 
 export interface CreateAppRouterInput {
   queryClient: QueryClient;
   documentMode?: boolean;
   cspNonce?: string;
+  publicReadTransport?: PublicReadTransport;
 }
 
 const rootRoute = createRootRouteWithContext<AppRouterContext>()({
@@ -522,10 +525,15 @@ const routeTree = rootRoute.addChildren([
   ])
 ]);
 
-export function createAppRouter({ queryClient, documentMode = false, cspNonce }: CreateAppRouterInput) {
+export function createAppRouter({
+  queryClient,
+  documentMode = false,
+  cspNonce,
+  publicReadTransport
+}: CreateAppRouterInput) {
   return createRouter({
     routeTree,
-    context: { queryClient, documentMode },
+    context: { queryClient, documentMode, ...(publicReadTransport ? { publicReadTransport } : {}) },
     ssr: cspNonce ? { nonce: cspNonce } : undefined,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,

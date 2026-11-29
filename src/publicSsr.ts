@@ -1,0 +1,115 @@
+import { renderSsrResponse } from "./entry-server";
+import type { PublicReadTransport } from "./features/public-read/request";
+import { PUBLIC_ROUTE_REGISTRY } from "./public/routing/publicRouteRegistry";
+import { finalizeSlug } from "./utils/slug";
+
+// The public registry is authoritative for static SSR routes and reserved slugs.
+const STATIC_PUBLIC_SSR_PATHS = new Set(PUBLIC_ROUTE_REGISTRY.map(({ path }) => path));
+
+const RESERVED_SINGLE_SEGMENT_PATHS = new Set([
+  "/admin",
+  "/api",
+  "/login",
+  "/activate-account",
+  "/reset-password",
+  "/sitemap.xml",
+  "/robots.txt"
+]);
+
+const BLOCKED_LEGACY_PERMALINK_PATHS = new Set(["/ip", "/null", "/undefined"]);
+const LEGACY_FILE_PROBE_PATTERN = /\.(?:asp|aspx|bak|cgi|css|env|git|gz|ico|ini|js|json|map|php|sql|tar|txt|xml|zip)$/i;
+const MAX_LEGACY_SLUG_LENGTH = 160;
+
+function isLegacyPermalinkPath(pathname: string) {
+  return (
+    /^\/[^/]+$/.test(pathname) && !STATIC_PUBLIC_SSR_PATHS.has(pathname) && !RESERVED_SINGLE_SEGMENT_PATHS.has(pathname)
+  );
+}
+
+function decodePathSegment(value: string) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+function shouldRejectLegacyPermalink(pathname: string) {
+  if (BLOCKED_LEGACY_PERMALINK_PATHS.has(pathname)) {
+    return true;
+  }
+
+  const segment = pathname.slice(1);
+  if (
+    !segment ||
+    segment.length > MAX_LEGACY_SLUG_LENGTH ||
+    segment.startsWith(".") ||
+    LEGACY_FILE_PROBE_PATTERN.test(segment)
+  ) {
+    return true;
+  }
+
+  const decodedSegment = decodePathSegment(segment);
+  return !decodedSegment || decodedSegment !== finalizeSlug(decodedSegment);
+}
+
+export function isPublicSsrPath(pathname: string) {
+  if (STATIC_PUBLIC_SSR_PATHS.has(pathname)) {
+    return true;
+  }
+
+  if (/^\/(?:content|organization)\/[^/]+$/.test(pathname)) {
+    return true;
+  }
+
+  return isLegacyPermalinkPath(pathname);
+}
+
+function createPublicNotFoundResponse() {
+  return new Response("Not Found", {
+    status: 404,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "X-Robots-Tag": "noindex, nofollow"
+    }
+  });
+}
+
+async function resolveLegacyPermalinkResponse(request: Request, publicReadTransport?: PublicReadTransport) {
+  const url = new URL(request.url);
+  if (!isLegacyPermalinkPath(url.pathname)) {
+    return null;
+  }
+
+  if (shouldRejectLegacyPermalink(url.pathname)) {
+    return createPublicNotFoundResponse();
+  }
+
+  const slug = decodePathSegment(url.pathname.slice(1));
+  const { getPublicContentDetailSnapshot, isPublicContentNotFoundError } =
+    await import("./features/public-content/api");
+
+  try {
+    await getPublicContentDetailSnapshot({ slug }, { signal: request.signal, transport: publicReadTransport });
+  } catch (error) {
+    if (isPublicContentNotFoundError(error)) {
+      return createPublicNotFoundResponse();
+    }
+    throw error;
+  }
+
+  return new Response(null, {
+    status: 301,
+    headers: {
+      Location: `/content/${encodeURIComponent(slug)}`
+    }
+  });
+}
+
+export async function renderPublicSsrDocument(
+  request: Request,
+  { publicReadTransport }: { publicReadTransport?: PublicReadTransport } = {}
+) {
+  const legacyPermalinkResponse = await resolveLegacyPermalinkResponse(request, publicReadTransport);
+  return legacyPermalinkResponse ?? (await renderSsrResponse(request, { publicReadTransport }));
+}

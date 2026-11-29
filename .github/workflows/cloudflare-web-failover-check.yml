@@ -47,6 +47,8 @@ jobs:
         run: node --test cloudflare/web-failover/worker.node-check.mjs cloudflare/web-failover/gateway.node-check.mjs cloudflare/web-failover/saas-gateway.node-check.mjs cloudflare/web-failover/saas-staging.node-check.mjs cloudflare/web-failover/origin-readiness.node-check.mjs
       - name: Verify offline sitemap parity candidate (no runtime activation)
         run: node --test cloudflare/web-parity/sitemap-candidate.node-check.mjs
+      - name: Verify isolated SSR public read transport (no runtime activation)
+        run: node --experimental-strip-types --test cloudflare/web-parity/ssr-transport.node-check.mjs
       - name: Syntax-check isolated live smoke without network access
         run: |
           node --check cloudflare/web-failover/standby-smoke.mjs
