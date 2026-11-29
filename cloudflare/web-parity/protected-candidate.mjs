@@ -27,8 +27,8 @@ const BROWSER_HEADERS = [
   "x-rcat-csrf-token",
   "x-rcat-expected-revision"
 ];
-// Provisional adapter budget. The existing admin streaming/download contract still requires
-// a real workerd integration and large export evidence before any activation.
+// Bound ordinary protected responses; the canonical authorized backup attachment
+// uses a separate streaming seam after the shared handler has validated the request.
 const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
 const FETCH_REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
@@ -79,6 +79,7 @@ function makeNodeResponse(method) {
   let length = 0;
   let ended = false;
   let failed = false;
+  let stream = null;
   const response = {
     statusCode: 200,
     headersSent: false,
@@ -103,6 +104,16 @@ function makeNodeResponse(method) {
       response.headersSent = true;
       chunks.push(bytes);
       return true;
+    },
+    // Transfer ownership directly: Fetch consumes the upstream stream with backpressure,
+    // and cancellation/error propagate without accumulating a second full export.
+    // ASVS 2.2.1: only the shared admin handler can select this seam.
+    streamBody(body) {
+      if (ended || failed || response.headersSent || length !== 0 || !body || body.locked)
+        throw new Error("Cannot transfer protected response body");
+      stream = body;
+      ended = true;
+      response.headersSent = true;
     },
     end(chunk) {
       if (chunk !== undefined && chunk !== null) response.write(chunk);
@@ -129,7 +140,7 @@ function makeNodeResponse(method) {
       ])
         headers.delete(name);
       const noBody = method === "HEAD" || [204, 205, 304].includes(response.statusCode);
-      return new Response(noBody || length === 0 ? null : Buffer.concat(chunks, length), {
+      return new Response(noBody ? null : (stream ?? (length === 0 ? null : Buffer.concat(chunks, length))), {
         status: response.statusCode,
         headers
       });

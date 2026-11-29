@@ -279,3 +279,76 @@ test("Workerd-compatible manual redirect rejects all Fetch redirect statuses wit
   assert.equal(result.headers.get("etag"), '"unchanged"');
   assert.equal(notModified.calls.length, 1);
 });
+
+test("authorized canonical backup download streams >8 MiB with cancellation and no replay", async () => {
+  const path = "/api/admin-proxy?path=" + encodeURIComponent("/api/admin/backup/download");
+  const headers = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Disposition": 'attachment; filename="rcat-d1-backup-production-2026-11-29.json"',
+    "CDN-Cache-Control": "public"
+  };
+  const chunkSize = 64 * 1024;
+  const chunkCount = 160;
+  let pulls = 0;
+  let canceled = false;
+  const makeBody = () =>
+    new ReadableStream(
+      {
+        pull(controller) {
+          if (pulls === chunkCount) controller.close();
+          else controller.enqueue(new Uint8Array(chunkSize).fill(++pulls % 256));
+        },
+        cancel() {
+          canceled = true;
+        }
+      },
+      { highWaterMark: 0 }
+    );
+  const f = fixture(() => new Response(makeBody(), { headers }));
+  assert.equal((await f.dispatch(path)).status, 401);
+  assert.equal(f.calls.length, 0);
+  const result = await f.dispatch(path, { headers: authHeaders });
+  assert.equal(result.status, 200);
+  assert.equal(pulls, 0, "proxy consumed backup before client demand");
+  assert.equal(result.headers.get("content-disposition"), headers["Content-Disposition"]);
+  assert.equal(result.headers.get("cache-control"), "no-store");
+  assert.equal(result.headers.has("cdn-cache-control"), false);
+  const reader = result.body.getReader();
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.byteLength;
+  }
+  assert.equal(received, chunkSize * chunkCount);
+  assert.equal(f.calls.length, 1);
+  pulls = 0;
+  const second = await f.dispatch(path, { headers: authHeaders });
+  const secondReader = second.body.getReader();
+  await secondReader.read();
+  await secondReader.cancel("client canceled");
+  assert.equal(canceled, true);
+  assert.equal(pulls, 1);
+  assert.equal(f.calls.length, 2);
+  const denied = fixture(() => Response.json({ error: "forbidden" }, { status: 403 }));
+  assert.equal((await denied.dispatch(path, { headers: authHeaders })).status, 403);
+  assert.equal(denied.calls.length, 1);
+  const failed = fixture(
+    () =>
+      new Response(
+        new ReadableStream(
+          {
+            pull(controller) {
+              controller.error(new Error("fixture stream failed"));
+            }
+          },
+          { highWaterMark: 0 }
+        ),
+        { headers }
+      )
+  );
+  const incomplete = await failed.dispatch(path, { headers: authHeaders });
+  assert.equal(incomplete.status, 200);
+  await assert.rejects(incomplete.arrayBuffer(), /fixture stream failed/);
+  assert.equal(failed.calls.length, 1, "failed download replayed");
+});

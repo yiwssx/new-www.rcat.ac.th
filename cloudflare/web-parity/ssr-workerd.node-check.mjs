@@ -16,7 +16,11 @@ import path from "node:path";
 import os from "node:os";
 import { test } from "node:test";
 import { publicSsrFixtureResponse } from "../../src/test/fixtures/publicSsrFixtures.ts";
-import { verifyPrivateCsrBrowser, verifyWorkerdBrowser } from "./ssr-workerd-browser-check.mjs";
+import {
+  verifyAuthenticatedCsrBrowser,
+  verifyPrivateCsrBrowser,
+  verifyWorkerdBrowser
+} from "./ssr-workerd-browser-check.mjs";
 import { handlePrivateCsrCandidate, isPrivateCsrCandidatePath } from "./private-csr-candidate.mjs";
 import vercel from "../../vercel.json" with { type: "json" };
 
@@ -217,6 +221,10 @@ test(
     const protectedCalls = [];
     let failProtectedWrite = false;
     let redirectProtectedWrite = false;
+    let browserAuthScenario = false;
+    let browserSessionActive = false;
+    let browserChallengeActive = false;
+    const challenge = "m".repeat(43);
     const session = "s".repeat(43);
     const csrf = "c".repeat(43);
     const cookie = "__Host-rcat_cms_session=" + session + "; __Host-rcat_cms_csrf=" + csrf;
@@ -270,13 +278,70 @@ test(
                 assert.equal(request.headers.get("cookie"), null);
                 if (url.pathname === "/api/internal/cms-auth/login") {
                   assert.equal(request.method, "POST");
+                  if (browserAuthScenario) {
+                    assert.deepEqual(await request.json(), {
+                      identifier: "fixture@example.invalid",
+                      password: "fixture-only"
+                    });
+                    browserChallengeActive = true;
+                    return LocalResponse.json(
+                      { mfaRequired: true, enrollmentRequired: false },
+                      {
+                        status: 202,
+                        headers: { "X-RCAT-CMS-New-MFA-Challenge-Token": challenge }
+                      }
+                    );
+                  }
                   return LocalResponse.json(
                     { user },
                     { headers: { "X-RCAT-CMS-New-Session-Token": session, "X-RCAT-CMS-New-CSRF-Token": csrf } }
                   );
                 }
+                if (url.pathname === "/api/internal/cms-auth/mfa/verify") {
+                  assert.ok(browserAuthScenario && browserChallengeActive && !browserSessionActive);
+                  assert.equal(request.headers.get("x-rcat-cms-mfa-challenge-token"), challenge);
+                  assert.deepEqual(await request.json(), { totpCode: "123456" });
+                  browserChallengeActive = false;
+                  browserSessionActive = true;
+                  return LocalResponse.json(
+                    { user },
+                    {
+                      headers: {
+                        "X-RCAT-CMS-New-Session-Token": session,
+                        "X-RCAT-CMS-New-CSRF-Token": csrf
+                      }
+                    }
+                  );
+                }
                 assert.equal(request.headers.get("x-rcat-cms-session-token"), session);
+                if (browserAuthScenario && !browserSessionActive)
+                  return LocalResponse.json({ error: "CMS session is invalid or expired" }, { status: 401 });
                 if (url.pathname === "/api/internal/cms-auth/session") return LocalResponse.json({ user });
+                if (url.pathname === "/api/internal/cms-auth/logout") {
+                  assert.equal(request.method, "POST");
+                  assert.equal(request.headers.get("x-rcat-cms-csrf-token"), csrf);
+                  assert.ok(browserAuthScenario && browserSessionActive);
+                  browserSessionActive = false;
+                  return new LocalResponse(null, { status: 204 });
+                }
+                if (url.pathname === "/api/admin/backup/download") {
+                  assert.equal(request.method, "GET");
+                  let sent = 0;
+                  return new LocalResponse(
+                    new ReadableStream({
+                      pull(controller) {
+                        if (sent === 160) controller.close();
+                        else controller.enqueue(new Uint8Array(64 * 1024).fill(++sent % 256));
+                      }
+                    }),
+                    {
+                      headers: {
+                        "Content-Type": "application/json; charset=utf-8",
+                        "Content-Disposition": 'attachment; filename="rcat-d1-backup-production-2026-11-29.json"'
+                      }
+                    }
+                  );
+                }
                 if (url.pathname === "/api/admin/content/fixture") {
                   assert.equal(request.method, "PATCH");
                   assert.equal(request.headers.get("x-rcat-cms-csrf-token"), csrf);
@@ -291,7 +356,7 @@ test(
                   return LocalResponse.json({ error: "revision conflict" }, { status: 409 });
                 }
                 if (url.pathname === "/api/admin/capabilities")
-                  return LocalResponse.json({ capabilities: ["media.read"] });
+                  return LocalResponse.json({ role: "editor", capabilities: ["media.read"] });
                 if (url.pathname === "/api/admin/media-bridge-authorization")
                   return LocalResponse.json({ error: "reauthentication required", assurance: "mfa" }, { status: 428 });
                 if (url.pathname === "/api/admin/runtime-incidents") return LocalResponse.json({ items: [] });
@@ -623,6 +688,32 @@ test(
       assert.equal(report.status, 204);
       assert.equal(await report.text(), "");
       assert.equal((await dispatch("/api/cms-auth?_rcatCmsRoute=login")).status, 404);
+      const exportPath = "/api/admin-proxy?path=" + encodeURIComponent("/api/admin/backup/download");
+      const downloadBefore = protectedCalls.length;
+      const download = await dispatch(exportPath, { headers: privateHeaders });
+      assert.equal(download.status, 200);
+      assert.equal(download.headers.get("cache-control"), "no-store");
+      assert.match(download.headers.get("content-disposition"), /^attachment;/);
+      const streamReader = download.body.getReader();
+      let total = 0;
+      for (;;) {
+        const { done, value } = await streamReader.read();
+        if (done) break;
+        total += value.byteLength;
+      }
+      assert.equal(total, 10 * 1024 * 1024);
+      assert.equal(protectedCalls.length, downloadBefore + 1);
+      console.log("WORKERD_ADMIN_STREAM=PASS", "bytes:", total, "dispatches: 1");
+
+      // The anonymous browser guard remains a separate witness. Use the real app for MFA/login/logout
+      // against the same candidate handlers; fixture state represents only the canonical upstream.
+      browserAuthScenario = true;
+      await verifyAuthenticatedCsrBrowser(dispatch);
+      assert.equal(browserSessionActive, false, "logout did not revoke canonical fixture session");
+      assert.equal(browserChallengeActive, false);
+      const replay = await dispatch("/api/cms-auth/session", { headers: privateHeaders });
+      assert.equal(replay.status, 401, "revoked session replay accepted");
+      await replay.text();
       console.log("WORKERD_PROTECTED=PASS", "fixture calls:", protectedCalls.length);
       assert.ok(apiCalls.includes("/api/public/content/published-news"));
       assert.ok(apiCalls.includes("/api/public/organization/rcat-2569-business"));

@@ -23,6 +23,7 @@ const BODY_METHODS = new Set(["POST", "PATCH", "PUT", "DELETE"]);
 const ADMIN_PATH_PREFIX = "/api/admin/";
 const MAX_PROXY_BODY_BYTES = 1024 * 1024;
 const MAX_BACKUP_RECOVERY_BODY_BYTES = 4 * 1024 * 1024;
+const BACKUP_DOWNLOAD_PATH = "/api/admin/backup/download";
 const BACKUP_RECOVERY_PATH = "/api/admin/backup/recover";
 const CMS_SESSION_EXPIRED_ERROR = "CMS session is invalid or expired";
 const SAFE_NON_SESSION_401_ERRORS = new Set(["MFA reset verification failed"]);
@@ -390,6 +391,23 @@ export async function handleAdminProxyRequest(request, response, options = {}) {
   }
 
   try {
+    // ASVS 5.4.2: only the canonical backup attachment may use the Fetch adapter's
+    // body transfer seam; ordinary JSON/error responses retain their bounded path.
+    // Vercel's Node response has no streamBody method and retains existing behavior.
+    if (
+      method === "GET" &&
+      targetPath === BACKUP_DOWNLOAD_PATH &&
+      upstreamResponse.status === 200 &&
+      typeof response.streamBody === "function" &&
+      /^application\/json(?:\s*;|$)/i.test(upstreamResponse.headers.get("content-type") || "") &&
+      /^attachment; filename="rcat-d1-backup-[a-z0-9-]+\.json"$/i.test(
+        upstreamResponse.headers.get("content-disposition") || ""
+      )
+    ) {
+      if (!upstreamResponse.body) throw new Error("Missing backup body");
+      response.streamBody(upstreamResponse.body);
+      return;
+    }
     await streamUpstreamBody(upstreamResponse, response);
   } catch (error) {
     logOperationalError({
