@@ -23,16 +23,24 @@ import {
 } from "./ssr-workerd-browser-check.mjs";
 import { handlePrivateCsrCandidate, isPrivateCsrCandidatePath } from "./private-csr-candidate.mjs";
 import vercel from "../../vercel.json" with { type: "json" };
+import candidateConfig from "./wrangler.candidate.json" with { type: "json" };
+import {
+  CANONICAL_API_ORIGIN,
+  makeParityBindingRequest,
+  INGRESS_SECRET_HEADER,
+  INGRESS_IP_HEADER
+} from "./production-boundary.mjs";
 
 const COMPATIBILITY_DATE = "2026-10-29"; // Match the existing standby date; test nodejs_compat explicitly.
 const COMPATIBILITY_FLAGS = ["nodejs_compat"];
 const ORIGIN = "https://www.rcat.ac.th";
 const ENTRY = "ssr-workerd-entry.js";
+const INGRESS_SECRET = "fixture-ingress-not-real".repeat(2);
+const VITE_DIRECTORY = path.resolve("server-build/parity-candidate");
 
 function buildCandidate(directory) {
-  const viteDir = path.join(directory, "vite");
+  const viteDir = VITE_DIRECTORY;
   const bundleDir = path.join(directory, "bundle");
-  const config = path.join(directory, "wrangler.json");
   // ASVS 1.2.2: fixed argv, no shell interpolation. Dry-run only, no account, routes or remote bindings.
   const env = {
     ...process.env,
@@ -47,19 +55,26 @@ function buildCandidate(directory) {
   const run = (args) => execFileSync("pnpm", ["exec", ...args], { env, stdio: "inherit", timeout: 180_000 });
   run(["vite", "build", "--ssr", "cloudflare/web-parity/ssr-workerd-entry.ts", "--outDir", viteDir]);
   assert.ok(statSync(path.join(viteDir, ENTRY)).size > 0);
-  writeFileSync(
-    config,
-    JSON.stringify({
-      name: "rcat-ssr-runtime-smoke-local-only",
-      main: "vite/" + ENTRY,
-      compatibility_date: COMPATIBILITY_DATE,
-      compatibility_flags: COMPATIBILITY_FLAGS,
-      workers_dev: false,
-      preview_urls: false,
-      send_metrics: false
-    })
-  );
-  run(["wrangler", "deploy", "--config", config, "--dry-run", "--outdir", bundleDir]);
+  // Inspect and dry-run the actual checked-in release config, not a separate
+  // fixture config. No account, route, secrets or remote deployment.
+  assert.equal(candidateConfig.workers_dev, false);
+  assert.equal(candidateConfig.preview_urls, false);
+  assert.deepEqual(candidateConfig.routes, []);
+  assert.deepEqual(candidateConfig.services, [
+    { binding: "PUBLIC_API", service: "rcat-public-api-preview" },
+    { binding: "CANONICAL_API", service: "rcat-public-api-preview" }
+  ]);
+  assert.equal(candidateConfig.assets.not_found_handling, "none");
+  assert.equal(candidateConfig.assets.run_worker_first, true);
+  run([
+    "wrangler",
+    "deploy",
+    "--config",
+    "cloudflare/web-parity/wrangler.candidate.json",
+    "--dry-run",
+    "--outdir",
+    bundleDir
+  ]);
   return { modules: collectBundleModules(bundleDir), modulesRoot: bundleDir };
 }
 
@@ -214,6 +229,7 @@ test(
     mkdirSync("server-build", { recursive: true });
     const directory = mkdtempSync(path.resolve("server-build", "failover-ssr-"));
     let mf;
+    const approvedExternalCalls = [];
     const apiCalls = [];
     const analyticsCalls = [];
     let failAnalytics = false;
@@ -261,6 +277,154 @@ test(
       const { Miniflare, convertV4MiniflareOptions, Response: LocalResponse } = wranglerRequire("miniflare");
       // Wrangler 4.153 locks Miniflare 5 beta; use its own v4-to-v5 schema adapter.
       assert.equal(typeof convertV4MiniflareOptions, "function", "expected locked Miniflare v5 converter");
+      const protectedFixture = async (request) => {
+        const url = new URL(request.url);
+        protectedCalls.push({ origin: url.origin, path: url.pathname, method: request.method });
+        if (url.origin === CANONICAL_API_ORIGIN) {
+          assert.equal(request.headers.get("x-rcat-cms-auth-proxy-secret"), "fixture-secret-not-real".repeat(2));
+          assert.equal(request.headers.get("x-rcat-cms-client-ip"), "192.0.2.17");
+          assert.equal(request.headers.get("cookie"), null);
+          if (url.pathname === "/api/internal/cms-auth/login") {
+            assert.equal(request.method, "POST");
+            if (browserAuthScenario) {
+              assert.deepEqual(await request.json(), {
+                identifier: "fixture@example.invalid",
+                password: "fixture-only"
+              });
+              browserChallengeActive = true;
+              return LocalResponse.json(
+                { mfaRequired: true, enrollmentRequired: false },
+                {
+                  status: 202,
+                  headers: { "X-RCAT-CMS-New-MFA-Challenge-Token": challenge }
+                }
+              );
+            }
+            return LocalResponse.json(
+              { user },
+              { headers: { "X-RCAT-CMS-New-Session-Token": session, "X-RCAT-CMS-New-CSRF-Token": csrf } }
+            );
+          }
+          if (url.pathname === "/api/internal/cms-auth/mfa/verify") {
+            assert.ok(browserAuthScenario && browserChallengeActive && !browserSessionActive);
+            assert.equal(request.headers.get("x-rcat-cms-mfa-challenge-token"), challenge);
+            assert.deepEqual(await request.json(), { totpCode: "123456" });
+            browserChallengeActive = false;
+            browserSessionActive = true;
+            return LocalResponse.json(
+              { user },
+              {
+                headers: {
+                  "X-RCAT-CMS-New-Session-Token": session,
+                  "X-RCAT-CMS-New-CSRF-Token": csrf
+                }
+              }
+            );
+          }
+          assert.equal(request.headers.get("x-rcat-cms-session-token"), session);
+          if (browserAuthScenario && !browserSessionActive)
+            return LocalResponse.json({ error: "CMS session is invalid or expired" }, { status: 401 });
+          if (url.pathname === "/api/internal/cms-auth/session") return LocalResponse.json({ user });
+          if (url.pathname === "/api/internal/cms-auth/logout") {
+            assert.equal(request.method, "POST");
+            assert.equal(request.headers.get("x-rcat-cms-csrf-token"), csrf);
+            assert.ok(browserAuthScenario && browserSessionActive);
+            browserSessionActive = false;
+            return new LocalResponse(null, { status: 204 });
+          }
+          if (url.pathname === "/api/admin/backup/download") {
+            assert.equal(request.method, "GET");
+            let sent = 0;
+            return new LocalResponse(
+              new ReadableStream({
+                pull(controller) {
+                  if (sent === 160) controller.close();
+                  else controller.enqueue(new Uint8Array(64 * 1024).fill(++sent % 256));
+                }
+              }),
+              {
+                headers: {
+                  "Content-Type": "application/json; charset=utf-8",
+                  "Content-Disposition": 'attachment; filename="rcat-d1-backup-production-2026-11-29.json"'
+                }
+              }
+            );
+          }
+          if (url.pathname === "/api/admin/audit-log") return LocalResponse.json({ items: cmsAudit });
+          if (url.pathname === "/api/admin/content/fixture") {
+            if (request.method === "GET") return LocalResponse.json({ item: { id: "fixture", revision: cmsRevision } });
+            assert.equal(request.method, "PATCH");
+            assert.equal(request.headers.get("x-rcat-cms-csrf-token"), csrf);
+            const expectedRevision = Number(request.headers.get("x-rcat-expected-revision"));
+            if (cmsWriteMode !== "conflict") {
+              if (expectedRevision !== cmsRevision)
+                return LocalResponse.json({ error: "revision conflict" }, { status: 409 });
+              const payload = await request.json();
+              const requestId = request.headers.get("x-rcat-request-id");
+              assert.match(requestId, /^[0-9a-f-]{36}$/);
+              cmsAudit.push({ requestId, revision: ++cmsRevision, title: payload.title });
+              if (cmsWriteMode === "lost")
+                return LocalResponse.json({ error: "synthetic committed outcome lost" }, { status: 502 });
+              return LocalResponse.json({ item: { id: "fixture", revision: cmsRevision, title: payload.title } });
+            }
+            assert.equal(expectedRevision, 7);
+            if (redirectProtectedWrite)
+              return new LocalResponse(null, {
+                status: 307,
+                headers: { Location: "https://attacker.invalid/collect" }
+              });
+            if (failProtectedWrite)
+              return LocalResponse.json({ error: "synthetic write outcome unavailable" }, { status: 502 });
+            return LocalResponse.json({ error: "revision conflict" }, { status: 409 });
+          }
+          if (url.pathname === "/api/admin/capabilities")
+            return LocalResponse.json({ role: "editor", capabilities: ["media.read"] });
+          if (url.pathname === "/api/admin/media-bridge-authorization")
+            return allowMediaWrite
+              ? new LocalResponse(null, { status: 204 })
+              : LocalResponse.json({ error: "reauthentication required", assurance: "mfa" }, { status: 428 });
+          if (url.pathname === "/api/admin/runtime-incidents") return LocalResponse.json({ items: [] });
+        }
+        if (url.origin === "https://script.google.com") {
+          assert.equal(request.method, "POST");
+          assert.match(request.headers.get("content-type") || "", /^text\/plain/);
+          const payload = await request.json();
+          let resource;
+          if (url.pathname === "/macros/s/fixture-media/exec") {
+            assert.equal(payload.appsScriptBridgeToken, "fixture-bridge-token");
+            assert.equal(payload.authToken, undefined);
+            resource = url.searchParams.get("resource");
+            assert.ok(
+              ["media-delete", "media-upload-start", "media-upload-chunk", "media-upload-status"].includes(resource)
+            );
+          } else {
+            assert.equal(url.pathname, "/macros/s/fixture-complaint/exec");
+            assert.deepEqual(payload.files, [attachment]);
+            assert.equal(payload.appsScriptBridgeToken, undefined);
+            resource = "complaint";
+          }
+          bridgeWrites.push(resource);
+          return new LocalResponse(null, {
+            status: 302,
+            headers: { Location: "https://script.googleusercontent.com/macros/echo?fixture=" + resource }
+          });
+        }
+        if (url.origin === "https://script.googleusercontent.com") {
+          assert.equal(url.pathname, "/macros/echo");
+          assert.equal(request.method, "GET");
+          assert.equal(await request.text(), "");
+          assert.equal(request.headers.get("cookie"), null);
+          assert.equal(request.headers.get("authorization"), null);
+          assert.equal(request.headers.get("content-type"), null);
+          return LocalResponse.json({
+            ok: true,
+            message: "fixture only",
+            resource: url.searchParams.get("fixture")
+          });
+        }
+        if (url.origin === "https://api.github.com") return LocalResponse.json({});
+        assert.fail("Unexpected protected fixture upstream: " + url.origin + url.pathname);
+      };
       mf = new Miniflare(
         convertV4MiniflareOptions({
           name: "ssr-runtime-test",
@@ -272,6 +436,13 @@ test(
           compatibilityDate: COMPATIBILITY_DATE,
           compatibilityFlags: COMPATIBILITY_FLAGS,
           cacheAPI: false,
+          bindings: {
+            PARITY_INGRESS_SECRET: INGRESS_SECRET,
+            CMS_AUTH_PROXY_SECRET: "fixture-secret-not-real".repeat(2),
+            GOOGLE_APPS_SCRIPT_URL: "https://script.google.com/macros/s/fixture-media/exec",
+            APPS_SCRIPT_BRIDGE_TOKEN: "fixture-bridge-token",
+            COMPLAINT_API_URI: "https://script.google.com/macros/s/fixture-complaint/exec"
+          },
           assets: {
             directory: path.resolve("dist"),
             binding: "ASSETS",
@@ -281,156 +452,9 @@ test(
           },
           // Actual workerd dispatch to a fixture-backed service binding; no production storage is bound.
           serviceBindings: {
-            async PROTECTED_FIXTURE(request) {
-              const url = new URL(request.url);
-              protectedCalls.push({ origin: url.origin, path: url.pathname, method: request.method });
-              if (url.origin === "https://canonical-fixture.invalid") {
-                assert.equal(request.headers.get("x-rcat-cms-auth-proxy-secret"), "fixture-secret-not-real".repeat(2));
-                assert.equal(request.headers.get("x-rcat-cms-client-ip"), "192.0.2.17");
-                assert.equal(request.headers.get("cookie"), null);
-                if (url.pathname === "/api/internal/cms-auth/login") {
-                  assert.equal(request.method, "POST");
-                  if (browserAuthScenario) {
-                    assert.deepEqual(await request.json(), {
-                      identifier: "fixture@example.invalid",
-                      password: "fixture-only"
-                    });
-                    browserChallengeActive = true;
-                    return LocalResponse.json(
-                      { mfaRequired: true, enrollmentRequired: false },
-                      {
-                        status: 202,
-                        headers: { "X-RCAT-CMS-New-MFA-Challenge-Token": challenge }
-                      }
-                    );
-                  }
-                  return LocalResponse.json(
-                    { user },
-                    { headers: { "X-RCAT-CMS-New-Session-Token": session, "X-RCAT-CMS-New-CSRF-Token": csrf } }
-                  );
-                }
-                if (url.pathname === "/api/internal/cms-auth/mfa/verify") {
-                  assert.ok(browserAuthScenario && browserChallengeActive && !browserSessionActive);
-                  assert.equal(request.headers.get("x-rcat-cms-mfa-challenge-token"), challenge);
-                  assert.deepEqual(await request.json(), { totpCode: "123456" });
-                  browserChallengeActive = false;
-                  browserSessionActive = true;
-                  return LocalResponse.json(
-                    { user },
-                    {
-                      headers: {
-                        "X-RCAT-CMS-New-Session-Token": session,
-                        "X-RCAT-CMS-New-CSRF-Token": csrf
-                      }
-                    }
-                  );
-                }
-                assert.equal(request.headers.get("x-rcat-cms-session-token"), session);
-                if (browserAuthScenario && !browserSessionActive)
-                  return LocalResponse.json({ error: "CMS session is invalid or expired" }, { status: 401 });
-                if (url.pathname === "/api/internal/cms-auth/session") return LocalResponse.json({ user });
-                if (url.pathname === "/api/internal/cms-auth/logout") {
-                  assert.equal(request.method, "POST");
-                  assert.equal(request.headers.get("x-rcat-cms-csrf-token"), csrf);
-                  assert.ok(browserAuthScenario && browserSessionActive);
-                  browserSessionActive = false;
-                  return new LocalResponse(null, { status: 204 });
-                }
-                if (url.pathname === "/api/admin/backup/download") {
-                  assert.equal(request.method, "GET");
-                  let sent = 0;
-                  return new LocalResponse(
-                    new ReadableStream({
-                      pull(controller) {
-                        if (sent === 160) controller.close();
-                        else controller.enqueue(new Uint8Array(64 * 1024).fill(++sent % 256));
-                      }
-                    }),
-                    {
-                      headers: {
-                        "Content-Type": "application/json; charset=utf-8",
-                        "Content-Disposition": 'attachment; filename="rcat-d1-backup-production-2026-11-29.json"'
-                      }
-                    }
-                  );
-                }
-                if (url.pathname === "/api/admin/audit-log") return LocalResponse.json({ items: cmsAudit });
-                if (url.pathname === "/api/admin/content/fixture") {
-                  if (request.method === "GET")
-                    return LocalResponse.json({ item: { id: "fixture", revision: cmsRevision } });
-                  assert.equal(request.method, "PATCH");
-                  assert.equal(request.headers.get("x-rcat-cms-csrf-token"), csrf);
-                  const expectedRevision = Number(request.headers.get("x-rcat-expected-revision"));
-                  if (cmsWriteMode !== "conflict") {
-                    if (expectedRevision !== cmsRevision)
-                      return LocalResponse.json({ error: "revision conflict" }, { status: 409 });
-                    const payload = await request.json();
-                    const requestId = request.headers.get("x-rcat-request-id");
-                    assert.match(requestId, /^[0-9a-f-]{36}$/);
-                    cmsAudit.push({ requestId, revision: ++cmsRevision, title: payload.title });
-                    if (cmsWriteMode === "lost")
-                      return LocalResponse.json({ error: "synthetic committed outcome lost" }, { status: 502 });
-                    return LocalResponse.json({ item: { id: "fixture", revision: cmsRevision, title: payload.title } });
-                  }
-                  assert.equal(expectedRevision, 7);
-                  if (redirectProtectedWrite)
-                    return new LocalResponse(null, {
-                      status: 307,
-                      headers: { Location: "https://attacker.invalid/collect" }
-                    });
-                  if (failProtectedWrite)
-                    return LocalResponse.json({ error: "synthetic write outcome unavailable" }, { status: 502 });
-                  return LocalResponse.json({ error: "revision conflict" }, { status: 409 });
-                }
-                if (url.pathname === "/api/admin/capabilities")
-                  return LocalResponse.json({ role: "editor", capabilities: ["media.read"] });
-                if (url.pathname === "/api/admin/media-bridge-authorization")
-                  return allowMediaWrite
-                    ? new LocalResponse(null, { status: 204 })
-                    : LocalResponse.json({ error: "reauthentication required", assurance: "mfa" }, { status: 428 });
-                if (url.pathname === "/api/admin/runtime-incidents") return LocalResponse.json({ items: [] });
-              }
-              if (url.origin === "https://script.google.com") {
-                assert.equal(request.method, "POST");
-                assert.match(request.headers.get("content-type") || "", /^text\/plain/);
-                const payload = await request.json();
-                let resource;
-                if (url.pathname === "/macros/s/fixture-media/exec") {
-                  assert.equal(payload.appsScriptBridgeToken, "fixture-bridge-token");
-                  assert.equal(payload.authToken, undefined);
-                  resource = url.searchParams.get("resource");
-                  assert.ok(
-                    ["media-delete", "media-upload-start", "media-upload-chunk", "media-upload-status"].includes(
-                      resource
-                    )
-                  );
-                } else {
-                  assert.equal(url.pathname, "/macros/s/fixture-complaint/exec");
-                  assert.deepEqual(payload.files, [attachment]);
-                  assert.equal(payload.appsScriptBridgeToken, undefined);
-                  resource = "complaint";
-                }
-                bridgeWrites.push(resource);
-                return new LocalResponse(null, {
-                  status: 302,
-                  headers: { Location: "https://script.googleusercontent.com/macros/echo?fixture=" + resource }
-                });
-              }
-              if (url.origin === "https://script.googleusercontent.com") {
-                assert.equal(url.pathname, "/macros/echo");
-                assert.equal(request.method, "GET");
-                assert.equal(await request.text(), "");
-                assert.equal(request.headers.get("cookie"), null);
-                assert.equal(request.headers.get("authorization"), null);
-                assert.equal(request.headers.get("content-type"), null);
-                return LocalResponse.json({
-                  ok: true,
-                  message: "fixture only",
-                  resource: url.searchParams.get("fixture")
-                });
-              }
-              if (url.origin === "https://api.github.com") return LocalResponse.json({});
-              assert.fail("Unexpected protected fixture upstream: " + url.origin + url.pathname);
+            CANONICAL_API(request) {
+              assert.equal(new URL(request.url).origin, CANONICAL_API_ORIGIN);
+              return protectedFixture(request);
             },
             async PUBLIC_API(request) {
               const url = new URL(request.url);
@@ -524,12 +548,48 @@ test(
           },
           // ASVS 4.2.1: all unbound egress is intercepted and denied, never forwarded.
           outboundService(request) {
-            outboundCalls.push(new URL(request.url).origin);
+            const origin = new URL(request.url).origin;
+            // Real production egress policy is exercised; only explicit fixture
+            // origins receive local responses. All unknown network calls fail.
+            if (
+              ["https://script.google.com", "https://script.googleusercontent.com", "https://api.github.com"].includes(
+                origin
+              )
+            ) {
+              approvedExternalCalls.push(origin);
+              return protectedFixture(request);
+            }
+            outboundCalls.push(origin);
             return new LocalResponse(null, { status: 502 });
           }
         })
       );
-      const dispatch = (pathname, init = {}) => mf.dispatchFetch(ORIGIN + pathname, { redirect: "manual", ...init });
+      // Direct unauthenticated requests and caller-forged peer metadata must fail
+      // before the real candidate can touch either bound service or outbound.
+      for (const headers of [
+        {},
+        { [INGRESS_SECRET_HEADER]: "attacker".repeat(6), [INGRESS_IP_HEADER]: "192.0.2.17" },
+        { [INGRESS_SECRET_HEADER]: INGRESS_SECRET, [INGRESS_IP_HEADER]: "2a06:98c0:3600::103" }
+      ]) {
+        const denied = await mf.dispatchFetch(ORIGIN + "/api/public/site-view", {
+          method: "POST",
+          headers,
+          body: "{}"
+        });
+        assert.equal(denied.status, 404);
+      }
+      assert.equal(apiCalls.length, 0);
+      assert.equal(protectedCalls.length, 0);
+      console.log("WORKERD_PRODUCTION_INGRESS=PASS", "direct/forged/cross-zone requests denied");
+      const dispatch = (pathname, init = {}) => {
+        const original = new Request(ORIGIN + pathname, { redirect: "manual", ...init });
+        const forwarded = makeParityBindingRequest(original, INGRESS_SECRET, "192.0.2.17");
+        return mf.dispatchFetch(original.url, {
+          ...init,
+          redirect: "manual",
+          headers: Object.fromEntries(forwarded.headers)
+        });
+      };
       const nonces = new Set();
       const assertDocument = async (pathname, witness, measure = true) => {
         const before = apiCalls.length;
@@ -936,7 +996,16 @@ test(
       console.log("WORKERD_PROTECTED=PASS", "fixture calls:", protectedCalls.length);
       assert.ok(apiCalls.includes("/api/public/content/published-news"));
       assert.ok(apiCalls.includes("/api/public/organization/rcat-2569-business"));
-      assert.deepEqual(outboundCalls, [], "unbound SSR egress attempted");
+      assert.deepEqual(outboundCalls, [], "unapproved egress attempted");
+      assert.ok(approvedExternalCalls.includes("https://script.google.com"));
+      assert.ok(approvedExternalCalls.includes("https://script.googleusercontent.com"));
+      assert.ok(approvedExternalCalls.includes("https://api.github.com"));
+      console.log(
+        "WORKERD_PRODUCTION_EGRESS=PASS",
+        "approved fixture requests:",
+        approvedExternalCalls.length,
+        "unapproved: 0"
+      );
       console.log(
         "WORKERD_SSR_RUNTIME=PASS",
         "fixture service calls:",
@@ -947,6 +1016,7 @@ test(
     } finally {
       await mf?.dispose();
       rmSync(directory, { recursive: true, force: true });
+      rmSync(VITE_DIRECTORY, { recursive: true, force: true });
     }
   }
 );

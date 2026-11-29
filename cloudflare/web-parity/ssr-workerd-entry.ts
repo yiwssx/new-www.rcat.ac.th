@@ -1,41 +1,53 @@
-// Only used by the offline workerd smoke. No deploy workflow imports this module.
+// Binding-only production candidate; no deployment or route activation from this source.
 import { handlePublicSsrCandidate } from "./ssr-candidate";
 import { handleProtectedCandidate, isProtectedCandidatePath } from "./protected-candidate.mjs";
 import { handlePrivateCsrCandidate, isPrivateCsrCandidatePath } from "./private-csr-candidate.mjs";
 import { handleSitemapCandidate } from "./sitemap-candidate.mjs";
 import { handlePublicApiCandidate, type PublicApiServiceBinding } from "./ssr-transport";
 
-const ORIGIN = "https://www.rcat.ac.th";
-const ROOT_ASSETS = new Set(["/rcat-logo-128.png", "/mourning-ribbon.svg", "/favicon.ico"]);
+import {
+  CANONICAL_API_ORIGIN,
+  SITE_ORIGIN as ORIGIN,
+  createProductionFetch,
+  trustedCandidateIp
+} from "./production-boundary.mjs";
 
-// Exercise actual Workers Assets without handing a missing file or protected URL
-// to the CSR index. This is a test-only integration adapter, not production routing.
+interface CandidateEnv {
+  PUBLIC_API?: PublicApiServiceBinding;
+  CANONICAL_API?: PublicApiServiceBinding;
+  ASSETS?: PublicApiServiceBinding;
+  PARITY_INGRESS_SECRET?: string;
+  CMS_AUTH_PROXY_SECRET?: string;
+  GOOGLE_APPS_SCRIPT_URL?: string;
+  APPS_SCRIPT_BRIDGE_TOKEN?: string;
+  COMPLAINT_API_URI?: string;
+}
+const ROOT_ASSETS = new Set(["/rcat-logo-128.png", "/mourning-ribbon.svg", "/favicon.ico", "/robots.txt"]);
+
+// This exact entry is built and run in offline Workerd with synthetic bindings.
+// Production must retain workers_dev=false, preview_urls=false and no routes.
 export default {
-  async fetch(
-    request: Request,
-    env: {
-      PUBLIC_API?: PublicApiServiceBinding;
-      ASSETS?: PublicApiServiceBinding;
-      PROTECTED_FIXTURE?: PublicApiServiceBinding;
-    }
-  ) {
+  async fetch(request: Request, env: CandidateEnv) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/api/public/")) return handlePublicApiCandidate(request, env, "192.0.2.17");
+    const trustedIp = trustedCandidateIp(request, env.PARITY_INGRESS_SECRET);
+    if (url.origin !== ORIGIN || !trustedIp)
+      return new Response(null, {
+        status: 404,
+        headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" }
+      });
+    if (url.pathname.startsWith("/api/public/")) return handlePublicApiCandidate(request, env, trustedIp);
     if (url.pathname === "/sitemap.xml") return handleSitemapCandidate(request, env);
     if (isProtectedCandidatePath(url.pathname)) {
-      const fixture = env.PROTECTED_FIXTURE;
-      // Explicit synthetic credentials/URLs for the local test harness only; no default network.
-      if (!fixture) return new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } });
       return handleProtectedCandidate(request, {
         env: {
-          CLOUDFLARE_ADMIN_API_URL: "https://canonical-fixture.invalid",
-          CMS_AUTH_PROXY_SECRET: "fixture-secret-not-real".repeat(2),
-          GOOGLE_APPS_SCRIPT_URL: "https://script.google.com/macros/s/fixture-media/exec",
-          APPS_SCRIPT_BRIDGE_TOKEN: "fixture-bridge-token",
-          COMPLAINT_API_URI: "https://script.google.com/macros/s/fixture-complaint/exec"
+          CLOUDFLARE_ADMIN_API_URL: CANONICAL_API_ORIGIN,
+          CMS_AUTH_PROXY_SECRET: env.CMS_AUTH_PROXY_SECRET,
+          GOOGLE_APPS_SCRIPT_URL: env.GOOGLE_APPS_SCRIPT_URL,
+          APPS_SCRIPT_BRIDGE_TOKEN: env.APPS_SCRIPT_BRIDGE_TOKEN,
+          COMPLAINT_API_URI: env.COMPLAINT_API_URI
         },
-        trustedClientIp: "192.0.2.17",
-        fetchImpl: (input: string | URL, init: RequestInit) => fixture.fetch(new Request(input, init))
+        trustedClientIp: trustedIp,
+        fetchImpl: createProductionFetch(env, request.signal)
       });
     }
     if (isPrivateCsrCandidatePath(url.pathname)) return handlePrivateCsrCandidate(request, env);
@@ -51,6 +63,7 @@ export default {
     if (asset.status !== 200 || /text\/html/i.test(asset.headers.get("content-type") || ""))
       return new Response(null, { status: asset.status === 404 ? 404 : 503, headers: { "Cache-Control": "no-store" } });
     const headers = new Headers(asset.headers);
+    headers.delete("Set-Cookie");
     headers.set("X-RCAT-SSR-Asset", "candidate");
     headers.set("X-Content-Type-Options", "nosniff");
     return new Response(request.method === "HEAD" ? null : asset.body, { status: 200, headers });

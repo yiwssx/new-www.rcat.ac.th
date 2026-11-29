@@ -42,40 +42,14 @@ function exactHttpsOrigin(raw, expected) {
   }
 }
 
-// Only a Vercel PROJECT alias verified in the account is allowed as the
-// target. Fetching www.rcat.ac.th from this Worker would recurse into O2O.
-export async function handleSaasGatewayRequest(request, env, fetchOrigin = fetch) {
-  const inbound = new URL(request.url);
-  if (inbound.pathname === "/_rcat/saas-health" && request.method === "GET") {
-    return Response.json(
-      {
-        service: "rcat-saas-gateway",
-        configured: Boolean(
-          exactHttpsOrigin(env?.RCAT_VERCEL_ORIGIN, VERIFIED_PROJECT_ALIAS) &&
-          exactHttpsOrigin(env?.STANDBY_ORIGIN, STANDBY_HOST) &&
-          env?.STANDBY?.fetch
-        ),
-        status: "not-routed"
-      },
-      { headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } }
-    );
-  }
-  if (inbound.protocol !== "https:" || inbound.hostname !== PUBLIC_HOST || env?.PUBLIC_HOSTNAME !== PUBLIC_HOST) {
-    return blocked("wrong-hostname");
-  }
-  if (
-    !exactHttpsOrigin(env?.RCAT_VERCEL_ORIGIN, VERIFIED_PROJECT_ALIAS) ||
-    !exactHttpsOrigin(env?.STANDBY_ORIGIN, STANDBY_HOST) ||
-    !env?.STANDBY ||
-    typeof env.STANDBY.fetch !== "function"
-  ) {
-    return blocked("unconfigured-provider");
-  }
-
+// Share the existing pinned alias and canonical loop/Origin protections.
+// Legacy automatic read-only gateway keeps its one session-read confirmation;
+// the separately controlled parity candidate can disable that confirmation.
+export function createSaasPrimaryFetcher(fetchOrigin = fetch, { confirmSessionRead = true } = {}) {
   // The SaaS provider zone's fallback-origin DNS cannot be used for Vercel:
   // that would return to the same Gateway (a proxy loop). Use the Vercel
   // project-level alias and preserve original method/body/session for Vercel.
-  const primaryFetch = async (original, options) => {
+  return async (original, options) => {
     const pathname = new URL(original.url);
     const target = VERIFIED_PROJECT_ALIAS + pathname.pathname + pathname.search;
     const out = new Request(target, original);
@@ -120,7 +94,13 @@ export async function handleSaasGatewayRequest(request, env, fetchOrigin = fetch
       pathname.searchParams.size === 1 &&
       pathname.searchParams.get("path") === "/api/admin/capabilities";
     const sessionRead = pathname.pathname === "/api/cms-auth/session" && !pathname.search;
-    if (primary.status === 401 && original.method === "GET" && hasSessionCookie && (sessionRead || capabilityRead)) {
+    if (
+      confirmSessionRead &&
+      primary.status === 401 &&
+      original.method === "GET" &&
+      hasSessionCookie &&
+      (sessionRead || capabilityRead)
+    ) {
       primary = await fetchOrigin(new Request(out), {
         redirect: "manual",
         signal: options?.signal
@@ -152,6 +132,39 @@ export async function handleSaasGatewayRequest(request, env, fetchOrigin = fetch
     }
     return primary;
   };
+}
+
+// Only a Vercel PROJECT alias verified in the account is allowed as the
+// target. Fetching www.rcat.ac.th from this Worker would recurse into O2O.
+export async function handleSaasGatewayRequest(request, env, fetchOrigin = fetch) {
+  const inbound = new URL(request.url);
+  if (inbound.pathname === "/_rcat/saas-health" && request.method === "GET") {
+    return Response.json(
+      {
+        service: "rcat-saas-gateway",
+        configured: Boolean(
+          exactHttpsOrigin(env?.RCAT_VERCEL_ORIGIN, VERIFIED_PROJECT_ALIAS) &&
+          exactHttpsOrigin(env?.STANDBY_ORIGIN, STANDBY_HOST) &&
+          env?.STANDBY?.fetch
+        ),
+        status: "not-routed"
+      },
+      { headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } }
+    );
+  }
+  if (inbound.protocol !== "https:" || inbound.hostname !== PUBLIC_HOST || env?.PUBLIC_HOSTNAME !== PUBLIC_HOST) {
+    return blocked("wrong-hostname");
+  }
+  if (
+    !exactHttpsOrigin(env?.RCAT_VERCEL_ORIGIN, VERIFIED_PROJECT_ALIAS) ||
+    !exactHttpsOrigin(env?.STANDBY_ORIGIN, STANDBY_HOST) ||
+    !env?.STANDBY ||
+    typeof env.STANDBY.fetch !== "function"
+  ) {
+    return blocked("unconfigured-provider");
+  }
+
+  const primaryFetch = createSaasPrimaryFetcher(fetchOrigin);
 
   // Gateway and standby are in the SAME Cloudflare account in this design.
   // Use the existing internal Service Binding rather than public workers.dev
