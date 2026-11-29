@@ -212,3 +212,54 @@ test("controlled gateway preserves single dispatch A/B/A and never replays on fa
   assert.equal(standby.length, 2);
   assert.equal(primary.length, 2);
 });
+
+test("controlled primary pins the project alias, preserves auth/CSRF and never retries a 401", async () => {
+  const calls = [];
+  const cookie = "__Host-rcat_cms_session=" + "a".repeat(43);
+  const fetchOrigin = async (request, init) => {
+    calls.push({ request, init });
+    return new Response(null, { status: 401 });
+  };
+  const env = { PARITY_MODE: "primary" };
+  const dispatch = (request) => handleControlledParityGateway(request, env, { fetchOrigin });
+  const session = await dispatch(new Request(SITE_ORIGIN + "/api/cms-auth/session", { headers: { Cookie: cookie } }));
+  assert.equal(session.status, 401);
+  assert.equal(calls.length, 1);
+  for (const [origin, fetchSite, expected] of [
+    [SITE_ORIGIN, "same-origin", "https://new-wwwrcatacth-rcat-it-dev-team.vercel.app"],
+    [SITE_ORIGIN, "cross-site", SITE_ORIGIN],
+    ["https://foreign.invalid", "cross-site", "https://foreign.invalid"]
+  ]) {
+    const response = await dispatch(
+      new Request(SITE_ORIGIN + "/api/admin-proxy?path=%2Fapi%2Fadmin%2Fcontent", {
+        method: "POST",
+        body: "fixture",
+        headers: {
+          Origin: origin,
+          "Sec-Fetch-Site": fetchSite,
+          Cookie: cookie,
+          "X-Forwarded-Host": "foreign.invalid",
+          Forwarded: "host=foreign.invalid"
+        }
+      })
+    );
+    assert.equal(response.status, 401);
+    const { request, init } = calls.at(-1);
+    assert.equal(
+      request.url,
+      "https://new-wwwrcatacth-rcat-it-dev-team.vercel.app/api/admin-proxy?path=%2Fapi%2Fadmin%2Fcontent"
+    );
+    assert.equal(request.headers.get("Origin"), expected);
+    assert.equal(request.headers.get("Cookie"), cookie);
+    assert.equal(request.headers.get("X-Forwarded-Host"), null);
+    assert.equal(request.headers.get("Forwarded"), null);
+    assert.equal(request.headers.get("X-RCAT-Origin-Bridge"), "rcat-origin-v1");
+    assert.equal(init.redirect, "manual");
+    assert.equal(await request.text(), "fixture");
+  }
+  assert.equal(calls.length, 4);
+  const loop = await handleControlledParityGateway(new Request(SITE_ORIGIN + "/news"), env, {
+    fetchOrigin: async () => new Response(null, { status: 308, headers: { Location: SITE_ORIGIN + "/news" } })
+  });
+  assert.equal(loop.status, 508);
+});
