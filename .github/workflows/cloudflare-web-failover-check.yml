@@ -59,6 +59,8 @@ jobs:
           VITE_PUBLIC_IMAGE_DELIVERY_BASE_URL: https://rcat-image-production.rcat-digital.workers.dev
           VITE_PUBLIC_IMAGE_DELIVERY_INTENTS: portrait,carousel,intro-gate
         run: pnpm build
+      - name: Install locked Chromium for offline SSR browser verification
+        run: pnpm exec playwright install --with-deps chromium
       - name: Verify built SSR candidate inside isolated workerd (fixture binding, no deployment)
         env:
           CLOUDFLARE_SEND_METRICS: "false"

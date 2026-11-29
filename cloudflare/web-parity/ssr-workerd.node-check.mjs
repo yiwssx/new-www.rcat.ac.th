@@ -16,6 +16,7 @@ import path from "node:path";
 import os from "node:os";
 import { test } from "node:test";
 import { publicSsrFixtureResponse } from "../../src/test/fixtures/publicSsrFixtures.ts";
+import { verifyWorkerdBrowser } from "./ssr-workerd-browser-check.mjs";
 
 const COMPATIBILITY_DATE = "2026-10-29"; // Match the existing standby date; test nodejs_compat explicitly.
 const COMPATIBILITY_FLAGS = ["nodejs_compat"];
@@ -152,6 +153,13 @@ test(
           compatibilityDate: COMPATIBILITY_DATE,
           compatibilityFlags: COMPATIBILITY_FLAGS,
           cacheAPI: false,
+          assets: {
+            directory: path.resolve("dist"),
+            binding: "ASSETS",
+            run_worker_first: true,
+            assetConfig: { html_handling: "none", not_found_handling: "none" },
+            routerConfig: { has_user_worker: true }
+          },
           // Actual workerd dispatch to a fixture-backed service binding; no production storage is bound.
           serviceBindings: {
             async PUBLIC_API(request) {
@@ -272,6 +280,23 @@ test(
         assertDocument("/content/published-news", "เนื้อหาที่ crawler ต้องเห็นโดยไม่ใช้ JavaScript", false),
         assertDocument("/organization/rcat-2569-business", "แผนกวิชาบริหารธุรกิจ", false)
       ]);
+      // Workerd itself must serve the exact client build bytes, never the CSR HTML fallback.
+      for (const asset of assets) {
+        const response = await dispatch(asset);
+        assert.equal(response.status, 200, asset);
+        assert.equal(response.headers.get("x-rcat-ssr-asset"), "candidate");
+        assert.match(response.headers.get("content-type") || "", asset.endsWith(".js") ? /javascript/i : /text\/css/i);
+        assert.deepEqual(Buffer.from(await response.arrayBuffer()), readFileSync(path.resolve("dist", asset.slice(1))));
+        const headAsset = await dispatch(asset, { method: "HEAD" });
+        assert.equal(headAsset.status, 200);
+        assert.equal(await headAsset.text(), "");
+      }
+      const missingAsset = await dispatch("/assets/not-a-real-build-asset.js");
+      assert.equal(missingAsset.status, 404);
+      assert.equal(await missingAsset.text(), "");
+      assert.equal((await dispatch("/assets/not-a-real-build-asset.js", { method: "POST" })).status, 405);
+      // Browser check reuses the same Workerd runtime and actual assets binding.
+      await verifyWorkerdBrowser(dispatch, assets);
       assert.ok(apiCalls.includes("/api/public/content/published-news"));
       assert.ok(apiCalls.includes("/api/public/organization/rcat-2569-business"));
       assert.deepEqual(outboundCalls, [], "unbound SSR egress attempted");
