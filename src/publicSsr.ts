@@ -108,8 +108,11 @@ async function resolveLegacyPermalinkResponse(request: Request, publicReadTransp
 
 export async function renderPublicSsrDocument(
   request: Request,
-  { publicReadTransport }: { publicReadTransport?: PublicReadTransport } = {}
+  {
+    publicReadTransport,
+    maximumHtmlBytes
+  }: { publicReadTransport?: PublicReadTransport; maximumHtmlBytes?: number } = {}
 ) {
   const legacyPermalinkResponse = await resolveLegacyPermalinkResponse(request, publicReadTransport);
-  return legacyPermalinkResponse ?? (await renderSsrResponse(request, { publicReadTransport }));
+  return legacyPermalinkResponse ?? (await renderSsrResponse(request, { publicReadTransport, maximumHtmlBytes }));
 }

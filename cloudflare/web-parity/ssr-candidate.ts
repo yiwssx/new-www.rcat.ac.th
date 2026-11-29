@@ -3,6 +3,7 @@ import { isPublicSsrPath, renderPublicSsrDocument } from "../../src/publicSsr";
 import { isReservedPublicRootSlug, PUBLIC_ROUTE_REGISTRY } from "../../src/public/routing/publicRouteRegistry";
 import { createSsrPublicReadTransport, type PublicApiServiceBinding } from "./ssr-transport";
 
+const MAXIMUM_HTML_BYTES = 2 * 1024 * 1024; // provisional, enforced before and after Emotion extraction
 const CANONICAL_ORIGIN = "https://www.rcat.ac.th";
 const LEGACY_ENTRY_PATHS = new Set(["/home", "/index", "/index.html"]);
 const STATIC_NAMESPACE = new Set(["assets", "fonts", "_rcat"]);
@@ -44,7 +45,14 @@ function supportsDirectPath(pathname: string) {
 function finalizeCandidate(request: Request, response: Response) {
   const headers = new Headers(response.headers);
   headers.delete("Set-Cookie");
-  headers.delete("Vercel-CDN-Cache-Control");
+  // Do not store nonce-bearing documents or let a provider-specific directive override no-store.
+  for (const name of [
+    "Vercel-CDN-Cache-Control",
+    "CDN-Cache-Control",
+    "Cloudflare-CDN-Cache-Control",
+    "Surrogate-Control"
+  ])
+    headers.delete(name);
   headers.set("Cache-Control", "no-store");
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("X-Frame-Options", "DENY");
@@ -86,7 +94,10 @@ export async function handlePublicSsrCandidate(request: Request, env: { PUBLIC_A
       signal: request.signal
     });
     const transport = createSsrPublicReadTransport(env.PUBLIC_API, request.signal);
-    const rendered = await renderPublicSsrDocument(publicRequest, { publicReadTransport: transport });
+    const rendered = await renderPublicSsrDocument(publicRequest, {
+      publicReadTransport: transport,
+      maximumHtmlBytes: MAXIMUM_HTML_BYTES
+    });
     return finalizeCandidate(publicRequest, rendered);
   } catch {
     return safeError(503);

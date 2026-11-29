@@ -9,14 +9,17 @@ import { buildContentSecurityPolicy } from "./security/cspPolicy";
 
 export async function renderSsrResponse(
   request: Request,
-  { publicReadTransport }: { publicReadTransport?: PublicReadTransport } = {}
+  {
+    publicReadTransport,
+    maximumHtmlBytes
+  }: { publicReadTransport?: PublicReadTransport; maximumHtmlBytes?: number } = {}
 ) {
   // 192 bits of randomness; use the common Web Crypto API in both server runtimes.
   const cspNonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))))
     .replace(/\+/g, "-")
     .replace(/\//g, "_");
   const runtime = createAppRuntime({ documentMode: true, cspNonce, publicReadTransport });
-  const finalizeEmotionSsrResponse = createEmotionSsrResponseFinalizer(runtime.emotionCache);
+  const finalizeEmotionSsrResponse = createEmotionSsrResponseFinalizer(runtime.emotionCache, maximumHtmlBytes);
   const handler = createRequestHandler({
     request,
     createRouter: () => runtime.router

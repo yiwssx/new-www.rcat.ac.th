@@ -1,5 +1,7 @@
 // Only used by the offline workerd smoke. No deploy workflow imports this module.
 import { handlePublicSsrCandidate } from "./ssr-candidate";
+import { handleProtectedCandidate, isProtectedCandidatePath } from "./protected-candidate.mjs";
+import { handleSitemapCandidate } from "./sitemap-candidate.mjs";
 import type { PublicApiServiceBinding } from "./ssr-transport";
 
 const ORIGIN = "https://www.rcat.ac.th";
@@ -8,8 +10,32 @@ const ROOT_ASSETS = new Set(["/rcat-logo-128.png", "/mourning-ribbon.svg", "/fav
 // Exercise actual Workers Assets without handing a missing file or protected URL
 // to the CSR index. This is a test-only integration adapter, not production routing.
 export default {
-  async fetch(request: Request, env: { PUBLIC_API?: PublicApiServiceBinding; ASSETS?: PublicApiServiceBinding }) {
+  async fetch(
+    request: Request,
+    env: {
+      PUBLIC_API?: PublicApiServiceBinding;
+      ASSETS?: PublicApiServiceBinding;
+      PROTECTED_FIXTURE?: PublicApiServiceBinding;
+    }
+  ) {
     const url = new URL(request.url);
+    if (url.pathname === "/sitemap.xml") return handleSitemapCandidate(request, env);
+    if (isProtectedCandidatePath(url.pathname)) {
+      const fixture = env.PROTECTED_FIXTURE;
+      // Explicit synthetic credentials/URLs for the local test harness only; no default network.
+      if (!fixture) return new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } });
+      return handleProtectedCandidate(request, {
+        env: {
+          CLOUDFLARE_ADMIN_API_URL: "https://canonical-fixture.invalid",
+          CMS_AUTH_PROXY_SECRET: "fixture-secret-not-real".repeat(2),
+          GOOGLE_APPS_SCRIPT_URL: "https://script.google.com/macros/s/fixture-media/exec",
+          APPS_SCRIPT_BRIDGE_TOKEN: "fixture-bridge-token",
+          COMPLAINT_API_URI: "https://script.google.com/macros/s/fixture-complaint/exec"
+        },
+        trustedClientIp: "192.0.2.17",
+        fetchImpl: (input: string | URL, init: RequestInit) => fixture.fetch(new Request(input, init))
+      });
+    }
     const staticPath =
       ROOT_ASSETS.has(url.pathname) || /^\/(?:assets|fonts)\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/.test(url.pathname);
     if (url.origin !== ORIGIN || !staticPath) return handlePublicSsrCandidate(request, env);
