@@ -38,7 +38,7 @@ describe("workflow inventory governance", () => {
     // #800: one narrowly scoped release workflow, never a new automatic deploy lane.
     const candidate = readWorkflow("cloudflare-web-parity-candidate.yml");
     const triggerBlock = candidate.match(/^on:\n([\s\S]*?)\npermissions:/m)?.[1] ?? "";
-    expect(triggerBlock.match(/^  [a-z_]+:\s*$/gm)).toEqual(["  workflow_dispatch:"]);
+    expect(triggerBlock.match(/^ {2}[a-z_]+:\s*$/gm)).toEqual(["  workflow_dispatch:"]);
     expect(candidate).toContain("permissions:\n  contents: read");
     expect(candidate).toContain("if: github.ref == 'refs/heads/main'");
     expect(candidate).toContain("environment: cloudflare-web-standby");
