@@ -1,6 +1,6 @@
 name: Private Cloudflare Parity Candidate
 
-# No push, schedule, PR or production routing. Initial provisioning or read-only field checks.
+# Manual-only private provisioning, read-only field checks or separately authorized live gateway versions. No DNS/routes.
 on:
   workflow_dispatch:
     inputs:
@@ -9,9 +9,17 @@ on:
         type: string
         required: true
       confirmation:
-        description: "Type DEPLOY_PRIVATE_PARITY_ONLY or VERIFY_PRIVATE_PARITY_READ_ONLY after owner approval"
+        description: "Owner-approved operation: DEPLOY_PRIVATE_PARITY_ONLY, VERIFY_PRIVATE_PARITY_READ_ONLY, ACTIVATE_CONTROLLED_GATEWAY_PRIMARY, LIVE_CONTROLLED_GATEWAY_ABA"
         type: string
         required: true
+      expected_gateway_version:
+        description: "Exact active gateway version UUID (live operations only; retained for rollback)"
+        type: string
+        required: false
+      expected_candidate_version:
+        description: "Exact active private parity website version UUID (live operations only)"
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -33,9 +41,10 @@ jobs:
           CONFIRMATION: ${{ inputs.confirmation }}
         run: |
           set -euo pipefail
-          if [[ "$CONFIRMATION" != "VERIFY_PRIVATE_PARITY_READ_ONLY" ]]; then
-            test "$CONFIRMATION" = "DEPLOY_PRIVATE_PARITY_ONLY"
-          fi
+          case "$CONFIRMATION" in
+            VERIFY_PRIVATE_PARITY_READ_ONLY|ACTIVATE_CONTROLLED_GATEWAY_PRIMARY|LIVE_CONTROLLED_GATEWAY_ABA) ;;
+            *) test "$CONFIRMATION" = "DEPLOY_PRIVATE_PARITY_ONLY" ;;
+          esac
           test "$EXPECTED_SHA" = "$GITHUB_SHA"
           [[ "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ ]]
 
@@ -121,3 +130,23 @@ jobs:
           cat "$evidence" | tee -a "$GITHUB_STEP_SUMMARY"
           test "${status:-0}" = "0"
           grep -q '^PRIVATE_FIELD_GATE=PASS ' "$evidence"
+
+      - name: Verify live gateway release guards without provider secrets
+        if: inputs.confirmation == 'ACTIVATE_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'LIVE_CONTROLLED_GATEWAY_ABA'
+        run: |
+          node --test cloudflare/web-parity/live-gateway.node-check.mjs cloudflare/web-parity/live-gateway-release.node-check.mjs
+          pnpm exec wrangler versions upload --config cloudflare/web-parity/wrangler.live-gateway.json --dry-run
+
+      - name: Apply explicitly approved live gateway version and verify rollback
+        if: inputs.confirmation == 'ACTIVATE_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'LIVE_CONTROLLED_GATEWAY_ABA'
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          EXPECTED_GATEWAY_VERSION: ${{ inputs.expected_gateway_version }}
+          EXPECTED_CANDIDATE_VERSION: ${{ inputs.expected_candidate_version }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PARITY_INGRESS_SECRET: ${{ secrets.PARITY_INGRESS_SECRET }}
+          CLOUDFLARE_SEND_METRICS: "false"
+          WRANGLER_LOG: "none"
+        run: node cloudflare/web-parity/live-gateway-release.mjs

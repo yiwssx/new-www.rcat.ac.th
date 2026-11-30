@@ -1,0 +1,43 @@
+// The existing hostname-locked SaaS Worker identity; do not attach a new route.
+// No caller-selected runtime, no direct public Candidate and no automatic write replay.
+import { handleControlledParityGateway } from "./controlled-parity-gateway.mjs";
+import { SITE_ORIGIN, validIngressIp, validIngressSecret } from "./production-boundary.mjs";
+
+const LEGACY_HEALTH_ORIGIN = "https://rcat-saas-gateway.rcat-digital.workers.dev";
+
+export function handleLiveGateway(request, env, { fetchOrigin = globalThis.fetch } = {}) {
+  const url = new URL(request.url);
+  const trustedClientIp =
+    request.cf && !request.cf.worker && validIngressIp(request.headers.get("CF-Connecting-IP"))
+      ? request.headers.get("CF-Connecting-IP")
+      : null;
+  // Keep the existing health endpoint only; never echo IP, secret or other credentials.
+  if (
+    request.method === "GET" &&
+    url.pathname === "/_rcat/saas-health" &&
+    !url.search &&
+    [SITE_ORIGIN, LEGACY_HEALTH_ORIGIN].includes(url.origin)
+  ) {
+    const configured =
+      ["primary", "standby"].includes(env?.PARITY_MODE) &&
+      validIngressSecret(env?.PARITY_INGRESS_SECRET) &&
+      typeof env?.PARITY?.fetch === "function";
+    return Response.json(
+      {
+        service: "rcat-saas-gateway",
+        configured,
+        mode: configured ? env.PARITY_MODE : "unavailable",
+        trustedIngress: url.origin === SITE_ORIGIN && Boolean(trustedClientIp)
+      },
+      { status: configured ? 200 : 503, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } }
+    );
+  }
+  if (url.origin !== SITE_ORIGIN)
+    return new Response(null, {
+      status: 503,
+      headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "X-RCAT-Gateway": "wrong-hostname" }
+    });
+  return handleControlledParityGateway(request, env, { fetchOrigin, trustedClientIp });
+}
+
+export default { fetch: handleLiveGateway };

@@ -1,0 +1,89 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import config from "./wrangler.live-gateway.json" with { type: "json" };
+import {
+  validateLiveConfig,
+  validateUploadedBindings,
+  readVersionOutput,
+  guardedTransition
+} from "./live-gateway-release.mjs";
+
+const A = "11111111-1111-1111-1111-111111111111";
+const B = "22222222-2222-2222-2222-222222222222";
+const C = "33333333-3333-3333-3333-333333333333";
+const bindings = [
+  { name: "PARITY_MODE", type: "plain_text", text: "primary" },
+  { name: "PARITY_INGRESS_SECRET", type: "secret_text" },
+  { name: "PARITY", type: "service", service: "rcat-web-parity-candidate" }
+];
+
+test("fixed live version upload cannot attach routes, public endpoints, D1 or unknown bindings", () => {
+  validateLiveConfig(config);
+  for (const extra of [
+    { routes: [] },
+    { workers_dev: true },
+    { preview_urls: true },
+    { d1_databases: [] },
+    { name: "other" }
+  ])
+    assert.throws(() => validateLiveConfig({ ...config, ...extra }), /Unsafe/);
+  validateUploadedBindings(bindings, "primary");
+  assert.throws(() => validateUploadedBindings(bindings, "standby"), /Unexpected/);
+  assert.throws(() => validateUploadedBindings([...bindings, { name: "DB", type: "d1" }], "primary"), /Unexpected/);
+  const output = {
+    type: "version-upload",
+    version: 1,
+    worker_name: "rcat-saas-gateway",
+    worker_name_overridden: false,
+    version_id: B
+  };
+  assert.equal(readVersionOutput(JSON.stringify(output)), B);
+  assert.throws(() => readVersionOutput(JSON.stringify({ ...output, worker_name: "other" })), /Unexpected/);
+  assert.throws(() => readVersionOutput(JSON.stringify(output) + "\n" + JSON.stringify(output)), /Unexpected/);
+});
+
+function fixture({ fail = false, ambiguous = false, concurrent = false } = {}) {
+  let current = A;
+  const calls = [];
+  return {
+    calls,
+    active: async () => current,
+    activate: async (id) => {
+      calls.push(id);
+      current = id;
+      if (id === B && ambiguous) throw new Error("response lost");
+    },
+    verify: async () => {
+      if (concurrent) current = C;
+      if (fail) throw new Error("witness failed");
+    },
+    restoreVerify: async () => assert.equal(current, A)
+  };
+}
+
+test("primary activation remains active; live A/B/A returns to exact prior version", async () => {
+  for (const returnToPrevious of [false, true]) {
+    const f = fixture();
+    await guardedTransition({ ...f, previous: A, next: B, returnToPrevious });
+    assert.equal(await f.active(), returnToPrevious ? A : B);
+    assert.deepEqual(f.calls, returnToPrevious ? [B, A] : [B]);
+  }
+});
+
+test("failed witness and ambiguous activation roll back without retrying the selected deployment", async () => {
+  for (const option of [{ fail: true }, { ambiguous: true }]) {
+    const f = fixture(option);
+    await assert.rejects(guardedTransition({ ...f, previous: A, next: B, returnToPrevious: false }));
+    assert.equal(await f.active(), A);
+    assert.deepEqual(f.calls, [B, A]);
+  }
+});
+
+test("stale or concurrent control plane never overwrites unrelated version", async () => {
+  const f = fixture({ fail: true, concurrent: true });
+  await assert.rejects(guardedTransition({ ...f, previous: A, next: B, returnToPrevious: false }), /Concurrent/);
+  assert.equal(await f.active(), C);
+  assert.deepEqual(f.calls, [B]);
+  await assert.rejects(guardedTransition({ ...f, previous: A, next: B, returnToPrevious: false }), /changed before/);
+  assert.deepEqual(f.calls, [B]);
+});
