@@ -31,6 +31,7 @@ const performanceSpec = readFileSync(
 );
 const phaseC3Spec = readFileSync(join(repositoryRoot, "tests", "field-authenticated", "phase-c3.cms.pw.ts"), "utf8");
 const phaseC3Fixture = readFileSync(join(repositoryRoot, "scripts", "phase-c3-disposable-fixture.mjs"), "utf8");
+const phaseC3Cleanup = readFileSync(join(repositoryRoot, "scripts", "ci", "phase-c3-fixture-cleanup.mjs"), "utf8");
 const packageJson = JSON.parse(readFileSync(join(repositoryRoot, "package.json"), "utf8")) as {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
@@ -63,7 +64,11 @@ describe("Phase C deep field verification contract", () => {
     expect(phaseC3Workflow).toContain("workflow_dispatch:");
     expect(phaseC3Workflow).toContain("name: production");
     expect(phaseC3Workflow).toContain("deployment: false");
-    expect(phaseC3Workflow).toContain("if: ${{ always() }}");
+    expect(phaseC3Workflow).toContain("id: fixture_preflight");
+    for (const step of ["Deterministic infrastructure cleanup", "Verify deterministic cleanup"]) {
+      const block = phaseC3Workflow.split(`- name: ${step}\n`)[1]?.split("\n      - ")[0];
+      expect(block).toContain("if: ${{ always() && steps.fixture_preflight.outcome == 'success' }}");
+    }
     expect(phaseC3Workflow).toContain("Verify deterministic cleanup");
     expect(workerProductionWorkflow).not.toContain("phase-c3-authenticated-cms-field.yml");
     expect(workerProductionWorkflow).not.toContain("Dispatch Phase C3");
@@ -102,8 +107,10 @@ describe("Phase C deep field verification contract", () => {
     expect(phaseC3Spec).toContain("filtered content row renders after the successful server response settles");
     expect(phaseC3Spec).toMatch(/toHaveCount\(1,\s*\{\s*timeout: 30_000\s*\}\)/);
     expect(phaseC3Spec).toContain("test.setTimeout(240_000)");
-    expect(phaseC3Fixture).toContain("DELETE FROM contents WHERE slug");
-    expect(phaseC3Fixture).toContain("DELETE FROM app_admin_users");
+    expect(phaseC3Fixture).toContain("buildPhaseC3CleanupQueries");
+    expect(phaseC3Cleanup).toContain("DELETE FROM contents");
+    expect(phaseC3Cleanup).toContain("'__deleted__:' || id");
+    expect(phaseC3Cleanup).toContain("DELETE FROM app_admin_users");
   });
 
   it("Phase C does not add a paid or duplicate browser-testing stack", () => {
