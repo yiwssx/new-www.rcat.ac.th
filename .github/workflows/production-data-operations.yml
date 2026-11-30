@@ -177,6 +177,7 @@ jobs:
       - name: Prepare isolated QA fixture
         run: node scripts/phase-c3-disposable-fixture.mjs prepare
       - name: Require clean disposable namespace
+        id: fixture_preflight
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -210,7 +211,8 @@ jobs:
           pnpm wrangler d1 execute "$PRODUCTION_D1_RESOURCE_NAME" --remote --command "$(cat "$RUNNER_TEMP/phase-c3-diagnose.sql")" --json > "$RUNNER_TEMP/phase-c3-auth-diagnostic.json"
           node scripts/phase-c3-disposable-fixture.mjs diagnose "$RUNNER_TEMP/phase-c3-auth-diagnostic.json"
       - name: Deterministic infrastructure cleanup
-        if: ${{ always() }}
+        # ASVS 2.3.1: never clean a namespace we did not establish as empty.
+        if: ${{ always() && steps.fixture_preflight.outcome == 'success' }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -218,7 +220,7 @@ jobs:
           if [[ ! -f "$RUNNER_TEMP/phase-c3-cleanup.sql" ]]; then exit 0; fi
           pnpm wrangler d1 execute "$PRODUCTION_D1_RESOURCE_NAME" --remote --command "$(cat "$RUNNER_TEMP/phase-c3-cleanup.sql")" --json > "$RUNNER_TEMP/phase-c3-cleanup-result.json"
       - name: Verify deterministic cleanup
-        if: ${{ always() }}
+        if: ${{ always() && steps.fixture_preflight.outcome == 'success' }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
