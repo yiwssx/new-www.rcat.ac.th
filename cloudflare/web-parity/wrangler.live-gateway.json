@@ -1,0 +1,10 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "rcat-saas-gateway",
+  "main": "live-gateway.mjs",
+  "compatibility_date": "2026-10-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "send_metrics": false,
+  "vars": { "PARITY_MODE": "primary" },
+  "services": [{ "binding": "PARITY", "service": "rcat-web-parity-candidate" }]
+}
