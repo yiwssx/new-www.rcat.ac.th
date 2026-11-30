@@ -3,6 +3,7 @@ import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 import bcrypt from "bcryptjs";
+import { buildPhaseC3CleanupQueries } from "./ci/phase-c3-fixture-cleanup.mjs";
 
 const PASSWORD_ALGORITHM = "bcrypt-sha384-v1";
 const PASSWORD_DOMAIN = "rcat-cms-password-v1:";
@@ -142,16 +143,14 @@ VALUES
    ${sqlText(now)}, ${sqlText(now)});
 `;
 
-  const cleanupSql = `DELETE FROM contents WHERE slug = ${sqlText(slug)};
-DELETE FROM app_admin_users WHERE id = ${sqlText(userId)} AND is_root = 0;
-`;
-
-  const verifySql = `SELECT
-  (SELECT COUNT(*) FROM app_admin_users WHERE id = ${sqlText(userId)}) AS qa_user_count,
-  (SELECT COUNT(*) FROM admin_credentials WHERE user_id = ${sqlText(userId)}) AS qa_credential_count,
-  (SELECT COUNT(*) FROM admin_sessions WHERE user_id = ${sqlText(userId)}) AS qa_session_count,
-  (SELECT COUNT(*) FROM contents WHERE slug = ${sqlText(slug)}) AS qa_content_count;
-`;
+  const { cleanupSql, verifySql } = buildPhaseC3CleanupQueries({
+    userId,
+    username,
+    email,
+    slug,
+    title,
+    actor: ACTOR
+  });
 
   const diagnoseSql = `SELECT
   (SELECT COUNT(*) FROM app_admin_users WHERE id = ${sqlText(userId)}) AS qa_user_count,
@@ -167,7 +166,8 @@ DELETE FROM app_admin_users WHERE id = ${sqlText(userId)} AND is_root = 0;
   ) THEN 1 ELSE 0 END AS qa_algorithm_match,
   COALESCE((SELECT failed_login_count FROM admin_credentials WHERE user_id = ${sqlText(userId)} LIMIT 1), -1) AS qa_failed_login_count,
   (SELECT COUNT(*) FROM admin_sessions WHERE user_id = ${sqlText(userId)}) AS qa_session_count,
-  (SELECT COUNT(*) FROM contents WHERE slug = ${sqlText(slug)}) AS qa_content_count;
+  (SELECT COUNT(*) FROM contents WHERE slug = ${sqlText(slug)}
+    OR created_by = ${sqlText(email)} COLLATE NOCASE) AS qa_content_count;
 `;
 
   writeFileSync(getRunnerFile("phase-c3-provision.sql"), provisionSql, { mode: 0o600 });
