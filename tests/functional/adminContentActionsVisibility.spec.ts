@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { installAuthenticatedDesignSystemCmsFixture } from "./fixtures/designSystemCmsFixture";
+import { preparePhaseC3ContentConfirmation } from "../helpers/phaseC3ContentEditor";
 
 async function openContentAdmin(page: Page, viewport: { width: number; height: number }) {
   await page.setViewportSize(viewport);
@@ -8,6 +9,27 @@ async function openContentAdmin(page: Page, viewport: { width: number; height: n
   await page.getByRole("heading", { name: "เนื้อหา", exact: true }).waitFor();
   await expect(page.getByRole("table", { name: "ตารางเนื้อหา" })).toBeVisible({ timeout: 10_000 });
 }
+
+test("C3 quick editor reaches the explicit create confirmation without submitting", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const { requests } = await installAuthenticatedDesignSystemCmsFixture(page);
+  await page.goto("/admin/content");
+  await expect(page.getByRole("link", { name: "เพิ่มเนื้อหา", exact: true })).toHaveAttribute(
+    "href",
+    "/admin/content/new"
+  );
+
+  const editor = await preparePhaseC3ContentConfirmation(page, {
+    title: "Phase C3 fixture confirmation",
+    slug: "phase-c3-fixture-confirmation",
+    facebookUrl: "https://example.invalid/phase-c3-fixture-confirmation"
+  });
+  await expect(editor.getByRole("button", { name: "สร้าง", exact: true })).toBeEnabled();
+  // The functional fixture must never submit the write; C3 owns that protected step.
+  expect(requests.filter((request) => /^(?:POST|PUT|PATCH|DELETE) \/api\/admin-proxy(?:\?|$)/.test(request))).toEqual(
+    []
+  );
+});
 
 async function getBounds(locator: Locator) {
   const bounds = await locator.boundingBox();

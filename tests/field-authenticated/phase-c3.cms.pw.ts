@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page, type Response } from "@playwright/test";
+import { preparePhaseC3ContentConfirmation } from "../helpers/phaseC3ContentEditor";
 
 function requireFieldValue(name: string) {
   const value = process.env[name]?.trim();
@@ -91,23 +92,8 @@ test.describe("Phase C3 authenticated disposable CMS field", () => {
     ]);
 
     await page.goto("/admin/content");
-    await expect(page.getByRole("heading", { name: "เนื้อหา", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "เพิ่มเนื้อหา", exact: true }).click();
-
-    const editor = page.getByRole("dialog");
-    await expect(editor.getByRole("heading", { name: /^เพิ่มเนื้อหาใหม่(?:\s|$)/ })).toBeVisible();
-    await editor.getByRole("textbox", { name: "ชื่อเรื่อง" }).fill(title);
-    await editor.getByRole("textbox", { name: "ลิงก์ถาวรของเนื้อหา" }).fill(slug);
-    await editor.getByRole("textbox", { name: "ผู้รับผิดชอบ" }).fill("Phase C3 Disposable QA");
-    await editor
-      .getByRole("textbox", { name: "สรุปย่อ" })
-      .fill("Disposable authenticated field verification; safe to delete.");
-    await editor.getByLabel("เทมเพลต").click();
-    await page.getByRole("option", { name: "Facebook Embed", exact: true }).click();
-    await editor.getByRole("textbox", { name: "URL หลัก" }).fill(facebookUrl);
-    await editor.getByRole("button", { name: "ดำเนินการต่อ", exact: true }).click();
-
-    await expect(editor.getByRole("heading", { name: "สร้างเนื้อหา?", exact: true })).toBeVisible();
+    const editor = await preparePhaseC3ContentConfirmation(page, { title, slug, facebookUrl });
+    // ASVS 2.3.1: submit exactly once, only after the normal UI confirmation.
     await editor.getByRole("button", { name: "สร้าง", exact: true }).click();
 
     await confirmSwal(page, "บันทึกเนื้อหาสำเร็จ แต่ยังไม่มี Thumbnail", "ตกลง");
