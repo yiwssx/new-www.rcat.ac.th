@@ -4,7 +4,11 @@ import { isAbortLikeError, PublicReadError } from "./errors";
 export const PUBLIC_READ_DEFAULT_TIMEOUT_MS = 4_000;
 const PUBLIC_READ_MAX_TIMEOUT_MS = 60_000;
 
+// Request-scoped server transport; browser/Vercel keep the configured fetch default.
+export type PublicReadTransport = (path: string, signal: AbortSignal) => Promise<Response>;
+
 export interface PublicReadRequestOptions {
+  transport?: PublicReadTransport;
   signal?: AbortSignal;
   timeoutMs?: number;
 }
@@ -98,7 +102,7 @@ export async function getPublicJson(
   resource: string,
   options: PublicJsonRequestOptions = {}
 ): Promise<Record<string, unknown>> {
-  const url = buildCloudflarePublicApiUrl(path);
+  const url = options.transport ? "" : buildCloudflarePublicApiUrl(path);
   const timeoutMs = normalizeTimeoutMs(options.timeoutMs);
   const deadline = createRequestDeadline(options.signal, timeoutMs);
 
@@ -106,13 +110,15 @@ export async function getPublicJson(
     let response: Response;
 
     try {
-      response = await fetch(url, {
-        method: "GET",
-        headers: {
-          Accept: "application/json"
-        },
-        signal: deadline.signal
-      });
+      response = options.transport
+        ? await options.transport(path, deadline.signal)
+        : await fetch(url, {
+            method: "GET",
+            headers: {
+              Accept: "application/json"
+            },
+            signal: deadline.signal
+          });
     } catch (error) {
       const cancellationError = getCancellationError(resource, timeoutMs, options, deadline, error);
       if (cancellationError) throw cancellationError;

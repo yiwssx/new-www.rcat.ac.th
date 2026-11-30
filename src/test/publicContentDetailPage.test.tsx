@@ -1,7 +1,8 @@
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PublicContentDetailPage from "../public/pages/PublicContentDetailPage";
 import { CmsSnapshot, ContentItem, MediaAsset } from "../types";
+import { PUBLIC_COOKIE_CONSENT_STORAGE_KEY, savePublicCookieConsent } from "../public/cookies/publicCookieConsent";
 
 const siteViewMocks = vi.hoisted(() => ({
   recordContentView: vi.fn()
@@ -119,6 +120,8 @@ function expectElementsInOrder(elements: Element[]) {
 
 beforeEach(() => {
   window.localStorage.clear();
+  // Existing view-count tests deliberately opt in; individual privacy tests override this fixture.
+  savePublicCookieConsent(true);
   routerMocks.navigate.mockReset();
   currentDetail = createContent();
   currentSnapshot = createSnapshot(currentDetail);
@@ -144,6 +147,56 @@ afterEach(() => {
 });
 
 describe("PublicContentDetailPage", () => {
+  it.each(["absent", "denied", "expired"])("does not count content views when consent is %s", async (choice) => {
+    if (choice === "absent") window.localStorage.removeItem(PUBLIC_COOKIE_CONSENT_STORAGE_KEY);
+    else if (choice === "denied") savePublicCookieConsent(false);
+    else
+      window.localStorage.setItem(
+        PUBLIC_COOKIE_CONSENT_STORAGE_KEY,
+        JSON.stringify({
+          version: 1,
+          analytics: true,
+          decidedAt: new Date(Date.now() - 181 * 24 * 60 * 60 * 1000).toISOString()
+        })
+      );
+
+    render(<PublicContentDetailPage slug="announcement-1" />);
+    await act(async () => {});
+    expect(screen.getByRole("article")).toHaveTextContent("ผู้เข้าดู 12 ครั้ง");
+    expect(siteViewMocks.recordContentView).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem("rcat.cms.viewed.content-1")).toBeNull();
+  });
+
+  it("counts only after an explicit consent change on the same mounted page", async () => {
+    savePublicCookieConsent(false);
+    render(<PublicContentDetailPage slug="announcement-1" />);
+    expect(siteViewMocks.recordContentView).not.toHaveBeenCalled();
+    act(() => {
+      savePublicCookieConsent(true);
+    });
+    await waitFor(() => expect(siteViewMocks.recordContentView).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText("ผู้เข้าดู 13 ครั้ง")).toBeInTheDocument();
+  });
+
+  it("does not recreate a content-view throttle after consent is withdrawn during a request", async () => {
+    let settle: (value: { viewCount: number }) => void = () => {};
+    siteViewMocks.recordContentView.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          settle = resolve;
+        })
+    );
+    render(<PublicContentDetailPage slug="announcement-1" />);
+    await waitFor(() => expect(siteViewMocks.recordContentView).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      savePublicCookieConsent(false);
+      settle({ viewCount: 13 });
+    });
+    expect(window.localStorage.getItem("rcat.cms.viewed.content-1")).toBeNull();
+    expect(screen.getByRole("article")).toHaveTextContent("ผู้เข้าดู 12 ครั้ง");
+    expect(siteViewMocks.recordContentView).toHaveBeenCalledTimes(1);
+  });
+
   it("shows loading instead of not found while the snapshot is loading", () => {
     currentSnapshot = undefined;
     currentDetail = undefined;

@@ -26,6 +26,8 @@ import PublicContentCard from "../components/PublicContentCard";
 import PublicSiteShell from "../components/PublicSiteShell";
 import PublicLoadingState from "../components/PublicLoadingState";
 import { usePublicContentDetail } from "../hooks/usePublicContentDetail";
+import { PUBLIC_CONTENT_VIEW_STORAGE_PREFIX, readPublicCookieConsent } from "../cookies/publicCookieConsent";
+import { usePublicCookieConsent } from "../cookies/usePublicCookieConsent";
 import { MediaContentBlock, parseContentBodyToBlocks } from "../../utils/contentBlocks";
 import { normalizeSafeHref, normalizeSafeResourceUrl } from "../../utils/safeUrl";
 import { CONTENT_TEMPLATE_LABELS, resolveContentTemplate } from "../../utils/contentTemplate";
@@ -74,7 +76,7 @@ function getFilterHref(type: string, key: "tag" | "category", value: string) {
 
 function getViewCountStorageKey(item: { id?: string; slug?: string }) {
   const lookupKey = item.id || item.slug || "";
-  return lookupKey ? `rcat.cms.viewed.${lookupKey}` : "";
+  return lookupKey ? `${PUBLIC_CONTENT_VIEW_STORAGE_PREFIX}${lookupKey}` : "";
 }
 
 function shouldRecordContentView(storageKey: string) {
@@ -270,6 +272,8 @@ function FeaturedContentMedia({
 
 export default function PublicContentDetailPage({ slug }: PublicContentDetailPageProps) {
   const contentDetailQuery = usePublicContentDetail({ slug });
+  const { consent } = usePublicCookieConsent();
+  const analyticsAllowed = consent?.analytics === true;
   const [recordedViewCountState, setRecordedViewCountState] = useState<{
     count: number | null;
     storageKey: string;
@@ -301,7 +305,8 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
   const isInitialContentLoading = !item && (contentDetailQuery.isLoading || contentDetailQuery.isFetching);
 
   useEffect(() => {
-    if (!item || item.status !== "published") {
+    // Aggregate content counting also uses optional browser storage. Never dispatch without explicit consent.
+    if (!item || item.status !== "published" || !analyticsAllowed || readPublicCookieConsent()?.analytics !== true) {
       return;
     }
 
@@ -313,6 +318,8 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
 
     void recordContentView({ id: item.id, slug: item.slug })
       .then((response) => {
+        // Consent may have been withdrawn while the request was in flight; do not recreate its storage.
+        if (readPublicCookieConsent()?.analytics !== true) return;
         markContentViewRecorded(storageKey);
         setRecordedViewCountState({
           count: response.viewCount,
@@ -322,7 +329,7 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
       .catch(() => {
         // Public content should render even when view tracking is unavailable.
       });
-  }, [item]);
+  }, [analyticsAllowed, item]);
 
   if (isInitialContentLoading) {
     return (

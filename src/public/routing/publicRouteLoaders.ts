@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { notFound, redirect } from "@tanstack/react-router";
+import type { PublicReadTransport } from "../../features/public-read/request";
 import type { ContentItem, MediaAsset, PublicContentListKind } from "../../types";
 import {
   createPublicRouteLoadFailure,
@@ -10,6 +11,11 @@ import { normalizePublicPageSearchValue } from "./searchParams";
 
 export interface PublicRouteLoaderContext {
   queryClient: QueryClient;
+  publicReadTransport?: PublicReadTransport;
+}
+
+function getPublicQueryRuntimeOptions(context: PublicRouteLoaderContext) {
+  return context.publicReadTransport ? { transport: context.publicReadTransport } : {};
 }
 
 export type PublicContentHeadItem = Pick<
@@ -105,7 +111,9 @@ function resolveContentArchiveInput(input: PublicContentPageInput | PublicConten
 
 export async function loadPublicShellData(context: PublicRouteLoaderContext) {
   const { publicShellQueryOptions } = await import("../../features/public-shell");
-  const result = await ensurePublicQuery(() => context.queryClient.ensureQueryData(publicShellQueryOptions()));
+  const result = await ensurePublicQuery(() =>
+    context.queryClient.ensureQueryData(publicShellQueryOptions(getPublicQueryRuntimeOptions(context)))
+  );
 
   if (isPublicRouteLoadFailure(result)) {
     return result;
@@ -118,7 +126,9 @@ export async function loadPublicShellData(context: PublicRouteLoaderContext) {
 
 export async function loadPublicHomeData(context: PublicRouteLoaderContext) {
   const { publicHomeQueryOptions } = await import("../../features/public-home");
-  return prefetchPublicQuery(() => context.queryClient.ensureQueryData(publicHomeQueryOptions()));
+  return prefetchPublicQuery(() =>
+    context.queryClient.ensureQueryData(publicHomeQueryOptions(getPublicQueryRuntimeOptions(context)))
+  );
 }
 
 export async function loadPublicCmsSnapshotData(_context?: PublicRouteLoaderContext) {
@@ -137,29 +147,43 @@ export async function loadPublicContentListData(
   const resolved = resolveContentArchiveInput(pageInput);
   return prefetchPublicQuery(() =>
     context.queryClient.ensureQueryData(
-      publicContentListQueryOptions(kind, {}, pageItemsInput, resolved.pageInput, resolved.filters)
+      publicContentListQueryOptions(
+        kind,
+        getPublicQueryRuntimeOptions(context),
+        pageItemsInput,
+        resolved.pageInput,
+        resolved.filters
+      )
     )
   );
 }
 
 export async function loadPublicProgramListData(context: PublicRouteLoaderContext) {
   const { publicProgramListQueryOptions } = await import("../../features/public-programs");
-  return prefetchPublicQuery(() => context.queryClient.ensureQueryData(publicProgramListQueryOptions()));
+  return prefetchPublicQuery(() =>
+    context.queryClient.ensureQueryData(publicProgramListQueryOptions(getPublicQueryRuntimeOptions(context)))
+  );
 }
 
 export async function loadPublicDocumentListData(context: PublicRouteLoaderContext) {
   const { publicDocumentListQueryOptions } = await import("../../features/public-documents");
-  return prefetchPublicQuery(() => context.queryClient.ensureQueryData(publicDocumentListQueryOptions()));
+  return prefetchPublicQuery(() =>
+    context.queryClient.ensureQueryData(publicDocumentListQueryOptions(getPublicQueryRuntimeOptions(context)))
+  );
 }
 
 export async function loadPublicEventListData(context: PublicRouteLoaderContext) {
   const { publicEventListQueryOptions } = await import("../../features/public-events");
-  return prefetchPublicQuery(() => context.queryClient.ensureQueryData(publicEventListQueryOptions()));
+  return prefetchPublicQuery(() =>
+    context.queryClient.ensureQueryData(publicEventListQueryOptions(getPublicQueryRuntimeOptions(context)))
+  );
 }
 
 export async function loadPublicSearchIndexData(context: PublicRouteLoaderContext) {
   const { publicSearchIndexQueryOptions } = await import("../../features/public-search");
-  return prefetchPublicQuery(() => context.queryClient.ensureQueryData(publicSearchIndexQueryOptions()));
+  return prefetchPublicQuery(() =>
+    context.queryClient.ensureQueryData(publicSearchIndexQueryOptions("", getPublicQueryRuntimeOptions(context)))
+  );
 }
 
 export async function loadPublicSearchResultsData(
@@ -175,10 +199,14 @@ export async function loadPublicSearchResultsData(
   const { publicSearchPageQueryOptions } = await import("../../features/public-search");
   return prefetchPublicQuery(() =>
     context.queryClient.ensureQueryData(
-      publicSearchPageQueryOptions(query, {
-        page,
-        pageSize: PUBLIC_SEARCH_PAGE_SIZE
-      })
+      publicSearchPageQueryOptions(
+        query,
+        {
+          page,
+          pageSize: PUBLIC_SEARCH_PAGE_SIZE
+        },
+        getPublicQueryRuntimeOptions(context)
+      )
     )
   );
 }
@@ -205,7 +233,9 @@ export async function loadPublicOrganizationDetailData(context: PublicRouteLoade
   if (!slug) throw notFound({ data: { resource: "organization" } });
   const { publicOrganizationDetailQueryOptions } = await import("../../features/public-organization");
   const result = await ensurePublicQuery(() =>
-    context.queryClient.ensureQueryData(publicOrganizationDetailQueryOptions(slug))
+    context.queryClient.ensureQueryData(
+      publicOrganizationDetailQueryOptions(slug, getPublicQueryRuntimeOptions(context))
+    )
   );
   if (isPublicRouteLoadFailure(result)) return result;
   if (result === null) throw notFound({ data: { resource: "organization", slug } });
@@ -222,7 +252,7 @@ export async function loadPublicContentDetailData(
 
   const { publicContentDetailQueryOptions } = await import("../../features/public-content");
   const detailResult = await ensurePublicQuery(() =>
-    context.queryClient.ensureQueryData(publicContentDetailQueryOptions(slug))
+    context.queryClient.ensureQueryData(publicContentDetailQueryOptions(slug, getPublicQueryRuntimeOptions(context)))
   );
 
   if (isPublicRouteLoadFailure(detailResult)) {

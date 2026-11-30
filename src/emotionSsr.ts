@@ -1,5 +1,6 @@
 import type { EmotionCache } from "@emotion/cache";
 import createEmotionServer from "@emotion/server/create-instance";
+import { assertSsrHtmlBudget, readBoundedSsrHtml } from "./ssrHtmlBudget";
 
 export function injectEmotionCriticalStyleTags(html: string, styleTags: string) {
   if (!styleTags) {
@@ -19,14 +20,16 @@ export function injectEmotionCriticalStyleTags(html: string, styleTags: string) 
   return `${styleTags}${html}`;
 }
 
-export function createEmotionSsrResponseFinalizer(cache: EmotionCache) {
+export function createEmotionSsrResponseFinalizer(cache: EmotionCache, maximumHtmlBytes?: number) {
   const { constructStyleTagsFromChunks, extractCriticalToChunks } = createEmotionServer(cache);
 
   return async function finalizeEmotionSsrResponse(response: Response) {
-    const html = await response.text();
+    const html =
+      maximumHtmlBytes === undefined ? await response.text() : await readBoundedSsrHtml(response, maximumHtmlBytes);
     const chunks = extractCriticalToChunks(html);
     const styleTags = constructStyleTagsFromChunks(chunks);
     const renderedHtml = injectEmotionCriticalStyleTags(html, styleTags);
+    if (maximumHtmlBytes !== undefined) assertSsrHtmlBudget(renderedHtml, maximumHtmlBytes);
     const headers = new Headers(response.headers);
 
     headers.delete("content-length");

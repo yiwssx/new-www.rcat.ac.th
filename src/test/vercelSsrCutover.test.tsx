@@ -1,6 +1,7 @@
 // @vitest-environment node
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { handlePublicSsrCandidate } from "../../cloudflare/web-parity/ssr-candidate";
 import {
   PUBLIC_HOME_SSR_CDN_CACHE_CONTROL,
   PUBLIC_REDIRECT_CDN_CACHE_CONTROL,
@@ -12,167 +13,16 @@ import {
   renderVercelPublicSsrRequest
 } from "../vercelSsr";
 
-const generatedAt = "2026-08-04T06:00:00.000Z";
+import { publicSsrFixtureResponse } from "./fixtures/publicSsrFixtures";
+
 const representativeSsrDocumentBudgetBytes = 192 * 1024;
-const siteSettings = {
-  siteName: "วิทยาลัยเกษตรและเทคโนโลยีร้อยเอ็ด",
-  eyebrow: "RCAT",
-  intro: "สถานศึกษาอาชีวศึกษาเกษตรเพื่อผู้เรียนและชุมชน",
-  campus: "ร้อยเอ็ด",
-  phone: "043-000-000",
-  fax: "",
-  email: "contact@rcat.ac.th",
-  address: "จังหวัดร้อยเอ็ด ประเทศไทย",
-  admissionUrl: "",
-  facebookUrl: "",
-  youtubeUrl: "",
-  tiktokUrl: "",
-  heroTitle: "RCAT",
-  heroDescription: "เว็บไซต์สถานศึกษา",
-  heroChip: "RCAT",
-  heroImageUrl: "",
-  directorName: "",
-  directorTitle: "",
-  directorDescription: "",
-  directorImageUrl: "",
-  mapUrl: "",
-  mapEmbedUrl: "",
-  footerTitle: "RCAT",
-  footerDescription: "",
-  footerDirectoryGroups: [],
-  messengerUrl: "",
-  messengerLabel: "",
-  messengerEnabled: false,
-  mourningModeEnabled: false,
-  mourningModeLabel: "",
-  mourningModeNotice: ""
-};
-
-const homepageSettings = {
-  carousel: {
-    autoplayEnabled: false,
-    autoplayIntervalSeconds: 5,
-    showArrows: true,
-    showDots: true,
-    pauseOnHover: true,
-    pauseOnFocus: true,
-    transition: "slide"
-  },
-  introGate: {
-    enabled: false,
-    imageUrl: "",
-    imageAlt: "",
-    primaryButtonLabel: "เข้าสู่เว็บไซต์",
-    secondaryButtonLabel: "",
-    secondaryButtonUrl: "",
-    storageKey: "rcat.intro.dismissed"
-  },
-  marquee: { enabled: false, label: "", text: "", speedSeconds: 20 },
-  introVideo: { enabled: false, title: "", youtubeEmbedUrl: "" }
-};
-
-const publishedSummary = {
-  id: "content-published",
-  title: "ข่าว SSR Production",
-  slug: "published-news",
-  type: "news",
-  status: "published",
-  owner: "งานประชาสัมพันธ์",
-  summary: "ข่าวสำหรับตรวจ production SSR cutover",
-  publishAt: "2026-08-04T05:00:00.000Z"
-};
-
-const publishedItem = {
-  ...publishedSummary,
-  updatedAt: "2026-08-04T05:30:00.000Z",
-  body: "เนื้อหาที่ crawler ต้องเห็นโดยไม่ใช้ JavaScript"
-};
-
-function createShellPayload() {
-  return {
-    siteSettings,
-    homepageSettings,
-    displaySettings: { dateFormat: "D MMMM BBBB", timeMode: "24h" },
-    menu: [],
-    generatedAt
-  };
-}
-
-function createHomePayload() {
-  return {
-    carouselSlides: [],
-    externalServices: [],
-    visitorStats: {
-      enabled: false,
-      usersToday: 0,
-      usersYesterday: 0,
-      usersThisMonth: 0,
-      usersThisYear: 0,
-      totalUsers: 0,
-      totalViews: 0,
-      onlineUsers: 0,
-      updatedAt: generatedAt
-    },
-    latestNews: [publishedSummary],
-    latestAnnouncements: [],
-    procurementItems: [],
-    jobOpportunityItems: [],
-    achievementItems: [],
-    programItems: [],
-    documentItems: [],
-    eventItems: [],
-    media: [],
-    generatedAt
-  };
-}
 
 function stubPublicApi() {
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (input: RequestInfo | URL) => {
-      const url = new URL(input instanceof Request ? input.url : String(input));
-
-      if (url.pathname === "/api/public/shell") {
-        return Response.json(createShellPayload());
-      }
-
-      if (url.pathname === "/api/public/home") {
-        return Response.json(createHomePayload());
-      }
-
-      if (url.pathname === "/api/public/content/published-news") {
-        return Response.json({ item: publishedItem, media: [], relatedItems: [], generatedAt });
-      }
-
-      if (url.pathname === "/api/public/organization/rcat-2569-business") {
-        const unit = {
-          contentId: "org-business",
-          parentContentId: null,
-          unitKind: "department",
-          sortOrder: 0,
-          slug: "rcat-2569-business",
-          title: "แผนกวิชาบริหารธุรกิจ",
-          summary: "ผังองค์กรแผนกวิชา",
-          depth: 0
-        };
-        return Response.json({ unit, ancestors: [], units: [unit], positions: [], media: [] });
-      }
-
-      if (url.pathname === "/api/public/search") {
-        return Response.json({
-          query: url.searchParams.get("q") || "",
-          items: [],
-          menu: [],
-          siteSettings,
-          homepageSettings,
-          displaySettings: { dateFormat: "D MMMM BBBB", timeMode: "24h" },
-          pagination: { page: 1, pageSize: 12, totalItems: 0, totalPages: 0 },
-          generatedAt
-        });
-      }
-
-      return Response.json({ error: `Unexpected request: ${url.pathname}${url.search}` }, { status: 404 });
-    })
+    vi.fn(async (input: RequestInfo | URL) =>
+      publicSsrFixtureResponse(new URL(input instanceof Request ? input.url : String(input)))
+    )
   );
 }
 
@@ -356,5 +206,144 @@ describe("Vercel Public SSR production cutover", () => {
     expect(response.status).toBe(404);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+  });
+});
+
+describe("Cloudflare public SSR source candidate, same React renderer (no live deployment)", () => {
+  beforeEach(() => {
+    vi.stubEnv("VITE_CLOUDFLARE_PUBLIC_API_URL", "https://public-api.example.edu");
+    stubPublicApi();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  function candidateBinding() {
+    const fixture = vi.mocked(globalThis.fetch);
+    const globalFetch = vi.fn(async () => {
+      throw new Error("No unbound SSR fetch");
+    });
+    vi.stubGlobal("fetch", globalFetch);
+    const binding = vi.fn(async (request: Request) => {
+      expect(new URL(request.url).origin).toBe("https://rcat-public-api-preview.rcat-digital.workers.dev");
+      expect(request.method).toBe("GET");
+      expect(request.redirect).toBe("manual");
+      expect([...request.headers]).toEqual([["accept", "application/json"]]);
+      return fixture(request);
+    });
+    return { env: { PUBLIC_API: { fetch: binding } }, binding, globalFetch };
+  }
+
+  it("renders actual published detail, organization and legal pages using only the binding, preserves CSP and canonical metadata", async () => {
+    const { env, binding, globalFetch } = candidateBinding();
+    for (const [path, witness] of [
+      ["/", "RCAT"],
+      ["/content/published-news", "เนื้อหาที่ crawler ต้องเห็นโดยไม่ใช้ JavaScript"],
+      ["/organization/rcat-2569-business", "แผนกวิชาบริหารธุรกิจ"],
+      ["/privacy-policy", "ประกาศเกี่ยวกับความเป็นส่วนตัวในการใช้เว็บไซต์"]
+    ] as const) {
+      const response = await handlePublicSsrCandidate(
+        new Request(`https://www.rcat.ac.th${path}`, {
+          headers: {
+            Cookie: "session=fixture-only",
+            Authorization: "Bearer fixture-only",
+            "X-Forwarded-Host": "attacker.invalid"
+          }
+        }),
+        env
+      );
+      expect(response.status, path).toBe(200);
+      const html = await response.text();
+      expect(html).toContain(witness);
+      expect(html).toContain("<!DOCTYPE html>");
+      expect(html).toContain(`https://www.rcat.ac.th${path}`);
+      expect(html).not.toContain("fixture-only");
+      expect(html).not.toContain("attacker.invalid");
+      expect(html).toContain('data-rcat-client-entry="true"');
+      const nonce = html.match(/nonce="([^"]+)"/)?.[1];
+      expect(nonce).toBeTruthy();
+      expect(response.headers.get("Content-Security-Policy")).toContain(`'nonce-${nonce}'`);
+      expect(response.headers.get("X-RCAT-SSR-Mode")).toBe("candidate");
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+      expect(response.headers.has("Set-Cookie")).toBe(false);
+    }
+    expect(binding.mock.calls.map(([request]) => new URL(request.url).pathname)).toContain(
+      "/api/public/content/published-news"
+    );
+    expect(binding.mock.calls.map(([request]) => new URL(request.url).pathname)).toContain(
+      "/api/public/organization/rcat-2569-business"
+    );
+    expect(globalFetch).not.toHaveBeenCalled();
+  });
+
+  it("retains legacy redirect, missing detail status, search noindex and HEAD without Vercel rewrite markers", async () => {
+    const { env, binding, globalFetch } = candidateBinding();
+    const legacy = await handlePublicSsrCandidate(new Request("https://www.rcat.ac.th/published-news"), env);
+    expect(legacy.status).toBe(301);
+    expect(legacy.headers.get("Location")).toBe("/content/published-news");
+    expect(binding).toHaveBeenCalledTimes(1);
+    const missing = await handlePublicSsrCandidate(new Request("https://www.rcat.ac.th/organization/draft-unit"), env);
+    expect(missing.status).toBe(404);
+    expect(missing.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    const search = await handlePublicSsrCandidate(new Request("https://www.rcat.ac.th/search?q=rice"), env);
+    expect(search.status).toBe(200);
+    expect(search.headers.get("X-Robots-Tag")).toBe("noindex, follow");
+    await search.text();
+    const head = await handlePublicSsrCandidate(
+      new Request("https://www.rcat.ac.th/content/published-news", { method: "HEAD" }),
+      env
+    );
+    expect(head.status).toBe(200);
+    expect(head.body).toBeNull();
+    expect(globalFetch).not.toHaveBeenCalled();
+  });
+
+  it("blocks protected, alternate host, internal marker and unsafe methods before sending any binding request", async () => {
+    const { env, binding, globalFetch } = candidateBinding();
+    for (const url of [
+      "https://www.rcat.ac.th/admin",
+      "https://www.rcat.ac.th/%61dmin",
+      "https://www.rcat.ac.th/api/ssr?_rcatPath=/news",
+      "https://www.rcat.ac.th/news?_rcatPath=/admin",
+      "https://www.rcat.ac.th/?_rcatFacebookOembed=1",
+      "https://www.rcat.ac.th/content/%2Fadmin",
+      "https://www.rcat.ac.th/assets",
+      "https://attacker.invalid/news",
+      "https://rcat-web-standby.rcat-digital.workers.dev/news"
+    ]) {
+      const response = await handlePublicSsrCandidate(new Request(url), env);
+      expect(response.status, url).toBe(404);
+      expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    }
+    for (const path of ["/home", "/index", "/index.html"]) {
+      const redirect = await handlePublicSsrCandidate(new Request(`https://www.rcat.ac.th${path}?page=2`), env);
+      expect(redirect.status).toBe(308);
+      expect(redirect.headers.get("location")).toBe("/?page=2");
+    }
+    const post = await handlePublicSsrCandidate(new Request("https://www.rcat.ac.th/news", { method: "POST" }), env);
+    expect(post.status).toBe(405);
+    expect(post.headers.get("Allow")).toBe("GET, HEAD");
+    expect(binding).not.toHaveBeenCalled();
+    expect(globalFetch).not.toHaveBeenCalled();
+  });
+
+  it("returns protected 503 when the binding is absent or downstream is unavailable", async () => {
+    const unavailable = await handlePublicSsrCandidate(new Request("https://www.rcat.ac.th/news"), {});
+    expect(unavailable.status).toBe(503);
+    expect(unavailable.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    const globalFetch = vi.fn(async () => {
+      throw new Error("No unbound SSR fetch");
+    });
+    vi.stubGlobal("fetch", globalFetch);
+    const response = await handlePublicSsrCandidate(new Request("https://www.rcat.ac.th/content/published-news"), {
+      PUBLIC_API: { fetch: async () => Response.json({ error: "unavailable" }, { status: 503 }) }
+    });
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    expect(globalFetch).not.toHaveBeenCalled();
+    await response.text();
   });
 });

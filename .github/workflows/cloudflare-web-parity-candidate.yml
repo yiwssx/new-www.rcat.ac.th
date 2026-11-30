@@ -1,0 +1,92 @@
+name: Private Cloudflare Parity Candidate
+
+# No push, schedule, PR or production routing. Initial private provisioning only.
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: "Exact reviewed main commit SHA"
+        type: string
+        required: true
+      confirmation:
+        description: "Type DEPLOY_PRIVATE_PARITY_ONLY after owner approval"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rcat-cloudflare-web-standby
+  cancel-in-progress: false
+
+jobs:
+  initial-private-provisioning:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: cloudflare-web-standby
+    steps:
+      - name: Require explicit approval and exact reviewed revision
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          test "$CONFIRMATION" = "DEPLOY_PRIVATE_PARITY_ONLY"
+          test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          [[ "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ ]]
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Build and verify isolated Candidate without provider secrets
+        env:
+          VITE_CLOUDFLARE_PUBLIC_API_URL: https://www.rcat.ac.th
+          VITE_PUBLIC_IMAGE_DELIVERY_BASE_URL: https://rcat-image-production.rcat-digital.workers.dev
+          VITE_PUBLIC_IMAGE_DELIVERY_INTENTS: portrait,carousel,intro-gate
+          CLOUDFLARE_SEND_METRICS: "false"
+          CLOUDFLARE_CF_FETCH_ENABLED: "false"
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile --strict-peer-dependencies
+          node --test cloudflare/web-parity/production-boundary.node-check.mjs cloudflare/web-parity/private-release.node-check.mjs
+          pnpm build
+          pnpm exec playwright install --with-deps chromium
+          node --experimental-strip-types --test cloudflare/web-parity/ssr-workerd.node-check.mjs
+          pnpm exec vite build --ssr cloudflare/web-parity/ssr-workerd-entry.ts --outDir server-build/parity-candidate
+          pnpm exec wrangler deploy --config cloudflare/web-parity/wrangler.candidate.json --dry-run
+          pnpm exec wrangler deploy --config cloudflare/web-parity/wrangler.controlled-gateway.json --dry-run
+
+      - name: Provision two new private Workers only and read back provider settings
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PARITY_INGRESS_SECRET: ${{ secrets.PARITY_INGRESS_SECRET }}
+          CMS_AUTH_PROXY_SECRET: ${{ secrets.CMS_AUTH_PROXY_SECRET }}
+          GOOGLE_APPS_SCRIPT_URL: ${{ secrets.GOOGLE_APPS_SCRIPT_URL }}
+          APPS_SCRIPT_BRIDGE_TOKEN: ${{ secrets.APPS_SCRIPT_BRIDGE_TOKEN }}
+          COMPLAINT_API_URI: ${{ secrets.COMPLAINT_API_URI }}
+          CLOUDFLARE_SEND_METRICS: "false"
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          private_dir="$(mktemp -d "$RUNNER_TEMP/rcat-parity.XXXXXXXX")"
+          trap 'rm -f "$private_dir/candidate.json" "$private_dir/gateway.json" "$private_dir/baseline.json"; rmdir "$private_dir"' EXIT
+          node cloudflare/web-parity/private-release.mjs prepare "$private_dir"
+          # Never pass protected values as command arguments or include them in artifacts.
+          unset PARITY_INGRESS_SECRET CMS_AUTH_PROXY_SECRET GOOGLE_APPS_SCRIPT_URL APPS_SCRIPT_BRIDGE_TOKEN COMPLAINT_API_URI
+          pnpm exec wrangler deploy --config cloudflare/web-parity/wrangler.candidate.json --secrets-file "$private_dir/candidate.json" --message "Private parity candidate $GITHUB_SHA"
+          pnpm exec wrangler deploy --config cloudflare/web-parity/wrangler.controlled-gateway.json --secrets-file "$private_dir/gateway.json" --message "Private controlled gateway $GITHUB_SHA"
+          node cloudflare/web-parity/private-release.mjs verify "$private_dir"
+          echo "Private provisioning only. No live transition or field acceptance. Source: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
