@@ -270,6 +270,56 @@ async function providerSnapshot(account, token) {
   return JSON.stringify({ names, versions });
 }
 
+// ASVS 16.2.5: SDK exceptions may carry credentials, preview tokens, paths and
+// response bodies. Select fixed categories and bounded numeric codes only.
+export function classifyRemoteSessionFailure(error) {
+  const categories = new Set();
+  let status;
+  let providerCode;
+  const seen = new Set();
+  for (
+    let current = error;
+    current && typeof current === "object" && seen.size < 8 && !seen.has(current);
+    current = current.cause
+  ) {
+    seen.add(current);
+    const name = typeof current.name === "string" ? current.name : "";
+    const message = typeof current.message === "string" ? current.message.slice(0, 4000) : "";
+    if (name === "RemoteSessionAuthenticationError" || /remote session could not be authenticated/i.test(message))
+      categories.add("provider-auth");
+    if (/cannot convert v4 Miniflare option/i.test(message)) categories.add("miniflare-converter");
+    if (name === "MiniflareCoreError" || ["ERR_RUNTIME_FAILURE", "ERR_VALIDATION"].includes(current.code))
+      categories.add("local-runtime");
+    if (current.code === "ERR_MODULE_NOT_FOUND" || current.code === "MODULE_NOT_FOUND")
+      categories.add("sdk-module-resolution");
+    if (/failed to obtain a preview token/i.test(message)) categories.add("preview-upload");
+    if (/could not create remote preview session|error reloading remote server/i.test(message))
+      categories.add("preview-start");
+    if (/workers\.dev subdomain before running/i.test(message)) categories.add("provider-subdomain");
+    if (/Cloudflare Access|Access service token/i.test(message)) categories.add("provider-access");
+    if (["ENOTFOUND", "ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "UND_ERR_CONNECT_TIMEOUT"].includes(current.code))
+      categories.add("network");
+    if (name === "AbortError" || name === "TimeoutError") categories.add("timeout");
+    if (name === "APIError" || (Number.isInteger(current.code) && current.code >= 1000 && current.code <= 99999))
+      categories.add("provider-api");
+    for (const value of [current.status, current.statusCode, current.response?.status]) {
+      if (Number.isInteger(value) && value >= 400 && value <= 599) status ??= value;
+    }
+    if (Number.isInteger(current.code) && current.code >= 1000 && current.code <= 99999) providerCode ??= current.code;
+    const codeMatch = /\[code: ([0-9]{4,5})\]/i.exec(message);
+    if (codeMatch) {
+      providerCode ??= Number(codeMatch[1]);
+      categories.add("provider-api");
+    }
+  }
+  return (
+    "PRIVATE_FIELD_REMOTE_DIAGNOSTIC " +
+    ([...categories].sort().join(",") || "unknown") +
+    (status ? " HTTP=" + status : "") +
+    (providerCode ? " CODE=" + providerCode : "")
+  );
+}
+
 async function main() {
   const evidence = process.env.RCAT_PARITY_EVIDENCE_PATH;
   requireCondition(evidence, "Missing evidence destination");
@@ -292,7 +342,7 @@ async function main() {
     stage = "provider-preflight";
     baseline = await providerSnapshot(account, token);
     emit("PRIVATE_FIELD_PREFLIGHT=PASS private endpoints and bindings verified");
-    stage = "remote-binding-session";
+    stage = "remote-config";
     directory = mkdtempSync(join(tmpdir(), "rcat-field-"));
     const configPath = join(directory, "wrangler.json");
     // SDK remote binding session uploads a temporary proxy only. No Worker deploy or
@@ -313,11 +363,14 @@ async function main() {
       }),
       { mode: 0o600 }
     );
+    stage = "remote-sdk-import";
     const { getPlatformProxy } = await import("wrangler");
+    stage = "remote-binding-session";
     platform = await getPlatformProxy({ configPath, persist: false, remoteBindings: true });
     stage = "read-only-cases";
     await runPrivateFieldChecks({ candidate: platform.env.CANDIDATE, gateway: platform.env.GATEWAY, secret, emit });
   } catch (error) {
+    if (stage.startsWith("remote-")) emit(classifyRemoteSessionFailure(error));
     emit(
       "PRIVATE_FIELD_FAILURE " +
         stage +
