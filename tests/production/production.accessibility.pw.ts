@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { describeUnexpectedDocumentResponse } from "./documentResponseEvidence";
 
 const routes = [
   { name: "home", path: "/", requireSingleH1: true },
@@ -109,7 +110,7 @@ test.describe("Phase C1 automated accessibility", () => {
   for (const route of routes) {
     test(`${route.name} keeps the production accessibility baseline`, async ({ page }) => {
       const response = await page.goto(route.path, { waitUntil: "domcontentloaded" });
-      expect(response?.status()).toBe(200);
+      expect(response?.status(), await describeUnexpectedDocumentResponse(response, route.name)).toBe(200);
       await dismissIntroGateIfPresent(page);
 
       if (route.redirectsToLogin) {
