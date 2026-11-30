@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildFieldRequest, runPrivateFieldChecks } from "./private-field.mjs";
+import { buildFieldRequest, classifyRemoteSessionFailure, runPrivateFieldChecks } from "./private-field.mjs";
 
 const SECRET = "synthetic-fixture-not-a-real-secret".repeat(2);
 const ORIGIN = "https://www.rcat.ac.th";
@@ -156,4 +156,25 @@ test("first mismatch stops dispatch and emits no body/secret", async () => {
   );
   assert.equal(count, 1);
   assert.deepEqual(evidence, ["PRIVATE_FIELD_CASE=FAIL ingress-denied HTTP 503 expected 404"]);
+});
+
+test("remote-session diagnostic selects fixed categories, HTTP status and numeric code only", () => {
+  const inner = Object.assign(new Error("provider response " + SECRET), { name: "APIError", code: 10000, status: 403 });
+  const outer = new Error("Failed to obtain a preview token " + SECRET, { cause: inner });
+  assert.equal(
+    classifyRemoteSessionFailure(outer),
+    "PRIVATE_FIELD_REMOTE_DIAGNOSTIC preview-upload,provider-api HTTP=403 CODE=10000"
+  );
+  assert.equal(
+    classifyRemoteSessionFailure(new Error("Cannot convert v4 Miniflare option " + SECRET)),
+    "PRIVATE_FIELD_REMOTE_DIAGNOSTIC miniflare-converter"
+  );
+  assert.equal(
+    classifyRemoteSessionFailure(new Error("remote session could not be authenticated " + SECRET)),
+    "PRIVATE_FIELD_REMOTE_DIAGNOSTIC provider-auth"
+  );
+  assert.equal(classifyRemoteSessionFailure(new Error(SECRET)), "PRIVATE_FIELD_REMOTE_DIAGNOSTIC unknown");
+  const cycle = { message: SECRET, name: SECRET, code: SECRET, status: SECRET };
+  cycle.cause = cycle;
+  assert.equal(classifyRemoteSessionFailure(cycle), "PRIVATE_FIELD_REMOTE_DIAGNOSTIC unknown");
 });
