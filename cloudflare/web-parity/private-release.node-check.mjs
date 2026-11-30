@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateInitialInventory, releaseSecrets, validatePrivateReadback } from "./private-release.mjs";
+import {
+  createProviderReader,
+  validateInitialInventory,
+  releaseSecrets,
+  validatePrivateReadback
+} from "./private-release.mjs";
 
 const existing = ["rcat-public-api-preview", "rcat-web-standby", "rcat-saas-gateway"];
 const candidate = "rcat-web-parity-candidate";
@@ -63,4 +68,53 @@ test("provider readback rejects public entry, incorrect service bindings, missin
       secrets.slice(0, 1)
     )
   );
+});
+
+test("provider readback distinguishes every fixed operation on HTTP 403 without leaking response contents", async () => {
+  const operations = [
+    "worker inventory",
+    "worker domains",
+    "zone inventory",
+    "worker routes",
+    "worker deployments",
+    "worker subdomain",
+    "worker settings",
+    "worker secret metadata"
+  ];
+  const secret = "fixture-token-do-not-log";
+  const read = createProviderReader(secret, async () => new Response(secret, { status: 403 }));
+  for (const operation of operations) {
+    await assert.rejects(read("/fixture-private-path", operation), {
+      message: "Provider readback failed: " + operation + " (HTTP 403)"
+    });
+  }
+  await assert.rejects(read("/fixture-private-path", secret), { message: "Unknown provider readback operation" });
+});
+
+test("readback preserves the fixed origin, bounded no-redirect GET and fail-closed sanitized errors", async () => {
+  const secret = "fixture-token-do-not-log";
+  const path = "/accounts/fixture/workers/scripts";
+  const get = createProviderReader(secret, async (url, options) => {
+    assert.equal(url, "https://api.cloudflare.com/client/v4" + path);
+    assert.equal(options.headers.Authorization, "Bearer " + secret);
+    assert.equal(options.redirect, "error");
+    assert.ok(options.signal instanceof AbortSignal);
+    return Response.json({ success: true, result: [] });
+  });
+  assert.deepEqual(await get(path, "worker inventory"), { success: true, result: [] });
+
+  for (const [fetcher, message] of [
+    [
+      async () => {
+        throw new Error(secret);
+      },
+      "request failed"
+    ],
+    [async () => new Response(secret), "invalid JSON, HTTP 200"],
+    [async () => Response.json({ success: false, errors: [{ message: secret }] }), "unsuccessful response, HTTP 200"]
+  ]) {
+    await assert.rejects(createProviderReader(secret, fetcher)(path, "worker inventory"), {
+      message: "Provider readback failed: worker inventory (" + message + ")"
+    });
+  }
 });

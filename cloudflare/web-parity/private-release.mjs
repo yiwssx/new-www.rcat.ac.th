@@ -153,6 +153,44 @@ export function validatePrivateReadback(name, subdomain, settings, secrets) {
     );
 }
 
+// ASVS 16.2.5, 16.4.1, 16.5.1–3: use fixed operation labels and HTTP status only.
+const providerOperations = new Set([
+  "worker inventory",
+  "worker domains",
+  "zone inventory",
+  "worker routes",
+  "worker deployments",
+  "worker subdomain",
+  "worker settings",
+  "worker secret metadata"
+]);
+
+export function createProviderReader(token, fetchImpl = fetch) {
+  return async (apiPath, operation) => {
+    requireCondition(providerOperations.has(operation), "Unknown provider readback operation");
+    const diagnostic = "Provider readback failed: " + operation;
+    let response;
+    try {
+      response = await fetchImpl("https://api.cloudflare.com/client/v4" + apiPath, {
+        headers: { Authorization: "Bearer " + token },
+        redirect: "error",
+        signal: AbortSignal.timeout(30000)
+      });
+    } catch {
+      throw new Error(diagnostic + " (request failed)");
+    }
+    requireCondition(response.ok, diagnostic + " (HTTP " + response.status + ")");
+    let body;
+    try {
+      body = await response.json();
+    } catch {
+      throw new Error(diagnostic + " (invalid JSON, HTTP " + response.status + ")");
+    }
+    requireCondition(body?.success === true, diagnostic + " (unsuccessful response, HTTP " + response.status + ")");
+    return body;
+  };
+}
+
 async function main() {
   const [stage, directory] = process.argv.slice(2);
   requireCondition(["prepare", "verify"].includes(stage) && directory, "Invalid release stage");
@@ -165,26 +203,17 @@ async function main() {
   const account = process.env.CLOUDFLARE_ACCOUNT_ID;
   const token = process.env.CLOUDFLARE_API_TOKEN;
   requireCondition(/^[a-f0-9]{32}$/.test(account || "") && token, "Missing protected provider credentials");
-  const get = async (apiPath) => {
-    const response = await fetch("https://api.cloudflare.com/client/v4" + apiPath, {
-      headers: { Authorization: "Bearer " + token },
-      redirect: "error",
-      signal: AbortSignal.timeout(30000)
-    });
-    const body = await response.json();
-    requireCondition(response.ok && body.success === true, "Provider readback failed (" + response.status + ")");
-    return body;
-  };
-  const api = async (suffix) => (await get("/accounts/" + account + suffix)).result;
+  const get = createProviderReader(token);
+  const api = async (suffix, operation) => (await get("/accounts/" + account + suffix, operation)).result;
   const checkRoutes = async () => {
-    const zones = await get("/zones?account.id=" + account + "&per_page=50");
+    const zones = await get("/zones?account.id=" + account + "&per_page=50", "zone inventory");
     requireCondition(
       Array.isArray(zones.result) && zones.result_info?.total_pages === 1,
       "Cannot verify complete zone inventory"
     );
     for (const zone of zones.result) {
       requireCondition(/^[a-f0-9]{32}$/.test(zone.id), "Invalid provider zone identity");
-      const routes = await get("/zones/" + zone.id + "/workers/routes");
+      const routes = await get("/zones/" + zone.id + "/workers/routes", "worker routes");
       requireCondition(
         Array.isArray(routes.result) && !routes.result.some((r) => targets.includes(r.script)),
         "Unexpected Candidate route"
@@ -192,7 +221,7 @@ async function main() {
     }
   };
   const versions = async (name) => {
-    const result = await api("/workers/scripts/" + name + "/deployments");
+    const result = await api("/workers/scripts/" + name + "/deployments", "worker deployments");
     const active = result?.deployments?.[0]?.versions;
     requireCondition(
       Array.isArray(active) && active.length === 1 && active[0].percentage === 100,
@@ -204,9 +233,9 @@ async function main() {
     Object.fromEntries(await Promise.all(existing.map(async (name) => [name, await versions(name)])));
   if (stage === "prepare") {
     const secrets = releaseSecrets(process.env);
-    const scripts = await api("/workers/scripts");
+    const scripts = await api("/workers/scripts", "worker inventory");
     validateInitialInventory(scripts.map((s) => s.id));
-    const domains = await api("/workers/domains");
+    const domains = await api("/workers/domains", "worker domains");
     requireCondition(
       Array.isArray(domains) && !domains.some((d) => targets.includes(d.service)),
       "Unexpected Candidate domain"
@@ -228,7 +257,7 @@ async function main() {
     existing.every((name) => baseline[name] === current[name]),
     "Existing Worker version changed; stop and reconcile"
   );
-  const domains = await api("/workers/domains");
+  const domains = await api("/workers/domains", "worker domains");
   requireCondition(
     Array.isArray(domains) && !domains.some((d) => targets.includes(d.service)),
     "Unexpected Candidate domain"
@@ -238,9 +267,9 @@ async function main() {
     const prefix = "/workers/scripts/" + name;
     validatePrivateReadback(
       name,
-      await api(prefix + "/subdomain"),
-      await api(prefix + "/settings"),
-      await api(prefix + "/secrets")
+      await api(prefix + "/subdomain", "worker subdomain"),
+      await api(prefix + "/settings", "worker settings"),
+      await api(prefix + "/secrets", "worker secret metadata")
     );
     console.log("PRIVATE_RELEASE_VERSION", name, await versions(name));
   }
