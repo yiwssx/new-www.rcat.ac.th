@@ -16,8 +16,17 @@ const CONFIG = "cloudflare/web-parity/wrangler.live-gateway.json";
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const PRIMARY = "ACTIVATE_CONTROLLED_GATEWAY_PRIMARY";
 const ABA = "LIVE_CONTROLLED_GATEWAY_ABA";
+const REFRESH = "REFRESH_CONTROLLED_GATEWAY_PRIMARY";
 function requireCondition(condition, message) {
   if (!condition) throw new Error(message);
+}
+
+// A normal code refresh must remain on primary; it is never a failover drill.
+export function resolveLiveGatewayOperation(action) {
+  if (action === PRIMARY) return { oldMode: "legacy", mode: "primary", returnToPrevious: false };
+  if (action === REFRESH) return { oldMode: "primary", mode: "primary", returnToPrevious: false };
+  if (action === ABA) return { oldMode: "primary", mode: "standby", returnToPrevious: true };
+  throw new Error("Protected exact-revision live operation required");
 }
 
 export function validateLiveConfig(cfg) {
@@ -143,6 +152,8 @@ async function liveWitness(mode) {
       requireCondition(html.includes('data-rcat-ssr="true"'), "Live SSR marker absent");
       if (mode === "standby")
         requireCondition(home.headers.get("x-rcat-ssr-mode") === "candidate", "Standby provenance missing");
+      else if (mode === "primary")
+        requireCondition(home.headers.get("x-rcat-ssr-mode") !== "candidate", "Unexpected standby provenance");
       console.log("LIVE_GATEWAY_WITNESS=PASS " + mode);
       return;
     } catch {
@@ -155,6 +166,7 @@ async function liveWitness(mode) {
 async function main() {
   const env = process.env;
   const action = env.CONFIRMATION;
+  const operation = resolveLiveGatewayOperation(action);
   const previous = env.EXPECTED_GATEWAY_VERSION;
   const candidateVersion = env.EXPECTED_CANDIDATE_VERSION;
   const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: token, PARITY_INGRESS_SECRET: secret } = env;
@@ -164,7 +176,6 @@ async function main() {
       env.GITHUB_EVENT_NAME === "workflow_dispatch" &&
       env.GITHUB_SHA === env.EXPECTED_SHA &&
       /^[a-f0-9]{40}$/.test(env.GITHUB_SHA || "") &&
-      [PRIMARY, ABA].includes(action) &&
       UUID.test(previous || "") &&
       UUID.test(candidateVersion || "") &&
       /^[a-f0-9]{32}$/.test(account || "") &&
@@ -233,8 +244,8 @@ async function main() {
   };
   const baseline = await snapshot();
   requireCondition((await active()) === previous, "Expected live gateway version changed");
-  const oldMode = action === PRIMARY ? "legacy" : "primary";
-  if (action === ABA)
+  const { oldMode, mode, returnToPrevious } = operation;
+  if (oldMode === "primary")
     validateUploadedBindings(
       (await get(script(GATEWAY) + "/versions/" + previous, "worker deployments")).result?.resources?.bindings,
       "primary"
@@ -243,7 +254,6 @@ async function main() {
   console.log("LIVE_GATEWAY_PREFLIGHT=PASS route, candidate, rollback and current public origin verified");
   console.log("LIVE_GATEWAY_ROLLBACK_VERSION " + previous);
 
-  const mode = action === PRIMARY ? "primary" : "standby";
   const dir = mkdtempSync(join(tmpdir(), "rcat-live-gateway-"));
   try {
     const secretFile = join(dir, "gateway.json");
@@ -303,7 +313,7 @@ async function main() {
     await guardedTransition({
       previous,
       next,
-      returnToPrevious: action === ABA,
+      returnToPrevious,
       activate: deploy,
       active,
       verify: () => verify(mode),
@@ -311,7 +321,11 @@ async function main() {
     });
     console.log(
       "LIVE_GATEWAY_OPERATION=PASS " +
-        (action === ABA ? "primary-standby-primary (read-only witnesses)" : "primary activated")
+        (returnToPrevious
+          ? "primary-standby-primary (read-only witnesses)"
+          : action === REFRESH
+            ? "primary refreshed"
+            : "primary activated")
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });

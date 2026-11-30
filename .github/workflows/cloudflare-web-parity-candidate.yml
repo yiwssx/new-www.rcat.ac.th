@@ -9,7 +9,7 @@ on:
         type: string
         required: true
       confirmation:
-        description: "Owner-approved operation: DEPLOY_PRIVATE_PARITY_ONLY, VERIFY_PRIVATE_PARITY_READ_ONLY, ACTIVATE_CONTROLLED_GATEWAY_PRIMARY, LIVE_CONTROLLED_GATEWAY_ABA"
+        description: "Owner-approved operation: DEPLOY_PRIVATE_PARITY_ONLY, VERIFY_PRIVATE_PARITY_READ_ONLY, ACTIVATE_CONTROLLED_GATEWAY_PRIMARY, REFRESH_CONTROLLED_GATEWAY_PRIMARY, LIVE_CONTROLLED_GATEWAY_ABA"
         type: string
         required: true
       expected_gateway_version:
@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$CONFIRMATION" in
-            VERIFY_PRIVATE_PARITY_READ_ONLY|ACTIVATE_CONTROLLED_GATEWAY_PRIMARY|LIVE_CONTROLLED_GATEWAY_ABA) ;;
+            VERIFY_PRIVATE_PARITY_READ_ONLY|ACTIVATE_CONTROLLED_GATEWAY_PRIMARY|REFRESH_CONTROLLED_GATEWAY_PRIMARY|LIVE_CONTROLLED_GATEWAY_ABA) ;;
             *) test "$CONFIRMATION" = "DEPLOY_PRIVATE_PARITY_ONLY" ;;
           esac
           test "$EXPECTED_SHA" = "$GITHUB_SHA"
@@ -132,13 +132,13 @@ jobs:
           grep -q '^PRIVATE_FIELD_GATE=PASS ' "$evidence"
 
       - name: Verify live gateway release guards without provider secrets
-        if: inputs.confirmation == 'ACTIVATE_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'LIVE_CONTROLLED_GATEWAY_ABA'
+        if: inputs.confirmation == 'ACTIVATE_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'REFRESH_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'LIVE_CONTROLLED_GATEWAY_ABA'
         run: |
           node --test cloudflare/web-parity/live-gateway.node-check.mjs cloudflare/web-parity/live-gateway-release.node-check.mjs
           pnpm exec wrangler versions upload --config cloudflare/web-parity/wrangler.live-gateway.json --dry-run
 
       - name: Apply explicitly approved live gateway version and verify rollback
-        if: inputs.confirmation == 'ACTIVATE_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'LIVE_CONTROLLED_GATEWAY_ABA'
+        if: inputs.confirmation == 'ACTIVATE_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'REFRESH_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'LIVE_CONTROLLED_GATEWAY_ABA'
         env:
           CONFIRMATION: ${{ inputs.confirmation }}
           EXPECTED_SHA: ${{ inputs.expected_sha }}
