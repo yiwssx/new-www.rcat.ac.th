@@ -34,7 +34,7 @@ describe("workflow inventory governance", () => {
     expect(workflowFiles).toHaveLength(15);
   });
 
-  it("permits initial private parity provisioning only as a protected exact-SHA manual operation", () => {
+  it("permits private parity provisioning and read-only checks only as protected exact-SHA manual operations", () => {
     // #800: one narrowly scoped release workflow, never a new automatic deploy lane.
     const candidate = readWorkflow("cloudflare-web-parity-candidate.yml");
     const triggerBlock = candidate.match(/^on:\n([\s\S]*?)\npermissions:/m)?.[1] ?? "";
@@ -65,6 +65,17 @@ describe("workflow inventory governance", () => {
     ]);
     expect(build.match(/--dry-run/g)).toHaveLength(2);
     expect(provision.match(/--secrets-file/g)).toHaveLength(2);
+    const [release = "", field = ""] = provision.split(
+      "      - name: Verify private field harness without provider secrets"
+    );
+    expect(release).toContain("if: inputs.confirmation == 'DEPLOY_PRIVATE_PARITY_ONLY'");
+    expect(field).toContain("if: inputs.confirmation == 'VERIFY_PRIVATE_PARITY_READ_ONLY'");
+    expect(field).toContain("private-field.node-check.mjs");
+    expect(field).toContain("private-field.mjs");
+    expect(field).not.toMatch(
+      /wrangler\s+(?:deploy|delete|d1)|CMS_AUTH_PROXY_SECRET|GOOGLE_APPS_SCRIPT_URL|APPS_SCRIPT_BRIDGE_TOKEN|COMPLAINT_API_URI/
+    );
+    expect(field).toContain("PRIVATE_FIELD_GATE=PASS");
   });
 
   it("does not restore retired branch-mutating, phase-specific, or duplicate workflows", () => {
