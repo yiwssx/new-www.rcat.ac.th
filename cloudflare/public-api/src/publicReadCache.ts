@@ -1,3 +1,5 @@
+import { getPublishedContentCacheIdentityBySlug, type PublishedContentCacheIdentity } from "./db/contentRepository";
+import { getContentRedirectTarget } from "./db/contentRedirectRepository";
 import type { Env } from "./env";
 
 const DEFAULT_PUBLIC_READ_TTL_SECONDS = 300;
@@ -5,6 +7,29 @@ const HOME_PUBLIC_READ_TTL_SECONDS = 15 * 60;
 const VISITOR_STATS_TTL_SECONDS = 5 * 60;
 const SEARCH_TTL_SECONDS = 120;
 const CONTENT_NOT_FOUND_TTL_SECONDS = 60;
+// Internal-only envelope metadata; never forward it to the caller or trust a request header.
+const CONTENT_CACHE_IDENTITY_HEADER = "X-RCAT-Internal-Content-Cache-Identity";
+
+function getContentDetailSlug(request: Request) {
+  const match = /^\/api\/public\/content\/([^/]+)$/.exec(new URL(request.url).pathname);
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
+}
+
+function encodeContentCacheIdentity(row: PublishedContentCacheIdentity) {
+  if (!row.id || !row.slug || !Number.isSafeInteger(row.revision) || typeof row.updated_at !== "string") return null;
+  return encodeURIComponent(JSON.stringify([row.id, row.slug, row.revision, row.updated_at]));
+}
+
+export function stampContentCacheIdentity(response: Response, row: PublishedContentCacheIdentity) {
+  const identity = encodeContentCacheIdentity(row);
+  if (identity) response.headers.set(CONTENT_CACHE_IDENTITY_HEADER, identity);
+  return response;
+}
 
 export type PublicReadCacheStatus = "HIT" | "MISS" | "BYPASS";
 
@@ -31,7 +56,7 @@ function getPublicReadCacheTtlSeconds(request: Request) {
     pathname === "/api/public/documents" ||
     pathname === "/api/public/events" ||
     pathname === "/api/public/content" ||
-    pathname.startsWith("/api/public/content/")
+    getContentDetailSlug(request) !== null
   ) {
     return DEFAULT_PUBLIC_READ_TTL_SECONDS;
   }
@@ -44,8 +69,7 @@ function getStoredResponseTtlSeconds(request: Request, response: Response) {
     return getPublicReadCacheTtlSeconds(request);
   }
 
-  const { pathname } = new URL(request.url);
-  if (response.status === 404 && /^\/api\/public\/content\/[^/]+$/.test(pathname)) {
+  if (response.status === 404 && getContentDetailSlug(request) !== null) {
     return CONTENT_NOT_FOUND_TTL_SECONDS;
   }
 
@@ -57,7 +81,10 @@ function getDefaultCache() {
 }
 
 function createCacheKey(request: Request) {
-  return new Request(request.url, {
+  const url = new URL(request.url);
+  // Content detail does not use query parameters; keep a single cache key per path.
+  if (getContentDetailSlug(request) !== null) url.search = "";
+  return new Request(url, {
     method: "GET",
     headers: {
       Accept: "application/json"
@@ -82,13 +109,40 @@ export async function readPublicReadCache(request: Request, env: Env): Promise<R
     return null;
   }
 
-  return (await cache.match(createCacheKey(request))) ?? null;
+  const cached = await cache.match(createCacheKey(request));
+  if (!cached) return null;
+  const slug = getContentDetailSlug(request);
+  if (slug === null) return cached;
+
+  // Cache API deletion only affects the local data center. Before reusing any
+  // detail entry, consult canonical D1 (no replica session). A positive hit costs one
+  // indexed identity query, not the expensive detail/media/related queries.
+  // Older deployments' unversioned entries must not be served.
+  const cachedIdentity = cached.headers.get(CONTENT_CACHE_IDENTITY_HEADER);
+  if (cached.status === 200 && !cachedIdentity) return null;
+  if (cached.status !== 200 && cached.status !== 404) return null;
+
+  const current = await getPublishedContentCacheIdentityBySlug(env, slug);
+  if (cached.status === 200) {
+    return current && encodeContentCacheIdentity(current) === cachedIdentity ? cached : null;
+  }
+  // A cached 404 may become a published item or a valid redirect. Never let
+  // negative caching delay either transition, including scheduled publication.
+  return !current && !(await getContentRedirectTarget(env, slug)) ? cached : null;
 }
 
 export function storePublicReadCache(request: Request, env: Env, response: Response, context?: ExecutionContext) {
   const ttlSeconds = getStoredResponseTtlSeconds(request, response);
 
   if (!isPublicReadCacheEligible(request, env) || ttlSeconds <= 0) {
+    return;
+  }
+
+  if (
+    getContentDetailSlug(request) !== null &&
+    response.status === 200 &&
+    !response.headers.has(CONTENT_CACHE_IDENTITY_HEADER)
+  ) {
     return;
   }
 
@@ -113,9 +167,15 @@ export function storePublicReadCache(request: Request, env: Env, response: Respo
   }
 }
 
-export function withPublicReadCacheStatus(response: Response, status: PublicReadCacheStatus) {
+export function withPublicReadCacheStatus(response: Response, status: PublicReadCacheStatus, request: Request) {
   const headers = new Headers(response.headers);
   headers.set("X-RCAT-Public-Cache", status);
+  headers.delete(CONTENT_CACHE_IDENTITY_HEADER);
+  // Cached detail copies have an internal TTL; external caches must run
+  // the publication check again rather than serving that copy independently.
+  if (getContentDetailSlug(request) !== null && (response.status === 200 || response.status === 404)) {
+    headers.set("Cache-Control", "no-store");
+  }
 
   return new Response(response.body, {
     status: response.status,

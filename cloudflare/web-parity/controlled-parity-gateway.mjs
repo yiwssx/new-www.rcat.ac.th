@@ -9,10 +9,10 @@ import {
   validIngressSecret
 } from "./production-boundary.mjs";
 
-function unavailable() {
+function unavailable(reason) {
   return new Response(null, {
     status: 503,
-    headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" }
+    headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "X-RCAT-Gateway": reason }
   });
 }
 
@@ -67,17 +67,14 @@ async function fetchPrimary(original, fetchOrigin) {
 // forwarding and mode headers are not trusted. The provider field gate must
 // confirm CF-Connecting-IP survives the actual SaaS/O2O ingress topology.
 export function handleControlledParityGateway(request, env, { fetchOrigin = globalThis.fetch, trustedClientIp } = {}) {
-  if (new URL(request.url).origin !== SITE_ORIGIN) return unavailable();
+  if (new URL(request.url).origin !== SITE_ORIGIN) return unavailable("wrong-hostname");
   return dispatchControlledParity(request, {
     mode: env?.PARITY_MODE,
     primary: (original) => fetchPrimary(original, fetchOrigin),
     standby: async (original) => {
-      if (
-        !validIngressIp(trustedClientIp) ||
-        !validIngressSecret(env?.PARITY_INGRESS_SECRET) ||
-        typeof env?.PARITY?.fetch !== "function"
-      )
-        return unavailable();
+      if (!validIngressIp(trustedClientIp)) return unavailable("standby-ingress-rejected");
+      if (!validIngressSecret(env?.PARITY_INGRESS_SECRET) || typeof env?.PARITY?.fetch !== "function")
+        return unavailable("runtime-unconfigured");
       return env.PARITY.fetch(makeParityBindingRequest(original, env.PARITY_INGRESS_SECRET, trustedClientIp));
     }
   });

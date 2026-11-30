@@ -29,7 +29,14 @@ export function handleLiveGateway(request, env, { fetchOrigin = globalThis.fetch
         mode: configured ? env.PARITY_MODE : "unavailable",
         trustedIngress: url.origin === SITE_ORIGIN && Boolean(trustedClientIp)
       },
-      { status: configured ? 200 : 503, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } }
+      {
+        status: configured ? 200 : 503,
+        headers: {
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex",
+          ...(!configured ? { "X-RCAT-Gateway": "runtime-unconfigured" } : {})
+        }
+      }
     );
   }
   if (url.origin !== SITE_ORIGIN)

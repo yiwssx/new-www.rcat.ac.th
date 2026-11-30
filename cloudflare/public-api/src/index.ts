@@ -26,7 +26,8 @@ export default {
 
       const responseWithCacheStatus = withPublicReadCacheStatus(
         routeResponse,
-        cacheEligible ? (cachedResponse ? "HIT" : "MISS") : "BYPASS"
+        cacheEligible ? (cachedResponse ? "HIT" : "MISS") : "BYPASS",
+        request
       );
 
       return withRequestId(withSecurityHeaders(withCors(responseWithCacheStatus, request, env)), requestId);

@@ -24,6 +24,7 @@ import { getContentRedirectTarget } from "../db/contentRedirectRepository";
 import { readPublicMediaRowsByIds, readPublicShellMetadataRows } from "../db/publicMetadataRepository";
 import type { Env } from "../env";
 import { json, jsonError } from "../responses";
+import { stampContentCacheIdentity } from "../publicReadCache";
 
 const CONTENT_LIST_RESOURCE = "content-list";
 const CONTENT_DETAIL_RESOURCE = "content-detail";
@@ -264,7 +265,7 @@ export async function publicContentDetail(env: Env, slug: string) {
     const relatedRows = selectRelatedPublicContentCardRows(row, candidateRows);
     const mediaRows = await readPublicMediaRowsByIds(env, collectDetailMediaIds(row, relatedRows));
     const media = mediaRows.map(mapMediaAssetRowToPublicMediaAsset);
-    return json(createPublicContentDetailSnapshot(row, media, relatedRows));
+    return stampContentCacheIdentity(json(createPublicContentDetailSnapshot(row, media, relatedRows)), row);
   } catch {
     return jsonError("Unable to load content-detail", 500, {
       resource: CONTENT_DETAIL_RESOURCE,
