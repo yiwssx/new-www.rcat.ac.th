@@ -51,7 +51,7 @@ jobs:
       - name: Verify isolated SSR public read transport (no runtime activation)
         run: node --experimental-strip-types --test cloudflare/web-parity/ssr-transport.node-check.mjs cloudflare/web-parity/ssr-html-budget.node-check.mjs
       - name: Verify protected candidate contracts against synthetic upstreams (no runtime activation)
-        run: node --test cloudflare/web-parity/protected-candidate.node-check.mjs cloudflare/web-parity/controlled-parity-router.node-check.mjs cloudflare/web-parity/production-boundary.node-check.mjs cloudflare/web-parity/private-release.node-check.mjs
+        run: node --test cloudflare/web-parity/protected-candidate.node-check.mjs cloudflare/web-parity/controlled-parity-router.node-check.mjs cloudflare/web-parity/production-boundary.node-check.mjs cloudflare/web-parity/private-release.node-check.mjs cloudflare/web-parity/private-field.node-check.mjs
       - name: Syntax-check isolated live smoke without network access
         run: |
           node --check cloudflare/web-failover/standby-smoke.mjs

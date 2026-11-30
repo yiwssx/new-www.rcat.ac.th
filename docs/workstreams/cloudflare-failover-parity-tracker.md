@@ -1,6 +1,6 @@
 # Cloudflare failover functional parity — #800
 
-**Status: ACTIVE — F0–F2 complete; #799 merged and main CI PASS; private provisioning BLOCKED at provider readback HTTP 403; all canonical secret names present. Diagnostic-only source follow-up pending CI. F4/F5 field evidence and live transition approval pending.**
+**Status: ACTIVE — F0–F3 complete (private provisioning verified). F4 read-only actual-runtime field harness in review; protected/resource/SaaS evidence outstanding. F5 separate live transition approval pending.**
 
 Active issue: [#800](https://github.com/yiwssx/new-www.rcat.ac.th/issues/800). Owner-approved scope split (2026-11-29): emergency [#760](https://github.com/yiwssx/new-www.rcat.ac.th/issues/760) recovery is complete; all incomplete F3–F5 acceptance gates transfer here, not waived. Retain full CMS/Auth/Media/Complaint parity and live failover/return acceptance. Do not reopen #796 or the closed staging experiment.
 
@@ -13,14 +13,14 @@ Active issue: [#800](https://github.com/yiwssx/new-www.rcat.ac.th/issues/800). O
 
 ## Ordered acceptance gates
 
-| Gate                                                     | Status             | Evidence / next step                                                                                                                            |
-| -------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| F0 — primary recovery and source identity reconciliation | COMPLETE           | Historical primary release and old standby checkout matched.                                                                                    |
-| F1 — standby release identity, lightweight read contract | COMPLETE           | #798, exact-head CI PASS.                                                                                                                       |
-| F2 — reviewed public read-only standby refresh           | COMPLETE           | Owner-approved release and independent provider readback above.                                                                                 |
-| F3 — source-first parity contract and implementation     | IN PROGRESS        | #799 merged, exact main CI and actual Workerd PASS. Private release blocked at provider API permission readback; no new Workers or live wiring. |
-| F4 — integrated parity/security evidence                 | PENDING            | Required CI, negative and side-effect/duplicate prevention tests, SSR/SEO/browser behavior and authorized field checks.                         |
-| F5 — controlled real failover, return and closure        | PENDING / APPROVAL | Separate maintenance window, explicit rollback and real transition evidence. Synthetic evidence is not a substitute.                            |
+| Gate                                                     | Status             | Evidence / next step                                                                                                      |
+| -------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| F0 — primary recovery and source identity reconciliation | COMPLETE           | Historical primary release and old standby checkout matched.                                                              |
+| F1 — standby release identity, lightweight read contract | COMPLETE           | #798, exact-head CI PASS.                                                                                                 |
+| F2 — reviewed public read-only standby refresh           | COMPLETE           | Owner-approved release and independent provider readback above.                                                           |
+| F3 — source-first parity contract and implementation     | COMPLETE           | #799/#806 merged; actual Workerd/Chromium, protected private provisioning and independent readback PASS. No live routing. |
+| F4 — integrated parity/security evidence                 | IN PROGRESS        | Actual-runtime read-only harness review; protected field, resource and trusted ingress proof still pending.               |
+| F5 — controlled real failover, return and closure        | PENDING / APPROVAL | Separate maintenance window, explicit rollback and real transition evidence. Synthetic evidence is not a substitute.      |
 
 ## F3a — shared sitemap core (source only)
 
@@ -90,6 +90,12 @@ Active issue: [#800](https://github.com/yiwssx/new-www.rcat.ac.th/issues/800). O
 - The protected deployment token requires Workers Scripts Edit for the institutional account, Zone Read and Workers Routes Read across its complete zone inventory; do not grant DNS Edit or Routes Write. Token-policy management scope unavailable to connected provider; owner reports Dashboard sign-in blocked. Do not reveal or rotate secret values, bypass provider restrictions or weaken preflight to work around this.
 - Narrow diagnostic source follow-up: name fixed provider readback operations and HTTP status only; sanitize network/JSON failures and reject unexpected labels. No raw response body, URLs, token or account/zone identifiers in error messages. Preserve all existing operations, route/domain guards, exact-SHA approval, candidate identity and no upload gate. Tests use fixture responses, no live API. Exact-head CI and separately approved merge required before the new diagnostic can run in the protected workflow; old run cannot use new code.
 
+## 2026-11-30 — deployed private candidates and F4 read-only harness
+
+- #806 diagnostic source merged at main `c4069b73e7cbecd117306781ffde3df39294fc22`; [main CI 46353440735](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46353440735) PASS. [Private release 46354039619 attempt 2](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46354039619/attempts/2) PASS after owner corrected Workers Routes Read. `PRIVATE_RELEASE_PREFLIGHT=PASS`, `PRIVATE_RELEASE_READBACK=PASS`. Independent [provider checkpoint](https://github.com/yiwssx/new-www.rcat.ac.th/issues/800#issuecomment-7269439879) confirms both new Workers active 100%, no public endpoints or route/domain, gateway primary, canonical and old standby/gateway versions unchanged. This proves F3 provisioning, not F4 field operation.
+- Owner authorized actual read-only testing. No protected data mutation or live route switch. Reuse the existing manual protected main-only workflow, with mutually exclusive `VERIFY_PRIVATE_PARITY_READ_ONLY` vs `DEPLOY_PRIVATE_PARITY_ONLY` confirmation and exact SHA. New test path uses locked Wrangler `getPlatformProxy` remote Service Bindings, a temporary provider dev session with persistence disabled and explicit disposal, no permanent Worker/preview/route or D1 binding. Fixed GET/HEAD allowlist (15 requests), synthetic RFC 5737 IP (not real SaaS/O2O IP proof); no auth, admin/proxy, media, complaint or analytics requests. SSR canonical/nonce/HEAD/assets, public home/shell, live sitemap, anonymous private CSR, legacy redirect, ingress denial, primary gateway. Fail on first mismatch, no alternate retry; pre/postflight check private settings, account Worker inventory and five active versions. Fixed evidence only; no response bodies, secret values or raw SDK logging. Actual resource quota/billing, browser interaction, protected writes and edge ingress still require distinct evidence.
+- Local Node 24 harness 3/3 (fixed read-only policy, exact contract witness and fail-stop/no-secret diagnostics) and repository-pinned Prettier PASS. Source-only PR to be CI-gated. Do not run the existing initial provisioning again. A read-only field PASS is not full F4 acceptance.
+
 ## F4/F5 — controlled dispatch and acceptance
 
 - Source-only A/B/A selection contract: operator-owned mode selects exactly one runtime before dispatch; request cannot set mode, no retry or failover on ambiguous outcome, preserve selected response status. Node 3/3 PASS locally, including fixture write executed then lost response (one mutation; no alternate send). This is a simulator/contract, not gateway activation, real state replication or real control-plane proof.
@@ -100,4 +106,4 @@ Active issue: [#800](https://github.com/yiwssx/new-www.rcat.ac.th/issues/800). O
 
 No source work authorizes production. Do not change institutional DNS/NS, siblings, routes, Vercel settings, production D1, Apps Script, Drive, paid plans or credentials. Reuse existing protected gates and `X-RCAT-Request-ID`; keep #713 independent. No new persistent Preview and no browser direct Apps Script.
 
-Next: verify diagnostic source-only PR exact-head CI, then request owner approval before merging; if approved, use the protected exact-main private release with `DEPLOY_PRIVATE_PARITY_ONLY` confirmation and stop on any failure. Resolve provider permissions through an authorized administrator or account recovery, not by skipping zone/route readback. If the preflight is still denied, the fixed diagnostic identifies the blocked operation. Only after successful private deployment and further provider field evidence seek separate live-switch authorization. #800 stays open until F3–F5 field and switchback evidence; no synthetic substitute.
+Next: review the read-only field harness PR and exact-head CI/Workerd result. After reviewed main merge, dispatch `Private Cloudflare Parity Candidate` on exact main SHA with `VERIFY_PRIVATE_PARITY_READ_ONLY`, never the provisioning confirmation. Inspect `PRIVATE_FIELD_GATE`, individual witnesses and postflight. On failure, stop and reconcile; do not open public routes or weaken guards. F4 protected/resource/actual SaaS ingress gates and F5 live A/B/A require their own approved evidence. #800 stays open.
