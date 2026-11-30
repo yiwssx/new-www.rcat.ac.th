@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import config from "./wrangler.live-gateway.json" with { type: "json" };
 import {
+  resolveLiveGatewayOperation,
   validateLiveConfig,
   validateUploadedBindings,
   readVersionOutput,
@@ -16,6 +17,32 @@ const bindings = [
   { name: "PARITY_INGRESS_SECRET", type: "secret_text" },
   { name: "PARITY", type: "service", service: "rcat-web-parity-candidate" }
 ];
+
+test("live primary refresh is separately allowlisted and cannot select standby", () => {
+  assert.deepEqual(resolveLiveGatewayOperation("ACTIVATE_CONTROLLED_GATEWAY_PRIMARY"), {
+    oldMode: "legacy",
+    mode: "primary",
+    returnToPrevious: false
+  });
+  assert.deepEqual(resolveLiveGatewayOperation("REFRESH_CONTROLLED_GATEWAY_PRIMARY"), {
+    oldMode: "primary",
+    mode: "primary",
+    returnToPrevious: false
+  });
+  assert.deepEqual(resolveLiveGatewayOperation("LIVE_CONTROLLED_GATEWAY_ABA"), {
+    oldMode: "primary",
+    mode: "standby",
+    returnToPrevious: true
+  });
+  for (const value of [
+    undefined,
+    "primary",
+    "REFRESH_CONTROLLED_GATEWAY_STANDBY",
+    "",
+    "REFRESH_CONTROLLED_GATEWAY_PRIMARY "
+  ])
+    assert.throws(() => resolveLiveGatewayOperation(value), /Protected exact-revision/);
+});
 
 test("fixed live version upload cannot attach routes, public endpoints, D1 or unknown bindings", () => {
   validateLiveConfig(config);
@@ -61,8 +88,13 @@ function fixture({ fail = false, ambiguous = false, concurrent = false } = {}) {
   };
 }
 
-test("primary activation remains active; live A/B/A returns to exact prior version", async () => {
-  for (const returnToPrevious of [false, true]) {
+test("primary activation and refresh remain active; live A/B/A returns to exact prior version", async () => {
+  for (const action of [
+    "ACTIVATE_CONTROLLED_GATEWAY_PRIMARY",
+    "REFRESH_CONTROLLED_GATEWAY_PRIMARY",
+    "LIVE_CONTROLLED_GATEWAY_ABA"
+  ]) {
+    const { returnToPrevious } = resolveLiveGatewayOperation(action);
     const f = fixture();
     await guardedTransition({ ...f, previous: A, next: B, returnToPrevious });
     assert.equal(await f.active(), returnToPrevious ? A : B);
