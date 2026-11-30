@@ -4,6 +4,7 @@ import { join } from "node:path";
 import process from "node:process";
 import bcrypt from "bcryptjs";
 import { buildPhaseC3CleanupQueries } from "./ci/phase-c3-fixture-cleanup.mjs";
+import { buildPhaseC3FacebookFixtureUrl } from "./ci/phase-c3-fixture-source.mjs";
 
 const PASSWORD_ALGORITHM = "bcrypt-sha384-v1";
 const PASSWORD_DOMAIN = "rcat-cms-password-v1:";
@@ -102,7 +103,7 @@ async function prepare() {
   const email = `phase-c3-${runKey}@qa.invalid`;
   const title = `Phase C3 QA ${runKey}`;
   const slug = `phase-c3-qa-${runKey}`;
-  const facebookUrl = `https://example.invalid/${slug}`;
+  const facebookUrl = buildPhaseC3FacebookFixtureUrl(slug);
   const password = `C3-${randomBytes(24).toString("base64url")}!aA1`;
   const digest = createHash("sha384").update(password, "utf8").digest("base64url");
   const preparedPassword = `${PASSWORD_DOMAIN}${digest}`;

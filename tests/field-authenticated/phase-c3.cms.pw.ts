@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page, type Response } from "@playwright/test";
 import { preparePhaseC3ContentConfirmation } from "../helpers/phaseC3ContentEditor";
+import { installPhaseC3ThumbnailIsolation, isPhaseC3ContentCreate } from "../helpers/phaseC3ThumbnailIsolation";
 
 function requireFieldValue(name: string) {
   const value = process.env[name]?.trim();
@@ -73,7 +74,8 @@ async function getPublicContentPageState(page: Page, slug: string, title: string
 
 test.describe("Phase C3 authenticated disposable CMS field", () => {
   test("isolated editor proves save fallback, publish, public read, delete, and browser-session cleanup", async ({
-    page
+    page,
+    baseURL
   }) => {
     test.setTimeout(240_000);
 
@@ -82,6 +84,10 @@ test.describe("Phase C3 authenticated disposable CMS field", () => {
     const slug = requireFieldValue("PHASE_C3_CONTENT_SLUG");
     const title = requireFieldValue("PHASE_C3_CONTENT_TITLE");
     const facebookUrl = requireFieldValue("PHASE_C3_FACEBOOK_URL");
+
+    if (!baseURL) throw new Error("Phase C3 production base URL is required");
+    const origin = new URL(baseURL).origin;
+    const isolation = await installPhaseC3ThumbnailIsolation(page, { origin, slug, title, facebookUrl });
 
     await page.goto("/login");
     await page.getByLabel("อีเมลหรือชื่อผู้ใช้").fill(username);
@@ -94,9 +100,13 @@ test.describe("Phase C3 authenticated disposable CMS field", () => {
     await page.goto("/admin/content");
     const editor = await preparePhaseC3ContentConfirmation(page, { title, slug, facebookUrl });
     // ASVS 2.3.1: submit exactly once, only after the normal UI confirmation.
+    const createResponse = page.waitForResponse((response) => isPhaseC3ContentCreate(response, origin), {
+      timeout: 45_000
+    });
     await editor.getByRole("button", { name: "สร้าง", exact: true }).click();
-
+    await isolation.acceptCreatedResponse(await createResponse);
     await confirmSwal(page, "บันทึกเนื้อหาสำเร็จ แต่ยังไม่มี Thumbnail", "ตกลง");
+    isolation.assertSaveIsolation();
 
     let row = await findContentRow(page, title);
     const publishButton = getActionButton(row, "เผยแพร่");
@@ -133,6 +143,8 @@ test.describe("Phase C3 authenticated disposable CMS field", () => {
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/login(?:\?|$)/);
 
+    isolation.assertLifecycleIsolation();
+    console.info("[Phase C3] controlled thumbnail failure; zero live thumbnail requests; real CMS lifecycle passed");
     console.info(`[Phase C3] authenticated disposable CMS flow passed for slug ${slug}`);
   });
 });

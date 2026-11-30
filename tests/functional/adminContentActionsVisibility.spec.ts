@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { installAuthenticatedDesignSystemCmsFixture } from "./fixtures/designSystemCmsFixture";
 import { preparePhaseC3ContentConfirmation } from "../helpers/phaseC3ContentEditor";
+import { buildPhaseC3FacebookFixtureUrl } from "../../scripts/ci/phase-c3-fixture-source.mjs";
 
 async function openContentAdmin(page: Page, viewport: { width: number; height: number }) {
   await page.setViewportSize(viewport);
@@ -21,8 +22,8 @@ test("C3 quick editor reaches the explicit create confirmation without submittin
 
   const editor = await preparePhaseC3ContentConfirmation(page, {
     title: "Phase C3 fixture confirmation",
-    slug: "phase-c3-fixture-confirmation",
-    facebookUrl: "https://example.invalid/phase-c3-fixture-confirmation"
+    slug: "phase-c3-qa-1-1",
+    facebookUrl: buildPhaseC3FacebookFixtureUrl("phase-c3-qa-1-1")
   });
   await expect(editor.getByRole("button", { name: "สร้าง", exact: true })).toBeEnabled();
   // The functional fixture must never submit the write; C3 owns that protected step.
