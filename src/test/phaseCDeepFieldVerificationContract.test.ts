@@ -30,6 +30,11 @@ const performanceSpec = readFileSync(
   "utf8"
 );
 const phaseC3Spec = readFileSync(join(repositoryRoot, "tests", "field-authenticated", "phase-c3.cms.pw.ts"), "utf8");
+const phaseC3ContentList = readFileSync(join(repositoryRoot, "tests", "helpers", "phaseC3ContentList.ts"), "utf8");
+const phaseC3Local = readFileSync(
+  join(repositoryRoot, "tests", "functional", "phaseC3FixtureLifecycle.spec.ts"),
+  "utf8"
+);
 const phaseC3Fixture = readFileSync(join(repositoryRoot, "scripts", "phase-c3-disposable-fixture.mjs"), "utf8");
 const phaseC3Cleanup = readFileSync(join(repositoryRoot, "scripts", "ci", "phase-c3-fixture-cleanup.mjs"), "utf8");
 const packageJson = JSON.parse(readFileSync(join(repositoryRoot, "package.json"), "utf8")) as {
@@ -102,10 +107,20 @@ describe("Phase C deep field verification contract", () => {
     expect(phaseC3Spec).toContain("production public SSR path");
     expect(phaseC3Spec).toContain("ลบเนื้อหาสำเร็จ");
     expect(phaseC3Spec).toContain("waitForResponse");
-    expect(phaseC3Spec).toContain('toHaveAttribute("aria-busy", "false")');
-    expect(phaseC3Spec).toContain('page.locator("tbody tr").filter({ hasText: title })');
-    expect(phaseC3Spec).toContain("filtered content row renders after the successful server response settles");
-    expect(phaseC3Spec).toMatch(/toHaveCount\(1,\s*\{\s*timeout: 30_000\s*\}\)/);
+    expect(phaseC3ContentList).toContain('toHaveAttribute("aria-busy", "false")');
+    expect(phaseC3ContentList).toContain('page.locator("tbody tr").filter({ hasText: title })');
+    expect(phaseC3ContentList).toContain("filtered content row renders after the successful server response settles");
+    expect(phaseC3ContentList).toMatch(/toHaveCount\(\s*expectedCount,\s*\{\s*timeout: 30_000\s*\}\s*\)/);
+    expect(phaseC3ContentList).toContain('await page.goto("/admin/content")');
+    expect(phaseC3ContentList).toContain("responseUrl.origin !== origin");
+    expect(phaseC3ContentList).toContain("await expect(button).toBeEnabled()");
+    expect(phaseC3ContentList).toContain("await expect(button).toBeVisible()");
+    for (const spec of [phaseC3Spec, phaseC3Local]) {
+      expect(spec).toContain("openPhaseC3ContentRow(page, origin, title)");
+      expect(spec).toContain('clickPhaseC3ContentAction(row, "เผยแพร่", "ฉบับร่าง")');
+      expect(spec).toContain('clickPhaseC3ContentAction(row, "ลบ", "เผยแพร่แล้ว")');
+    }
+    expect(phaseC3Local).toContain("openPhaseC3ContentRow(page, origin, title, 0)");
     expect(phaseC3Spec).toContain("test.setTimeout(240_000)");
     expect(phaseC3Fixture).toContain("buildPhaseC3CleanupQueries");
     expect(phaseC3Cleanup).toContain("DELETE FROM contents");

@@ -1,16 +1,12 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type Route } from "@playwright/test";
 import { buildPhaseC3FacebookFixtureUrl } from "../../scripts/ci/phase-c3-fixture-source.mjs";
 import { installAuthenticatedDesignSystemCmsFixture } from "./fixtures/designSystemCmsFixture";
 import { preparePhaseC3ContentConfirmation } from "../helpers/phaseC3ContentEditor";
 import { installPhaseC3ThumbnailIsolation, isPhaseC3ContentCreate } from "../helpers/phaseC3ThumbnailIsolation";
+import { openPhaseC3ContentRow, clickPhaseC3ContentAction, confirmPhaseC3Swal } from "../helpers/phaseC3ContentList";
 
 async function respond(route: Route, body: unknown) {
   await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
-}
-
-async function confirm(page: Page, title: string, button: string) {
-  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
-  await page.getByRole("button", { name: button, exact: true }).last().click();
 }
 
 test("C3 local fixture exercises thumbnail fallback and the complete content mutation UI lifecycle", async ({
@@ -62,9 +58,11 @@ test("C3 local fixture exercises thumbnail fallback and the complete content mut
         return;
       }
       if (method === "GET" && path?.startsWith("/api/admin/content?")) {
+        const q = new URL(path, origin).searchParams.get("q");
+        const matches = item && (!q || q === title) ? [item] : [];
         await respond(route, {
-          items: item ? [item] : [],
-          pagination: { page: 1, pageSize: 25, totalItems: item ? 1 : 0, totalPages: item ? 1 : 0 }
+          items: matches,
+          pagination: { page: 1, pageSize: 25, totalItems: matches.length, totalPages: matches.length ? 1 : 0 }
         });
         return;
       }
@@ -78,19 +76,19 @@ test("C3 local fixture exercises thumbnail fallback and the complete content mut
   const createResponse = page.waitForResponse((response) => isPhaseC3ContentCreate(response, origin));
   await editor.getByRole("button", { name: "สร้าง", exact: true }).click();
   await isolation.acceptCreatedResponse(await createResponse);
-  await confirm(page, "บันทึกเนื้อหาสำเร็จ แต่ยังไม่มี Thumbnail", "ตกลง");
+  await confirmPhaseC3Swal(page, "บันทึกเนื้อหาสำเร็จ แต่ยังไม่มี Thumbnail", "ตกลง");
   isolation.assertSaveIsolation();
 
-  const row = page.locator("tbody tr").filter({ hasText: title });
-  await expect(row).toHaveCount(1);
-  await row.getByRole("button", { name: "เผยแพร่", exact: true }).click();
-  await confirm(page, "เผยแพร่เนื้อหา?", "เผยแพร่");
-  await confirm(page, "เผยแพร่เนื้อหาสำเร็จ", "ตกลง");
+  let row = await openPhaseC3ContentRow(page, origin, title);
+  await clickPhaseC3ContentAction(row, "เผยแพร่", "ฉบับร่าง");
+  await confirmPhaseC3Swal(page, "เผยแพร่เนื้อหา?", "เผยแพร่");
+  await confirmPhaseC3Swal(page, "เผยแพร่เนื้อหาสำเร็จ", "ตกลง");
 
-  await row.getByRole("button", { name: "ลบ", exact: true }).click();
-  await confirm(page, "ลบเนื้อหา?", "ลบ");
-  await confirm(page, "ลบเนื้อหาสำเร็จ", "ตกลง");
-  await expect(row).toHaveCount(0);
+  row = await openPhaseC3ContentRow(page, origin, title);
+  await clickPhaseC3ContentAction(row, "ลบ", "เผยแพร่แล้ว");
+  await confirmPhaseC3Swal(page, "ลบเนื้อหา?", "ลบ");
+  await confirmPhaseC3Swal(page, "ลบเนื้อหาสำเร็จ", "ตกลง");
+  await openPhaseC3ContentRow(page, origin, title, 0);
   expect(operations).toEqual(["create", "publish", "delete"]);
   isolation.assertLifecycleIsolation(0);
 });
