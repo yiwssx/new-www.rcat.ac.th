@@ -1,5 +1,7 @@
-import { expect, test, type Locator, type Page, type Response } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { preparePhaseC3ContentConfirmation } from "../helpers/phaseC3ContentEditor";
+import { installPhaseC3ThumbnailIsolation, isPhaseC3ContentCreate } from "../helpers/phaseC3ThumbnailIsolation";
+import { openPhaseC3ContentRow, clickPhaseC3ContentAction, confirmPhaseC3Swal } from "../helpers/phaseC3ContentList";
 
 function requireFieldValue(name: string) {
   const value = process.env[name]?.trim();
@@ -7,55 +9,6 @@ function requireFieldValue(name: string) {
     throw new Error(`${name} is required for Phase C3 field verification.`);
   }
   return value;
-}
-
-async function confirmSwal(page: Page, title: string, button: string) {
-  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
-  await page.getByRole("button", { name: button, exact: true }).last().click();
-}
-
-function isFilteredContentListResponse(response: Response, title: string) {
-  if (response.request().method() !== "GET") {
-    return false;
-  }
-
-  const responseUrl = new URL(response.url());
-  if (responseUrl.pathname !== "/api/admin-proxy") {
-    return false;
-  }
-
-  const upstreamPath = responseUrl.searchParams.get("path");
-  if (!upstreamPath?.startsWith("/api/admin/content?")) {
-    return false;
-  }
-
-  const upstreamUrl = new URL(upstreamPath, "https://phase-c3.invalid");
-  return upstreamUrl.searchParams.get("q") === title;
-}
-
-async function findContentRow(page: Page, title: string): Promise<Locator> {
-  const search = page.getByPlaceholder("ค้นหาเนื้อหา");
-  const filteredResponsePromise = page.waitForResponse((response) => isFilteredContentListResponse(response, title), {
-    timeout: 30_000
-  });
-
-  await search.fill(title);
-  const filteredResponse = await filteredResponsePromise;
-  expect(filteredResponse.ok(), `filtered content list request returned ${filteredResponse.status()}`).toBeTruthy();
-
-  const tableScroll = page.locator(".table-scroll");
-  await expect(tableScroll).toHaveAttribute("aria-busy", "false");
-
-  const row = page.locator("tbody tr").filter({ hasText: title });
-  await expect(row, "filtered content row renders after the successful server response settles").toHaveCount(1, {
-    timeout: 30_000
-  });
-  await expect(row).toBeVisible();
-  return row;
-}
-
-function getActionButton(row: Locator, ariaLabel: string) {
-  return row.locator(`button[aria-label="${ariaLabel}"]`);
 }
 
 async function getPublicContentPageState(page: Page, slug: string, title: string) {
@@ -73,7 +26,8 @@ async function getPublicContentPageState(page: Page, slug: string, title: string
 
 test.describe("Phase C3 authenticated disposable CMS field", () => {
   test("isolated editor proves save fallback, publish, public read, delete, and browser-session cleanup", async ({
-    page
+    page,
+    baseURL
   }) => {
     test.setTimeout(240_000);
 
@@ -82,6 +36,10 @@ test.describe("Phase C3 authenticated disposable CMS field", () => {
     const slug = requireFieldValue("PHASE_C3_CONTENT_SLUG");
     const title = requireFieldValue("PHASE_C3_CONTENT_TITLE");
     const facebookUrl = requireFieldValue("PHASE_C3_FACEBOOK_URL");
+
+    if (!baseURL) throw new Error("Phase C3 production base URL is required");
+    const origin = new URL(baseURL).origin;
+    const isolation = await installPhaseC3ThumbnailIsolation(page, { origin, slug, title, facebookUrl });
 
     await page.goto("/login");
     await page.getByLabel("อีเมลหรือชื่อผู้ใช้").fill(username);
@@ -94,17 +52,18 @@ test.describe("Phase C3 authenticated disposable CMS field", () => {
     await page.goto("/admin/content");
     const editor = await preparePhaseC3ContentConfirmation(page, { title, slug, facebookUrl });
     // ASVS 2.3.1: submit exactly once, only after the normal UI confirmation.
+    const createResponse = page.waitForResponse((response) => isPhaseC3ContentCreate(response, origin), {
+      timeout: 45_000
+    });
     await editor.getByRole("button", { name: "สร้าง", exact: true }).click();
+    await isolation.acceptCreatedResponse(await createResponse);
+    await confirmPhaseC3Swal(page, "บันทึกเนื้อหาสำเร็จ แต่ยังไม่มี Thumbnail", "ตกลง");
+    isolation.assertSaveIsolation();
 
-    await confirmSwal(page, "บันทึกเนื้อหาสำเร็จ แต่ยังไม่มี Thumbnail", "ตกลง");
-
-    let row = await findContentRow(page, title);
-    const publishButton = getActionButton(row, "เผยแพร่");
-    await expect(publishButton).toHaveCount(1);
-    await expect(publishButton).toBeEnabled();
-    await publishButton.click();
-    await confirmSwal(page, "เผยแพร่เนื้อหา?", "เผยแพร่");
-    await confirmSwal(page, "เผยแพร่เนื้อหาสำเร็จ", "ตกลง");
+    let row = await openPhaseC3ContentRow(page, origin, title);
+    await clickPhaseC3ContentAction(row, "เผยแพร่", "ฉบับร่าง");
+    await confirmPhaseC3Swal(page, "เผยแพร่เนื้อหา?", "เผยแพร่");
+    await confirmPhaseC3Swal(page, "เผยแพร่เนื้อหาสำเร็จ", "ตกลง");
 
     await expect
       .poll(async () => getPublicContentPageState(page, slug, title), {
@@ -113,14 +72,10 @@ test.describe("Phase C3 authenticated disposable CMS field", () => {
       })
       .toEqual({ status: 200, titleVisible: true });
 
-    await page.goto("/admin/content");
-    row = await findContentRow(page, title);
-    const deleteButton = getActionButton(row, "ลบ");
-    await expect(deleteButton).toHaveCount(1);
-    await expect(deleteButton).toBeEnabled();
-    await deleteButton.click();
-    await confirmSwal(page, "ลบเนื้อหา?", "ลบ");
-    await confirmSwal(page, "ลบเนื้อหาสำเร็จ", "ตกลง");
+    row = await openPhaseC3ContentRow(page, origin, title);
+    await clickPhaseC3ContentAction(row, "ลบ", "เผยแพร่แล้ว");
+    await confirmPhaseC3Swal(page, "ลบเนื้อหา?", "ลบ");
+    await confirmPhaseC3Swal(page, "ลบเนื้อหาสำเร็จ", "ตกลง");
 
     await expect
       .poll(async () => (await getPublicContentPageState(page, slug, title)).status, {
@@ -133,6 +88,8 @@ test.describe("Phase C3 authenticated disposable CMS field", () => {
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/login(?:\?|$)/);
 
+    isolation.assertLifecycleIsolation();
+    console.info("[Phase C3] controlled thumbnail failure; zero live thumbnail requests; real CMS lifecycle passed");
     console.info(`[Phase C3] authenticated disposable CMS flow passed for slug ${slug}`);
   });
 });

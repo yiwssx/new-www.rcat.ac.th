@@ -20,6 +20,7 @@ export default defineConfig({
   outputDir: "test-results/phase-c3",
   use: {
     baseURL,
+    serviceWorkers: "block",
     trace: "off",
     screenshot: "only-on-failure",
     video: "off"
