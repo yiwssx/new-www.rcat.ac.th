@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { describeUnexpectedDocumentResponse } from "./documentResponseEvidence";
 import { attachProductionDiagnostics } from "./productionDiagnostics";
 
 const productionBaseUrl = process.env.PHASE_A_PRODUCTION_BASE_URL || "https://www.rcat.ac.th";
@@ -110,21 +111,23 @@ test.describe("Phase A production public browser smoke", () => {
     const diagnostics = attachProductionDiagnostics(page, productionBaseUrl);
 
     const homeResponse = await page.goto("/", { waitUntil: "domcontentloaded" });
-    expect(homeResponse?.status()).toBe(200);
+    expect(homeResponse?.status(), await describeUnexpectedDocumentResponse(homeResponse, "home")).toBe(200);
     await dismissIntroGateIfPresent(page);
     await expect(page.locator("html")).toHaveAttribute("data-rcat-ssr", "true");
     await expect(page.locator("body")).toContainText("วิทยาลัยเกษตรและเทคโนโลยีร้อยเอ็ด");
     await expectNoHorizontalOverflow(page);
 
     const documentsResponse = await page.goto("/documents", { waitUntil: "domcontentloaded" });
-    expect(documentsResponse?.status()).toBe(200);
+    expect(documentsResponse?.status(), await describeUnexpectedDocumentResponse(documentsResponse, "documents")).toBe(
+      200
+    );
     await dismissIntroGateIfPresent(page);
     await expect(page.getByRole("heading", { name: "เอกสารเผยแพร่", level: 1 })).toBeVisible();
     await expectNoHorizontalOverflow(page);
 
     const probe = "phase-a-field-qa-probe-no-match-8f4b0c";
     const searchResponse = await page.goto(`/search?q=${encodeURIComponent(probe)}`, { waitUntil: "domcontentloaded" });
-    expect(searchResponse?.status()).toBe(200);
+    expect(searchResponse?.status(), await describeUnexpectedDocumentResponse(searchResponse, "search")).toBe(200);
     await dismissIntroGateIfPresent(page);
     await expect(page.getByRole("heading", { name: "ค้นหา", level: 1 })).toBeVisible();
     await expect(page.getByText("ไม่พบผลการค้นหา")).toBeVisible();
@@ -152,7 +155,7 @@ test.describe("Phase A production public browser smoke", () => {
     page.on("pageerror", (error) => capture(error.message));
 
     const response = await page.goto("/organization/rcat-2569-business", { waitUntil: "domcontentloaded" });
-    expect(response?.status()).toBe(200);
+    expect(response?.status(), await describeUnexpectedDocumentResponse(response, "organization")).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("data-rcat-ssr", "true");
     await expect(page.getByRole("region", { name: "ผังบุคลากรตามหน่วยงาน" })).toBeVisible();
     await expect(page.locator('[data-org-position-flow="top-down"]').first()).toBeVisible();
@@ -166,12 +169,15 @@ test.describe("Phase A production public browser smoke", () => {
     const diagnostics = attachProductionDiagnostics(page, productionBaseUrl);
 
     const loginResponse = await page.goto("/login", { waitUntil: "domcontentloaded" });
-    expect(loginResponse?.status()).toBe(200);
+    expect(loginResponse?.status(), await describeUnexpectedDocumentResponse(loginResponse, "login")).toBe(200);
     await expect(page.getByLabel("อีเมลหรือชื่อผู้ใช้")).toBeVisible();
     await expect(page.getByLabel("รหัสผ่าน")).toBeVisible();
 
     const adminResponse = await page.goto("/admin", { waitUntil: "domcontentloaded" });
-    expect(adminResponse?.status()).toBe(200);
+    expect(
+      adminResponse?.status(),
+      await describeUnexpectedDocumentResponse(adminResponse, "admin-auth-boundary")
+    ).toBe(200);
     await expect(page).toHaveURL(/\/login(?:[?#].*)?$/);
     await expect(page.getByLabel("อีเมลหรือชื่อผู้ใช้")).toBeVisible();
 

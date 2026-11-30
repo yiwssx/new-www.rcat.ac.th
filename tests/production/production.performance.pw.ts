@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { describeUnexpectedDocumentResponse } from "./documentResponseEvidence";
 
 const PERFORMANCE_BUDGET_MS = Object.freeze({
   timeToFirstByte: 5_000,
@@ -10,7 +11,7 @@ const PERFORMANCE_BUDGET_MS = Object.freeze({
 test.describe("Phase C2 synthetic performance regression", () => {
   test("home route stays within bounded release-oriented performance budgets", async ({ page }, testInfo) => {
     const response = await page.goto("/", { waitUntil: "load" });
-    expect(response?.status()).toBe(200);
+    expect(response?.status(), await describeUnexpectedDocumentResponse(response, "home")).toBe(200);
 
     await page.waitForTimeout(500);
 
