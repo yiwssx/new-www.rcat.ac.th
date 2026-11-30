@@ -31,7 +31,7 @@ test("field requests only allow fixed read paths and hashed build assets, never 
   assert.equal(buildFieldRequest("/", SECRET, { ingress: false }).headers.has("X-RCAT-Parity-Ingress"), false);
 });
 
-function fixture() {
+function fixture({ uppercaseTags = false } = {}) {
   const calls = [];
   let nonceCounter = 0;
   const candidate = {
@@ -48,7 +48,10 @@ function fixture() {
           ORIGIN +
           path +
           '"></html>';
-        return new Response(init.method === "HEAD" ? null : html, {
+        const markup = uppercaseTags
+          ? html.replace("<script ", "<SCRIPT ").replace("</script>", "</SCRIPT>").replace("<link ", "<LINK ")
+          : html;
+        return new Response(init.method === "HEAD" ? null : markup, {
           headers: {
             "Content-Type": "text/html",
             "Cache-Control": "no-store",
@@ -124,6 +127,18 @@ test("read-only harness checks SSR, nonce, assets, API contract, sitemap, privat
   assert.ok(calls.every((c) => ["GET", "HEAD"].includes(c.method)));
   assert.ok(evidence.at(-1).startsWith("PRIVATE_FIELD_READ_ONLY=PASS 15 "));
   assert.ok(evidence.every((line) => !line.includes(SECRET)));
+});
+
+test("HTML asset witnesses accept case-insensitive SCRIPT and LINK tags without widening the path allowlist", async () => {
+  const { candidate, gateway, calls } = fixture({ uppercaseTags: true });
+  const evidence = [];
+  await runPrivateFieldChecks({ candidate, gateway, secret: SECRET, emit: (x) => evidence.push(x) });
+  assert.equal(calls.length, 15);
+  assert.ok(evidence.at(-1).startsWith("PRIVATE_FIELD_READ_ONLY=PASS 15 "));
+  assert.deepEqual(
+    calls.filter((c) => c.path.startsWith("/assets/")).map((c) => c.path),
+    ["/assets/index-abc.js", "/assets/index-abc.css", "/assets/not-a-real-build-asset.js"]
+  );
 });
 
 test("first mismatch stops dispatch and emits no body/secret", async () => {

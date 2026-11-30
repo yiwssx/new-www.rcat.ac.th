@@ -137,8 +137,9 @@ export async function runPrivateFieldChecks({ candidate, gateway, secret, emit }
     requireCondition(html.includes(SITE_ORIGIN + "/"), "Missing canonical origin");
     return {
       nonce,
-      js: extractAsset(html, /<script\b[^>]*>/g, 'data-rcat-client-entry="true"', /\bsrc="([^"]+)"/),
-      css: extractAsset(html, /<link\b[^>]*>/g, 'data-rcat-client-stylesheet="true"', /\bhref="([^"]+)"/)
+      // HTML tag names are case insensitive; this is a witness only, not sanitization.
+      js: extractAsset(html, /<script\b[^>]*>/gi, 'data-rcat-client-entry="true"', /\bsrc="([^"]+)"/),
+      css: extractAsset(html, /<link\b[^>]*>/gi, 'data-rcat-client-stylesheet="true"', /\bhref="([^"]+)"/)
     };
   });
   await check("home-fresh-nonce", candidate, "/", 200, {}, (r, b) => {
