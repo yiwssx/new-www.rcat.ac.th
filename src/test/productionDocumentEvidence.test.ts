@@ -43,6 +43,18 @@ describe("production document failure evidence", () => {
     expect(JSON.stringify(evidence)).not.toContain("automatic retry");
   });
 
+  it.each([
+    "wrong-hostname",
+    "canonical-loop",
+    "runtime-unconfigured",
+    "runtime-exception",
+    "standby-ingress-rejected"
+  ])("retains only an allowlisted gateway marker (%s)", async (marker) => {
+    const response = fixture(503, { "x-rcat-gateway": marker });
+    expect(JSON.parse(await describeUnexpectedDocumentResponse(response, "home")).gatewayMarker).toBe(marker);
+    expect(response.text).not.toHaveBeenCalled();
+  });
+
   it("classifies the known plain SSR error without equating it with confirmed origin", async () => {
     const response = fixture(503, { "content-type": "text/plain", "content-length": "19" }, "Service Unavailable");
     expect(JSON.parse(await describeUnexpectedDocumentResponse(response, "home")).bodyMarker).toBe(

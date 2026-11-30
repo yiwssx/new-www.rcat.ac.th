@@ -299,11 +299,17 @@ export async function listFeaturedContentRows(env: Env): Promise<PublicContentRe
   return result.results ?? [];
 }
 
-export async function getPublishedContentRowBySlug(env: Env, slug: string): Promise<PublicContentReadRow | null> {
-  const db = requireD1Database(env);
-  const result = await db
+export type PublishedContentCacheIdentity = Pick<ContentRow, "id" | "slug" | "revision" | "updated_at">;
+type PublicContentDetailReadRow = PublicContentReadRow & Pick<ContentRow, "revision">;
+
+export async function getPublishedContentCacheIdentityBySlug(
+  env: Env,
+  slug: string
+): Promise<PublishedContentCacheIdentity | null> {
+  // A primary-D1 indexed identity lookup, not a full detail/media/related-content read.
+  const result = await requireD1Database(env)
     .prepare(
-      `SELECT ${PUBLIC_CONTENT_READ_COLUMNS.join(", ")}
+      `SELECT id, slug, revision, updated_at
        FROM contents
        WHERE ${PUBLIC_PUBLISHED_CONTENT_FILTER_SQL}
          AND type <> 'organization'
@@ -312,7 +318,25 @@ export async function getPublishedContentRowBySlug(env: Env, slug: string): Prom
        LIMIT 1`
     )
     .bind(...publicPublishedContentBindings(slug, slug))
-    .all<PublicContentReadRow>();
+    .all<PublishedContentCacheIdentity>();
+
+  return result.results?.[0] ?? null;
+}
+
+export async function getPublishedContentRowBySlug(env: Env, slug: string): Promise<PublicContentDetailReadRow | null> {
+  const db = requireD1Database(env);
+  const result = await db
+    .prepare(
+      `SELECT ${PUBLIC_CONTENT_READ_COLUMNS.join(", ")}, revision
+       FROM contents
+       WHERE ${PUBLIC_PUBLISHED_CONTENT_FILTER_SQL}
+         AND type <> 'organization'
+         AND (slug = ? OR id = ?)
+         AND COALESCE(deleted_at, '') = ''
+       LIMIT 1`
+    )
+    .bind(...publicPublishedContentBindings(slug, slug))
+    .all<PublicContentDetailReadRow>();
 
   return result.results?.[0] ?? null;
 }

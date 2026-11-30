@@ -57,7 +57,17 @@ export async function describeUnexpectedDocumentResponse(response: DocumentRespo
     evidence.vercelId = vercelId;
   if (requestId && requestId === requestId.trim() && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requestId))
     evidence.requestId = requestId;
-  if (gatewayMarker === "wrong-hostname" || gatewayMarker === "canonical-loop") evidence.gatewayMarker = gatewayMarker;
+  if (
+    gatewayMarker &&
+    [
+      "wrong-hostname",
+      "canonical-loop",
+      "runtime-unconfigured",
+      "runtime-exception",
+      "standby-ingress-rejected"
+    ].includes(gatewayMarker)
+  )
+    evidence.gatewayMarker = gatewayMarker;
 
   // Inspect only small, identity-encoded plain text/JSON 503s; emit a fixed
   // marker even when the upstream body contains arbitrary data. No body is logged.

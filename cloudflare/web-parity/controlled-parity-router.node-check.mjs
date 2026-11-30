@@ -51,12 +51,14 @@ test("controlled same-host primary → standby → primary selects exactly one r
 test("unknown mode and host fail closed; selected runtime failure is never replayed", async () => {
   const f = fixture();
   const path = ORIGIN + "/api/admin-proxy";
-  for (const [url, mode] of [
-    ["https://other.invalid/api/admin-proxy", "primary"],
-    [path, "auto"],
-    [path, undefined]
+  for (const [url, mode, reason] of [
+    ["https://other.invalid/api/admin-proxy", "primary", "wrong-hostname"],
+    [path, "auto", "runtime-unconfigured"],
+    [path, undefined, "runtime-unconfigured"]
   ]) {
-    assert.equal((await dispatchControlledParity(new Request(url), { ...f, mode })).status, 503);
+    const response = await dispatchControlledParity(new Request(url), { ...f, mode });
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("x-rcat-gateway"), reason);
   }
   assert.equal(f.calls.length, 0);
   const failed = await dispatchControlledParity(new Request(path, { method: "POST", body: "lost" }), {
@@ -65,6 +67,8 @@ test("unknown mode and host fail closed; selected runtime failure is never repla
   });
   assert.equal(failed.status, 503);
   assert.equal(failed.headers.get("cache-control"), "no-store");
+  assert.equal(failed.headers.get("x-rcat-gateway"), "runtime-exception");
+  assert.equal((await failed.text()).includes("write happened"), false);
   assert.equal(f.sequence, 1);
   assert.equal(f.calls.length, 1);
   assert.equal(f.calls[0].name, "standby");
@@ -86,6 +90,7 @@ test("503/409/403 from selected runtime are returned unchanged rather than retri
       }
     });
     assert.equal(response.status, status);
+    assert.equal(response.headers.get("x-rcat-gateway"), null);
     assert.equal(primaryCalls, 1);
     assert.equal(standbyCalls, 0);
   }

@@ -65,8 +65,21 @@ test("production primary uses pinned Vercel once and standby uses only private b
   assert.equal((await handleLiveGateway(make(), env, options)).status, 401);
   env.PARITY_MODE = "standby";
   assert.equal((await handleLiveGateway(make(), env, options)).status, 409);
-  assert.equal((await handleLiveGateway(make({ worker: { name: "other" } }), env, options)).status, 503);
+  const denied = await handleLiveGateway(make({ worker: { name: "other" } }), env, options);
+  assert.equal(denied.status, 503);
+  assert.equal(denied.headers.get("x-rcat-gateway"), "standby-ingress-rejected");
   env.PARITY_MODE = "primary";
   assert.equal((await handleLiveGateway(make(), env, options)).status, 401);
   assert.deepEqual(calls, ["primary", "standby", "primary"]);
+});
+
+test("health and standby unconfigured failures are classified without leaking credentials", async () => {
+  const env = { PARITY_MODE: "standby", PARITY_INGRESS_SECRET: SECRET };
+  const health = await handleLiveGateway(request(HOST + "/_rcat/saas-health"), env);
+  assert.equal(health.status, 503);
+  assert.equal(health.headers.get("x-rcat-gateway"), "runtime-unconfigured");
+  const fail = await handleLiveGateway(request(HOST + "/news"), env, { fetchOrigin: () => assert.fail() });
+  assert.equal(fail.status, 503);
+  assert.equal(fail.headers.get("x-rcat-gateway"), "runtime-unconfigured");
+  assert.equal((await fail.text()).includes(SECRET), false);
 });
