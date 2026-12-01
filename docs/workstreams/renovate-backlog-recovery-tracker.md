@@ -100,3 +100,25 @@ Worker, Build, Change Impact, Dependency Preflight and Actions analysis succeede
 Quality, Integration Tests, Functional E2E, Unit Tests, Governance and JavaScript/TypeScript analysis
 were still running. The CodeQL aggregate showed success but JavaScript/TypeScript analysis was not
 yet complete. Mergeability reported blocked. No merge attempted.
+
+## First consolidated batch merged — 2026-12-01
+
+- **MERGED:** #818, corrected head `37b7448c2d749c612ef2d94fa63476f2e2aee13c` had
+  [CI 46548629887](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46548629887) 11/11
+  and [CodeQL 46548620923](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46548620923)
+  both analyses successful, all 14 check runs successful, no review threads, base current and mergeable clean.
+  Protected squash merge succeeded: `b1eb7c44b7e7d69c4fb62c35494c5059d95a1110`.
+- Confirmed actual main lock blob `6c3cb5ae1efa1b57b88862f58871c667bf9f0083` matches the tested artifact.
+  [Main CI 46550542262](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46550542262)
+  and [Push on main 46550540079](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46550540079)
+  in progress. Automatic Vercel deployment
+  [dpl_Ebe2b7aeXJzuPRotVdifDPD9nQN7](https://vercel.com/rcat-it-dev-team/new-www.rcat.ac.th/Ebe2b7aeXJzuPRotVdifDPD9nQN7)
+  BUILDING on exact merge SHA. Production Verification not yet observed. Do not dispatch production jobs manually.
+- #805/#817 target direct versions now on main: eslint-plugin-react-refresh 0.5.8 and postcss 8.5.34.
+  Both earlier patches also incidentally upgrade @babel/runtime from 7.29.15 to 7.29.16 under
+  @testing-library/dom, which is not present in the merged lockfile. Do not claim full patch equivalence.
+  Leave the PRs for Renovate to reconcile; if still open after verification, assess that transitive patch
+  separately before closing as superseded. Do not merge the old PRs against the newer main.
+- #738/#731 remain held. Next action: verify exact merge SHA main CI, CodeQL, Push on main, Vercel READY,
+  and Production Verification; refresh Dashboard #12; proceed with next compatible dependency batch only
+  from the current verified main. Track the incidental Babel update explicitly and preserve existing gates.
