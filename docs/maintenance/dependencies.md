@@ -60,7 +60,9 @@ Runtime libraries that ship their own declarations own those types. Node, browse
 
 ## 9. TypeScript and typescript-eslint alignment
 
-The selected TypeScript compiler must satisfy the installed `typescript-eslint` peer range. A compiler-major update requires strict peer install, lint, application and Worker typechecks, tests, build, and browser verification without suppressions.
+The TypeScript JavaScript API alias `typescript` must satisfy the installed `typescript-eslint` peer range. The stable native compiler CLI alias `@rcat/typescript-native-cli` provides `tsc` independently. Do not install the experimental optional `@typescript/native` lint backend or switch the lint backend without a separate reviewed migration. A compiler-major update requires strict peer install, lint, application and Worker typechecks, tests, build, and browser verification without suppressions.
+
+All pnpm setups use the exact `packageManager` manifest pin. Workflow-only edits are validated by CI (and image Worker PR validation where applicable); they do not trigger image Worker production deployment or retention cleanup. Source/script push triggers and manual dispatch remain available, as does scheduled cache maintenance.
 
 ## 10. Node and @types/node alignment
 
@@ -149,7 +151,7 @@ Renovate is the only automated owner of dependency update pull requests. It uses
 
 Normal throughput is configured as three concurrent Renovate PRs and branches, two new PRs per hour, and four automated branch commits/rebases per hour. Compatible patch/minor updates of stable direct npm dependencies are grouped by functional surface instead of creating one PR per package: React, React types, TanStack, forms/validation, MUI, Emotion, Tiptap, Vercel, Vitest, Vite, Cloudflare, browser testing, Testing Library, CSS, ESLint, commitlint, and formatting each have focused groups. Remaining stable patch/minor updates are batched into separate runtime and development fallback groups; specific package-family rules take precedence over those fallback groups. This limits PR noise without turning the entire dependency graph into one hard-to-debug upgrade.
 
-The compiler packages (`typescript` and `@typescript/native`), Node declarations (`@types/node`), and `jsdom` remain isolated from broad development batching because of compatibility and regression constraints. React/React DOM and dnd-kit retain explicit family alignment. Zero-major packages and major updates retain manual-review protection, even when a family group applies; they are not included in the stable fallback groups. Security vulnerability alerts retain their dedicated policy and are not intentionally delayed by ordinary backlog management.
+The compiler packages (`typescript` and `@rcat/typescript-native-cli`), Node declarations (`@types/node`), and `jsdom` remain isolated from broad development batching because of compatibility and regression constraints. React/React DOM and dnd-kit retain explicit family alignment. Zero-major packages and major updates retain manual-review protection, even when a family group applies; they are not included in the stable fallback groups. Security vulnerability alerts retain their dedicated policy and are not intentionally delayed by ordinary backlog management.
 
 PR formatting is enforced by CI's read-only `pnpm format:check` step. There is no additional workflow that formats the entire repository and pushes back into PR branches. Maintainers format targeted files locally before pushing. This prevents a second workflow from changing Renovate branch heads or restarting CI.
 

@@ -274,8 +274,8 @@ record(
 
 const typescript = directVersion("typescript");
 const typescriptCompatInstalled = readInstalledPackage("typescript");
-const typescriptNative = directVersion("@typescript/native");
-const typescriptNativeInstalled = readInstalledPackage("@typescript/native");
+const typescriptNative = directVersion("@rcat/typescript-native-cli");
+const typescriptNativeInstalled = readInstalledPackage("@rcat/typescript-native-cli");
 const typescriptEslint = readInstalledPackage("typescript-eslint");
 const typescriptPeerRange = typescriptEslint?.peerDependencies?.typescript;
 record(
@@ -288,6 +288,8 @@ record(
 record(
   "TypeScript 6 API and TypeScript 7 native compiler side-by-side alignment",
   Boolean(
+    !directSpecifier("@typescript/native") &&
+    !readInstalledPackage("@typescript/native") &&
     typescript?.major === 6 &&
     typescriptNative?.major === 7 &&
     typescriptCompatInstalled?.name === "@typescript/typescript6" &&
@@ -296,7 +298,7 @@ record(
     parseVersion(typescriptNativeInstalled?.version)?.raw === typescriptNative.raw
   ),
   `compat ${directSpecifier("typescript")}/${typescriptCompatInstalled?.version || "missing"}; native ${directSpecifier(
-    "@typescript/native"
+    "@rcat/typescript-native-cli"
   )}/${typescriptNativeInstalled?.version || "missing"}`
 );
 
