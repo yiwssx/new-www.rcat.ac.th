@@ -113,7 +113,8 @@ yet complete. Mergeability reported blocked. No merge attempted.
   and [Push on main 46550540079](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46550540079)
   in progress. Automatic Vercel deployment
   [dpl_Ebe2b7aeXJzuPRotVdifDPD9nQN7](https://vercel.com/rcat-it-dev-team/new-www.rcat.ac.th/Ebe2b7aeXJzuPRotVdifDPD9nQN7)
-  BUILDING on exact merge SHA. Production Verification not yet observed. Do not dispatch production jobs manually.
+  progressed from BUILDING to READY on exact merge SHA. Custom-domain alias and Production Verification
+  not yet independently confirmed. Do not dispatch production jobs manually.
 - #805/#817 target direct versions now on main: eslint-plugin-react-refresh 0.5.8 and postcss 8.5.34.
   Both earlier patches also incidentally upgrade @babel/runtime from 7.29.15 to 7.29.16 under
   @testing-library/dom, which is not present in the merged lockfile. Do not claim full patch equivalence.
