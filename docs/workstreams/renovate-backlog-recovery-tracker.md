@@ -53,3 +53,50 @@ existing Vercel build automatically; deployment READY is not equivalent to produ
 4. Keep #738 and #731 separate from routine merges until the explicit production decision.
 5. Refresh this tracker at each checkpoint. Close only when the backlog has been resolved or explicitly deferred
    with reasons and all in-scope accepted merges have verification evidence.
+
+## Consolidated batch checkpoint — 2026-12-01 (supersedes the preceding next-action list)
+
+Owner authorized larger compatible batches. Keep bounded Renovate policy and protected gates unchanged.
+
+- #804 post-merge [main CI 46546420313](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46546420313),
+  [Push on main 46546417931](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46546417931), and
+  [Production Verification 46547216911](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46547216911)
+  all succeeded. Vercel exact-SHA build READY.
+- #805 rebased to `f6ceffdbaf2fbe022534aa81cac160bb72b69b04`; PostCSS #817 created at
+  `8721574ed2ea23c6515517ead5939868a4ed1374`. Both remain open until the consolidated PR has merged and
+  exact installed versions prove supersession; do not independently merge while the consolidated candidate is active.
+- **Active candidate:** [PR #818](https://github.com/yiwssx/new-www.rcat.ac.th/pull/818),
+  branch `maintenance/renovate-consolidated`, base `03b690bd34c5463965395e457189cef037867875`, corrected head
+  `37b7448c2d749c612ef2d94fa63476f2e2aee13c`. Only package.json and pnpm-lock.yaml changed. The 18 direct
+  upgrades are listed in the PR, including #805/#817, with no other direct changes. All satisfy release age.
+- Initial strict resolution rejected typescript-eslint 8.73.0/8.74.0: native compiler peer requires TypeScript
+  7.1 dev/beta, whereas repository uses stable 7.0.2. Selected 8.72.2 (newest compatible stable observed);
+  do not force prerelease or disable peer checks.
+- Initial candidate `a826c705d5671ef12279fa2cc3e3e70dc5ed564e` included Prettier 3.10.1
+  and reported style drift in 81 existing files. Corrected head restores Prettier 3.9.10 and passes full
+  format check; defer formatter migration to a separate mechanical formatting batch.
+- Local corrected artifact: regenerated lock with pnpm 10.34.5, strict peers, frozen install, full format
+  check and exact intended 18-version diff PASS. Initial set with the same retained 18 versions plus
+  deferred Prettier passed strict lint, app build, Worker typecheck/dry-run, dependency/doc audits,
+  42 targeted tests and performance/editor bundle/media/layout/design governance.
+- Full-tree audit found one inherited moderate development-only minimatch 10.2.6 advisory, already present
+  on main under typescript-estree. Production audit found no known vulnerabilities. Existing severity gates
+  passed; do not add a speculative major transitive override.
+- Current full exact-head [CI 46548629887](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46548629887)
+  pending at first inspection; exact-head CodeQL pending. Do not use prior-head results as final acceptance.
+- Remaining groups: MUI 9.6.0 (focused-node patch regression required), Tiptap 3.35.1 (coherent family and
+  editor budget), dnd-kit 0.5.3 (manual zero-major review), Prettier 3.10.1 (mechanical format),
+  commitlint 21.3.0 (not yet 72h at inspection), four major migrations and incompatible latest
+  typescript-eslint. #738 and #731 remain separately held.
+
+Next action: inspect #818 current head/CI and review threads; diagnose any failed gate, do not duplicate a
+running job. When exact-current-main CI/CodeQL pass, protected squash merge and verify exact main build
+and Production Verification, then reconcile overlapping #805/#817 and refresh Dashboard #12. Process
+the remaining routine compatible groups in bounded batches; keep major and production holds separate.
+
+Latest bounded observation on corrected head: local integration 20/20 and critical coverage 47/47 passed
+(78.91% statements, 71.83% branches, 95.38% functions, 79.5% lines). Remote CI still in progress:
+Worker, Build, Change Impact, Dependency Preflight and Actions analysis succeeded; Dependencies, Static
+Quality, Integration Tests, Functional E2E, Unit Tests, Governance and JavaScript/TypeScript analysis
+were still running. The CodeQL aggregate showed success but JavaScript/TypeScript analysis was not
+yet complete. Mergeability reported blocked. No merge attempted.
