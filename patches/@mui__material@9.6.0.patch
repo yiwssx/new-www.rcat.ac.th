@@ -1,26 +1,26 @@
 diff --git a/Unstable_TrapFocus/FocusTrap.js b/Unstable_TrapFocus/FocusTrap.js
-index afd28e3b9afd723f1331c953895832aa9933c0ca..7226b01108e58e45f676c0af7c33d9908ae363db 100644
+index b183d0b..2f91cad 100644
 --- a/Unstable_TrapFocus/FocusTrap.js
 +++ b/Unstable_TrapFocus/FocusTrap.js
-@@ -143,7 +143,7 @@ function FocusTrap(props) {
+@@ -158,7 +158,7 @@ function FocusTrap(props) {
      }
      return () => {
        // restoreLastFocus()
 -      if (!disableRestoreFocus && nodeToRestore.current) {
 +      if (!disableRestoreFocus && typeof nodeToRestore.current?.focus === "function") {
-         ignoreNextEnforceFocus.current = true;
-         nodeToRestore.current.focus();
-         nodeToRestore.current = null;
+         // Use `root` from the closure: React can detach refs before this cleanup.
+         const focusedNode = (0, _getActiveElement.default)(doc);
+         if ((0, _contains.default)(root, focusedNode)) {
 diff --git a/Unstable_TrapFocus/FocusTrap.mjs b/Unstable_TrapFocus/FocusTrap.mjs
-index d4a224e2b8321a3ec1d14bf63d73e5a59135e32e..4277b6a8d69f7251bc2fe213cf0e03adbaec80ad 100644
+index c54671a..177a6c4 100644
 --- a/Unstable_TrapFocus/FocusTrap.mjs
 +++ b/Unstable_TrapFocus/FocusTrap.mjs
-@@ -136,7 +136,7 @@ function FocusTrap(props) {
+@@ -151,7 +151,7 @@ function FocusTrap(props) {
      }
      return () => {
        // restoreLastFocus()
 -      if (!disableRestoreFocus && nodeToRestore.current) {
 +      if (!disableRestoreFocus && typeof nodeToRestore.current?.focus === "function") {
-         ignoreNextEnforceFocus.current = true;
-         nodeToRestore.current.focus();
-         nodeToRestore.current = null;
+         // Use `root` from the closure: React can detach refs before this cleanup.
+         const focusedNode = getActiveElement(doc);
+         if (contains(root, focusedNode)) {

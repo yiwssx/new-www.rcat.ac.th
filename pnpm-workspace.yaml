@@ -18,6 +18,6 @@ overrides:
   "undici@>=7.0.0 <7.30.1": 7.30.1
   "zod@>=4.0.0 <4.6.6": 4.6.7
 patchedDependencies:
-  "@mui/material@>=9.4.0 <9.6.0": patches/@mui__material@9.4.0.patch
+  "@mui/material@9.6.0": patches/@mui__material@9.6.0.patch
 
 strictDepBuilds: true
