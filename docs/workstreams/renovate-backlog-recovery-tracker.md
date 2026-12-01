@@ -123,3 +123,26 @@ yet complete. Mergeability reported blocked. No merge attempted.
 - #738/#731 remain held. Next action: verify exact merge SHA main CI, CodeQL, Push on main, Vercel READY,
   and Production Verification; refresh Dashboard #12; proceed with next compatible dependency batch only
   from the current verified main. Track the incidental Babel update explicitly and preserve existing gates.
+
+## Second batch preparation — 2026-12-01
+
+- Renovate reconciled the first batch: #805 and #817 are no longer open, leaving #738 and #731 held.
+  The direct targets are on main; the incidental @babel/runtime 7.29.16 under @testing-library/dom
+  was not applied (7.29.15 remains); retain as a separately reviewed transitive maintenance item.
+- Main SHA remains `b1eb7c44b7e7d69c4fb62c35494c5059d95a1110`. Push on main succeeded; both
+  CodeQL analyses succeeded. [Production Verification 46551167037](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46551167037)
+  started its read-only browser QA (workflow requires successful main CI), verified trusted main target,
+  matched Vercel production deployment and strict frozen install; browser smoke was running.
+- Prepared clean local worktree from the exact merge SHA. Registry release-age evidence: all 21 Tiptap
+  3.35.1 direct packages and @vercel/functions 3.12.0 are over 72 hours old. Preparing a strict
+  22-direct-dependency batch with existing manifest pin/range policy retained; not yet a remote PR.
+- MUI 9.6.0 tarball examined in both CJS and ESM: upstream still calls nodeToRestore.current.focus()
+  after a truthiness check, while the repository's narrow compatibility patch expires at 9.6.0.
+  Do not remove the patch without equivalent regression proof. Separate MUI update and, if needed,
+  rebase the guard onto the new source and extend its contract with focused regression and browser QA.
+- dnd-kit 0.5.3 is old enough but zero-major manual review remains required; defer to separate focused
+  batch. Commitlint 21.3.0 is approximately 61 hours old, not eligible. Prettier is separate formatting work.
+  Dashboard currently also has newer Cloudflare releases pending status checks; do not force them.
+- Next: complete local exact Tiptap/Vercel resolution, frozen install and editor bundle/SSR/functional
+  quality gates, verify Production Verification of #818, then publish next candidate from verified current
+  main. If generation fails, record exact failure and adjust narrowly. Keep #738/#731 held.
