@@ -85,7 +85,7 @@
       "description": "Group otherwise-unclassified stable development patch and minor updates",
       "matchManagers": ["npm"],
       "matchDepTypes": ["devDependencies"],
-      "matchDepNames": ["!typescript", "!@typescript/native", "!@types/node", "!jsdom"],
+      "matchDepNames": ["!typescript", "!@rcat/typescript-native-cli", "!@types/node", "!jsdom"],
       "matchCurrentVersion": "!/^0/",
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "other development dependencies"
@@ -94,8 +94,17 @@
       "description": "Keep TypeScript within the installed typescript-eslint peer range",
       "matchManagers": ["npm"],
       "matchDepTypes": ["dependencies", "devDependencies"],
-      "matchPackageNames": ["typescript"],
+      "matchDepNames": ["typescript"],
+      "automerge": false,
       "allowedVersions": ">=4.8.4 <6.1.0"
+    },
+    {
+      "description": "Keep the isolated native TypeScript CLI on stable major 7 with manual review",
+      "matchManagers": ["npm"],
+      "matchDepNames": ["@rcat/typescript-native-cli"],
+      "allowedVersions": ">=7.0.0 <8.0.0",
+      "automerge": false,
+      "addLabels": ["manual-review", "toolchain"]
     },
     {
       "description": "Keep Node declarations aligned with the Node 24 runtime",

@@ -252,7 +252,7 @@ See `docs/architecture/production-environment-convergence-2026-08-16.md` and `do
 Current repository contract:
 
 - Node `24.x`;
-- pnpm `10.34.5`.
+- pnpm `10.34.9`.
 
 Any document that still describes Node 22 as current is stale historical text.
 

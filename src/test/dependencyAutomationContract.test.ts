@@ -41,6 +41,14 @@ describe("dependency automation contract", () => {
     expect(pnpmWorkspace).not.toContain("minimumReleaseAgeExclude:");
   });
 
+  it("isolates the stable native compiler from the experimental optional lint backend", () => {
+    const { devDependencies } = JSON.parse(read("package.json"));
+    expect(devDependencies.typescript).toMatch(/^npm:@typescript\/typescript6@\^6\./);
+    expect(devDependencies["@rcat/typescript-native-cli"]).toMatch(/^npm:typescript@\^7\./);
+    expect(devDependencies).not.toHaveProperty("@typescript/native");
+    expect(read("eslint.config.js")).not.toContain("EXPERIMENTAL_backend");
+  });
+
   it("keeps coherent functional grouping and manual review boundaries", () => {
     const packageRules = renovate.packageRules as Array<Record<string, unknown>>;
     expect(packageRules).toEqual(
@@ -56,10 +64,20 @@ describe("dependency automation contract", () => {
         expect.objectContaining({
           matchManagers: ["npm"],
           matchDepTypes: ["devDependencies"],
-          matchDepNames: ["!typescript", "!@typescript/native", "!@types/node", "!jsdom"],
+          matchDepNames: ["!typescript", "!@rcat/typescript-native-cli", "!@types/node", "!jsdom"],
           matchCurrentVersion: "!/^0/",
           matchUpdateTypes: ["patch", "minor"],
           groupName: "other development dependencies"
+        }),
+        expect.objectContaining({
+          matchDepNames: ["typescript"],
+          allowedVersions: ">=4.8.4 <6.1.0",
+          automerge: false
+        }),
+        expect.objectContaining({
+          matchDepNames: ["@rcat/typescript-native-cli"],
+          allowedVersions: ">=7.0.0 <8.0.0",
+          automerge: false
         }),
         expect.objectContaining({
           matchPackageNames: ["react-hook-form", "@hookform/resolvers", "zod"],

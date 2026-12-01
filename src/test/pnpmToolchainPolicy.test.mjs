@@ -17,19 +17,9 @@ describe("pnpm manifest toolchain policy", () => {
     expect(validatePnpmRuntime("pnpm@10.34.5", "10.x", "10.35.0")).toBe(false);
   });
 
-  it("keeps setup manifest-managed except production push workflows pending explicit release approval", () => {
+  it("keeps all 19 pnpm setups manifest-managed", () => {
     const manifest = JSON.parse(readFileSync("package.json", "utf8"));
-    const pin = /^pnpm@(10\.\d+\.\d+)$/.exec(manifest.packageManager)?.[1];
-    expect(pin).toBeTruthy();
-
-    // These existing push-on-main workflows must not change as a side effect of
-    // pnpm tooling maintenance: doing so can deploy the production image Worker
-    // or delete eligible deployment/Actions history. They retain their current
-    // exact pin until the separately authorized production workflow change.
-    const protectedExceptions = new Map([
-      [".github/workflows/image-production-worker.yml", 2],
-      [".github/workflows/maintenance-recovery.yml", 1]
-    ]);
+    expect(manifest.packageManager).toMatch(/^pnpm@10\.\d+\.\d+$/);
     const paths = [
       ".github/actions/setup-project/action.yml",
       ...readdirSync(".github/workflows")
@@ -37,31 +27,40 @@ describe("pnpm manifest toolchain policy", () => {
         .map((name) => ".github/workflows/" + name)
     ];
     let setupCount = 0;
-    let exceptionCount = 0;
     for (const path of paths) {
       const source = readFileSync(path, "utf8");
       const blocks = [
         ...source.matchAll(/uses: pnpm\/action-setup@v\d+([\s\S]*?)(?=\n[ \t]*-(?: name:| uses:| run:)|$)/g)
       ];
-      if (protectedExceptions.has(path)) {
-        expect(source, path).toMatch(/^  push:\s*$/m);
-        expect(blocks, path).toHaveLength(protectedExceptions.get(path));
-      }
       for (const [, options] of blocks) {
         setupCount += 1;
-        expect(options).not.toMatch(/^\s*package_json_file:/m);
-        expect(options).toContain("run_install: false");
-        if (protectedExceptions.has(path)) {
-          const explicitVersions = [...options.matchAll(/^\s*version:\s*(\S+)\s*$/gm)].map((match) => match[1]);
-          expect(explicitVersions, path).toEqual([pin]);
-          exceptionCount += 1;
-        } else {
-          expect(options, path).not.toMatch(/^\s*version:/m);
-        }
+        expect(options, path).not.toMatch(/^\s*package_json_file:/m);
+        expect(options, path).not.toMatch(/^\s*version:/m);
+        expect(options, path).toContain("run_install: false");
       }
     }
-    // #800 adds one manifest-managed setup for the manual-only private release.
     expect(setupCount).toBe(19);
-    expect(exceptionCount).toBe(3);
+  });
+
+  it("does not trigger privileged production operations on workflow-only changes", () => {
+    const image = readFileSync(".github/workflows/image-production-worker.yml", "utf8");
+    const maintenance = readFileSync(".github/workflows/maintenance-recovery.yml", "utf8");
+    const pushPaths = (source) => {
+      const push = source.match(/^  push:\n([\s\S]*?)(?=^  \w+:)/m)?.[1];
+      expect(push).toContain("- main");
+      return [...push.matchAll(/^      - "([^"]+)"$/gm)].map((match) => match[1]);
+    };
+    expect(pushPaths(image)).toEqual(["cloudflare/image-production/**"]);
+    expect(pushPaths(maintenance)).toEqual([
+      ".github/scripts/cleanup-deployment-history.mjs",
+      ".github/scripts/cleanup-unsuccessful-workflow-runs.mjs",
+      ".github/scripts/cleanup-actions-caches.mjs",
+      ".github/scripts/cleanup-actions-caches.node-test.mjs"
+    ]);
+    expect(image.split("  push:")[0]).toContain('".github/workflows/image-production-worker.yml"');
+    expect(image).toMatch(/^  workflow_dispatch:/m);
+    expect(image).toContain("github.event_name != 'pull_request'");
+    expect(maintenance).toMatch(/^  workflow_dispatch:/m);
+    expect(maintenance).toContain('cron: "37 2 * * *"');
   });
 });
