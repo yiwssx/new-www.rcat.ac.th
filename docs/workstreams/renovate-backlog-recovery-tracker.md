@@ -179,3 +179,10 @@ Integration Tests, Build and Worker passed; Unit Tests, Static Quality and Funct
 CodeQL aggregate and Actions analysis success, JavaScript/TypeScript analysis pending. No review threads.
 Mergeability blocked; no merge attempted. Hourly recovery automation updated to use the tracker and
 current #819 candidate without reopening the earlier merged batch.
+
+## Second consolidated batch merged — 2026-12-01
+
+- **MERGED:** #819 exact head `ee86acc2ec52a6b384d5fb756f4c0cad8f180879`; [CI 46552107775](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46552107775) 11/11 and all 14 check runs successful, including both CodeQL analyses. No review threads or reviews, mergeability clean, current main ancestry ahead 1/behind 0. Protected squash with expected head succeeded: `52111129cb89ed10df8f31004b90594c16f1453e`.
+- Current main confirmed at merge SHA; manifest and lock blobs match tested artifacts (`57a5383a5cbf48a2dea4d9c2ce825c0626f47762`, `0454f9ce5ea4ed1a36014b3b96def977815adcb8`). Only #738 and #731 remain open, both held.
+- **POST-MERGE PENDING:** [main CI 46553449643](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46553449643) and [Push on main 46553449162](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46553449162) queued; automatic [Vercel deployment](https://vercel.com/rcat-it-dev-team/new-www.rcat.ac.th/H3VREDjaXy45dv49ohnp1ZnuzNU4) BUILDING on exact merge SHA. Production Verification not yet observed.
+- Dashboard #12 still lists Tiptap/Vercel pending reconciliation, plus MUI, dnd-kit, Prettier, incompatible typescript-eslint, four majors and pending Cloudflare/commitlint status checks. Do not recreate superseded updates. Next action: verify exact merge SHA main CI, push, CodeQL, Vercel READY and automatic Production Verification; then refresh Dashboard and prepare scoped MUI compatibility batch from verified main. Keep existing holds and gates.
