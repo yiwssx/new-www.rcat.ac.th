@@ -173,3 +173,9 @@ yet complete. Mergeability reported blocked. No merge attempted.
   work: MUI focus restoration compatibility, dnd-kit review, Prettier migration, commitlint after
   release age, Babel incidental transitive residue and stale generated dependency inventory. Newer
   Cloudflare dashboard statuses need eligibility check; do not force. Major migrations and #738/#731 remain separate.
+
+Latest bounded #819 observation: Dependency Preflight, Change Impact, Dependencies, Governance,
+Integration Tests, Build and Worker passed; Unit Tests, Static Quality and Functional E2E still running.
+CodeQL aggregate and Actions analysis success, JavaScript/TypeScript analysis pending. No review threads.
+Mergeability blocked; no merge attempted. Hourly recovery automation updated to use the tracker and
+current #819 candidate without reopening the earlier merged batch.
