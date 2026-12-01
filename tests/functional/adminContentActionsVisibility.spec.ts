@@ -15,10 +15,7 @@ test("C3 quick editor reaches the explicit create confirmation without submittin
   await page.setViewportSize({ width: 1280, height: 720 });
   const { requests } = await installAuthenticatedDesignSystemCmsFixture(page);
   await page.goto("/admin/content");
-  await expect(page.getByRole("link", { name: "เพิ่มเนื้อหา", exact: true })).toHaveAttribute(
-    "href",
-    "/admin/content/new"
-  );
+  await expect(page.getByRole("link", { name: "เพิ่มเนื้อหา", exact: true })).toHaveAttribute("href", "/admin/content/new");
 
   const editor = await preparePhaseC3ContentConfirmation(page, {
     title: "Phase C3 fixture confirmation",

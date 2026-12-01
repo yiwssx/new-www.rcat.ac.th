@@ -1,7 +1,6 @@
 import { hasAnyCmsCapability, hasCmsCapability, type CmsCapability } from "../../features/cms-auth";
 
-export const ADMIN_READ_ONLY_NOTICE =
-  "บัญชีนี้มีสิทธิ์อ่านข้อมูลเท่านั้น ระบบจะซ่อนหรือปิดการควบคุมที่ต้องใช้สิทธิ์แก้ไข";
+export const ADMIN_READ_ONLY_NOTICE = "บัญชีนี้มีสิทธิ์อ่านข้อมูลเท่านั้น ระบบจะซ่อนหรือปิดการควบคุมที่ต้องใช้สิทธิ์แก้ไข";
 
 type CapabilityCarrier = readonly CmsCapability[] | ReadonlySet<CmsCapability> | null | undefined;
 

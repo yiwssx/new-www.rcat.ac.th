@@ -164,9 +164,7 @@ export default function ContentEditorRoutePage({ mode }: ContentEditorRoutePageP
       {!canWrite ? (
         <Alert severity="warning">{ADMIN_READ_ONLY_NOTICE}</Alert>
       ) : otherRecovery ? (
-        <Alert severity="warning">
-          มีฉบับร่างอื่นที่ยังไม่ได้บันทึก กรุณากลับไปยังรายการเนื้อหาเพื่อกู้คืนหรือละทิ้งฉบับร่างก่อน
-        </Alert>
+        <Alert severity="warning">มีฉบับร่างอื่นที่ยังไม่ได้บันทึก กรุณากลับไปยังรายการเนื้อหาเพื่อกู้คืนหรือละทิ้งฉบับร่างก่อน</Alert>
       ) : mode === "edit" && !contentId ? (
         <Alert severity="error">ไม่ได้ระบุรายการเนื้อหาที่ต้องการแก้ไข</Alert>
       ) : mode === "edit" && detailQuery.isPending && !matchingRecovery ? (

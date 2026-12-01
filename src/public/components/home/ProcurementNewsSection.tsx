@@ -56,10 +56,7 @@ export function ProcurementNewsSection({ items }: { items: PublicContentCardItem
         }
       />
       {visibleItems.length === 0 ? (
-        <EmptyState
-          title="ยังไม่มีข่าวจัดซื้อจัดจ้าง"
-          description="ติดตามประกาศและข่าวจัดซื้อจัดจ้างของวิทยาลัยได้ที่นี่"
-        />
+        <EmptyState title="ยังไม่มีข่าวจัดซื้อจัดจ้าง" description="ติดตามประกาศและข่าวจัดซื้อจัดจ้างของวิทยาลัยได้ที่นี่" />
       ) : (
         <Grid container spacing={{ xs: 1.5, md: 1.8 }}>
           {visibleItems.map((item) => {

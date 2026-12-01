@@ -5,9 +5,7 @@ import AdminDateTimeField from "./AdminDateTimeField";
 describe("AdminDateTimeField", () => {
   it("renders dates explicitly as day/month/year and keeps the native picker canonical", () => {
     const onChange = vi.fn();
-    const { container } = render(
-      <AdminDateTimeField label="วันที่เผยแพร่" value="2026-10-02T06:20" onChange={onChange} />
-    );
+    const { container } = render(<AdminDateTimeField label="วันที่เผยแพร่" value="2026-10-02T06:20" onChange={onChange} />);
 
     const dateInput = screen.getByLabelText("วันที่เผยแพร่ - วันที่ (วัน/เดือน/ปี)");
     const nativeDateInput = container.querySelector('input[type="date"]');
@@ -30,9 +28,7 @@ describe("AdminDateTimeField", () => {
 
   it("accepts a Thai Buddhist Era publication year and converts it to the Gregorian API date", () => {
     const onChange = vi.fn();
-    const { container } = render(
-      <AdminDateTimeField label="วันที่เผยแพร่" value="2026-10-02T06:20" onChange={onChange} />
-    );
+    const { container } = render(<AdminDateTimeField label="วันที่เผยแพร่" value="2026-10-02T06:20" onChange={onChange} />);
     const dateInput = screen.getByLabelText("วันที่เผยแพร่ - วันที่ (วัน/เดือน/ปี)");
     fireEvent.change(dateInput, { target: { value: "16/09/2569" } });
 
@@ -52,9 +48,7 @@ describe("AdminDateTimeField", () => {
 
   it("opens the native calendar and commits a selected date without changing the visible format contract", () => {
     const onChange = vi.fn();
-    const { container } = render(
-      <AdminDateTimeField label="วันที่เผยแพร่" value="2026-10-02T06:20" onChange={onChange} />
-    );
+    const { container } = render(<AdminDateTimeField label="วันที่เผยแพร่" value="2026-10-02T06:20" onChange={onChange} />);
     const nativeDateInput = container.querySelector('input[type="date"]') as HTMLInputElement;
     const showPicker = vi.fn();
     Object.defineProperty(nativeDateInput, "showPicker", { configurable: true, value: showPicker });

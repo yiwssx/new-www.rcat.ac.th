@@ -653,8 +653,8 @@ describe("homepage settings public sections", () => {
     expect(screen.getByText("สถิติผู้เข้าชมเว็บไซต์")).toBeInTheDocument();
     expect(screen.getByText(/^อัปเดต/)).toBeInTheDocument();
 
-    ["วันนี้", "เมื่อวาน", "เดือนนี้", "ปีนี้", "ผู้เข้าชมทั้งหมด", "ยอดเข้าชมทั้งหมด", "กำลังใช้งานเว็บไซต์"].forEach(
-      (label) => expect(screen.getByText(label)).toBeInTheDocument()
+    ["วันนี้", "เมื่อวาน", "เดือนนี้", "ปีนี้", "ผู้เข้าชมทั้งหมด", "ยอดเข้าชมทั้งหมด", "กำลังใช้งานเว็บไซต์"].forEach((label) =>
+      expect(screen.getByText(label)).toBeInTheDocument()
     );
   });
 
@@ -667,10 +667,7 @@ describe("homepage settings public sections", () => {
     render(<FloatingMessengerButton enabled href="https://m.me/rcat" label="สอบถามข้อมูล" />);
 
     expect(screen.getByText("สอบถามข้อมูล")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "สอบถามข้อมูลผ่าน Messenger" })).toHaveAttribute(
-      "href",
-      "https://m.me/rcat"
-    );
+    expect(screen.getByRole("link", { name: "สอบถามข้อมูลผ่าน Messenger" })).toHaveAttribute("href", "https://m.me/rcat");
   });
 
   it("does not render ContactMapCard without contact info or map settings", () => {

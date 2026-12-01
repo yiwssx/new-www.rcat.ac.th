@@ -38,8 +38,8 @@ export default function LeadershipSettingsEditor({ value, disabled, onChange }: 
           การหมุนเวียนผู้บริหารบนหน้าแรก
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          ระบบใช้ข้อมูลผู้อำนวยการด้านบนเป็นลำดับแรก แล้วแสดงรองผู้อำนวยการที่เปิดใช้งานตามลำดับ 1–4
-          หากมีเพียงผู้อำนวยการ ระบบจะแสดงภาพคงที่เช่นเดิม
+          ระบบใช้ข้อมูลผู้อำนวยการด้านบนเป็นลำดับแรก แล้วแสดงรองผู้อำนวยการที่เปิดใช้งานตามลำดับ 1–4 หากมีเพียงผู้อำนวยการ
+          ระบบจะแสดงภาพคงที่เช่นเดิม
         </Typography>
       </Box>
       <TextField
@@ -93,9 +93,7 @@ export default function LeadershipSettingsEditor({ value, disabled, onChange }: 
                       value={deputy.name}
                       onChange={(event) => changeDeputy(index, "name", event.target.value)}
                       helperText={
-                        deputy.enabled && !deputy.name.trim()
-                          ? "กรุณากรอกชื่อก่อนบันทึกตำแหน่งที่เปิดใช้งาน"
-                          : undefined
+                        deputy.enabled && !deputy.name.trim() ? "กรุณากรอกชื่อก่อนบันทึกตำแหน่งที่เปิดใช้งาน" : undefined
                       }
                       error={deputy.enabled && !deputy.name.trim()}
                     />

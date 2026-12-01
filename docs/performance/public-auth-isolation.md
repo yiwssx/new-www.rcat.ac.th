@@ -58,7 +58,7 @@ The Chromium functional suite supplies deterministic successful Public API respo
 | Route                                | Stable success assertion                                               |
 | ------------------------------------ | ---------------------------------------------------------------------- |
 | `/`                                  | Public layout and fixture site heading are visible                     |
-| `/news`                              | Public layout, `ข่าว` heading, and fixture news title are visible      |
+| `/news`                              | Public layout, `ข่าว` heading, and fixture news title are visible       |
 | `/content/functional-public-content` | Public layout and fixture content-detail level-one heading are visible |
 
 Every route also asserts that the generic Public error alert is absent. After all three navigations, the intercepted request state must still show:

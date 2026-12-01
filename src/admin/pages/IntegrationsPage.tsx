@@ -56,10 +56,7 @@ export default function IntegrationsPage() {
 
   return (
     <Box>
-      <PageHeader
-        title="การเชื่อมต่อระบบ"
-        description="ตรวจสอบการเชื่อมต่อบริการข้อมูลและพื้นที่จัดเก็บไฟล์ของเว็บไซต์"
-      />
+      <PageHeader title="การเชื่อมต่อระบบ" description="ตรวจสอบการเชื่อมต่อบริการข้อมูลและพื้นที่จัดเก็บไฟล์ของเว็บไซต์" />
       {(status === "bootstrapping" || (bridgeQueryEnabled && bridgeQuery.isLoading)) && (
         <LinearProgress sx={{ mb: 3 }} />
       )}

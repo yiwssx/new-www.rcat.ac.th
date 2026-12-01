@@ -28,9 +28,7 @@ describe("ContentBlockBuilder attachment links", () => {
     const user = userEvent.setup();
     render(<Harness />);
 
-    await user.click(
-      screen.getByRole("button", { name: "แนบลิงก์ภายนอกหรือไฟล์จากคลังสื่อ พร้อมกำหนดข้อความที่แสดง" })
-    );
+    await user.click(screen.getByRole("button", { name: "แนบลิงก์ภายนอกหรือไฟล์จากคลังสื่อ พร้อมกำหนดข้อความที่แสดง" }));
 
     const externalUrl = screen.getByLabelText("URL ภายนอก");
     const displayText = screen.getByLabelText("ข้อความที่แสดง");

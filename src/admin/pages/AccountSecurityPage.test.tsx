@@ -179,9 +179,7 @@ describe("AccountSecurityPage", () => {
     expect(apiMock.confirmSetup).toHaveBeenCalledTimes(1);
     expect(apiMock.confirmSetup).toHaveBeenLastCalledWith("session", "123456");
     expect(totpInput).toHaveValue("");
-    expect(
-      screen.getByText("กรุณายืนยันตัวตน แล้วกรอกรหัสจากแอป 6 หลักชุดใหม่เพื่อยืนยันการตั้งค่า MFA")
-    ).toBeInTheDocument();
+    expect(screen.getByText("กรุณายืนยันตัวตน แล้วกรอกรหัสจากแอป 6 หลักชุดใหม่เพื่อยืนยันการตั้งค่า MFA")).toBeInTheDocument();
 
     cmsStepUpCoordinator.complete();
     await waitFor(() => expect(totpInput).toBeEnabled());

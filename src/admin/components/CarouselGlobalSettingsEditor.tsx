@@ -180,9 +180,7 @@ export default function CarouselGlobalSettingsEditor({
           </Grid>
 
           {!settings.showArrows && !settings.showDots && (
-            <Alert severity="warning">
-              ปุ่มลูกศรและจุดนำทางถูกปิดทั้งหมด ผู้ใช้ยังเปลี่ยนภาพได้ด้วยการปัดหรือแป้นพิมพ์
-            </Alert>
+            <Alert severity="warning">ปุ่มลูกศรและจุดนำทางถูกปิดทั้งหมด ผู้ใช้ยังเปลี่ยนภาพได้ด้วยการปัดหรือแป้นพิมพ์</Alert>
           )}
         </Stack>
       </CardContent>

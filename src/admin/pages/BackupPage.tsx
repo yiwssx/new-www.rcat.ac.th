@@ -129,19 +129,14 @@ export default function BackupPage() {
 
   return (
     <Box>
-      <PageHeader
-        title="สำรองข้อมูลระบบ"
-        description="ดาวน์โหลดข้อมูลสำรองของเว็บไซต์เพื่อใช้ตรวจสอบหรือกู้คืนเมื่อจำเป็น"
-      />
+      <PageHeader title="สำรองข้อมูลระบบ" description="ดาวน์โหลดข้อมูลสำรองของเว็บไซต์เพื่อใช้ตรวจสอบหรือกู้คืนเมื่อจำเป็น" />
       <AuditActivityWorkflowGuide />
       <Stack spacing={2.5}>
         <Alert severity="warning" icon={<WarningAmberOutlinedIcon />}>
           ไฟล์สำรองข้อมูลอาจมีข้อมูลระบบและข้อมูลผู้ดูแล ควรจัดเก็บไว้ในพื้นที่ปลอดภัย และห้ามเผยแพร่สาธารณะ
         </Alert>
 
-        {!canCheckCounts && !canDownload && (
-          <Alert severity="info">บัญชีนี้ไม่มีสิทธิ์ตรวจนับหรือดาวน์โหลดไฟล์สำรองข้อมูลระบบ</Alert>
-        )}
+        {!canCheckCounts && !canDownload && <Alert severity="info">บัญชีนี้ไม่มีสิทธิ์ตรวจนับหรือดาวน์โหลดไฟล์สำรองข้อมูลระบบ</Alert>}
 
         {error && <Alert severity="error">{error}</Alert>}
 

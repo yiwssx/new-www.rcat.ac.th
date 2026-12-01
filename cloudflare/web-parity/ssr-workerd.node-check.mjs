@@ -639,10 +639,7 @@ test(
 
       // Serial measurements are evidence for fixture read counts, not production D1/CPU quotas.
       await assertDocument("/", "RCAT");
-      const detailBytes = await assertDocument(
-        "/content/published-news",
-        "เนื้อหาที่ crawler ต้องเห็นโดยไม่ใช้ JavaScript"
-      );
+      const detailBytes = await assertDocument("/content/published-news", "เนื้อหาที่ crawler ต้องเห็นโดยไม่ใช้ JavaScript");
       assert.ok(detailBytes <= 192 * 1024, "existing representative SSR detail document budget");
       await assertDocument("/organization/rcat-2569-business", "แผนกวิชาบริหารธุรกิจ");
       await assertDocument("/privacy-policy", "ประกาศเกี่ยวกับความเป็นส่วนตัวในการใช้เว็บไซต์");

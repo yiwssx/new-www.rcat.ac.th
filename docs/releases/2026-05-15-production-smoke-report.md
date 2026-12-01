@@ -8,15 +8,15 @@
 
 ## 1. Deployment Information
 
-| รายการ                        | รายละเอียด                                                                  |
-| ----------------------------- | --------------------------------------------------------------------------- |
-| Deployment URL                | https://preview-placeholder.example.invalid/                                |
+| รายการ                       | รายละเอียด                                                                   |
+| ---------------------------- | --------------------------------------------------------------------------- |
+| Deployment URL               | https://preview-placeholder.example.invalid/                                |
 | Vercel Deployment ID หรือ URL | Deployment URL verified; exact Vercel deployment ID not recorded            |
-| Commit SHA                    | `a4da2a27e4946124d1ed52ba4857abad5c9ac5bd`                                  |
-| วันที่/เวลาที่ทดสอบ           | 2026-05-15, local quality gate and manual production verification completed |
-| ผู้ทดสอบ                      | Codex QA/frontend release engineer                                          |
-| Browser/Device                | Manual browser verification completed; exact browser/device not recorded    |
-| Environment                   | Production                                                                  |
+| Commit SHA                   | `a4da2a27e4946124d1ed52ba4857abad5c9ac5bd`                                  |
+| วันที่/เวลาที่ทดสอบ               | 2026-05-15, local quality gate and manual production verification completed |
+| ผู้ทดสอบ                       | Codex QA/frontend release engineer                                          |
+| Browser/Device               | Manual browser verification completed; exact browser/device not recorded    |
+| Environment                  | Production                                                                  |
 | หมายเหตุรอบ Deploy            | Manual production smoke verification passed                                 |
 
 ## 2. Environment Variables Checked
@@ -25,7 +25,7 @@
 
 Environment variables were manually verified in Vercel. Sensitive values are intentionally not recorded.
 
-| Environment variable / setting            | Result | ค่า/แหล่งอ้างอิง                                               | หมายเหตุ                      |
+| Environment variable / setting            | Result | ค่า/แหล่งอ้างอิง                                                   | หมายเหตุ                       |
 | ----------------------------------------- | ------ | -------------------------------------------------------------- | ----------------------------- |
 | Google Apps Script URL                    | Pass   | Verified in Vercel dashboard; value intentionally not recorded | Do not expose Apps Script URL |
 | Public site URL                           | Pass   | Verified in Vercel dashboard; value intentionally not recorded |                               |
@@ -33,7 +33,7 @@ Environment variables were manually verified in Vercel. Sensitive values are int
 | GTM ID                                    | Pass   | Verified in Vercel dashboard; value intentionally not recorded | Do not expose analytics IDs   |
 | GA4 Measurement ID                        | Pass   | Verified in Vercel dashboard; value intentionally not recorded | Do not expose analytics IDs   |
 | Vercel Analytics / Speed Insights setting | Pass   | Verified in Vercel dashboard; value intentionally not recorded |                               |
-| อื่น ๆ                                    | Pass   | Verified in Vercel dashboard; value intentionally not recorded |                               |
+| อื่น ๆ                                      | Pass   | Verified in Vercel dashboard; value intentionally not recorded |                               |
 
 ## 3. Quality Command Results
 
@@ -138,7 +138,7 @@ Manual production browser verification passed.
 - [x] No `facebook-jssdk` script is injected by our app
 - [x] No `.fb-post` div is rendered
 
-| กรณี                   | Public page URL | Facebook URL | Result | Notes                                                   |
+| กรณี                    | Public page URL | Facebook URL | Result | Notes                                                   |
 | ---------------------- | --------------- | ------------ | ------ | ------------------------------------------------------- |
 | Supported permalink    |                 |              | Pass   | Manually verified on production; exact URL not recorded |
 | Unsupported `/share/p` |                 |              | Pass   | Manually verified on production; exact URL not recorded |
@@ -219,7 +219,7 @@ Rollback readiness was manually verified.
 - [x] Environment variable changes noted before deployment
 - [x] Dependency upgrades were not combined with unrelated feature releases
 
-| รายการ                       | รายละเอียด                                                |
+| รายการ                       | รายละเอียด                                                 |
 | ---------------------------- | --------------------------------------------------------- |
 | Last known good deployment   | Verified; exact deployment ID not recorded                |
 | Rollback method              | Verified in Vercel; exact rollback target ID not recorded |

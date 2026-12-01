@@ -148,9 +148,7 @@ export default function ContentRedirectManagerPanel() {
           )}
 
           {!isAdmin && (
-            <Alert severity="info">
-              บัญชี Editor/Viewer ดูประวัติ Redirect ได้ แต่การสร้างหรือลบรายการกำหนดให้ Admin เท่านั้น
-            </Alert>
+            <Alert severity="info">บัญชี Editor/Viewer ดูประวัติ Redirect ได้ แต่การสร้างหรือลบรายการกำหนดให้ Admin เท่านั้น</Alert>
           )}
 
           <Stack divider={<Divider flexItem />} spacing={0}>

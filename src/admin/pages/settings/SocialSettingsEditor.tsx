@@ -124,8 +124,8 @@ export default function SocialSettingsEditor({ value, disabled, canUploadMedia, 
           <Stack spacing={2}>
             <Typography variant="h3">Facebook Page วิทยาลัย</Typography>
             <Alert severity="info">
-              แสดงเฉพาะส่วนหัวของเพจ Facebook โดยไม่มีโพสต์หรือไทม์ไลน์ พร้อมลิงก์เปิดเพจอย่างเป็นทางการ สามารถแก้ไข URL
-              เพจได้จากช่อง Facebook URL ในหน้าตั้งค่านี้
+              แสดงเฉพาะส่วนหัวของเพจ Facebook โดยไม่มีโพสต์หรือไทม์ไลน์ พร้อมลิงก์เปิดเพจอย่างเป็นทางการ สามารถแก้ไข URL เพจได้จากช่อง
+              Facebook URL ในหน้าตั้งค่านี้
             </Alert>
             <FormControlLabel
               control={
@@ -178,18 +178,12 @@ export default function SocialSettingsEditor({ value, disabled, canUploadMedia, 
                 {uploadError}
               </Alert>
             )}
-            {settings.links.length === 0 && (
-              <Alert severity="info">ยังไม่มีรายการลิงก์ เพิ่มรายการแล้วบันทึกเพื่อนำขึ้นหน้าแรก</Alert>
-            )}
+            {settings.links.length === 0 && <Alert severity="info">ยังไม่มีรายการลิงก์ เพิ่มรายการแล้วบันทึกเพื่อนำขึ้นหน้าแรก</Alert>}
             {settings.links.map((link, index) => (
               <Box key={link.id} sx={{ border: "1px solid", borderColor: "divider", p: 2, borderRadius: 2 }}>
                 <Stack spacing={1.5}>
                   <Stack direction="row" sx={{ alignItems: "center" }} spacing={1}>
-                    <SocialLinkIcon
-                      iconKey={link.iconKey}
-                      iconUrl={link.iconUrl}
-                      label={link.label || "ตัวอย่างไอคอน"}
-                    />
+                    <SocialLinkIcon iconKey={link.iconKey} iconUrl={link.iconUrl} label={link.label || "ตัวอย่างไอคอน"} />
                     <Typography variant="subtitle1" sx={{ flex: 1, fontWeight: 700 }}>
                       {link.label || `ลิงก์ใหม่ ${index + 1}`}
                     </Typography>

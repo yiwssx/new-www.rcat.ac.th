@@ -118,8 +118,7 @@ export default function OrganizationUnitEditorDialog({ open, initial, units, bus
           minRows={multiline ? 2 : undefined}
           error={Boolean(errors[key])}
           helperText={
-            errors[key]?.message ??
-            (key === "slug" ? "ใช้ตัวอักษรไทย/อังกฤษ ตัวเลข และขีดกลาง โดยห้ามซ้ำกับหน้าอื่น" : "")
+            errors[key]?.message ?? (key === "slug" ? "ใช้ตัวอักษรไทย/อังกฤษ ตัวเลข และขีดกลาง โดยห้ามซ้ำกับหน้าอื่น" : "")
           }
         />
       )}

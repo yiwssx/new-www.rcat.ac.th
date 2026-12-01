@@ -14,8 +14,7 @@ const HOME_JOB_OPPORTUNITY_LIMIT = 4;
 const HOME_GENERAL_ANNOUNCEMENT_LIMIT = 4;
 const HOME_ACHIEVEMENT_LIMIT = 6;
 const PROCUREMENT_PATTERN = /procurement|tor|จัดซื้อ|จัดจ้าง|ประกวดราคา/i;
-const JOB_OPPORTUNITY_PATTERN =
-  /job|career|recruit|รับสมัครงาน|พนักงานราชการ|ลูกจ้าง|บุคลากร|ตำแหน่งงาน|จัดหางาน|อาชีพ/i;
+const JOB_OPPORTUNITY_PATTERN = /job|career|recruit|รับสมัครงาน|พนักงานราชการ|ลูกจ้าง|บุคลากร|ตำแหน่งงาน|จัดหางาน|อาชีพ/i;
 const ACHIEVEMENT_PATTERN = /achievement|award|รางวัล|ผลงาน|ความสำเร็จ|ความภาคภูมิใจ|ชนะเลิศ|รองชนะเลิศ|เหรียญ/i;
 const EXTERNAL_SERVICE_MEDIA_ICON_PREFIX = "media:";
 

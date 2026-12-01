@@ -556,9 +556,7 @@ describe("same-origin Apps Script media bridge client", () => {
       .mockResolvedValueOnce(new Response("<html>bad gateway with secrets</html>", { status: 502 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(uploadMediaAssetToBridge(uploadedAsset)).rejects.toThrow(
-      "ไฟล์มีขนาดใหญ่เกินขีดจำกัดของช่องทางอัปโหลด"
-    );
+    await expect(uploadMediaAssetToBridge(uploadedAsset)).rejects.toThrow("ไฟล์มีขนาดใหญ่เกินขีดจำกัดของช่องทางอัปโหลด");
     await expect(uploadMediaAssetToBridge(uploadedAsset)).rejects.toThrow(
       "ระบบอัปโหลดสื่อได้รับการตอบกลับที่ไม่ถูกต้อง (HTTP 502)"
     );

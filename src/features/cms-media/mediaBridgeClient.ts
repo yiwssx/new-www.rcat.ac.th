@@ -535,9 +535,7 @@ export async function saveMediaAssetToBridge(
   const totalBytes = getNormalizedBase64DecodedByteLength(normalizedBase64);
 
   if (totalBytes < 1 || totalBytes > MAX_MEDIA_UPLOAD_BYTES) {
-    throw new Error(
-      totalBytes > MAX_MEDIA_UPLOAD_BYTES ? "ไฟล์ต้องมีขนาดไม่เกิน 100 MB" : "ไฟล์ไม่มีข้อมูลสำหรับอัปโหลด"
-    );
+    throw new Error(totalBytes > MAX_MEDIA_UPLOAD_BYTES ? "ไฟล์ต้องมีขนาดไม่เกิน 100 MB" : "ไฟล์ไม่มีข้อมูลสำหรับอัปโหลด");
   }
 
   const uploadKey = validateMediaUploadKey((recoveryOptions.createUploadKey ?? createMediaUploadKey)());

@@ -285,10 +285,7 @@ describe("ContentPage operation feedback", () => {
     await screen.findByText(contentItem.title);
 
     expect(screen.getByRole("link", { name: "เพิ่มเนื้อหา" })).toHaveAttribute("href", "/admin/content/new");
-    expect(screen.getByRole("link", { name: "แก้ไขเต็มหน้า" })).toHaveAttribute(
-      "href",
-      "/admin/content/content-1/edit"
-    );
+    expect(screen.getByRole("link", { name: "แก้ไขเต็มหน้า" })).toHaveAttribute("href", "/admin/content/content-1/edit");
   });
 
   it("starts editor module preload as soon as edit intent begins", async () => {

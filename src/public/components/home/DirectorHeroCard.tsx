@@ -23,9 +23,7 @@ export function DirectorHeroCard({
     siteSettings.directorTitle ||
     siteSettings.directorImageUrl
   );
-  const directorImageAlt = siteSettings.directorName
-    ? `รูปผู้บริหาร ${siteSettings.directorName}`
-    : "รูปผู้บริหารสถานศึกษา";
+  const directorImageAlt = siteSettings.directorName ? `รูปผู้บริหาร ${siteSettings.directorName}` : "รูปผู้บริหารสถานศึกษา";
 
   return (
     <Box

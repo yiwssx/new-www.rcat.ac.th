@@ -195,9 +195,7 @@ export default function OrganizationPersonnelEditorDialog({
                   />
                 )}
               />
-              <Alert severity="info">
-                ข้อมูลติดต่อเป็นข้อมูลภายในโดยค่าเริ่มต้น และจะปรากฏต่อสาธารณะเมื่อเลือกอนุญาตเท่านั้น
-              </Alert>
+              <Alert severity="info">ข้อมูลติดต่อเป็นข้อมูลภายในโดยค่าเริ่มต้น และจะปรากฏต่อสาธารณะเมื่อเลือกอนุญาตเท่านั้น</Alert>
             </Stack>
           </DialogContent>
           <DialogActions sx={{ p: 2 }}>

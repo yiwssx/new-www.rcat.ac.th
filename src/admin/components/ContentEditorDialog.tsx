@@ -1088,9 +1088,7 @@ export default function ContentEditorDialog({
         )}
         {discarding ? (
           <Stack spacing={1.5} sx={{ pt: 1 }}>
-            <Alert severity="warning">
-              การละทิ้งจะลบฉบับร่างกู้คืนของเนื้อหานี้ออกจากแท็บนี้ การแก้ไขที่ยังไม่บันทึกจะไม่สามารถกู้คืนได้
-            </Alert>
+            <Alert severity="warning">การละทิ้งจะลบฉบับร่างกู้คืนของเนื้อหานี้ออกจากแท็บนี้ การแก้ไขที่ยังไม่บันทึกจะไม่สามารถกู้คืนได้</Alert>
           </Stack>
         ) : confirming && pendingDraft ? (
           <Stack spacing={1.5} sx={{ pt: 1 }}>
@@ -1184,9 +1182,7 @@ export default function ContentEditorDialog({
           >
             <Stack spacing={2.2} sx={{ minWidth: 0 }}>
               {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
-              {recovered && (
-                <Alert severity="info">กู้คืนฉบับร่างจากก่อนเข้าสู่ระบบอีกครั้งแล้ว กรุณาตรวจสอบข้อมูลก่อนบันทึก</Alert>
-              )}
+              {recovered && <Alert severity="info">กู้คืนฉบับร่างจากก่อนเข้าสู่ระบบอีกครั้งแล้ว กรุณาตรวจสอบข้อมูลก่อนบันทึก</Alert>}
               <TextField
                 label="ชื่อเรื่อง"
                 value={draft.title}
@@ -1205,9 +1201,7 @@ export default function ContentEditorDialog({
               {isDraftFacebookEmbed ? (
                 <Stack spacing={1}>
                   <Alert severity="info">รายการนี้จะแสดงเป็นโพสต์ Facebook แบบฝังในหน้าเว็บไซต์สาธารณะ</Alert>
-                  {!draft.canonicalUrl?.trim() && (
-                    <Alert severity="warning">ยังไม่มี URL หลักสำหรับฝังโพสต์ Facebook</Alert>
-                  )}
+                  {!draft.canonicalUrl?.trim() && <Alert severity="warning">ยังไม่มี URL หลักสำหรับฝังโพสต์ Facebook</Alert>}
                 </Stack>
               ) : (
                 <ContentBlockBuilder

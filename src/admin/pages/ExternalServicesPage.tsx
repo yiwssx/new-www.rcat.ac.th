@@ -829,9 +829,7 @@ export default function ExternalServicesPage() {
 
           {adminListQuery.isError && (
             <Alert severity="error" sx={{ mb: 3 }}>
-              {adminListQuery.error instanceof Error
-                ? adminListQuery.error.message
-                : "ไม่สามารถโหลดลิงก์ E-Service ได้"}
+              {adminListQuery.error instanceof Error ? adminListQuery.error.message : "ไม่สามารถโหลดลิงก์ E-Service ได้"}
             </Alert>
           )}
 

@@ -6,11 +6,11 @@
 
 ## ความรับผิดชอบ
 
-| ฝ่าย              | Cloudflare Account                    | หน้าที่                                                                                    |
-| ----------------- | ------------------------------------- | ------------------------------------------------------------------------------------------ |
-| วิทยาลัย          | rcat-digital                          | ดูแล Public Standby, Public API Worker, D1 และภาพ                                          |
-| ผู้ดูแลโดเมนเดิม  | Active Zone rcat.ac.th, NS maria/kirk | ติดตั้ง Gateway Worker ในบัญชีเดิม, เพิ่ม Test Route และ Production Route หลังผ่านการทดสอบ |
-| วิทยาลัย (Vercel) | rcat-it-dev-team                      | ดูแล Primary SSR, CMS/Admin และ API ที่ใช้ Vercel                                          |
+| ฝ่าย             | Cloudflare Account                    | หน้าที่                                                                             |
+| --------------- | ------------------------------------- | -------------------------------------------------------------------------------- |
+| วิทยาลัย          | rcat-digital                          | ดูแล Public Standby, Public API Worker, D1 และภาพ                                 |
+| ผู้ดูแลโดเมนเดิม    | Active Zone rcat.ac.th, NS maria/kirk | ติดตั้ง Gateway Worker ในบัญชีเดิม, เพิ่ม Test Route และ Production Route หลังผ่านการทดสอบ |
+| วิทยาลัย (Vercel) | rcat-it-dev-team                      | ดูแล Primary SSR, CMS/Admin และ API ที่ใช้ Vercel                                    |
 
 **เว็บไซต์สำรอง:** https://rcat-web-standby.rcat-digital.workers.dev/
 

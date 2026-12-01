@@ -51,11 +51,7 @@ export async function openPhaseC3ContentRow(
   return row;
 }
 
-export async function clickPhaseC3ContentAction(
-  row: Locator,
-  label: "เผยแพร่" | "ลบ",
-  status: "ฉบับร่าง" | "เผยแพร่แล้ว"
-) {
+export async function clickPhaseC3ContentAction(row: Locator, label: "เผยแพร่" | "ลบ", status: "ฉบับร่าง" | "เผยแพร่แล้ว") {
   await expect(row.locator('[data-column-id="status"]')).toHaveText(status);
   // Require the actual accessible action, not just a DOM presence or a hidden button.
   const button = row.getByRole("button", { name: label, exact: true });

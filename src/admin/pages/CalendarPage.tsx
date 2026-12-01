@@ -469,9 +469,7 @@ export default function CalendarPage() {
       )}
       {eventListQuery.isError && (
         <Alert severity="warning" sx={{ mb: 3 }}>
-          {eventListQuery.error instanceof Error
-            ? eventListQuery.error.message
-            : "ไม่สามารถโหลดกิจกรรมปฏิทินได้ในขณะนี้"}
+          {eventListQuery.error instanceof Error ? eventListQuery.error.message : "ไม่สามารถโหลดกิจกรรมปฏิทินได้ในขณะนี้"}
         </Alert>
       )}
       {eventListQuery.isLoading && <LinearProgress sx={{ mb: 3 }} />}
@@ -1113,17 +1111,14 @@ export default function CalendarPage() {
                       label="เลือกสื่อแนบ"
                       placeholder="ค้นหารูปภาพหรือชื่อไฟล์"
                       helperText={
-                        `เลือกได้ไม่เกิน ${MAX_EVENT_MEDIA_ATTACHMENTS} รายการ ` +
-                        `แนบแล้ว ${form.mediaIds.length} รายการ`
+                        `เลือกได้ไม่เกิน ${MAX_EVENT_MEDIA_ATTACHMENTS} รายการ ` + `แนบแล้ว ${form.mediaIds.length} รายการ`
                       }
                     />
                   )}
                 />
 
                 {form.mediaIds.length > selectedMedia.length && (
-                  <Alert severity="info">
-                    กำลังโหลดรายละเอียดสื่อที่เลือกไว้ หรือมีสื่อบางรายการที่ไม่พบในคลังสื่อ
-                  </Alert>
+                  <Alert severity="info">กำลังโหลดรายละเอียดสื่อที่เลือกไว้ หรือมีสื่อบางรายการที่ไม่พบในคลังสื่อ</Alert>
                 )}
               </Stack>
 

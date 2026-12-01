@@ -1067,9 +1067,7 @@ export default function CarouselPage() {
                       {(mediaQuery.isFetching || debouncedMediaSearch !== mediaSearch) && <LinearProgress />}
                       {mediaQuery.isError && (
                         <Alert severity="error">
-                          {mediaQuery.error instanceof Error
-                            ? mediaQuery.error.message
-                            : "ไม่สามารถโหลดรูปภาพจากคลังสื่อได้"}
+                          {mediaQuery.error instanceof Error ? mediaQuery.error.message : "ไม่สามารถโหลดรูปภาพจากคลังสื่อได้"}
                         </Alert>
                       )}
                       {!mediaQuery.isLoading && !mediaTransitioning && imageMediaAssets.length === 0 ? (
@@ -1149,9 +1147,7 @@ export default function CarouselPage() {
                                         {selected ? (
                                           <Chip
                                             icon={<CheckCircleOutlineOutlinedIcon />}
-                                            label={
-                                              mediaTarget === "mobile" ? "กำลังใช้เป็นภาพมือถือ" : "กำลังใช้เป็นภาพหลัก"
-                                            }
+                                            label={mediaTarget === "mobile" ? "กำลังใช้เป็นภาพมือถือ" : "กำลังใช้เป็นภาพหลัก"}
                                             color="primary"
                                             size="small"
                                             sx={{ alignSelf: "flex-start", fontWeight: 800 }}

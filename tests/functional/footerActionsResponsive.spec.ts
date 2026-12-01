@@ -66,9 +66,10 @@ for (const width of [320, 360, 390, 430, 768, 1280]) {
     await expect(
       legalDirectory.getByRole("link", { name: "เปิดลิงก์ นโยบายความเป็นส่วนตัวของข้อมูล (Privacy Policy)" })
     ).toHaveAttribute("href", "/privacy-policy");
-    await expect(
-      legalDirectory.getByRole("link", { name: "เปิดลิงก์ นโยบายการใช้คุกกี้ (Cookies Policy)" })
-    ).toHaveAttribute("href", "/cookie-policy");
+    await expect(legalDirectory.getByRole("link", { name: "เปิดลิงก์ นโยบายการใช้คุกกี้ (Cookies Policy)" })).toHaveAttribute(
+      "href",
+      "/cookie-policy"
+    );
 
     // Policy links belong to the CMS-controlled directory, not a duplicate hard-coded footer.
     await expect(footer.locator('a[href="/privacy-policy"]')).toHaveCount(0);

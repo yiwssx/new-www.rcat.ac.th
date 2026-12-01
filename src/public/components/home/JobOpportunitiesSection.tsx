@@ -52,10 +52,7 @@ export function JobOpportunitiesSection({ items }: { items: PublicContentCardIte
         }
       />
       {visibleItems.length === 0 ? (
-        <EmptyState
-          title="ยังไม่มีข่าวสมัครงาน/จัดหาอาชีพ"
-          description="ติดตามประกาศรับสมัครงานและข่าวจัดหาอาชีพของวิทยาลัยได้ที่นี่"
-        />
+        <EmptyState title="ยังไม่มีข่าวสมัครงาน/จัดหาอาชีพ" description="ติดตามประกาศรับสมัครงานและข่าวจัดหาอาชีพของวิทยาลัยได้ที่นี่" />
       ) : (
         <Grid container spacing={{ xs: 1.5, md: 1.8 }}>
           {visibleItems.map((item) => {

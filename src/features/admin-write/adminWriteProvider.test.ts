@@ -281,9 +281,7 @@ describe("final CMS admin structured write provider", () => {
     );
     const { saveContentItem } = await import("../cms-content/api");
 
-    await expect(saveContentItem({ ...sampleContent, revision: 2 })).rejects.toThrow(
-      "Slug นี้ถูกใช้แล้ว กรุณาเปลี่ยน Slug"
-    );
+    await expect(saveContentItem({ ...sampleContent, revision: 2 })).rejects.toThrow("Slug นี้ถูกใช้แล้ว กรุณาเปลี่ยน Slug");
   });
 
   it.each([
