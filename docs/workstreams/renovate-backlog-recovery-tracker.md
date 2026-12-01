@@ -146,3 +146,30 @@ yet complete. Mergeability reported blocked. No merge attempted.
 - Next: complete local exact Tiptap/Vercel resolution, frozen install and editor bundle/SSR/functional
   quality gates, verify Production Verification of #818, then publish next candidate from verified current
   main. If generation fails, record exact failure and adjust narrowly. Keep #738/#731 held.
+
+## Second consolidated batch published — 2026-12-01
+
+- First batch #818 accepted: [Production Verification 46551167037](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46551167037)
+  read-only Browser Field QA completed successfully, trusted CI target and matching Vercel deployment verified.
+- **Active candidate:** [PR #819](https://github.com/yiwssx/new-www.rcat.ac.th/pull/819), branch
+  `maintenance/renovate-editor-runtime`, base `b1eb7c44b7e7d69c4fb62c35494c5059d95a1110`, head
+  `ee86acc2ec52a6b384d5fb756f4c0cad8f180879`. Exactly 22 direct updates (21 Tiptap to 3.35.1 and
+  @vercel/functions to 3.12.0), no other direct version changes; all releases older than 72 hours.
+  Manifest and lock blob SHA match local validated artifacts. All existing declared ranges preserved;
+  15 existing exact Tiptap pins updated; every Tiptap package in the graph is 3.35.1.
+- Local frozen strict install, git diff check, full format, strict lint, build, public performance,
+  editor dependency isolation, and 8 focused test files (73/73) PASS. Editor first-open gzip 133596
+  (limit 138000); largest raw chunk 354148 (limit 400000). CI-equivalent docs and dependency policy
+  scripts pass. Non-CI snapshot freshness/hash commands report inherited stale generated dependency
+  inventory; CI currently intentionally uses its existing skip flags. Plan dedicated inventory refresh
+  after the converged batches. No gates or workflow changes. Existing dev-only moderate advisory remains;
+  production dependency audit has no known vulnerabilities.
+- [CI 46552107775](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46552107775) now running
+  against exact head; Change Impact succeeded, dependency preflight and CodeQL analyses pending at
+  first inspection. Await required CI, both CodeQL analyses, review threads and current-main ancestry.
+- Next action: follow #819 exact required gates, fix root cause if needed, squash merge with expected
+  head once clean, then verify exact main CI/Vercel/production field QA. Do not open a competing
+  dependency PR while #819 is active (3 open PRs including both holds). Next focused maintenance
+  work: MUI focus restoration compatibility, dnd-kit review, Prettier migration, commitlint after
+  release age, Babel incidental transitive residue and stale generated dependency inventory. Newer
+  Cloudflare dashboard statuses need eligibility check; do not force. Major migrations and #738/#731 remain separate.
