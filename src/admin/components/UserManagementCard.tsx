@@ -187,10 +187,7 @@ export default function UserManagementCard() {
         (draft.username || null) !== (editingUser.username || null) ||
         draft.role !== editingUser.role ||
         draft.status !== editingUser.status) &&
-      !(await confirmAction(
-        "ยืนยันการแก้ไขข้อมูลเข้าสู่ระบบและสิทธิ์?",
-        "อีเมล ชื่อผู้ใช้ บทบาท หรือสถานะมีผลต่อสิทธิ์การเข้าใช้งาน"
-      ))
+      !(await confirmAction("ยืนยันการแก้ไขข้อมูลเข้าสู่ระบบและสิทธิ์?", "อีเมล ชื่อผู้ใช้ บทบาท หรือสถานะมีผลต่อสิทธิ์การเข้าใช้งาน"))
     ) {
       return;
     }
@@ -229,9 +226,7 @@ export default function UserManagementCard() {
         setPage(1);
       }
 
-      await showSuccessResult(
-        isCreating ? "สร้างผู้ใช้แล้ว โปรดส่งรหัสเชิญให้ผู้ใช้ด้วยช่องทางที่ปลอดภัย" : "บันทึกผู้ใช้สำเร็จ"
-      );
+      await showSuccessResult(isCreating ? "สร้างผู้ใช้แล้ว โปรดส่งรหัสเชิญให้ผู้ใช้ด้วยช่องทางที่ปลอดภัย" : "บันทึกผู้ใช้สำเร็จ");
     } catch (currentError) {
       await appSwal.close();
       setError(getSwalErrorText(currentError, "ไม่สามารถบันทึกผู้ใช้ได้"));
@@ -333,9 +328,7 @@ export default function UserManagementCard() {
       (profile.isRoot && !required) ||
       !(await confirmAction(
         required ? "บังคับใช้ MFA?" : "ยกเลิกการบังคับใช้ MFA?",
-        required
-          ? "ผู้ใช้จะต้องตั้งค่า MFA เมื่อเข้าสู่ระบบครั้งถัดไป"
-          : "การยกเลิกข้อกำหนดจะไม่ปิดปัจจัย MFA ที่ตั้งค่าไว้แล้ว"
+        required ? "ผู้ใช้จะต้องตั้งค่า MFA เมื่อเข้าสู่ระบบครั้งถัดไป" : "การยกเลิกข้อกำหนดจะไม่ปิดปัจจัย MFA ที่ตั้งค่าไว้แล้ว"
       ))
     ) {
       return;
@@ -581,9 +574,7 @@ export default function UserManagementCard() {
                   )}
                 </Grid>
                 {editingRoleStatusProtected && (
-                  <Alert severity="info">
-                    ไม่สามารถเปลี่ยนบทบาทหรือสถานะของ Root หรือผู้ดูแลระบบที่ใช้งานอยู่คนสุดท้าย
-                  </Alert>
+                  <Alert severity="info">ไม่สามารถเปลี่ยนบทบาทหรือสถานะของ Root หรือผู้ดูแลระบบที่ใช้งานอยู่คนสุดท้าย</Alert>
                 )}
                 <Stack direction="row" spacing={1}>
                   <Button variant="contained" onClick={() => void handleSave()} disabled={operationPending}>
@@ -776,9 +767,7 @@ export default function UserManagementCard() {
                           </Button>
                         )}
                       </Stack>
-                      {rootProtected && (
-                        <Alert severity="info">การเปลี่ยนแปลงบัญชีผู้ดูแลหลักมีข้อจำกัดเพื่อความปลอดภัย</Alert>
-                      )}
+                      {rootProtected && <Alert severity="info">การเปลี่ยนแปลงบัญชีผู้ดูแลหลักมีข้อจำกัดเพื่อความปลอดภัย</Alert>}
                     </Stack>
                   </Box>
                 );

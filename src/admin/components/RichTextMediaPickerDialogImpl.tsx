@@ -100,9 +100,7 @@ export default function RichTextMediaPickerDialog({ open, kind, onClose, onSelec
             autoFocus
           />
 
-          {mediaQuery.isError && (
-            <Alert severity="error">ไม่สามารถโหลดคลังสื่อได้ กรุณาปิดหน้าต่างนี้แล้วลองใหม่</Alert>
-          )}
+          {mediaQuery.isError && <Alert severity="error">ไม่สามารถโหลดคลังสื่อได้ กรุณาปิดหน้าต่างนี้แล้วลองใหม่</Alert>}
 
           {mediaQuery.isLoading ? (
             <Stack direction="row" spacing={1} sx={{ alignItems: "center", py: 4, justifyContent: "center" }}>

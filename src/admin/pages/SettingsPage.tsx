@@ -292,8 +292,7 @@ const siteSettingFields: Array<{
   {
     key: "mapUrl",
     label: "Google Maps URL",
-    helperText:
-      "ลิงก์เปิด Google Maps จริงของสถานศึกษา เช่น https://maps.app.goo.gl/... หรือเว้นว่างเพื่อซ่อนปุ่มแผนที่"
+    helperText: "ลิงก์เปิด Google Maps จริงของสถานศึกษา เช่น https://maps.app.goo.gl/... หรือเว้นว่างเพื่อซ่อนปุ่มแผนที่"
   },
   {
     key: "mapEmbedUrl",
@@ -947,8 +946,7 @@ export default function SettingsPage({ section }: { section: SettingsCategory })
                     {section === "leadership" && (
                       <Grid size={{ xs: 12 }}>
                         <Alert severity="info">
-                          ผู้อำนวยการใช้ข้อมูล 4 ช่องเดิมด้านล่างเป็นตำแหน่งแรก ตามด้วยรองผู้อำนวยการ 1–4
-                          โดยแสดงเฉพาะหน้าแรก
+                          ผู้อำนวยการใช้ข้อมูล 4 ช่องเดิมด้านล่างเป็นตำแหน่งแรก ตามด้วยรองผู้อำนวยการ 1–4 โดยแสดงเฉพาะหน้าแรก
                         </Alert>
                       </Grid>
                     )}
@@ -1059,8 +1057,7 @@ export default function SettingsPage({ section }: { section: SettingsCategory })
                                         variant="caption"
                                         sx={{ display: "block", color: "text.secondary", mt: 0.5 }}
                                       >
-                                        แสดงริบบิ้นโดยคงสีเว็บไซต์ตามปกติ
-                                        และเว้นพื้นที่ส่วนหัวทุกขนาดหน้าจอไม่ให้ริบบิ้นบังเนื้อหา
+                                        แสดงริบบิ้นโดยคงสีเว็บไซต์ตามปกติ และเว้นพื้นที่ส่วนหัวทุกขนาดหน้าจอไม่ให้ริบบิ้นบังเนื้อหา
                                       </Typography>
                                     </Box>
                                   </Grid>
@@ -1208,8 +1205,7 @@ export default function SettingsPage({ section }: { section: SettingsCategory })
                                     color: "text.secondary"
                                   }}
                                 >
-                                  ยังไม่มีกลุ่มลิงก์
-                                  ส่วนท้ายเว็บไซต์จะไม่แสดงไดเรกทอรีลิงก์จนกว่าจะเพิ่มลิงก์ที่เปิดใช้งาน
+                                  ยังไม่มีกลุ่มลิงก์ ส่วนท้ายเว็บไซต์จะไม่แสดงไดเรกทอรีลิงก์จนกว่าจะเพิ่มลิงก์ที่เปิดใช้งาน
                                 </Typography>
                               </Box>
                             )}
@@ -1429,9 +1425,7 @@ export default function SettingsPage({ section }: { section: SettingsCategory })
                             onChange={(event) => handleHomepageIntroGateChange("imageUrl", event.target.value)}
                             helperText={
                               <Stack component="span" spacing={0.35}>
-                                <Box component="span">
-                                  ควรใช้ภาพจากคลังสื่อเว็บไซต์ หรือ Google Drive ที่อนุญาตให้ผู้มีลิงก์ดูไฟล์ได้
-                                </Box>
+                                <Box component="span">ควรใช้ภาพจากคลังสื่อเว็บไซต์ หรือ Google Drive ที่อนุญาตให้ผู้มีลิงก์ดูไฟล์ได้</Box>
                                 <Box component="span" sx={{ color: "warning.main", fontWeight: 800 }}>
                                   ไม่ควรใช้ลิงก์ภาพที่คัดลอกจาก Facebook โดยตรง เพราะอาจหมดอายุและไม่แสดงบนมือถือ
                                 </Box>

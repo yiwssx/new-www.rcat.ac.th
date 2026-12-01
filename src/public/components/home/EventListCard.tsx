@@ -148,14 +148,7 @@ function EventImageAttachment({ asset }: { asset: MediaAsset }) {
   }
 
   return (
-    <Box
-      component="a"
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={`เปิดรูปภาพ ${asset.name}`}
-      sx={sharedSx}
-    >
+    <Box component="a" href={href} target="_blank" rel="noreferrer" aria-label={`เปิดรูปภาพ ${asset.name}`} sx={sharedSx}>
       {content}
     </Box>
   );
@@ -386,10 +379,7 @@ export function EventListCard({
         <DialogContent dividers>
           {selectedEvent && selectedLifecycle && (
             <Stack spacing={2}>
-              <EventDetail
-                label={"วันเวลาเริ่มต้น - " + "วันเวลาสิ้นสุด"}
-                value={formatEventDateTimeRange(selectedEvent)}
-              />
+              <EventDetail label={"วันเวลาเริ่มต้น - " + "วันเวลาสิ้นสุด"} value={formatEventDateTimeRange(selectedEvent)} />
 
               <Box>
                 <Typography

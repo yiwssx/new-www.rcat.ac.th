@@ -112,9 +112,7 @@ export function CarouselSlidePresentationFields({ slide, disabled, onChange }: C
                 onChange={(event) => onChange("backgroundColor", event.target.value)}
                 placeholder={designTokens.color.brandPrimaryStrong}
                 helperText={
-                  backgroundColorValid
-                    ? "รองรับรูปแบบ #RGB หรือ #RRGGBB และใช้กับโหมด Fit"
-                    : "กรุณาระบุสีแบบ #RGB หรือ #RRGGBB"
+                  backgroundColorValid ? "รองรับรูปแบบ #RGB หรือ #RRGGBB และใช้กับโหมด Fit" : "กรุณาระบุสีแบบ #RGB หรือ #RRGGBB"
                 }
                 error={!backgroundColorValid}
                 disabled={disabled}

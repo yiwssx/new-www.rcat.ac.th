@@ -208,9 +208,7 @@ export default function ContentLifecycleGovernancePanel() {
             </Typography>
           </Box>
           {panelError && <Alert severity="error">{panelError}</Alert>}
-          {optionsQuery.isError && (
-            <Alert severity="warning">ไม่สามารถโหลดรายการเนื้อหาสำหรับเครื่องมือควบคุมได้</Alert>
-          )}
+          {optionsQuery.isError && <Alert severity="warning">ไม่สามารถโหลดรายการเนื้อหาสำหรับเครื่องมือควบคุมได้</Alert>}
           <Autocomplete
             options={options}
             value={selected}

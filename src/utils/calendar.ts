@@ -85,7 +85,5 @@ export function getCalendarDateRangeError(startDateTime: string, endDateTime: st
     return "";
   }
 
-  return isEndDateTimeBeforeStart(startDateTime, endDateTime)
-    ? "วันที่สิ้นสุดต้องเป็นวันเดียวกันหรือหลังวันที่เริ่มต้น"
-    : "";
+  return isEndDateTimeBeforeStart(startDateTime, endDateTime) ? "วันที่สิ้นสุดต้องเป็นวันเดียวกันหรือหลังวันที่เริ่มต้น" : "";
 }

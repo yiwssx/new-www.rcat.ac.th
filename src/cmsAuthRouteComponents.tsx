@@ -84,8 +84,7 @@ export function CapabilityGuard({
         <Stack spacing={2} sx={{ maxWidth: 640, mx: "auto" }}>
           <Typography variant="h2">ไม่มีสิทธิ์เข้าถึง</Typography>
           <Alert severity="warning">
-            บัญชีนี้ไม่มีความสามารถที่จำเป็นสำหรับหน้านี้ การซ่อนหน้านี้เป็นเพียงส่วนติดต่อผู้ใช้
-            และเซิร์ฟเวอร์ยังคงตรวจสอบสิทธิ์ทุกคำขอ
+            บัญชีนี้ไม่มีความสามารถที่จำเป็นสำหรับหน้านี้ การซ่อนหน้านี้เป็นเพียงส่วนติดต่อผู้ใช้ และเซิร์ฟเวอร์ยังคงตรวจสอบสิทธิ์ทุกคำขอ
           </Alert>
           <Button component="a" href="/admin" variant="contained" sx={{ alignSelf: "flex-start" }}>
             กลับหน้าแดชบอร์ด

@@ -88,11 +88,7 @@ export default function PublicAnnouncementsPage() {
     : isProcurementArchive
       ? "ประกาศ แผนจัดซื้อจัดจ้าง ร่างขอบเขตของงาน ราคากลาง และผลการพิจารณาที่เกี่ยวข้องกับการจัดซื้อจัดจ้างของสถานศึกษา"
       : "รวมประกาศทุกหมวดของสถานศึกษา ทั้งจัดซื้อจัดจ้าง รับสมัครงาน จัดหาอาชีพ และประกาศทั่วไป";
-  const listHeading = isJobArchive
-    ? "ข่าวสมัครงานและจัดหาอาชีพ"
-    : isProcurementArchive
-      ? "ข่าวจัดซื้อจัดจ้าง"
-      : "ประกาศทั้งหมด";
+  const listHeading = isJobArchive ? "ข่าวสมัครงานและจัดหาอาชีพ" : isProcurementArchive ? "ข่าวจัดซื้อจัดจ้าง" : "ประกาศทั้งหมด";
 
   useEffect(() => {
     if (!data || requestedPagesPage === pagesPage) {

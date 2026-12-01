@@ -189,8 +189,7 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
   const saveMutation = useMutation({
     mutationFn: async (input: OrganizationUnitWrite) => {
       if (editing) {
-        if (editing.content_revision !== editing.unit_revision)
-          throw new Error("Revision ไม่ตรงกัน กรุณาโหลดข้อมูลใหม่");
+        if (editing.content_revision !== editing.unit_revision) throw new Error("Revision ไม่ตรงกัน กรุณาโหลดข้อมูลใหม่");
         await updateOrganizationRecord("units", editing.content_id, editing.content_revision, input);
       } else {
         await createOrganizationRecord("units", input);
@@ -250,10 +249,7 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
     setEditing(null);
     setSuccess(wasEditing ? "บันทึกการแก้ไขหน่วยงานแล้ว" : "เพิ่มหน่วยงานเรียบร้อยแล้ว");
     await appSwal.close();
-    await showSuccessResult(
-      "บันทึกหน่วยงานสำเร็จ",
-      wasEditing ? "บันทึกการแก้ไขหน่วยงานแล้ว" : "เพิ่มหน่วยงานในระบบแล้ว"
-    );
+    await showSuccessResult("บันทึกหน่วยงานสำเร็จ", wasEditing ? "บันทึกการแก้ไขหน่วยงานแล้ว" : "เพิ่มหน่วยงานในระบบแล้ว");
   }
 
   async function handleDelete(unit: OrganizationUnitListRow) {
@@ -303,9 +299,7 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
           {organizationPageHeadings[view].description}
         </Typography>
       </Box>
-      {!canManage && (
-        <Alert severity="info">บัญชีนี้มีสิทธิ์อ่านข้อมูลผังองค์กร แต่ไม่สามารถเปลี่ยนแปลงข้อมูลได้</Alert>
-      )}
+      {!canManage && <Alert severity="info">บัญชีนี้มีสิทธิ์อ่านข้อมูลผังองค์กร แต่ไม่สามารถเปลี่ยนแปลงข้อมูลได้</Alert>}
       {error && (
         <Alert severity="error" role="alert">
           {error}
@@ -386,18 +380,14 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
                 slotProps={{ htmlInput: { maxLength: 160 } }}
               />
               {units.hasNextPage && canManage && (
-                <Alert severity="info">
-                  สามารถเพิ่มหน่วยงานได้ทันที ระบบจัดลำดับอัตโนมัติจากข้อมูลจริงบนเซิร์ฟเวอร์
-                </Alert>
+                <Alert severity="info">สามารถเพิ่มหน่วยงานได้ทันที ระบบจัดลำดับอัตโนมัติจากข้อมูลจริงบนเซิร์ฟเวอร์</Alert>
               )}
               {serverSearching && searchPending && <Typography role="status">กำลังค้นหาหน่วยงาน…</Typography>}
               {serverSearching && searchReady && searchedUnits.isError && (
                 <Alert severity="error">ค้นหาหน่วยงานไม่สำเร็จ กรุณาลองอีกครั้ง</Alert>
               )}
               {!serverSearching && units.isPending && <Typography role="status">กำลังโหลดหน่วยงาน…</Typography>}
-              {!serverSearching && units.isError && (
-                <Alert severity="error">โหลดรายการหน่วยงานไม่สำเร็จ กรุณาลองใหม่</Alert>
-              )}
+              {!serverSearching && units.isError && <Alert severity="error">โหลดรายการหน่วยงานไม่สำเร็จ กรุณาลองใหม่</Alert>}
               {!serverSearching && rows.length === 0 && !units.isPending && !units.isError && (
                 <Alert severity="info">ยังไม่มีข้อมูลหน่วยงาน</Alert>
               )}

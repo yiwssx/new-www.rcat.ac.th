@@ -218,21 +218,18 @@ function RuntimeIncidentFeedCard({ feed, error }: { feed: RuntimeIncidentFeed | 
           </Box>
 
           <Alert severity="info">
-            ระบบไม่จัดเก็บรายละเอียดที่อาจมีข้อมูลส่วนตัว เช่น ข้อความผิดพลาด รหัสผ่าน หรือข้อมูลคำขอ เก็บประวัติไม่เกิน
-            7 วัน และรวมเหตุการณ์ที่เกิดซ้ำเพื่อลดรายการที่ไม่จำเป็น
+            ระบบไม่จัดเก็บรายละเอียดที่อาจมีข้อมูลส่วนตัว เช่น ข้อความผิดพลาด รหัสผ่าน หรือข้อมูลคำขอ เก็บประวัติไม่เกิน 7 วัน
+            และรวมเหตุการณ์ที่เกิดซ้ำเพื่อลดรายการที่ไม่จำเป็น
           </Alert>
 
           {error ? (
-            <Alert severity="warning">
-              ไม่สามารถโหลดประวัติเหตุขัดข้องได้ในขณะนี้ การตรวจสอบส่วนอื่นยังทำงานตามปกติ
-            </Alert>
+            <Alert severity="warning">ไม่สามารถโหลดประวัติเหตุขัดข้องได้ในขณะนี้ การตรวจสอบส่วนอื่นยังทำงานตามปกติ</Alert>
           ) : feed && feed.items.length === 0 ? (
             <Alert severity="success">ไม่พบเหตุขัดข้องในช่วง {feed.windowHours} ชั่วโมงล่าสุด</Alert>
           ) : feed ? (
             <Stack spacing={1.5}>
               <Typography variant="body2" color="text.secondary">
-                แสดง {feed.items.length} กลุ่มเหตุการณ์ล่าสุดในช่วง {feed.windowHours} ชั่วโมง ·
-                อัปเดตเมื่อกดตรวจสอบระบบ
+                แสดง {feed.items.length} กลุ่มเหตุการณ์ล่าสุดในช่วง {feed.windowHours} ชั่วโมง · อัปเดตเมื่อกดตรวจสอบระบบ
               </Typography>
               {feed.items.map((incident) => (
                 <RuntimeIncidentRow key={incident.id} incident={incident} />
@@ -310,9 +307,7 @@ export default function SystemHealthPage() {
         </Button>
       </Stack>
 
-      <Alert severity="info">
-        การตรวจสอบนี้ไม่สร้าง แก้ไข หรือลบข้อมูลเว็บไซต์ และไม่ดำเนินการนำเข้าข้อมูลหรือไฟล์
-      </Alert>
+      <Alert severity="info">การตรวจสอบนี้ไม่สร้าง แก้ไข หรือลบข้อมูลเว็บไซต์ และไม่ดำเนินการนำเข้าข้อมูลหรือไฟล์</Alert>
 
       {report ? (
         <>

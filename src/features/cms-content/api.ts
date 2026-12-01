@@ -36,9 +36,7 @@ function reportFacebookThumbnailProgress(options: SaveContentItemOptions, progre
       phase: "facebook-thumbnail",
       percent: attempt > 1 ? 40 : 35,
       message:
-        totalAttempts > 1
-          ? `กำลังดึงภาพย่อจาก Facebook (แหล่ง ${attempt}/${totalAttempts})`
-          : "กำลังดึงภาพย่อจาก Facebook"
+        totalAttempts > 1 ? `กำลังดึงภาพย่อจาก Facebook (แหล่ง ${attempt}/${totalAttempts})` : "กำลังดึงภาพย่อจาก Facebook"
     });
     return;
   }

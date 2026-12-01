@@ -314,8 +314,7 @@ describe("ContentEditorDialog", () => {
 
   it("uses the same ordered, deduplicated Thai category slugs in preview, confirmation, and save", async () => {
     const onSave = vi.fn();
-    const categoryInput =
-      "ข่าวประชาสัมพันธ์, , น้ำเพื่อการเกษตร, วิจัย / นวัตกรรม, ข่าวประชาสัมพันธ์!, น้ำเพื่อการเกษตร";
+    const categoryInput = "ข่าวประชาสัมพันธ์, , น้ำเพื่อการเกษตร, วิจัย / นวัตกรรม, ข่าวประชาสัมพันธ์!, น้ำเพื่อการเกษตร";
     const normalizedCategory = "ข่าวประชาสัมพันธ์, น้ำเพื่อการเกษตร, วิจัย / นวัตกรรม, ข่าวประชาสัมพันธ์!";
     const categorySlugPreview = "ข่าวประชาสัมพันธ์, น้ำเพื่อการเกษตร, วิจัย-นวัตกรรม";
     const item = createContentItem({

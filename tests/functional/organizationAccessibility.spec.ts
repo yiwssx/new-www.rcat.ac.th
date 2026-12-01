@@ -335,9 +335,7 @@ test.describe("Organization hierarchy: managers above horizontal sibling units",
       const region = page.getByRole("region", { name: "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้" });
       await expect(region).toBeVisible();
       await expect(region.getByRole("link", { name: "งานย่อยด้านหลักสูตร" })).toBeAttached();
-      await expect(
-        page.getByText("ผังแสดงหน่วยงานแม่ด้านบนและหน่วยงานลูกด้านล่าง หน่วยงานระดับเดียวกันอยู่ข้างกัน")
-      ).toHaveCount(0);
+      await expect(page.getByText("ผังแสดงหน่วยงานแม่ด้านบนและหน่วยงานลูกด้านล่าง หน่วยงานระดับเดียวกันอยู่ข้างกัน")).toHaveCount(0);
       await expect(region.getByText(/หน่วยงานรับผิดชอบงานวางแผนด้านวิชาการ/)).toHaveCount(0);
 
       const rootCard = region.locator('[data-org-unit-id="division-1"] > [data-org-unit-navigation-card="true"]');
@@ -411,22 +409,18 @@ test.describe("Organization V2.2 Phase 3 mixed position charts", () => {
         await expect(hierarchy).toBeVisible();
         await expect(page.getByRole("region", { name: "แถวระดับ 1 แถว 1 เลื่อนแนวนอนได้" })).toBeAttached();
         await expect(page.getByRole("region", { name: /ผังสายบังคับบัญชา/ })).toBeAttached();
-        await expect(
-          page.getByRole("region", { name: /ผังสายบังคับบัญชา/ }).getByText("หัวหน้างานหลักสูตร")
-        ).toBeAttached();
+        await expect(page.getByRole("region", { name: /ผังสายบังคับบัญชา/ }).getByText("หัวหน้างานหลักสูตร")).toBeAttached();
         await expect(
           page.getByRole("region", { name: "ผังบุคลากรตามหน่วยงาน" }).getByText("งานประสานทะเบียน")
         ).toBeAttached();
         await expect(
           page.getByRole("region", { name: "ผังบุคลากรตามหน่วยงาน" }).getByText("ยังไม่มีผู้ดำรงตำแหน่ง")
         ).toBeAttached();
-        await expect(page.getByRole("region", { name: "ผังบุคลากรตามหน่วยงาน" }).getByText("บุคลากรทดสอบ")).toHaveCount(
-          2
-        );
+        await expect(page.getByRole("region", { name: "ผังบุคลากรตามหน่วยงาน" }).getByText("บุคลากรทดสอบ")).toHaveCount(2);
         // Duty details are now intentionally behind the person-details dialog.
-        await expect(
-          page.getByRole("region", { name: "ผังบุคลากรตามหน่วยงาน" }).getByText("งานทะเบียนควบคู่")
-        ).toHaveCount(0);
+        await expect(page.getByRole("region", { name: "ผังบุคลากรตามหน่วยงาน" }).getByText("งานทะเบียนควบคู่")).toHaveCount(
+          0
+        );
         await page.getByRole("button", { name: "ดูรายละเอียด บุคลากรทดสอบ" }).last().click();
         await expect(page.getByRole("dialog").getByText("งานทะเบียนควบคู่")).toBeVisible();
         await page.getByRole("dialog").getByRole("button", { name: "ปิด" }).click();
@@ -465,15 +459,11 @@ test.describe("Organization V2.2 Phase 5 final browser regression", () => {
       await expect(tree).toBeAttached();
       await expect(rows).toHaveClass(/rcat-focus-ring/);
       await expect(tree).toHaveClass(/rcat-focus-ring/);
-      await expect(
-        page.getByRole("region", { name: "ผังบุคลากรตามหน่วยงาน" }).getByText("งานประสานทะเบียน")
-      ).toHaveCount(1);
-      await expect(page.getByRole("region", { name: "ผังบุคลากรตามหน่วยงาน" }).getByText("บุคลากรทดสอบ")).toHaveCount(
-        2
+      await expect(page.getByRole("region", { name: "ผังบุคลากรตามหน่วยงาน" }).getByText("งานประสานทะเบียน")).toHaveCount(
+        1
       );
-      await expect(
-        page.getByRole("region", { name: "ผังบุคลากรตามหน่วยงาน" }).getByText("งานทะเบียนควบคู่")
-      ).toHaveCount(0);
+      await expect(page.getByRole("region", { name: "ผังบุคลากรตามหน่วยงาน" }).getByText("บุคลากรทดสอบ")).toHaveCount(2);
+      await expect(page.getByRole("region", { name: "ผังบุคลากรตามหน่วยงาน" }).getByText("งานทะเบียนควบคู่")).toHaveCount(0);
       await page.getByRole("button", { name: "ดูรายละเอียด บุคลากรทดสอบ" }).last().click();
       await expect(page.getByRole("dialog").getByText("งานทะเบียนควบคู่")).toBeVisible();
       await page.getByRole("dialog").getByRole("button", { name: "ปิด" }).click();
@@ -589,10 +579,7 @@ test.describe("Organization field regression: no phantom header or narrow vertic
         expect(Math.abs(second!.x + second!.width / 2 - (first!.x + first!.width / 2))).toBeLessThanOrEqual(12);
         await expect(
           personnel.getByRole("region", {
-            name:
-              mode === "rows"
-                ? "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้"
-                : "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด"
+            name: mode === "rows" ? "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้" : "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด"
           })
         ).toHaveAttribute("data-org-position-flow", "top-down");
         await expect(page.locator('main [aria-hidden="true"].MuiSkeleton-root')).toHaveCount(0);

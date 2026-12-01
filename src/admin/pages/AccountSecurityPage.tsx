@@ -324,9 +324,7 @@ export default function AccountSecurityPage() {
                             สร้างรหัสกู้คืนชุดใหม่
                           </Button>
                           {disableBlocked && (
-                            <Alert severity="info">
-                              ไม่สามารถปิด MFA สำหรับบัญชี Root หรือบัญชีที่ถูกกำหนดให้ต้องใช้ MFA
-                            </Alert>
+                            <Alert severity="info">ไม่สามารถปิด MFA สำหรับบัญชี Root หรือบัญชีที่ถูกกำหนดให้ต้องใช้ MFA</Alert>
                           )}
                           <Stack component="form" spacing={2} onSubmit={handleDisableMfa}>
                             <Typography

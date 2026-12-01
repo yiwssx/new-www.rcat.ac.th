@@ -364,9 +364,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
     } catch (cause) {
       await appSwal.close();
       const stale = isAdminStaleRevisionError(cause);
-      const message = stale
-        ? "หน้าที่ถูกเปลี่ยนแปลงโดยผู้ดูแลอื่น กรุณาคัดลอกข้อมูลที่แก้ไขไว้แล้วปิดฟอร์มเพื่อเปิดข้อมูลล่าสุด"
-        : asMessage(cause);
+      const message = stale ? "หน้าที่ถูกเปลี่ยนแปลงโดยผู้ดูแลอื่น กรุณาคัดลอกข้อมูลที่แก้ไขไว้แล้วปิดฟอร์มเพื่อเปิดข้อมูลล่าสุด" : asMessage(cause);
       setDialogError(message);
       if (stale) {
         void refresh();
@@ -597,9 +595,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
             </Alert>
           )}
           {!allUnitsLoaded && (
-            <Alert severity="warning">
-              เลือกหน่วยงานที่ปรากฏได้ทันที หรือโหลดหน่วยงานเพิ่มเติมเพื่อค้นหาหน่วยงานอื่น
-            </Alert>
+            <Alert severity="warning">เลือกหน่วยงานที่ปรากฏได้ทันที หรือโหลดหน่วยงานเพิ่มเติมเพื่อค้นหาหน่วยงานอื่น</Alert>
           )}
           {(positionsQuery.isError || assignmentsQuery.isError || personnelQuery.isError) && (
             <Alert severity="error">โหลดข้อมูลตำแหน่ง/หน้าที่/บุคลากรไม่สำเร็จ กรุณารีเฟรช</Alert>
@@ -884,9 +880,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                                           )}
                                           <Chip
                                             size="small"
-                                            label={
-                                              "อันดับ " + (siblings.findIndex((row) => row.id === position.id) + 1)
-                                            }
+                                            label={"อันดับ " + (siblings.findIndex((row) => row.id === position.id) + 1)}
                                             variant="outlined"
                                           />
                                           {position.occupant_limit !== null &&
@@ -1048,9 +1042,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
             </Box>
           </Stack>
           {selectedUnit && (positionsQuery.isPending || positionsQuery.hasNextPage) && (
-            <Alert severity="info">
-              กรุณาโหลดรายการตำแหน่งให้ครบก่อนจัดผัง เพื่อป้องกันการบันทึกโครงสร้างที่มีข้อมูลไม่ครบ
-            </Alert>
+            <Alert severity="info">กรุณาโหลดรายการตำแหน่งให้ครบก่อนจัดผัง เพื่อป้องกันการบันทึกโครงสร้างที่มีข้อมูลไม่ครบ</Alert>
           )}
           {view === "charts" &&
             selectedUnit &&
@@ -1202,8 +1194,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                     }
                   />
                   <Alert severity="info">
-                    ลากการ์ดเพื่อจัดลำดับได้หลังบันทึก หรือใช้ตัวเลขในขั้นสูง
-                    ระบบกำหนดลำดับต่อท้ายให้อัตโนมัติเมื่อเพิ่มตำแหน่ง
+                    ลากการ์ดเพื่อจัดลำดับได้หลังบันทึก หรือใช้ตัวเลขในขั้นสูง ระบบกำหนดลำดับต่อท้ายให้อัตโนมัติเมื่อเพิ่มตำแหน่ง
                   </Alert>
                 </Stack>
               )}
@@ -1338,9 +1329,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                     }
                     label="เปิดใช้งานการมอบหมายนี้"
                   />
-                  <Alert severity="info">
-                    บันทึกบุคลากรคนเดิมซ้ำในหลายตำแหน่งหรือหลายหน้าที่ได้ โดยไม่สร้างทะเบียนบุคลากรซ้ำ
-                  </Alert>
+                  <Alert severity="info">บันทึกบุคลากรคนเดิมซ้ำในหลายตำแหน่งหรือหลายหน้าที่ได้ โดยไม่สร้างทะเบียนบุคลากรซ้ำ</Alert>
                 </Stack>
               )}
             </DialogContent>

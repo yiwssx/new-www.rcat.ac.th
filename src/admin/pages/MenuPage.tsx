@@ -619,9 +619,7 @@ export default function MenuPage() {
                 );
               })}
 
-              {!loading && !menuRows.length && (
-                <Typography sx={{ color: "text.secondary" }}>ไม่พบรายการเมนู</Typography>
-              )}
+              {!loading && !menuRows.length && <Typography sx={{ color: "text.secondary" }}>ไม่พบรายการเมนู</Typography>}
             </Stack>
           </CardContent>
         </Card>

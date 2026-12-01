@@ -109,10 +109,7 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
     setEditing(null);
     setNotice(wasEditing ? "อัปเดตประวัติบุคลากรแล้ว" : "เพิ่มบุคลากรในทะเบียนกลางแล้ว");
     await appSwal.close();
-    await showSuccessResult(
-      "บันทึกบุคลากรสำเร็จ",
-      wasEditing ? "อัปเดตประวัติบุคลากรแล้ว" : "เพิ่มบุคลากรในทะเบียนกลางแล้ว"
-    );
+    await showSuccessResult("บันทึกบุคลากรสำเร็จ", wasEditing ? "อัปเดตประวัติบุคลากรแล้ว" : "เพิ่มบุคลากรในทะเบียนกลางแล้ว");
   }
 
   async function handleRemove(row: OrganizationPersonnelRow) {

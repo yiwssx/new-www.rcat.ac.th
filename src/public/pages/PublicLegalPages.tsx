@@ -270,8 +270,7 @@ function LegalNoticePage({ kind }: { kind: "privacy" | "cookies" }) {
 
             <Box component="footer" sx={{ color: "text.secondary" }}>
               <Typography variant="body2" sx={{ lineHeight: 1.85 }}>
-                ประกาศฉบับนี้จัดทำสำหรับการให้บริการเว็บไซต์ของวิทยาลัย
-                โดยอ้างอิงหลักการตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. ๒๕๖๒
+                ประกาศฉบับนี้จัดทำสำหรับการให้บริการเว็บไซต์ของวิทยาลัย โดยอ้างอิงหลักการตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. ๒๕๖๒
                 และแนวทางการแจ้งข้อมูลของหน่วยงานภาครัฐ
               </Typography>
               <Stack direction="row" useFlexGap spacing={2} sx={{ flexWrap: "wrap", mt: 1.5 }}>

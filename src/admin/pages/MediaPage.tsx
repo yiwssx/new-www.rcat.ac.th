@@ -324,12 +324,7 @@ export function MediaAssetCard({
             <>
               <Tooltip title="แก้ไขสื่อ">
                 <span>
-                  <IconButton
-                    aria-label="แก้ไขสื่อ"
-                    size="small"
-                    disabled={actionsDisabled}
-                    onClick={() => onEdit(asset)}
-                  >
+                  <IconButton aria-label="แก้ไขสื่อ" size="small" disabled={actionsDisabled} onClick={() => onEdit(asset)}>
                     <EditOutlinedIcon fontSize="small" />
                   </IconButton>
                 </span>
@@ -404,9 +399,7 @@ function getSaveSuccessTitle(operation: MediaSaveOperation) {
 }
 
 function getSaveSuccessText(operation: MediaSaveOperation) {
-  return operation === "update"
-    ? "ระบบบันทึกการแก้ไขข้อมูลสื่อเรียบร้อยแล้ว"
-    : "ระบบบันทึกสื่อและอัปเดตรายการเรียบร้อยแล้ว";
+  return operation === "update" ? "ระบบบันทึกการแก้ไขข้อมูลสื่อเรียบร้อยแล้ว" : "ระบบบันทึกสื่อและอัปเดตรายการเรียบร้อยแล้ว";
 }
 
 function getSaveErrorTitle(operation: MediaSaveOperation) {

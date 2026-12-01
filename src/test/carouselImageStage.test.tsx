@@ -157,12 +157,7 @@ describe("CarouselImageStage", () => {
 
   it("keeps a stable stage without network-bearing image sources when loading is gated", () => {
     const { container } = render(
-      <CarouselImageStage
-        slide={createSlide()}
-        alt="ภาพที่ยังไม่โหลด"
-        shouldLoad={false}
-        stageSx={{ minHeight: 220 }}
-      />
+      <CarouselImageStage slide={createSlide()} alt="ภาพที่ยังไม่โหลด" shouldLoad={false} stageSx={{ minHeight: 220 }} />
     );
 
     expect(container.querySelector('[data-carousel-image-placeholder="true"]')).toBeInTheDocument();
@@ -183,10 +178,7 @@ describe("CarouselImageStage", () => {
     const mainImage = screen.getByRole("img", { name: "ภาพโหลดไม่สำเร็จ" });
     fireEvent.error(mainImage);
 
-    expect(screen.getByRole("img", { name: "ภาพโหลดไม่สำเร็จ" })).toHaveAttribute(
-      "data-carousel-image-fallback",
-      "true"
-    );
+    expect(screen.getByRole("img", { name: "ภาพโหลดไม่สำเร็จ" })).toHaveAttribute("data-carousel-image-fallback", "true");
     expect(screen.getByText("โหลดรูปภาพไม่สำเร็จ")).toBeInTheDocument();
   });
 });

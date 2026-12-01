@@ -230,9 +230,7 @@ export default function OrganizationChartLayoutEditor({
               Revision ของหน่วยงานไม่ตรงกัน กรุณาโหลดหน่วยงานล่าสุดก่อนบันทึกผัง
             </Alert>
           )}
-          {!allPositionsLoaded && (
-            <Alert severity="info">กรุณาโหลดตำแหน่งทั้งหมดก่อนจัดวาง เพื่อไม่ให้บันทึกผังจากข้อมูลไม่ครบ</Alert>
-          )}
+          {!allPositionsLoaded && <Alert severity="info">กรุณาโหลดตำแหน่งทั้งหมดก่อนจัดวาง เพื่อไม่ให้บันทึกผังจากข้อมูลไม่ครบ</Alert>}
           {error && (
             <Alert severity="error" role="alert">
               {error}

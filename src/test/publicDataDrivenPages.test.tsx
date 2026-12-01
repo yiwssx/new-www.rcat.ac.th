@@ -569,10 +569,7 @@ describe("public data-driven pages", () => {
     fireEvent.click(screen.getByRole("button", { name: "เข้าสู่เว็บไซต์" }));
 
     expect(screen.queryByRole("dialog", { name: "หน้าแนะนำก่อนเข้าสู่เว็บไซต์" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "สอบถามข้อมูลผ่าน Messenger" })).toHaveAttribute(
-      "href",
-      "https://m.me/rcat"
-    );
+    expect(screen.getByRole("link", { name: "สอบถามข้อมูลผ่าน Messenger" })).toHaveAttribute("href", "https://m.me/rcat");
   });
 
   it("shows the public error state when the snapshot fails without cached data", () => {

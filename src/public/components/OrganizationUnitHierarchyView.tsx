@@ -154,8 +154,7 @@ export default function OrganizationUnitHierarchyView({
       )}
       {!renderable ? (
         <Typography role="status" color="text.secondary">
-          ไม่สามารถแสดงแผนผังได้เนื่องจากข้อมูลลำดับหน่วยงานไม่ครบถ้วนหรือมีจำนวนเกินขอบเขตการแสดงผล
-          กรุณาเปิดหน้าหน่วยงานย่อยแยกต่างหาก
+          ไม่สามารถแสดงแผนผังได้เนื่องจากข้อมูลลำดับหน่วยงานไม่ครบถ้วนหรือมีจำนวนเกินขอบเขตการแสดงผล กรุณาเปิดหน้าหน่วยงานย่อยแยกต่างหาก
         </Typography>
       ) : (
         <>
@@ -227,12 +226,7 @@ export default function OrganizationUnitHierarchyView({
             </FormControl>
           )}
           {positionedUnits.some(({ unit }) => (positionsByUnit.get(unit.contentId)?.length ?? 0) > 0) && (
-            <Stack
-              component="section"
-              spacing={3}
-              aria-label="ผังบุคลากรตามหน่วยงาน"
-              sx={{ minWidth: 0, width: "100%" }}
-            >
+            <Stack component="section" spacing={3} aria-label="ผังบุคลากรตามหน่วยงาน" sx={{ minWidth: 0, width: "100%" }}>
               {positionedUnits
                 .filter(({ unit }) => (positionsByUnit.get(unit.contentId)?.length ?? 0) > 0)
                 .map(({ unit }) => (

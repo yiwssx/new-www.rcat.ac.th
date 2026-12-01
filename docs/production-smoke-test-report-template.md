@@ -10,31 +10,31 @@ Updated: 2026-09-19.
 
 ## 1. Deployment Information
 
-| รายการ                        | รายละเอียด |
-| ----------------------------- | ---------- |
-| Deployment URL                |            |
+| รายการ                       | รายละเอียด  |
+| ---------------------------- | ---------- |
+| Deployment URL               |            |
 | Vercel Deployment ID หรือ URL |            |
-| Commit SHA                    |            |
-| วันที่/เวลาที่ทดสอบ           |            |
-| ผู้ทดสอบ                      |            |
-| Browser/Device                |            |
-| Environment                   | Production |
+| Commit SHA                   |            |
+| วันที่/เวลาที่ทดสอบ               |            |
+| ผู้ทดสอบ                       |            |
+| Browser/Device               |            |
+| Environment                  | Production |
 | หมายเหตุรอบ Deploy            |            |
 
 ## 2. Environment Variables / Runtime Settings Checked
 
-| Environment variable / setting             | ตรวจแล้ว | ค่า/แหล่งอ้างอิง | หมายเหตุ                                     |
-| ------------------------------------------ | -------- | ---------------- | -------------------------------------------- |
-| Cloudflare Public API origin               | [ ]      |                  | Record only source label, not private values |
-| Cloudflare Admin proxy/server settings     | [ ]      |                  | Record only source label, not secrets        |
-| Apps Script media bridge server settings   | [ ]      |                  | Record only status, not bridge URL/token     |
-| Complaint proxy server setting if in scope | [ ]      |                  | Record only configured/not configured        |
-| Public site URL                            | [ ]      |                  |                                              |
-| Analytics strategy                         | [ ]      |                  |                                              |
-| GTM ID                                     | [ ]      |                  |                                              |
-| GA4 Measurement ID                         | [ ]      |                  |                                              |
-| Vercel Analytics / Speed Insights setting  | [ ]      |                  |                                              |
-| อื่น ๆ                                     | [ ]      |                  |                                              |
+| Environment variable / setting             | ตรวจแล้ว | ค่า/แหล่งอ้างอิง | หมายเหตุ                                      |
+| ------------------------------------------ | ------- | ------------ | -------------------------------------------- |
+| Cloudflare Public API origin               | [ ]     |              | Record only source label, not private values |
+| Cloudflare Admin proxy/server settings     | [ ]     |              | Record only source label, not secrets        |
+| Apps Script media bridge server settings   | [ ]     |              | Record only status, not bridge URL/token     |
+| Complaint proxy server setting if in scope | [ ]     |              | Record only configured/not configured        |
+| Public site URL                            | [ ]     |              |                                              |
+| Analytics strategy                         | [ ]     |              |                                              |
+| GTM ID                                     | [ ]     |              |                                              |
+| GA4 Measurement ID                         | [ ]     |              |                                              |
+| Vercel Analytics / Speed Insights setting  | [ ]     |              |                                              |
+| อื่น ๆ                                       | [ ]     |              |                                              |
 
 Public structured data has no `VITE_PUBLIC_API_PROVIDER` selector. Browser code uses `VITE_CLOUDFLARE_PUBLIC_API_URL`; server-side Public reads prefer `CLOUDFLARE_PUBLIC_API_URL`.
 
@@ -137,7 +137,7 @@ Public structured data has no `VITE_PUBLIC_API_PROVIDER` selector. Browser code 
 
 **Test URLs / evidence:**
 
-| กรณี                         | Public page URL | Facebook URL | Result                   | Notes |
+| กรณี                          | Public page URL | Facebook URL | Result                   | Notes |
 | ---------------------------- | --------------- | ------------ | ------------------------ | ----- |
 | Supported regular Post       |                 |              | Not tested / Pass / Fail |       |
 | Supported direct Reel        |                 |              | Not tested / Pass / Fail |       |
@@ -225,11 +225,11 @@ Public structured data has no `VITE_PUBLIC_API_PROVIDER` selector. Browser code 
 - [ ] Dependency upgrades were not combined with unrelated feature releases
 
 | รายการ                       | รายละเอียด |
-| ---------------------------- | ---------- |
-| Last known good deployment   |            |
-| Rollback method              |            |
-| Environment variable changes |            |
-| Dependency upgrade notes     |            |
+| ---------------------------- | --------- |
+| Last known good deployment   |           |
+| Rollback method              |           |
+| Environment variable changes |           |
+| Dependency upgrade notes     |           |
 
 ## 13. Failed Checks
 

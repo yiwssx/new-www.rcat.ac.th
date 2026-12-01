@@ -33,10 +33,7 @@ describe("Public Footer Directory stability", () => {
     expect(directory).toHaveAttribute("data-cls-region", "footer-directory");
     expect(directory).toHaveAttribute("data-footer-directory-state", "ready");
     expect(directory).toHaveAttribute("data-footer-directory-columns", "responsive-1-2-4");
-    expect(within(directory).getByRole("link", { name: "เปิดลิงก์ ลิงก์ที่เปิดใช้งาน" })).toHaveAttribute(
-      "href",
-      "/enabled"
-    );
+    expect(within(directory).getByRole("link", { name: "เปิดลิงก์ ลิงก์ที่เปิดใช้งาน" })).toHaveAttribute("href", "/enabled");
     expect(within(directory).queryByText("ลิงก์ที่ปิดใช้งาน")).not.toBeInTheDocument();
     expect(within(directory).queryByText("ลิงก์ไม่ปลอดภัย")).not.toBeInTheDocument();
     expect(within(directory).queryByText("กลุ่มว่าง")).not.toBeInTheDocument();

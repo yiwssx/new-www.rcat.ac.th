@@ -257,10 +257,7 @@ describe("MediaPage media mutation feedback", () => {
     expect(screen.getByText("กำลังอัปโหลดไฟล์ไปยัง Drive และบันทึกข้อมูล")).toBeInTheDocument();
     expect(screen.getByText("50%")).toBeInTheDocument();
     expect(screen.getByText("5 B / 10 B")).toBeInTheDocument();
-    expect(screen.getByRole("progressbar", { name: "ความคืบหน้าการอัปโหลด 50%" })).toHaveAttribute(
-      "aria-valuenow",
-      "50"
-    );
+    expect(screen.getByRole("progressbar", { name: "ความคืบหน้าการอัปโหลด 50%" })).toHaveAttribute("aria-valuenow", "50");
     expect(screen.getByRole("button", { name: "กำลังอัปโหลด 50%" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "กลับ" })).toBeDisabled();
     expect(findSwalCall((options) => options.title === "กำลังอัปโหลดสื่อ")).toBeUndefined();
@@ -308,9 +305,7 @@ describe("MediaPage media mutation feedback", () => {
 
     expect(successModal).not.toHaveProperty("toast");
     expect(successModal).not.toHaveProperty("timer");
-    expect(
-      await screen.findByText("อัปโหลดสื่อสำเร็จ: ระบบบันทึกสื่อและอัปเดตรายการเรียบร้อยแล้ว")
-    ).toBeInTheDocument();
+    expect(await screen.findByText("อัปโหลดสื่อสำเร็จ: ระบบบันทึกสื่อและอัปเดตรายการเรียบร้อยแล้ว")).toBeInTheDocument();
     expect(swalMock.close).toHaveBeenCalled();
   });
 

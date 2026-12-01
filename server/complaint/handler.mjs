@@ -5,14 +5,7 @@ const MAX_FILE_BYTES = 1.5 * 1024 * 1024;
 const MAX_TOTAL_FILE_BYTES = 5 * 1024 * 1024;
 const MAX_FILES = 3;
 const UPSTREAM_TIMEOUT_MS = 20_000;
-const ALLOWED_SUBJECTS = new Set([
-  "การเรียนการสอน",
-  "ครู/บุคลากร",
-  "อาคารสถานที่",
-  "ระบบไอที",
-  "การเงิน/พัสดุ",
-  "อื่น ๆ"
-]);
+const ALLOWED_SUBJECTS = new Set(["การเรียนการสอน", "ครู/บุคลากร", "อาคารสถานที่", "ระบบไอที", "การเงิน/พัสดุ", "อื่น ๆ"]);
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"]);
 const EXTENSION_BY_MIME = new Map([
   ["image/jpeg", new Set(["jpg", "jpeg"])],

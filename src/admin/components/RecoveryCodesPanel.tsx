@@ -53,9 +53,7 @@ export default function RecoveryCodesPanel({
   return (
     <Stack spacing={2}>
       <Typography variant="h3">รหัสกู้คืน</Typography>
-      <Alert severity="warning">
-        บันทึกรหัสเหล่านี้ไว้ในที่ปลอดภัย รหัสจะแสดงเพียงครั้งเดียวและการโหลดหน้าใหม่จะทำให้สำเนานี้หายไป
-      </Alert>
+      <Alert severity="warning">บันทึกรหัสเหล่านี้ไว้ในที่ปลอดภัย รหัสจะแสดงเพียงครั้งเดียวและการโหลดหน้าใหม่จะทำให้สำเนานี้หายไป</Alert>
       {priorCodesInvalid && <Alert severity="info">รหัสกู้คืนชุดเดิมไม่สามารถใช้งานได้อีกต่อไป</Alert>}
       <List aria-label="รหัสกู้คืน" sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>
         {codes.map((code) => (

@@ -510,16 +510,13 @@ export default function PublicIta2569Page() {
             </h1>
             <p className="mt-3 text-lg font-bold text-emerald-50 md:text-2xl">ประจำปีงบประมาณ พ.ศ. 2569</p>
             <p className="mx-auto mt-5 max-w-3xl text-sm font-medium leading-7 text-emerald-50/90 md:text-base">
-              วิทยาลัยเกษตรและเทคโนโลยีร้อยเอ็ด เผยแพร่ข้อมูลสาธารณะตามแบบวัดการเปิดเผยข้อมูลสาธารณะ (OIT)
-              เพื่อส่งเสริมคุณธรรม ความโปร่งใส และการตรวจสอบได้ของสถานศึกษา
+              วิทยาลัยเกษตรและเทคโนโลยีร้อยเอ็ด เผยแพร่ข้อมูลสาธารณะตามแบบวัดการเปิดเผยข้อมูลสาธารณะ (OIT) เพื่อส่งเสริมคุณธรรม
+              ความโปร่งใส และการตรวจสอบได้ของสถานศึกษา
             </p>
           </div>
         </section>
 
-        <section
-          aria-label="สรุปตัวชี้วัด"
-          className="relative z-10 mx-auto -mt-5 grid max-w-5xl gap-4 px-3 md:grid-cols-3"
-        >
+        <section aria-label="สรุปตัวชี้วัด" className="relative z-10 mx-auto -mt-5 grid max-w-5xl gap-4 px-3 md:grid-cols-3">
           {INDICATOR_SUMMARIES.map((summary) => (
             <div
               key={summary.group}
@@ -541,9 +538,7 @@ export default function PublicIta2569Page() {
               <span className="rounded-full bg-amber-200 px-2.5 py-1 text-xs font-black text-amber-900">O1–O23</span>
             </div>
             <p className="mt-3 text-3xl font-black text-slate-900">23 หัวข้อ</p>
-            <p className="mt-2 text-xs leading-5 text-slate-600">
-              จัดกลุ่มตามตัวชี้วัดที่ 9 และตัวชี้วัดที่ 10 เพื่อค้นหาข้อมูลได้สะดวก
-            </p>
+            <p className="mt-2 text-xs leading-5 text-slate-600">จัดกลุ่มตามตัวชี้วัดที่ 9 และตัวชี้วัดที่ 10 เพื่อค้นหาข้อมูลได้สะดวก</p>
           </div>
         </section>
 
@@ -570,9 +565,8 @@ export default function PublicIta2569Page() {
           </nav>
 
           <div className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm leading-6 text-emerald-950">
-            <strong>หมายเหตุ:</strong>{" "}
-            ข้อมูลในหน้านี้จัดทำเพื่อการเปิดเผยข้อมูลสาธารณะของวิทยาลัยเกษตรและเทคโนโลยีร้อยเอ็ด ประจำปีงบประมาณ พ.ศ.
-            2569 เลือกหัวข้อที่ต้องการเพื่อดูข้อมูลหรือเปิดเอกสารประกอบ
+            <strong>หมายเหตุ:</strong> ข้อมูลในหน้านี้จัดทำเพื่อการเปิดเผยข้อมูลสาธารณะของวิทยาลัยเกษตรและเทคโนโลยีร้อยเอ็ด
+            ประจำปีงบประมาณ พ.ศ. 2569 เลือกหัวข้อที่ต้องการเพื่อดูข้อมูลหรือเปิดเอกสารประกอบ
           </div>
 
           <div className="mt-10 flex items-center gap-4">
@@ -594,9 +588,7 @@ export default function PublicIta2569Page() {
             <div className="h-px flex-1 bg-amber-200" />
             <div className="text-center">
               <p className="text-xs font-extrabold uppercase tracking-wider text-amber-700">หัวข้อที่ 10</p>
-              <h2 className="mt-1 text-xl font-black text-slate-900 md:text-2xl">
-                ตัวชี้วัดที่ 10 การป้องกันการทุจริต
-              </h2>
+              <h2 className="mt-1 text-xl font-black text-slate-900 md:text-2xl">ตัวชี้วัดที่ 10 การป้องกันการทุจริต</h2>
             </div>
             <div className="h-px flex-1 bg-amber-200" />
           </div>

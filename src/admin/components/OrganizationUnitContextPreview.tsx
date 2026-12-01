@@ -88,8 +88,8 @@ export default function OrganizationUnitContextPreview({ selected, units, allUni
       </Typography>
       {(!allUnitsLoaded || context.missingParent) && (
         <Alert severity="info" role="status">
-          แสดงเฉพาะหน่วยงานที่โหลดแล้ว{context.missingParent ? " (ยังไม่โหลดหน่วยงานแม่)" : ""} —
-          ค้นหาและเลือกหน่วยงานอื่นได้ทันที ไม่ต้องโหลดเกิน 100 รายการก่อนจัดผัง
+          แสดงเฉพาะหน่วยงานที่โหลดแล้ว{context.missingParent ? " (ยังไม่โหลดหน่วยงานแม่)" : ""} — ค้นหาและเลือกหน่วยงานอื่นได้ทันที
+          ไม่ต้องโหลดเกิน 100 รายการก่อนจัดผัง
         </Alert>
       )}
       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>

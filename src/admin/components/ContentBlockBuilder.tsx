@@ -156,9 +156,7 @@ export default function ContentBlockBuilder({ blocks, mediaAssets, onChange }: C
           </Tooltip>
         ))}
       </Stack>
-      {!blocks.length && (
-        <Alert severity="info">ยังไม่มีบล็อก เริ่มจากบล็อกหัวข้อและย่อหน้าเพื่อสร้างรูปแบบบทความพื้นฐาน</Alert>
-      )}
+      {!blocks.length && <Alert severity="info">ยังไม่มีบล็อก เริ่มจากบล็อกหัวข้อและย่อหน้าเพื่อสร้างรูปแบบบทความพื้นฐาน</Alert>}
       <Stack spacing={1.25}>
         {blocks.map((block, index) => {
           const isFirst = index === 0;
@@ -423,8 +421,7 @@ export default function ContentBlockBuilder({ blocks, mediaAssets, onChange }: C
                   {block.type === "facebookPost" && (
                     <Fragment>
                       <Alert severity="warning">
-                        โพสต์หรือ Reels ต้องตั้งค่าเป็น Public หากภายหลังเปลี่ยนสิทธิ์การมองเห็น Facebook
-                        อาจไม่แสดงบนเว็บไซต์
+                        โพสต์หรือ Reels ต้องตั้งค่าเป็น Public หากภายหลังเปลี่ยนสิทธิ์การมองเห็น Facebook อาจไม่แสดงบนเว็บไซต์
                       </Alert>
                       <TextField
                         label="Facebook Post / Reels URL"
