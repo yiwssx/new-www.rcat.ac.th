@@ -22,4 +22,26 @@ describe("MUI FocusTrap compatibility with jsdom focus fixup", () => {
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(() => unmount()).not.toThrow();
   });
+  it("restores focus to a real previously focused button", async () => {
+    const trigger = document.createElement("button");
+    trigger.textContent = "trigger";
+    document.body.appendChild(trigger);
+    try {
+      trigger.focus();
+      const { unmount } = render(
+        <Dialog open>
+          <DialogContent>
+            <button type="button">inside dialog</button>
+          </DialogContent>
+        </Dialog>
+      );
+
+      expect(await screen.findByRole("dialog")).toBeInTheDocument();
+      expect(trigger).not.toHaveFocus();
+      unmount();
+      expect(trigger).toHaveFocus();
+    } finally {
+      trigger.remove();
+    }
+  });
 });

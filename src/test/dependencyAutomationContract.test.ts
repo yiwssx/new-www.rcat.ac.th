@@ -15,7 +15,7 @@ const dependencyStatusScript = read("scripts/generate-dependency-status.mjs");
 const dependencyCheckScript = read("scripts/check-dependencies.mjs");
 const packageJson = JSON.parse(read("package.json")) as { dependencies?: Record<string, string> };
 const pnpmWorkspace = read("pnpm-workspace.yaml");
-const muiFocusTrapPatch = read("patches/@mui__material@9.4.0.patch");
+const muiFocusTrapPatch = read("patches/@mui__material@9.6.0.patch");
 
 describe("dependency automation contract", () => {
   it("bounds normal Renovate churn to the Bangkok maintenance window", () => {
@@ -142,7 +142,7 @@ describe("dependency automation contract", () => {
   });
 
   it("keeps the jsdom 30.1 MUI focus-restoration compatibility patch narrow", () => {
-    expect(pnpmWorkspace).toContain('"@mui/material@>=9.4.0 <9.6.0": patches/@mui__material@9.4.0.patch');
+    expect(pnpmWorkspace).toContain('"@mui/material@9.6.0": patches/@mui__material@9.6.0.patch');
     expect(muiFocusTrapPatch).toContain('typeof nodeToRestore.current?.focus === "function"');
     expect(muiFocusTrapPatch.match(/^diff --git /gmu)).toHaveLength(2);
   });
