@@ -564,6 +564,27 @@ for (const viewport of [
   });
 }
 
+test("Facebook batch cover form is mounted only when expanded and stays within mobile viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await installAuthenticatedDesignSystemCmsFixture(page);
+  await page.goto("/admin/content");
+  const toggle = page.getByRole("button", { name: "เตรียมภาพปก Facebook แบบชุด", exact: true });
+  const manifest = page.getByRole("textbox", { name: "รายการภาพปก (JSON)", exact: true });
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(manifest).toHaveCount(0);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(manifest).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await manifest.fill("[]");
+  await toggle.click();
+  await expect(manifest).toHaveCount(0);
+  await toggle.click();
+  await expect(manifest).toHaveValue("[]");
+  await expectNoHorizontalOverflow(page);
+});
+
 test("mobile Admin content table scrolls inside its container without page overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await installAuthenticatedDesignSystemCmsFixture(page);
