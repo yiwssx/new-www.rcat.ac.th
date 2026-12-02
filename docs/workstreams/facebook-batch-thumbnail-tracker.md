@@ -18,18 +18,21 @@ Updated: 2026-12-02
 
 - [x] Identify existing thumbnail API and legacy backfill limitations.
 - [x] Implement a bounded, media-only batch tool with manifest validation, partial results and retry of unresolved rows.
-- [ ] Required repository CI and review.
-- [ ] Approved deployment and live media-only test using a verified public post; verify that cover matches its original post.
+- [x] Required repository CI and review; PR #830 merged after green CI.
+- [x] Authorized deployment: exact merged commit is READY and aliased to the public domain.
+- [ ] Live authenticated media-only pilot using a verified public post; verify that cover matches its original post.
 - [ ] Prepare all approved covers and retain the complete verified mapping before any content write.
 - [ ] Reconcile the full approved source queue and author distinct, content-specific Thai metadata and tags; validate completeness and duplicates before SQL preflight.
 - [ ] Recheck D1 duplicates, back up production, import approved content in one governed operation and verify the published result.
 
 ## Current checkpoint
 
-Branch: `feat/facebook-thumbnail-batch`.
+Implementation PR: [#830](https://github.com/yiwssx/new-www.rcat.ac.th/pull/830), merged as `138b923eb435b16045229c878bc50e8e7d3862e4`.
 
-PR: [#830](https://github.com/yiwssx/new-www.rcat.ac.th/pull/830) (open; corrected initial CI failures, awaiting new CI).
+- CI [#5173](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46852173296) passed Static Quality, Build, Unit Tests, Integration Tests, Functional E2E, and final quality gate. Initial formatting/overlap failures were corrected with the lockfile-resolved Prettier 3.10.1 and an accessible conditional disclosure.
+- Vercel production deployment for the merged commit is READY and aliased to `www.rcat.ac.th`. No production content or media writes have occurred. Live CMS pilot is blocked by an unauthenticated operator session; obtain normal authorized sign-in, never bypass authentication.
+- Retrieved the complete 143-source inventory through Meta Business Suite, without an access token: 11 November 06:13 through 2 December 15:33 (Asia/Bangkok, displayed minute precision). All 143 have a source post ID and observed thumbnail URL. The URLs are expiring previews, not persisted covers.
+- Read-only D1 query matched all eight existing Facebook content records by exact post ID and confirmed the established `facebook-embed` template, canonical URL pattern, Admin owner and persisted cover metadata. Remaining candidate count: 135 before excluding six image newsletters; target 129. Do not infer previous confirmation numbers from chronological index.
+- Source metadata checkpoint is retained separately as `rcat-facebook-mbs-source-complete-2026-12-02.json`. Seven source previews have been verified with real permalink and shared-post context. The remaining shared/image-only or mislabeled preview rows require recovery and newsletter/category reconciliation before import. Current Meta table caption counts: 46 available, 81 no own caption, 16 require recovering caption from preview. Meta post insights feed preview exposes real parent permalink and shared captions.
 
-Initial CI #5172: Build, Unit Tests and Integration Tests succeeded. Static Quality failed because the lockfile resolves Prettier 3.10.1 (not the declared lower bound 3.9.8); Functional E2E failed on overlapping controls under collapsed native details at all four viewport sizes. The fix uses explicit React conditional mounting with an accessible disclosure button and adds a mobile regression test. All touched supported files were formatted and checked with lockfile-resolved Prettier 3.10.1. An isolated Node smoke using the shared permalink validator and mocked media API passed 129-row validation, concurrency, authentication stop and retry. Full repository Vitest, lint, build and governance checks require PR CI. No production content or media changes were performed by this implementation. The historical queue and import payload must be retained separately from this repository; source recovery is partial and must be reconciled with the previously approved numbered queue before any import. The batch tool does not establish that Facebook will return a usable preview for every URL.
-
-Next: verify the corrected PR head and required CI, then follow protected deployment gates and run a small authenticated production media-only pilot before the full set. Reconcile source records and editorial metadata while waiting. Do not proceed on partial images or unverified source metadata.
+Next: recover the remaining preview content and reconcile newsletter exclusion/category mapping, author original Thai editorial/SEO metadata, run an authorized media-only pilot, complete and verify all 129 persisted covers, then recheck D1 duplicates, back up the target and batch-import with production safeguards. Do not import partial results.
