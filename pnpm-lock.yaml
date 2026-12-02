@@ -12,6 +12,7 @@ overrides:
   nanoid@<3.3.17: 3.3.18
   sharp@<0.35.5: 0.35.5
   undici@>=7.0.0 <7.30.1: 7.30.1
+  ws@>=8.0.0 <8.23.0: 8.23.1
   zod@>=4.0.0 <4.6.6: 4.6.7
 
 patchedDependencies:
@@ -130,7 +131,7 @@ importers:
         version: 2.0.1(react@19.3.1)
       '@vercel/functions':
         specifier: ^3.9.11
-        version: 3.12.0(ws@8.21.0)
+        version: 3.12.0(ws@8.23.1)
       '@vercel/speed-insights':
         specifier: ^2.0.0
         version: 2.1.1(react@19.3.1)
@@ -2006,7 +2007,7 @@ packages:
     engines: {node: '>= 20'}
     peerDependencies:
       '@aws-sdk/credential-provider-web-identity': '*'
-      ws: '>=8'
+      ws: 8.23.1
     peerDependenciesMeta:
       '@aws-sdk/credential-provider-web-identity':
         optional: true
@@ -3629,8 +3630,8 @@ packages:
     resolution: {integrity: sha512-42AtmgqjV+X1VpdOfyTGOYRi0/zsoLqtXQckTmqTeybT+BDIbM/Guxo7x3pE2vtpr1ok6xRqM9OpBe+Jyoqyww==}
     engines: {node: '>=18'}
 
-  ws@8.21.0:
-    resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -5196,11 +5197,11 @@ snapshots:
     dependencies:
       execa: 5.1.1
 
-  '@vercel/functions@3.12.0(ws@8.21.0)':
+  '@vercel/functions@3.12.0(ws@8.23.1)':
     dependencies:
       '@vercel/oidc': 5.0.0
     optionalDependencies:
-      ws: 8.21.0
+      ws: 8.23.1
 
   '@vercel/oidc@5.0.0':
     dependencies:
@@ -6031,7 +6032,7 @@ snapshots:
       sharp: 0.35.5(@types/node@24.19.4)
       undici: 7.30.2
       workerd: 1.20261127.1
-      ws: 8.21.0
+      ws: 8.23.1
       youch: 4.1.0-beta.10
     transitivePeerDependencies:
       - '@types/node'
@@ -6705,7 +6706,7 @@ snapshots:
       string-width: 7.2.0
       strip-ansi: 7.2.0
 
-  ws@8.21.0: {}
+  ws@8.23.1: {}
 
   xdg-app-paths@5.1.0:
     dependencies:
