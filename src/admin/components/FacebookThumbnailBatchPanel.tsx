@@ -26,6 +26,7 @@ const loadingTitle = "กำลังเตรียมภาพปก Facebook"
 
 export default function FacebookThumbnailBatchPanel() {
   const queryClient = useQueryClient();
+  const [expanded, setExpanded] = useState(false);
   const [input, setInput] = useState("");
   const [results, setResults] = useState<FacebookThumbnailBatchResult[]>([]);
   const [running, setRunning] = useState(false);
@@ -83,10 +84,7 @@ export default function FacebookThumbnailBatchPanel() {
       await appSwal.close();
 
       if (outcome.summary.ready === outcome.summary.total) {
-        await showSuccessResult(
-          "เตรียมภาพปกครบแล้ว",
-          `พร้อม ${outcome.summary.ready} รายการ คัดลอกผลลัพธ์เพื่อนำเข้าข่าวได้`
-        );
+        await showSuccessResult("เตรียมภาพปกครบแล้ว", `พร้อม ${outcome.summary.ready} รายการ คัดลอกผลลัพธ์เพื่อนำเข้าข่าวได้`);
       } else {
         await appSwal.fire({
           icon: "warning",
@@ -105,70 +103,81 @@ export default function FacebookThumbnailBatchPanel() {
   }
 
   return (
-    <Box component="details" sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2, p: 1.5 }}>
-      <Typography component="summary" sx={{ fontWeight: 900, cursor: "pointer" }}>
+    <Box sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2, p: 1.5 }}>
+      <Button
+        variant="outlined"
+        fullWidth
+        aria-expanded={expanded}
+        aria-controls="facebook-thumbnail-batch-fields"
+        disabled={running}
+        onClick={() => setExpanded((value) => !value)}
+      >
         เตรียมภาพปก Facebook แบบชุด
-      </Typography>
-      <Stack spacing={1.5} sx={{ mt: 1.5 }}>
-        <Typography variant="body2" color="text.secondary">
-          สร้างภาพจาก URL โพสต์หรือ Reel ผ่านคลังสื่อเดิมก่อนนำเข้าข่าว รองรับสูงสุด {FACEBOOK_THUMBNAIL_BATCH_LIMIT}{" "}
-          รายการ และไม่เปลี่ยนแปลงข่าวเดิม
-        </Typography>
-        <TextField
-          label="รายการภาพปก (JSON)"
-          multiline
-          minRows={4}
-          maxRows={10}
-          value={input}
-          disabled={running || results.length > 0}
-          error={Boolean(inputError)}
-          helperText={
-            inputError || 'ตัวอย่าง: [{"n":1,"sourceUrl":"https://www.facebook.com/rcat/posts/123","title":"ชื่อข่าว"}]'
-          }
-          onChange={(event) => {
-            setInput(event.target.value);
-            setInputError("");
-          }}
-          fullWidth
-        />
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-          <Button
-            variant="contained"
-            disabled={running || !input.trim() || (summary.total > 0 && summary.ready === summary.total)}
-            onClick={() => void runBatch()}
-          >
-            {results.length ? "ลองใหม่เฉพาะรายการที่เหลือ" : "เริ่มเตรียมภาพปก"}
-          </Button>
-          <Button
-            disabled={running || !results.length}
-            onClick={() => {
-              setResults([]);
-              setInput("");
-              setInputError("");
-            }}
-          >
-            เริ่มชุดใหม่
-          </Button>
-        </Stack>
-        {results.length > 0 && (
-          <>
-            <Alert severity={summary.ready === summary.total ? "success" : "warning"} role="status">
-              พร้อม {summary.ready}/{summary.total} รายการ • ไม่สำเร็จ {summary.failed} • รอ {summary.pending}
-              {summary.ready !== summary.total && " — ยังไม่พร้อมนำเข้าข่าว"}
-            </Alert>
+      </Button>
+      <Box id="facebook-thumbnail-batch-fields">
+        {expanded && (
+          <Stack spacing={1.5} sx={{ mt: 1.5 }}>
+            <Typography variant="body2" color="text.secondary">
+              สร้างภาพจาก URL โพสต์หรือ Reel ผ่านคลังสื่อเดิมก่อนนำเข้าข่าว รองรับสูงสุด {FACEBOOK_THUMBNAIL_BATCH_LIMIT} รายการ
+              และไม่เปลี่ยนแปลงข่าวเดิม
+            </Typography>
             <TextField
-              label="ผลลัพธ์สำหรับนำเข้าข่าว (JSON)"
+              label="รายการภาพปก (JSON)"
               multiline
               minRows={4}
-              maxRows={12}
-              value={JSON.stringify(results, null, 2)}
-              slotProps={{ input: { readOnly: true } }}
-              helperText="คัดลอกผลลัพธ์เก็บไว้ก่อนปิดหน้า เฉพาะรายการ ready ที่มี featuredMediaId เท่านั้นที่บันทึกภาพสำเร็จ"
+              maxRows={10}
+              value={input}
+              disabled={running || results.length > 0}
+              error={Boolean(inputError)}
+              helperText={
+                inputError || 'ตัวอย่าง: [{"n":1,"sourceUrl":"https://www.facebook.com/rcat/posts/123","title":"ชื่อข่าว"}]'
+              }
+              onChange={(event) => {
+                setInput(event.target.value);
+                setInputError("");
+              }}
               fullWidth
             />
-          </>
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+              <Button
+                variant="contained"
+                disabled={running || !input.trim() || (summary.total > 0 && summary.ready === summary.total)}
+                onClick={() => void runBatch()}
+              >
+                {results.length ? "ลองใหม่เฉพาะรายการที่เหลือ" : "เริ่มเตรียมภาพปก"}
+              </Button>
+              <Button
+                disabled={running || !results.length}
+                onClick={() => {
+                  setResults([]);
+                  setInput("");
+                  setInputError("");
+                }}
+              >
+                เริ่มชุดใหม่
+              </Button>
+            </Stack>
+            {results.length > 0 && (
+              <>
+                <Alert severity={summary.ready === summary.total ? "success" : "warning"} role="status">
+                  พร้อม {summary.ready}/{summary.total} รายการ • ไม่สำเร็จ {summary.failed} • รอ {summary.pending}
+                  {summary.ready !== summary.total && " — ยังไม่พร้อมนำเข้าข่าว"}
+                </Alert>
+                <TextField
+                  label="ผลลัพธ์สำหรับนำเข้าข่าว (JSON)"
+                  multiline
+                  minRows={4}
+                  maxRows={12}
+                  value={JSON.stringify(results, null, 2)}
+                  slotProps={{ input: { readOnly: true } }}
+                  helperText="คัดลอกผลลัพธ์เก็บไว้ก่อนปิดหน้า เฉพาะรายการ ready ที่มี featuredMediaId เท่านั้นที่บันทึกภาพสำเร็จ"
+                  fullWidth
+                />
+              </>
+            )}
+          </Stack>
         )}
-      </Stack>
+      </Box>
     </Box>
   );
 }
