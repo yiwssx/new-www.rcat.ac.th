@@ -152,6 +152,10 @@ async function requestFacebookThumbnail(input: FacebookThumbnailImportInput, csr
     throw new CmsAuthError(401, { message: CMS_SESSION_EXPIRED_MESSAGE });
   }
 
+  if (response.status === 403 || response.status === 428) {
+    throw new CmsAuthError(response.status);
+  }
+
   let payload: BridgeEnvelope;
   try {
     payload = (await response.json()) as BridgeEnvelope;
