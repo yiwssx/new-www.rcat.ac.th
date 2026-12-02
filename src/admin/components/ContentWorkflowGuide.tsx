@@ -7,6 +7,7 @@ import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import FacebookThumbnailBatchPanel from "./FacebookThumbnailBatchPanel";
 import { useAuth } from "../../context/authSessionContext";
 import { invalidateAdminListQueries } from "../../features/admin-pagination";
 import { CmsAuthError } from "../../features/cms-auth";
@@ -155,6 +156,7 @@ export default function ContentWorkflowGuide() {
               </Box>
             ))}
           </Stack>
+          {canRepairLegacyThumbnails && <FacebookThumbnailBatchPanel />}
           {canRepairLegacyThumbnails && (
             <Alert
               severity="info"
