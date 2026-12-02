@@ -1,38 +1,41 @@
 # December 2026 dependency artifact recovery
 
-**Status:** ACTIVE — shared security remediation and PR quality verification pending
+**Status:** ACTIVE — final dependency PR CI verification
 
 ## Scope and constraints
 
-- Recover the existing Renovate PRs #826 (commitlint), #827 (jest-dom), and #828 (jsdom), preserving
-  isolated major-upgrade validation and all current required checks.
-- Do not bypass release-age, audit, strict-peer, format, test, or production approval gates; no
-  manual production operation is in scope.
-- Keep the shared security remediation narrow and merge only after required current-head CI and review.
+- Recover Renovate PRs #826 (commitlint), #827 (jest-dom), and #828 (jsdom), preserving isolated
+  major-upgrade validation and all required checks.
+- No release-age, audit, strict-peer, format, test, or production approval bypass; no manual
+  production operation is in scope.
+- Merge only an up-to-date, green required quality check; reconcile base and review threads
+  after every merge.
 
 ## Checkpoints
 
-- COMPLETE: Renovate artifact regeneration succeeded after the common transitive release completed
-  the required 72-hour age window. All three PRs passed Dependency Preflight.
-- BLOCKED: the Dependencies lane identified an inherited high-severity advisory
-  GHSA-37g9-w4hg-h9qr in the locked WebSocket dependency. The fixed stable version is age-eligible.
-  The affected runtime and tooling paths share the same existing locked version.
-- COMPLETE (local): branch `fix/deps-ws-security` from main `0f4be9f756ff103d2ce4b41c3742234bf9614d23`
-  regenerates the lockfile with pnpm 10.34.9 and a vulnerable-range-only override to 8.23.1.
-  Frozen strict-peer lockfile validation, full high-severity audit, and production
-  moderate-severity audit all returned exit 0; both audits reported no known vulnerabilities.
-- WAITING: full required CI and review for the security remediation branch.
-- WAITING: after the security remediation's CI and review pass, merge it to main if authorized and
-  rebase the three existing PRs against the remediated base. Verify complete required checks on their
-  new heads; retain the jsdom-specific regression coverage.
+- COMPLETE: Renovate regenerated all three dependency artifacts after the 72-hour age gate.
+- COMPLETE: #829 remediated GHSA-37g9-w4hg-h9qr with the age-eligible fixed WebSocket package.
+  CI run 46826626011 passed all 11 jobs; squash merged to main
+  `2b978a6134749aad69719ad5d34e72d171f063a0`.
+- COMPLETE: all three open PRs rebased to the remediated main; Dependency Preflight and
+  Dependencies lanes succeeded on the rebased heads.
+- COMPLETE (local): #828 jsdom 31.0.1 migration exposed three regressions in two test files.
+  Selectively fake carousel intervals, verify actual slide progression/pause/resume/cleanup,
+  and exercise the compact editor settings disclosure before SEO and media. This changes
+  tests only; browser E2E retains desktop and compact coverage. Strict-peer install,
+  pinned Prettier, targeted lint and all 43 focused/regression tests passed locally.
+- WAITING: complete required CI on the final PR heads; rebase against any subsequent main
+  merges and verify new head results, including the existing focused-node MUI regression.
 
 ## Evidence
 
-- #826: `9ba14b093049cf31a01c17b6c3d5221076750da8`, Actions run 46825873590.
-- #827: `ae35aa438aafbcb2a5dbcfe192b1a6de47772406`, Actions run 46825908204.
-- #828: `6d86ddd4ae53ed85d5a51140b13a623d8961c118`, Actions run 46825936143.
+- #826: rebased head `cb20b92bb8a4c0f7bd74bb7e220583648304334b`, Actions run 46828180710.
+- #827: rebased head `9af443b6b992b8fa9bed45709f09f62265356e10`, Actions run 46828217347.
+- #828: initial rebased head `e94110b55825da537663c3064542d4d8bf3f2c39`, Actions run 46828251281.
+  Subsequent compatibility commit requires new complete CI.
 
 ## Next action
 
-Check the security remediation PR's exact head and complete required CI; merge and rebase the
-three original PRs only after the applicable approval gates. Do not rerun the old failing heads.
+Reconcile current PR head SHAs, latest CI and review threads. Merge only after every required
+gate has passed on the current base. Document the final completion evidence after all three
+PRs are merged; never rerun a superseded failing head.

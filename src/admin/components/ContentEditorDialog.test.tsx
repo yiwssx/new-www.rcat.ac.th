@@ -114,6 +114,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 async function selectTemplate(label: string) {
@@ -143,12 +144,21 @@ describe("ContentEditorDialog", () => {
   });
 
   it("keeps advanced SEO and the media manager out of the full-page editor until opened", async () => {
+    vi.stubGlobal("innerWidth", 768);
     renderEditor(createContentItem({ template: "standard" }), { presentation: "page" });
 
     expect(screen.queryByRole("textbox", { name: "ชื่อเรื่องสำหรับผลการค้นหา" })).toBeNull();
     expect(screen.queryByRole("button", { name: "อัปโหลดและแนบ" })).toBeNull();
 
+    // At compact widths the settings panel is disclosed by the user, not by the test environment.
+    const settingsToggle = screen.getByRole("button", { name: "แสดงการตั้งค่าเนื้อหาและการเผยแพร่" });
+    expect(settingsToggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(settingsToggle);
+    expect(settingsToggle).toHaveAttribute("aria-expanded", "true");
+
     expect(screen.getByRole("tab", { name: "เผยแพร่" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("textbox", { name: "ชื่อเรื่องสำหรับผลการค้นหา" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "อัปโหลดและแนบ" })).toBeNull();
     fireEvent.click(screen.getByRole("tab", { name: "SEO" }));
     expect(screen.getByRole("textbox", { name: "ชื่อเรื่องสำหรับผลการค้นหา" })).toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox", { name: "ชื่อเรื่องสำหรับผลการค้นหา" }), {

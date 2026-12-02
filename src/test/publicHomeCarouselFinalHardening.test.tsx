@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PublicHomeCarousel from "../public/components/PublicHomeCarousel";
 import type { CarouselSlide, HomepageCarouselSettings } from "../types";
@@ -66,7 +66,8 @@ const settings: HomepageCarouselSettings = {
 };
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  // Only fake autoplay's interval; jsdom 31 schedules its own CSS/document timeouts.
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
   setReducedMotion(false);
 
   emblaApiMock.on.mockClear();
@@ -87,13 +88,21 @@ afterEach(() => {
 
 describe("PublicHomeCarousel final hardening", () => {
   it("toggles autoplay once per command under React Strict Mode", () => {
-    render(
+    const { container, unmount } = render(
       <StrictMode>
         <PublicHomeCarousel slides={[createSlide("slide-1", 1), createSlide("slide-2", 2)]} settings={settings} />
       </StrictMode>
     );
 
+    const selectedSlide = () => container.querySelector('[data-carousel-slide-selected="true"]');
+
     expect(vi.getTimerCount()).toBe(1);
+    expect(selectedSlide()).toHaveAttribute("data-carousel-slide-index", "0");
+
+    act(() => {
+      vi.advanceTimersByTime(5_000);
+    });
+    expect(selectedSlide()).toHaveAttribute("data-carousel-slide-index", "1");
 
     fireEvent.click(
       screen.getByRole("button", {
@@ -102,6 +111,10 @@ describe("PublicHomeCarousel final hardening", () => {
     );
 
     expect(vi.getTimerCount()).toBe(0);
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+    expect(selectedSlide()).toHaveAttribute("data-carousel-slide-index", "1");
     expect(
       screen.getByRole("button", {
         name: "เล่นสไลด์อัตโนมัติ"
@@ -122,6 +135,13 @@ describe("PublicHomeCarousel final hardening", () => {
       })
     ).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByText("เริ่มการเล่นสไลด์อัตโนมัติแล้ว")).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(5_000);
+    });
+    expect(selectedSlide()).toHaveAttribute("data-carousel-slide-index", "0");
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("exposes a truthful disabled control state for reduced motion", () => {
@@ -142,5 +162,12 @@ describe("PublicHomeCarousel final hardening", () => {
 
     expect(control).toBeDisabled();
     expect(control).toHaveAttribute("aria-pressed", "true");
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+    expect(container.querySelector('[data-carousel-slide-selected="true"]')).toHaveAttribute(
+      "data-carousel-slide-index",
+      "0"
+    );
   });
 });
