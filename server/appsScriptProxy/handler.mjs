@@ -481,10 +481,7 @@ function extractFacebookImageUrls(html) {
   // application assets. Bound the number of remote reads for each representation.
   for (const value of normalizedHtml.match(/https:\/\/[^\s"'<>]+/gi) ?? []) {
     const candidate = normalizeFacebookImageUrl(value);
-    if (
-      candidate &&
-      /\/(?:t39\.30808-6|t15\.5256-10|t51\.29350-15|t1\.6435-9)\//i.test(new URL(candidate).pathname)
-    ) {
+    if (candidate && /\/(?:t39\.30808-6|t15\.5256-10|t51\.29350-15|t1\.6435-9)\//i.test(new URL(candidate).pathname)) {
       add(candidate);
     }
   }
