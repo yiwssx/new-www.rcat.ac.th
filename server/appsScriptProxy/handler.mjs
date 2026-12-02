@@ -12,10 +12,13 @@ import {
   getCmsClientMetadata,
   readCmsAuthConfiguration
 } from "../cmsAuth/handlers.mjs";
+import { isFacebookPreviewRasterMimeType, isUsableFacebookPreviewImage } from "./facebookPreviewValidation.mjs";
 import { persistFacebookThumbnailViaResumableBridge } from "./resumableFacebookThumbnail.mjs";
 
 const MAX_REQUEST_BODY_BYTES = 4 * 1024 * 1024;
 const MAX_FACEBOOK_THUMBNAIL_BYTES = 5 * 1024 * 1024;
+const MAX_FACEBOOK_PREVIEW_IMAGE_ATTEMPTS = 8;
+const FACEBOOK_PREVIEW_DEADLINE_MS = 20_000;
 const CMS_CAPABILITIES_PATH = "/api/admin/capabilities";
 const CMS_MEDIA_BRIDGE_AUTHORIZATION_PATH = "/api/admin/media-bridge-authorization";
 const CMS_STATUS_CAPABILITY = "media.read";
@@ -443,26 +446,50 @@ function extractMetaContent(html, key) {
   return "";
 }
 
-function extractFacebookImageUrl(html) {
-  const normalizedHtml = String(html || "").replace(/\\\//g, "/");
-  const metaCandidate =
-    extractMetaContent(normalizedHtml, "og:image") ||
-    extractMetaContent(normalizedHtml, "og:image:url") ||
-    extractMetaContent(normalizedHtml, "twitter:image");
+function isLikelyFacebookContentImage(value) {
+  const parsed = new URL(value);
+  const host = parsed.hostname.toLowerCase();
+  const path = parsed.pathname.toLowerCase();
 
-  if (metaCandidate) {
-    return metaCandidate;
+  return !(
+    host.startsWith("static.") ||
+    host.startsWith("static-") ||
+    path.includes("/rsrc.php/") ||
+    /(?:favicon|\.ico$|sprite)/i.test(path)
+  );
+}
+
+function extractFacebookImageUrls(html) {
+  const normalizedHtml = String(html || "").replace(/\\\//g, "/");
+  const candidates = new Set();
+  const add = (candidate) => {
+    if (candidate && isLikelyFacebookContentImage(candidate)) {
+      candidates.add(candidate);
+    }
+  };
+
+  for (const key of ["og:image", "og:image:url", "og:image:secure_url", "twitter:image"]) {
+    add(extractMetaContent(normalizedHtml, key));
   }
 
-  const urls = normalizedHtml.match(/https:\/\/[^\s"'<>]+/gi) ?? [];
-  for (const value of urls) {
+  // Prefer explicit video poster attributes over generic images on a login shell.
+  for (const match of normalizedHtml.matchAll(/<video\b[^>]*\bposter=["']([^"']+)["']/gi)) {
+    add(normalizeFacebookImageUrl(match[1]));
+  }
+
+  // Fallback only to Facebook CDN photo/video-thumbnail paths, not avatars or static
+  // application assets. Bound the number of remote reads for each representation.
+  for (const value of normalizedHtml.match(/https:\/\/[^\s"'<>]+/gi) ?? []) {
     const candidate = normalizeFacebookImageUrl(value);
-    if (candidate && /(?:fbcdn\.net|fbsbx\.com)/i.test(candidate)) {
-      return candidate;
+    if (
+      candidate &&
+      /\/(?:t39\.30808-6|t15\.5256-10|t51\.29350-15|t1\.6435-9)\//i.test(new URL(candidate).pathname)
+    ) {
+      add(candidate);
     }
   }
 
-  return "";
+  return [...candidates].slice(0, 5);
 }
 
 function createFacebookPluginUrls(sourceUrl) {
@@ -475,7 +502,15 @@ function createFacebookPluginUrls(sourceUrl) {
 }
 
 async function resolveFacebookPreviewImage(sourceUrl, fetchImpl) {
+  const visited = new Set();
+  const deadline = Date.now() + FACEBOOK_PREVIEW_DEADLINE_MS;
+  const requestSignal = () => AbortSignal.timeout(Math.max(1, deadline - Date.now()));
+
   for (const candidateUrl of createFacebookPluginUrls(sourceUrl)) {
+    if (Date.now() >= deadline || visited.size >= MAX_FACEBOOK_PREVIEW_IMAGE_ATTEMPTS) {
+      return null;
+    }
+    let imageUrls;
     try {
       const response = await fetchImpl(candidateUrl, {
         method: "GET",
@@ -484,24 +519,67 @@ async function resolveFacebookPreviewImage(sourceUrl, fetchImpl) {
           "User-Agent": "Mozilla/5.0 (compatible; RCATThumbnailBot/1.0; +https://www.rcat.ac.th/)"
         },
         cache: "no-store",
-        redirect: "follow"
+        redirect: "follow",
+        signal: requestSignal()
       });
 
       if (!response.ok) {
         continue;
       }
-
-      const html = await response.text();
-      const imageUrl = extractFacebookImageUrl(html);
-      if (imageUrl) {
-        return imageUrl;
-      }
+      imageUrls = extractFacebookImageUrls(await response.text());
     } catch {
-      // Try the next public Facebook representation.
+      continue;
+    }
+
+    for (const imageUrl of imageUrls) {
+      if (Date.now() >= deadline || visited.size >= MAX_FACEBOOK_PREVIEW_IMAGE_ATTEMPTS) {
+        return null;
+      }
+      if (visited.has(imageUrl)) {
+        continue;
+      }
+      visited.add(imageUrl);
+
+      try {
+        const imageResponse = await fetchImpl(imageUrl, {
+          method: "GET",
+          headers: {
+            Accept: "image/avif,image/webp,image/png,image/jpeg,image/gif",
+            Referer: "https://www.facebook.com/",
+            "User-Agent": "Mozilla/5.0 (compatible; RCATThumbnailBot/1.0; +https://www.rcat.ac.th/)"
+          },
+          cache: "no-store",
+          redirect: "follow",
+          signal: requestSignal()
+        });
+        const mimeType = String(imageResponse.headers.get("content-type") || "")
+          .split(";")[0]
+          .trim()
+          .toLowerCase();
+
+        if (!imageResponse.ok || !isFacebookPreviewRasterMimeType(mimeType)) {
+          continue;
+        }
+        const declaredLength = Number(imageResponse.headers.get("content-length"));
+        if (declaredLength > MAX_FACEBOOK_THUMBNAIL_BYTES) {
+          continue;
+        }
+
+        const bytes = Buffer.from(await imageResponse.arrayBuffer());
+        if (
+          bytes.length &&
+          bytes.length <= MAX_FACEBOOK_THUMBNAIL_BYTES &&
+          isUsableFacebookPreviewImage(bytes, mimeType)
+        ) {
+          return { bytes, mimeType };
+        }
+      } catch {
+        // A failed, expired, or unusable image must not stop the next candidate.
+      }
     }
   }
 
-  return "";
+  return null;
 }
 
 function extensionForImageMimeType(mimeType) {
@@ -521,41 +599,22 @@ function extensionForImageMimeType(mimeType) {
 
 async function createFacebookThumbnailMediaPayload(payload, fetchImpl) {
   const sourceUrl = normalizeFacebookSourceUrl(payload.sourceUrl);
-  const imageUrl = await resolveFacebookPreviewImage(sourceUrl, fetchImpl);
+  const preview = await resolveFacebookPreviewImage(sourceUrl, fetchImpl);
 
-  if (!imageUrl) {
+  if (!preview) {
     throw new Error("Facebook preview image is unavailable");
   }
 
-  const imageResponse = await fetchImpl(imageUrl, {
-    method: "GET",
-    headers: {
-      Accept: "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
-      Referer: "https://www.facebook.com/",
-      "User-Agent": "Mozilla/5.0 (compatible; RCATThumbnailBot/1.0; +https://www.rcat.ac.th/)"
-    },
-    cache: "no-store",
-    redirect: "follow"
-  });
-
-  if (!imageResponse.ok) {
-    throw new Error("Facebook preview image download failed");
-  }
-
-  const mimeType = String(imageResponse.headers.get("content-type") || "")
-    .split(";")[0]
-    .trim()
-    .toLowerCase();
-  if (!mimeType.startsWith("image/")) {
-    throw new Error("Facebook preview did not return an image");
-  }
-
-  const bytes = Buffer.from(await imageResponse.arrayBuffer());
-  if (!bytes.length || bytes.length > MAX_FACEBOOK_THUMBNAIL_BYTES) {
-    throw new RangeError("Facebook preview image is too large");
-  }
-
-  const fingerprint = createHash("sha256").update(sourceUrl).digest("hex").slice(0, 24);
+  const { bytes, mimeType } = preview;
+  // The prior source-only identity may already refer to a persisted Facebook icon.
+  // Version and content-address the replacement so a valid image cannot reuse that file.
+  const fingerprint = createHash("sha256")
+    .update("facebook-preview-v2\0")
+    .update(sourceUrl)
+    .update("\0")
+    .update(bytes)
+    .digest("hex")
+    .slice(0, 24);
   const id = `facebook-thumbnail-${fingerprint}`;
   const fileName = `${id}.${extensionForImageMimeType(mimeType)}`;
 
@@ -676,6 +735,13 @@ export async function handleAppsScriptProxyRequest(
         fetchImpl,
         ...(bridgeDelayImpl ? { delayImpl: bridgeDelayImpl } : {})
       });
+      if (
+        persisted.ok &&
+        (persisted.asset.id !== bridgePayload.id || persisted.asset.mimeType !== bridgePayload.mimeType)
+      ) {
+        sendJson(response, 422, { error: "Unable to create Facebook thumbnail" });
+        return;
+      }
       sendJson(
         response,
         persisted.ok ? 200 : persisted.responseStatus,
