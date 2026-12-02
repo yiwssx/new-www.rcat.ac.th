@@ -26,6 +26,8 @@ Updated: 2026-12-02
 
 Branch: `feat/facebook-thumbnail-batch`.
 
-The implementation is staged for PR verification. No production content or media changes were performed by this implementation. The historical queue and import payload must be retained separately from this repository. The batch tool does not establish that Facebook will return a usable preview for every URL.
+PR: [#830](https://github.com/yiwssx/new-www.rcat.ac.th/pull/830) (open; implementation CI pending).
+
+The changed files passed repository Prettier 3.9.8. An isolated Node smoke using the shared permalink validator and mocked media API passed 129-row validation, concurrency, authentication stop and retry. Full repository Vitest, lint, build and governance checks require PR CI. No production content or media changes were performed by this implementation. The historical queue and import payload must be retained separately from this repository. The batch tool does not establish that Facebook will return a usable preview for every URL.
 
 Next: verify the PR head and required CI, then follow protected deployment gates and run a small authenticated production media-only pilot before the full set. Do not proceed on partial images.
