@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import { createHash } from "node:crypto";
 import { Readable } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
 import { getCmsCsrfCookieName, getCmsSessionCookieName } from "../cmsAuth/cookies.mjs";
@@ -14,6 +15,14 @@ const WORKER_ORIGIN = "https://worker.example.test";
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/test-deployment/exec";
 const UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=thumbnail-test";
 const CHUNK_SIZE = 6 * 256 * 1024;
+const PREVIEW_IMAGE = Buffer.from(
+  "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCADwAUADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAT/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCABYTwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//2Q==",
+  "base64"
+);
+const SMALL_IMAGE = Buffer.from(
+  "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAA8ADwDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAT/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCABYTwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//2Q==",
+  "base64"
+);
 
 function createRequest(body) {
   const request = Readable.from([JSON.stringify(body)]);
@@ -59,7 +68,7 @@ function completedAsset(id, fileId = "file-id") {
     id,
     name: "Facebook - ข่าวทดสอบ",
     type: "image",
-    size: "4 B",
+    size: `${PREVIEW_IMAGE.length} B`,
     owner: "Admin",
     driveUrl: `https://drive.google.com/file/d/${fileId}/view`,
     fileId,
@@ -111,7 +120,7 @@ describe("Facebook thumbnail media ingestion", () => {
         return new Response(`<html><head><meta property="og:image" content="${imageUrl}"></head></html>`);
       }
       if (value === expectedImageUrl) {
-        return new Response(Uint8Array.from([1, 2, 3, 4]), { headers: { "Content-Type": "image/jpeg" } });
+        return new Response(PREVIEW_IMAGE, { headers: { "Content-Type": "image/jpeg" } });
       }
       if (value.startsWith(APPS_SCRIPT_URL)) {
         const resource = resourceFromUrl(value);
@@ -125,16 +134,16 @@ describe("Facebook thumbnail media ingestion", () => {
           return Response.json({
             uploadComplete: false,
             uploadUrl: UPLOAD_URL,
-            totalBytes: 4,
+            totalBytes: PREVIEW_IMAGE.length,
             chunkSizeBytes: CHUNK_SIZE,
             nextByte: 0,
             statusCode: 200
           });
         }
         if (resource === "media-upload-chunk") {
-          expect(payload.chunkBase64).toBe("AQIDBA==");
+          expect(payload.chunkBase64).toBe(PREVIEW_IMAGE.toString("base64"));
           expect(payload.startByte).toBe(0);
-          expect(payload.endByte).toBe(3);
+          expect(payload.endByte).toBe(PREVIEW_IMAGE.length - 1);
           return Response.json({ uploadComplete: true, asset: completedAsset(deterministicId), statusCode: 200 });
         }
       }
@@ -168,7 +177,7 @@ describe("Facebook thumbnail media ingestion", () => {
         return new Response(`<meta property="og:image" content="${imageUrl}">`);
       }
       if (value === imageUrl) {
-        return new Response(Uint8Array.from([1, 2, 3, 4]), { headers: { "Content-Type": "image/jpeg" } });
+        return new Response(PREVIEW_IMAGE, { headers: { "Content-Type": "image/jpeg" } });
       }
       if (value.startsWith(APPS_SCRIPT_URL)) {
         const resource = resourceFromUrl(value);
@@ -178,7 +187,7 @@ describe("Facebook thumbnail media ingestion", () => {
           return Response.json({
             uploadComplete: false,
             uploadUrl: UPLOAD_URL,
-            totalBytes: 4,
+            totalBytes: PREVIEW_IMAGE.length,
             chunkSizeBytes: CHUNK_SIZE,
             nextByte: 0,
             statusCode: 200
@@ -225,7 +234,7 @@ describe("Facebook thumbnail media ingestion", () => {
         return new Response(`<meta property="og:image" content="${imageUrl}">`);
       }
       if (value === imageUrl) {
-        return new Response(Uint8Array.from([1, 2, 3, 4]), { headers: { "Content-Type": "image/jpeg" } });
+        return new Response(PREVIEW_IMAGE, { headers: { "Content-Type": "image/jpeg" } });
       }
       if (value.startsWith(APPS_SCRIPT_URL)) {
         const resource = resourceFromUrl(value);
@@ -239,7 +248,7 @@ describe("Facebook thumbnail media ingestion", () => {
           return Response.json({
             uploadComplete: false,
             uploadUrl: UPLOAD_URL,
-            totalBytes: 4,
+            totalBytes: PREVIEW_IMAGE.length,
             chunkSizeBytes: CHUNK_SIZE,
             nextByte: 0,
             statusCode: 200
@@ -275,7 +284,7 @@ describe("Facebook thumbnail media ingestion", () => {
         return new Response(`<html><head><meta property="og:image" content="${imageUrl}"></head></html>`);
       }
       if (value === imageUrl) {
-        return new Response(Uint8Array.from([1, 2, 3, 4]), { headers: { "Content-Type": "image/jpeg" } });
+        return new Response(PREVIEW_IMAGE, { headers: { "Content-Type": "image/jpeg" } });
       }
       if (value.startsWith(APPS_SCRIPT_URL)) {
         const resource = resourceFromUrl(value);
@@ -285,7 +294,7 @@ describe("Facebook thumbnail media ingestion", () => {
           return Response.json({
             uploadComplete: false,
             uploadUrl: UPLOAD_URL,
-            totalBytes: 4,
+            totalBytes: PREVIEW_IMAGE.length,
             chunkSizeBytes: CHUNK_SIZE,
             nextByte: 0,
             statusCode: 200
@@ -334,7 +343,7 @@ describe("Facebook thumbnail media ingestion", () => {
         return new Response('<meta property="og:image" content="' + imageUrl + '">');
       }
       if (value === expectedUrl) {
-        return new Response(Uint8Array.from([1, 2, 3, 4]), { headers: { "Content-Type": "image/jpeg" } });
+        return new Response(PREVIEW_IMAGE, { headers: { "Content-Type": "image/jpeg" } });
       }
       if (value.startsWith(APPS_SCRIPT_URL)) {
         const resource = resourceFromUrl(value);
@@ -343,7 +352,7 @@ describe("Facebook thumbnail media ingestion", () => {
           return Response.json({
             uploadComplete: false,
             uploadUrl: UPLOAD_URL,
-            totalBytes: 4,
+            totalBytes: PREVIEW_IMAGE.length,
             chunkSizeBytes: CHUNK_SIZE,
             nextByte: 0,
             statusCode: 200
@@ -359,6 +368,130 @@ describe("Facebook thumbnail media ingestion", () => {
     const response = await callFacebookThumbnail(fetchImpl);
     expect(response.statusCode).toBe(200);
     expect(fetchImpl.mock.calls.some(([url]) => String(url) === expectedUrl)).toBe(true);
+  });
+
+  it("skips an icon and an undersized raster before trying the video plugin poster", async () => {
+    const sourceUrl = "https://www.facebook.com/example/posts/123";
+    const iconUrl = "https://scontent.fbcdn.net/placeholder";
+    const smallUrl = "https://scontent.fbcdn.net/small.jpg";
+    const posterUrl = "https://scontent.fbcdn.net/v/t15.5256-10/poster.jpg";
+    const legacyId = `facebook-thumbnail-${createHash("sha256").update(sourceUrl).digest("hex").slice(0, 24)}`;
+
+    const fetchImpl = vi.fn(async (url, init = {}) => {
+      const value = String(url);
+      if (value === `${WORKER_ORIGIN}/api/admin/media-bridge-authorization`) {
+        return authorizationSuccess();
+      }
+      if (value === sourceUrl) {
+        return new Response(`<meta property="og:image" content="${iconUrl}">`);
+      }
+      if (value === iconUrl) {
+        return new Response(Uint8Array.from([0, 0, 1, 0]), { headers: { "Content-Type": "image/x-icon" } });
+      }
+      if (value.startsWith("https://www.facebook.com/plugins/post.php?")) {
+        return new Response(`<meta property="og:image" content="${smallUrl}">`);
+      }
+      if (value === smallUrl) {
+        return new Response(SMALL_IMAGE, { headers: { "Content-Type": "image/jpeg" } });
+      }
+      if (value.startsWith("https://www.facebook.com/plugins/video.php?")) {
+        return new Response(`<video poster="${posterUrl}"></video>`);
+      }
+      if (value === posterUrl) {
+        return new Response(PREVIEW_IMAGE, { headers: { "Content-Type": "image/jpeg" } });
+      }
+      if (value.startsWith(APPS_SCRIPT_URL)) {
+        const payload = JSON.parse(init.body);
+        expect(payload.id).not.toBe(legacyId);
+        const resource = resourceFromUrl(value);
+        if (resource === "media-upload-start") {
+          return Response.json({
+            uploadComplete: false,
+            uploadUrl: UPLOAD_URL,
+            totalBytes: PREVIEW_IMAGE.length,
+            chunkSizeBytes: CHUNK_SIZE,
+            nextByte: 0,
+            statusCode: 200
+          });
+        }
+        if (resource === "media-upload-chunk") {
+          expect(payload.chunkBase64).toBe(PREVIEW_IMAGE.toString("base64"));
+          return Response.json({ uploadComplete: true, asset: completedAsset(payload.id), statusCode: 200 });
+        }
+      }
+      throw new Error(`Unexpected URL: ${value}`);
+    });
+
+    const result = await callFacebookThumbnail(fetchImpl, sourceUrl);
+    expect(result.statusCode).toBe(200);
+    expect(result.bodyJson.id).not.toBe(legacyId);
+    expect(fetchImpl.mock.calls.map(([url]) => String(url))).toEqual([
+      `${WORKER_ORIGIN}/api/admin/media-bridge-authorization`,
+      sourceUrl,
+      iconUrl,
+      expect.stringContaining("/plugins/post.php?"),
+      smallUrl,
+      expect.stringContaining("/plugins/video.php?"),
+      posterUrl,
+      expect.stringContaining("resource=media-upload-start"),
+      expect.stringContaining("resource=media-upload-chunk")
+    ]);
+  });
+
+  it("returns retryable 422 instead of saving icons when no usable preview exists", async () => {
+    const iconUrl = "https://scontent.fbcdn.net/placeholder";
+    const staticUrl = "https://static.xx.fbcdn.net/rsrc.php/v3/logo.jpg";
+    const fetchImpl = vi.fn(async (url) => {
+      const value = String(url);
+      if (value === `${WORKER_ORIGIN}/api/admin/media-bridge-authorization`) {
+        return authorizationSuccess();
+      }
+      if (value.startsWith("https://www.facebook.com/")) {
+        return new Response(
+          `<meta property="og:image" content="${iconUrl}"><meta property="twitter:image" content="${staticUrl}">`
+        );
+      }
+      if (value === iconUrl) {
+        return new Response(Uint8Array.from([0, 0, 1, 0]), { headers: { "Content-Type": "image/x-icon" } });
+      }
+      throw new Error(`Unexpected URL: ${value}`);
+    });
+
+    const result = await callFacebookThumbnail(fetchImpl);
+    expect(result.statusCode).toBe(422);
+    expect(result.bodyJson).toEqual({ error: "Unable to create Facebook thumbnail" });
+    expect(fetchImpl.mock.calls.filter(([url]) => String(url) === iconUrl)).toHaveLength(1);
+    expect(fetchImpl.mock.calls.some(([url]) => String(url) === staticUrl)).toBe(false);
+    expect(fetchImpl.mock.calls.some(([url]) => String(url).startsWith(APPS_SCRIPT_URL))).toBe(false);
+  });
+
+  it("rejects a persisted asset that does not match the verified raster MIME type", async () => {
+    const posterUrl = "https://scontent.fbcdn.net/preview.jpg";
+    const fetchImpl = vi.fn(async (url, init = {}) => {
+      const value = String(url);
+      if (value === `${WORKER_ORIGIN}/api/admin/media-bridge-authorization`) {
+        return authorizationSuccess();
+      }
+      if (value.startsWith("https://www.facebook.com/example/posts/123")) {
+        return new Response(`<meta property="og:image" content="${posterUrl}">`);
+      }
+      if (value === posterUrl) {
+        return new Response(PREVIEW_IMAGE, { headers: { "Content-Type": "image/jpeg" } });
+      }
+      if (value.startsWith(APPS_SCRIPT_URL) && resourceFromUrl(value) === "media-upload-start") {
+        const payload = JSON.parse(init.body);
+        return Response.json({
+          uploadComplete: true,
+          asset: { ...completedAsset(payload.id), mimeType: "image/x-icon" },
+          statusCode: 200
+        });
+      }
+      throw new Error(`Unexpected URL: ${value}`);
+    });
+
+    const result = await callFacebookThumbnail(fetchImpl);
+    expect(result.statusCode).toBe(422);
+    expect(result.bodyJson.error).toBe("Unable to create Facebook thumbnail");
   });
 
   it("rejects non-Facebook source URLs before attempting a remote preview fetch", async () => {
