@@ -34,27 +34,33 @@ function normalizeFilterValue(value: string | undefined) {
     .slice(0, 120);
 }
 
-function escapeLikePattern(value: string) {
-  return value.replace(/[\\%_]/g, (character) => `\\${character}`);
-}
-
-function createArchiveFilter(filters: PublicContentArchiveFilters = {}) {
+function createArchiveFilter(type: string, filters: PublicContentArchiveFilters = {}) {
   const category = normalizeFilterValue(filters.category);
   const tag = normalizeFilterValue(filters.tag);
   const clauses: string[] = [];
   const bindings: string[] = [];
+  // Start at the indexed membership, not the contents table. CROSS JOIN
+  // preserves the selective lookup order even for empty or rare tags.
+  const fromSql = tag
+    ? "content_archive_tags CROSS JOIN contents ON contents.id = content_archive_tags.content_id"
+    : "contents";
 
   if (category) {
-    clauses.push("AND (',' || REPLACE(REPLACE(category, ', ', ','), ' ,', ',') || ',') LIKE ? ESCAPE '\\'");
-    bindings.push(`%,${escapeLikePattern(category)},%`);
+    // Literal ASCII-case-insensitive delimiter matching, without a LIKE
+    // pattern that can exceed D1's pattern limit for multibyte input.
+    clauses.push("AND instr(lower(',' || REPLACE(REPLACE(category, ', ', ','), ' ,', ',') || ','), lower(?)) > 0");
+    bindings.push(`,${category},`);
   }
 
   if (tag) {
-    clauses.push("AND tags_json LIKE ? ESCAPE '\\'");
-    bindings.push(`%${escapeLikePattern(JSON.stringify(tag))}%`);
+    // ASVS 1.2.4: all user input remains parameterized; NOCASE on tag_key
+    // preserves SQLite LIKE's ASCII folding without wildcard matching.
+    clauses.push("AND content_archive_tags.tag_key = ? AND content_archive_tags.content_type = ?");
+    bindings.push(JSON.stringify(tag), type);
   }
 
   return {
+    fromSql,
     sql: clauses.length ? `\n       ${clauses.join("\n       ")}` : "",
     bindings
   };
@@ -74,11 +80,11 @@ export async function countPublishedContentArchiveRows(
   type: string,
   filters: PublicContentArchiveFilters = {}
 ) {
-  const archiveFilter = createArchiveFilter(filters);
+  const archiveFilter = createArchiveFilter(type, filters);
   return readCount(
     env,
     `SELECT COUNT(*) AS total_items
-     FROM contents
+     FROM ${archiveFilter.fromSql}
      WHERE ${PUBLIC_PUBLISHED_CONTENT_FILTER_SQL}
        AND type = ?
        AND COALESCE(deleted_at, '') = ''${archiveFilter.sql}`,
@@ -93,11 +99,11 @@ export async function listPublishedContentArchivePageRows(
   options: PublicContentPageReadOptions
 ): Promise<PublicContentSummaryReadRow[]> {
   const { limit, offset } = normalizePageReadOptions(options);
-  const archiveFilter = createArchiveFilter(filters);
+  const archiveFilter = createArchiveFilter(type, filters);
   const result = await requireD1Database(env)
     .prepare(
       `SELECT ${PUBLIC_CONTENT_SUMMARY_READ_COLUMNS.join(", ")}
-       FROM contents
+       FROM ${archiveFilter.fromSql}
        WHERE ${PUBLIC_PUBLISHED_CONTENT_FILTER_SQL}
          AND type = ?
          AND COALESCE(deleted_at, '') = ''${archiveFilter.sql}
