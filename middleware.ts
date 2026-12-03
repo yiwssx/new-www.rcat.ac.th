@@ -1,4 +1,4 @@
-import { getEnv, next } from "@vercel/functions";
+import { next } from "@vercel/functions/middleware";
 import { evaluateP6bEdgeWaf, P6B_EDGE_WAF_MARKER } from "./server/security/edgeWafPolicy.js";
 
 const CANONICAL_PRODUCTION_HOST = "www.rcat.ac.th";
@@ -24,18 +24,25 @@ export function getCanonicalProductionRedirect(
   }
 
   const url = new URL(requestUrl);
-  const hostname = url.hostname.toLowerCase();
-  if (!hostname.endsWith(VERCEL_DEPLOYMENT_HOST_SUFFIX)) {
+  if (!isVercelDeploymentHost(url)) {
     return null;
   }
 
+  return resolveProductionDeploymentRedirect(url, originBridgeHeader);
+}
+
+function isVercelDeploymentHost(url: URL) {
+  return url.hostname.toLowerCase().endsWith(VERCEL_DEPLOYMENT_HOST_SUFFIX);
+}
+
+function resolveProductionDeploymentRedirect(url: URL, originBridgeHeader?: string | null): URL | null {
   // The Cloudflare SaaS gateway MUST reach the real Vercel deployment rather
   // than receiving the 308 back to www.rcat.ac.th (which would create a loop).
   // Permit only the known project-level alias with the explicit bridge marker.
   // This bypasses URL canonicalization only: it does not grant access to APIs.
   if (
     url.protocol === "https:" &&
-    hostname === RCAT_GATEWAY_ORIGIN_HOST &&
+    url.hostname.toLowerCase() === RCAT_GATEWAY_ORIGIN_HOST &&
     originBridgeHeader === RCAT_GATEWAY_ORIGIN_HEADER_VALUE
   ) {
     return null;
@@ -67,17 +74,16 @@ function isApiPath(pathname: string) {
 }
 
 export default function middleware(request: Request) {
-  const redirectUrl = getCanonicalProductionRedirect(
-    request.url,
-    getEnv().VERCEL_ENV,
-    request.headers.get("X-RCAT-Origin-Bridge")
-  );
-
-  if (redirectUrl) {
-    return createCanonicalRedirectResponse(redirectUrl);
+  // Parse once and read only the environment variable needed for deployment hosts.
+  // ASVS 1.2.2 / 4.2: retain the same URL, HTTPS bridge and production checks.
+  const url = new URL(request.url);
+  if (isVercelDeploymentHost(url) && process.env.VERCEL_ENV === "production") {
+    const redirectUrl = resolveProductionDeploymentRedirect(url, request.headers.get("X-RCAT-Origin-Bridge"));
+    if (redirectUrl) {
+      return createCanonicalRedirectResponse(redirectUrl);
+    }
   }
 
-  const url = new URL(request.url);
   if (!isApiPath(url.pathname)) {
     return next();
   }
