@@ -1,6 +1,6 @@
 # Facebook Page Content Import
 
-Updated: 2026-09-11.
+Updated: 2026-12-03.
 
 Local-only tooling exports posts from the RCAT Facebook Page through Meta Graph API and converts the raw export into Cloudflare D1 SQL for the `contents` table.
 
@@ -113,6 +113,17 @@ Before an approved production import, create and store a D1 backup/export using 
 ## Production Import
 
 Production import is a deliberate mutating operator action. Run it only after the generated SQL/report have been reviewed, the backup/recovery path is ready, and the operation is explicitly approved.
+
+### Mandatory read-budget and reconciliation preflight
+
+Before any approved bulk import, reconciliation, or repair:
+
+1. Check current account-wide UTC-day D1 usage using the existing P6A analytics credentials. Set **both** `D1_OPERATION_ESTIMATED_ROWS_READ` and `D1_OPERATION_ESTIMATED_ROWS_WRITTEN` to conservative non-negative integer estimates for the proposed batch, including backup, verification, retries, triggers and index maintenance. Run `node scripts/check-production-d1-usage.mjs`. It must exit successfully. Missing current-day analytics or projected usage reaching the warning threshold blocks operations; do not bypass the guard. Recheck between batches and stop on any error or warning. Analytics are sampled and delayed, not a transactional quota reservation.
+2. Fetch one narrowly projected, complete contents snapshot (including draft and deleted records) using `FACEBOOK_RECONCILIATION_SNAPSHOT_SQL` from `scripts/facebook/bulk-reconciliation.mjs`. Do not repeat an incoming-record × contents cross join or unbounded wildcard scan for each batch. Keep the snapshot uncommitted and verify that the returned row count matches `snapshot_total` on every row; reject partial or truncated responses.
+3. Call `reconcileFacebookCandidates(snapshotRows, candidates)` locally, where each candidate has `id`, `slug`, `postId`, optional `postKey`, and reviewed `canonicalUrls` (all known aliases). Review all returned matches including soft-deleted and draft content; do not automatically overwrite or discard rows. Use at most 200 candidates per reconciliation/verification batch and check duplicates across the entire import manifest before splitting.
+4. Recheck canonical identity, expected revisions and uniqueness in the approved mutation itself. A preflight snapshot is not a substitute for atomic mutation-time guards; do not proceed if state has changed. The helpers are read-only and do not themselves approve any import.
+5. For post-publication verification, use `createFacebookPublicationVerification(expectedRows)` with each exact expected `id`, `revision`, and `updated_at`. Execute its parameterized SQL with the returned bindings through the approved D1 read path. Require `matching === expected`; stop on any mismatch. Verify only these primary-key targets, not another global cross join.
+6. Preserve all existing backup, approval, audit and safe-release gates. Do not run any bulk work if fresh usage data or a conservative estimate cannot be obtained.
 
 The canonical production D1 physical name is `rcat-public-api-preview` under `env.production`:
 
