@@ -19,46 +19,52 @@ export async function renderSsrResponse(
     .replace(/\+/g, "-")
     .replace(/\//g, "_");
   const runtime = createAppRuntime({ documentMode: true, cspNonce, publicReadTransport });
-  const finalizeEmotionSsrResponse = createEmotionSsrResponseFinalizer(runtime.emotionCache, maximumHtmlBytes);
-  const handler = createRequestHandler({
-    request,
-    createRouter: () => runtime.router
-  });
-
-  return handler(async ({ request: handledRequest, responseHeaders, router }) => {
-    const streamedResponse = await renderRouterToStream({
-      request: handledRequest,
-      responseHeaders,
-      router,
-      children: (
-        <AppProviders emotionCache={runtime.emotionCache} queryClient={runtime.queryClient}>
-          <RouterServer router={router} />
-        </AppProviders>
-      )
-    });
-
-    let emotionResponse: Response;
-
-    try {
-      emotionResponse = await finalizeEmotionSsrResponse(streamedResponse.response);
-    } finally {
-      if (streamedResponse.serverSsrCleanup === "stream") {
-        await streamedResponse.dispose();
-      }
-    }
-
-    const securityHeaders = new Headers(emotionResponse.headers);
-    securityHeaders.set("Content-Security-Policy", buildContentSecurityPolicy({ scriptNonce: cspNonce }));
-    const securedResponse = new Response(emotionResponse.body, {
-      status: emotionResponse.status,
-      statusText: emotionResponse.statusText,
-      headers: securityHeaders
-    });
-
-    return applyPublicSsrHttpSemantics({
+  try {
+    const finalizeEmotionSsrResponse = createEmotionSsrResponseFinalizer(runtime.emotionCache, maximumHtmlBytes);
+    const handler = createRequestHandler({
       request,
-      response: securedResponse,
-      matches: router.state.matches
+      createRouter: () => runtime.router
     });
-  });
+
+    return await handler(async ({ request: handledRequest, responseHeaders, router }) => {
+      const streamedResponse = await renderRouterToStream({
+        request: handledRequest,
+        responseHeaders,
+        router,
+        children: (
+          <AppProviders emotionCache={runtime.emotionCache} queryClient={runtime.queryClient}>
+            <RouterServer router={router} />
+          </AppProviders>
+        )
+      });
+
+      let emotionResponse: Response;
+
+      try {
+        emotionResponse = await finalizeEmotionSsrResponse(streamedResponse.response);
+      } finally {
+        if (streamedResponse.serverSsrCleanup === "stream") {
+          await streamedResponse.dispose();
+        }
+      }
+
+      const securityHeaders = new Headers(emotionResponse.headers);
+      securityHeaders.set("Content-Security-Policy", buildContentSecurityPolicy({ scriptNonce: cspNonce }));
+      const securedResponse = new Response(emotionResponse.body, {
+        status: emotionResponse.status,
+        statusText: emotionResponse.statusText,
+        headers: securityHeaders
+      });
+
+      return applyPublicSsrHttpSemantics({
+        request,
+        response: securedResponse,
+        matches: router.state.matches
+      });
+    });
+  } finally {
+    // The renderer fully buffers HTML (including dehydrated queries) before returning.
+    // Dispose per-request query data and finite GC timers on every exit, including errors.
+    runtime.queryClient.clear();
+  }
 }
