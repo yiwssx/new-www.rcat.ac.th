@@ -192,6 +192,46 @@
     @apply mx-auto w-full max-w-[1040px];
   }
 
+  /* Static content-card layout, with the existing MUI spacing and breakpoints.
+     Interactive card, media, chip and typography styles remain MUI-owned. */
+  .rcat-content-card-layout {
+    display: flex;
+    flex-direction: row;
+    gap: calc(2 * var(--rcat-spacing-unit));
+  }
+
+  .rcat-content-card-layout-home {
+    gap: calc(1.5 * var(--rcat-spacing-unit));
+  }
+
+  .rcat-content-card-layout-featured {
+    flex-direction: column;
+  }
+
+  .rcat-content-card-meta {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: calc(0.5 * var(--rcat-spacing-unit));
+    margin-top: calc(2 * var(--rcat-spacing-unit));
+  }
+
+  .rcat-content-card-meta-home {
+    margin-top: calc(1.5 * var(--rcat-spacing-unit));
+  }
+
+  @media (min-width: 600px) {
+    .rcat-content-card-meta {
+      flex-direction: row;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .rcat-content-card-layout-featured {
+      flex-direction: row;
+    }
+  }
+
   .cms-shell-main {
     @apply min-h-screen bg-rcat-soft-bg;
   }

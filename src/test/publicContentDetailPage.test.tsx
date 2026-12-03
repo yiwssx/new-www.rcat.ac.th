@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PublicContentDetailPage from "../public/pages/PublicContentDetailPage";
 import { CmsSnapshot, ContentItem, MediaAsset } from "../types";
 import { PUBLIC_COOKIE_CONSENT_STORAGE_KEY, savePublicCookieConsent } from "../public/cookies/publicCookieConsent";
+import { parseContentBodyToBlocks } from "../utils/contentBlocks";
 
 const siteViewMocks = vi.hoisted(() => ({
   recordContentView: vi.fn()
@@ -26,6 +27,11 @@ let currentDetailQueryState = {
 vi.mock("../features/site-view", () => ({
   recordContentView: siteViewMocks.recordContentView
 }));
+
+vi.mock("../utils/contentBlocks", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../utils/contentBlocks")>();
+  return { ...actual, parseContentBodyToBlocks: vi.fn(actual.parseContentBodyToBlocks) };
+});
 
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@tanstack/react-router")>()),
@@ -397,6 +403,24 @@ describe("PublicContentDetailPage", () => {
         slug: "news-1"
       })
     );
+  });
+
+  it("does not parse unused article blocks in Facebook embeds but does parse them after a template transition", () => {
+    const body = "เนื้อหาสำหรับบทความมาตรฐาน";
+    currentDetail = createContent({ type: "news", template: "facebook-embed", canonicalUrl: facebookPostUrl, body });
+    currentSnapshot = createSnapshot(currentDetail);
+    vi.mocked(parseContentBodyToBlocks).mockClear();
+    const { rerender } = render(<PublicContentDetailPage slug={currentDetail.slug} />);
+
+    expect(parseContentBodyToBlocks).not.toHaveBeenCalled();
+    expect(screen.queryByText(body)).not.toBeInTheDocument();
+
+    currentDetail = { ...currentDetail, template: "standard" };
+    currentSnapshot = createSnapshot(currentDetail);
+    rerender(<PublicContentDetailPage slug={currentDetail.slug} />);
+
+    expect(parseContentBodyToBlocks).toHaveBeenCalledWith(body);
+    expect(screen.getByText(body)).toBeInTheDocument();
   });
 
   it("renders facebook-embed content as the original Facebook post instead of article body text", () => {
