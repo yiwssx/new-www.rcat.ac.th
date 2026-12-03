@@ -75,6 +75,16 @@ describe("Phase A automation contract", () => {
     expect(result).toContain("stale, absent or untrusted live witnesses cannot pass");
   });
 
+  it("bounds repeated public-origin attestation without weakening either exact-SHA gate", () => {
+    const result = execFileSync(
+      process.execPath,
+      ["--test", join(repositoryRoot, "scripts", "ci", "production-release-probe-cadence.node-suite.mjs")],
+      { cwd: repositoryRoot, encoding: "utf8", timeout: 60_000 }
+    );
+    expect(result).toContain("polls GitHub 30 times but probes live origin only 11 times, then fails closed");
+    expect(result).toContain("CSP browser: exact-SHA attestation may pass on the final attempt");
+  }, 65_000);
+
   it("generates deployment release metadata after the production Vite output is complete", () => {
     const cutover = readFileSync(join(repositoryRoot, "scripts", "prepare-ssr-cutover-output.mjs"), "utf8");
     const vercelConfig = JSON.parse(readFileSync(join(repositoryRoot, "vercel.json"), "utf8")) as {
