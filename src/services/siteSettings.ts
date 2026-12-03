@@ -99,11 +99,21 @@ const Segmenter = (Intl as typeof Intl & { Segmenter?: SegmenterConstructor }).S
 const graphemeSegmenter = Segmenter ? new Segmenter("th", { granularity: "grapheme" }) : null;
 
 function truncateGraphemes(value: string, maxLength: number) {
-  const characters = graphemeSegmenter
-    ? Array.from(graphemeSegmenter.segment(value), ({ segment }) => segment)
-    : Array.from(value);
+  // A UTF-16 code-unit count is an upper bound on grapheme and code-point counts.
+  // Most public shell fields are already below their limit; skip segmentation entirely.
+  if (value.length <= maxLength) return value;
 
-  return characters.length > maxLength ? characters.slice(0, maxLength).join("") : value;
+  let count = 0;
+  let offset = 0;
+  const segments = graphemeSegmenter ? graphemeSegmenter.segment(value) : value;
+
+  for (const part of segments) {
+    if (count === maxLength) return value.slice(0, offset);
+    offset += typeof part === "string" ? part.length : part.segment.length;
+    count++;
+  }
+
+  return value;
 }
 
 function normalizeText(value: unknown, maxLength: number) {
