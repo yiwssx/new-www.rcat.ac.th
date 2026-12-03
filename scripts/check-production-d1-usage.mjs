@@ -190,6 +190,32 @@ function dailyRatio(value, limit) {
   return limit > 0 ? numberFrom(value) / limit : 0;
 }
 
+// Optional fail-closed preflight for a planned, approved bulk/migration action.
+// The existing manual monitor remains report-only when no estimate is given.
+export function assertD1OperationBudget(report, estimatedRowsRead, estimatedRowsWritten) {
+  const estimates = [estimatedRowsRead, estimatedRowsWritten].map((value) => {
+    if (
+      (typeof value !== "number" && (typeof value !== "string" || !value.trim())) ||
+      !Number.isSafeInteger(Number(value)) ||
+      Number(value) < 0
+    ) {
+      throw new Error("Both D1 operation estimates must be non-negative integers");
+    }
+    return Number(value);
+  });
+  if (!report.daily.some((entry) => entry.date === report.currentDate)) {
+    throw new Error("D1 operation budget refused: current UTC-day analytics are not available");
+  }
+  const readRatio = (report.current.rowsRead + estimates[0]) / report.limits.rowsRead;
+  const writeRatio = (report.current.rowsWritten + estimates[1]) / report.limits.rowsWritten;
+  // Reserve the existing warning-band headroom for regular traffic and
+  // sampling lag. The projected total must stay strictly below that band.
+  if (readRatio >= report.thresholds.warning || writeRatio >= report.thresholds.warning) {
+    throw new Error("D1 operation budget refused: projected usage reaches the warning threshold");
+  }
+  return { readRatio, writeRatio };
+}
+
 export function formatD1UsageMarkdown(report) {
   const rows = report.daily.slice(-14).map((entry) => {
     const readRatio = dailyRatio(entry.rowsRead, report.limits.rowsRead);
@@ -324,6 +350,10 @@ export async function runCli(env = process.env, now = new Date()) {
   writeGithubOutput("report_path", reportPath);
   writeGithubOutput("rows_read_ratio", report.current.rowsReadRatio.toFixed(6));
   writeGithubOutput("rows_written_ratio", report.current.rowsWrittenRatio.toFixed(6));
+  if (env.D1_OPERATION_ESTIMATED_ROWS_READ !== undefined || env.D1_OPERATION_ESTIMATED_ROWS_WRITTEN !== undefined) {
+    assertD1OperationBudget(report, env.D1_OPERATION_ESTIMATED_ROWS_READ, env.D1_OPERATION_ESTIMATED_ROWS_WRITTEN);
+    console.log("D1 operation budget preflight passed (projected usage below warning threshold).");
+  }
   return report;
 }
 
