@@ -14,6 +14,7 @@ on:
       - "cloudflare/web-parity/**"
       # Shared SSR entry is consumed by the offline parity candidate.
       - "src/publicSsr.ts"
+      - "src/entry-server.tsx"
       # Origin canonicalization and API WAF must remain gateway-compatible.
       - "middleware.ts"
       - ".github/workflows/cloudflare-web-parity-candidate.yml"
