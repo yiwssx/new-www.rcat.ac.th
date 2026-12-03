@@ -1,3 +1,4 @@
+import { isValidOrganizationPublicSlug } from "../shared/organizationContracts";
 import { isPublicSsrPath, renderPublicSsrDocument } from "./publicSsr";
 
 export { isPublicSsrPath } from "./publicSsr";
@@ -103,8 +104,8 @@ function createMethodNotAllowedResponse() {
   });
 }
 
-function createInvalidRewriteResponse() {
-  return new Response("Not Found", {
+function createInvalidRewriteResponse(method: string) {
+  return new Response(method === "HEAD" ? null : "Not Found", {
     status: 404,
     headers: {
       "Cache-Control": "no-store",
@@ -117,7 +118,22 @@ function createInvalidRewriteResponse() {
 export async function renderVercelPublicSsrRequest(request: Request) {
   const publicRequest = reconstructPublicSsrRequest(request);
   if (!publicRequest) {
-    return createInvalidRewriteResponse();
+    return createInvalidRewriteResponse(request.method);
+  }
+
+  // ASVS 2.2.1: use the same organization slug contract as the Public API.
+  // Impossible organization details cannot produce a published document.
+  const organizationMatch = /^\/organization\/([^/]+)$/.exec(new URL(publicRequest.url).pathname);
+  if (organizationMatch) {
+    let slug: string;
+    try {
+      slug = decodeURIComponent(organizationMatch[1]);
+    } catch {
+      return createInvalidRewriteResponse(request.method);
+    }
+    if (!isValidOrganizationPublicSlug(slug)) {
+      return createInvalidRewriteResponse(request.method);
+    }
   }
 
   const rendered = await renderPublicSsrDocument(publicRequest);

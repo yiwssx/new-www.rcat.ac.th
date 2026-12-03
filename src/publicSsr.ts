@@ -1,4 +1,3 @@
-import { renderSsrResponse } from "./entry-server";
 import type { PublicReadTransport } from "./features/public-read/request";
 import { PUBLIC_ROUTE_REGISTRY } from "./public/routing/publicRouteRegistry";
 import { finalizeSlug } from "./utils/slug";
@@ -114,5 +113,11 @@ export async function renderPublicSsrDocument(
   }: { publicReadTransport?: PublicReadTransport; maximumHtmlBytes?: number } = {}
 ) {
   const legacyPermalinkResponse = await resolveLegacyPermalinkResponse(request, publicReadTransport);
-  return legacyPermalinkResponse ?? (await renderSsrResponse(request, { publicReadTransport, maximumHtmlBytes }));
+  if (legacyPermalinkResponse) {
+    return legacyPermalinkResponse;
+  }
+
+  // Legacy redirects and probe 404s do not need to initialize the React SSR graph.
+  const { renderSsrResponse } = await import("./entry-server");
+  return renderSsrResponse(request, { publicReadTransport, maximumHtmlBytes });
 }
