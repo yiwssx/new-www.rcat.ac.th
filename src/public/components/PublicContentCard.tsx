@@ -43,8 +43,7 @@ export default function PublicContentCard({
   thumbnailSource,
   thumbnailAlt
 }: PublicContentCardProps) {
-  const defaultThumbnailMedia = resolveCardThumbnail(item, mediaAssets);
-  const thumbnailMedia = thumbnailSource === undefined ? defaultThumbnailMedia : thumbnailSource;
+  const thumbnailMedia = thumbnailSource === undefined ? resolveCardThumbnail(item, mediaAssets) : thumbnailSource;
   const thumbnailLabel =
     thumbnailAlt || (typeof thumbnailMedia === "string" ? item.title : thumbnailMedia?.name || item.title);
   const categories = normalizeCategories(item.category);
@@ -67,7 +66,9 @@ export default function PublicContentCard({
       }}
     >
       <CardContent sx={{ p: featured ? 3 : isHomeNews ? 2.25 : 2.4 }}>
-        <Stack direction={featured ? { xs: "column", md: "row" } : "row"} spacing={isHomeNews ? 1.5 : 2}>
+        <div
+          className={`rcat-content-card-layout${featured ? " rcat-content-card-layout-featured" : isHomeNews ? " rcat-content-card-layout-home" : ""}`}
+        >
           <Box
             className="rcat-image-frame grid place-items-center"
             data-public-content-card-media-slot={featured ? "featured" : "regular"}
@@ -94,7 +95,7 @@ export default function PublicContentCard({
               icon
             )}
           </Box>
-          <Box className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1">
             <Stack
               direction="row"
               spacing={isHomeNews ? 0.75 : 1}
@@ -177,14 +178,7 @@ export default function PublicContentCard({
                   .join(" ")}
               </Typography>
             )}
-            <Stack
-              direction={{ xs: "column", sm: "row" }}
-              spacing={0.5}
-              sx={{
-                justifyContent: "space-between",
-                mt: isHomeNews ? 1.5 : 2
-              }}
-            >
+            <div className={`rcat-content-card-meta${isHomeNews ? " rcat-content-card-meta-home" : ""}`}>
               {(publicAuthor || (isHomeNews && !!item.readingMinutes)) && (
                 <Typography
                   variant="body2"
@@ -208,9 +202,9 @@ export default function PublicContentCard({
               >
                 {formatDisplayDate(item.publishAt)}
               </Typography>
-            </Stack>
-          </Box>
-        </Stack>
+            </div>
+          </div>
+        </div>
       </CardContent>
     </Card>
   );

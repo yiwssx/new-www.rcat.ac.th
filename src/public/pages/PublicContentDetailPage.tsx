@@ -285,10 +285,25 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
   const item = contentDetailQuery.data;
   const mediaAssets = contentDetailQuery.media ?? [];
   const relatedItems = contentDetailQuery.relatedItems ?? [];
-  const contentBlocks = useMemo(() => parseContentBodyToBlocks(item?.body), [item?.body]);
-  const featuredMedia = mediaAssets.find((asset) => asset.id === item?.featuredMediaId);
-  const featuredMediaImageUrl = resolvePublicImageSource(featuredMedia, "content-featured").src;
-  const featuredMediaEmbedUrl = normalizeSafeResourceUrl(featuredMedia?.embedUrl);
+  const contentTemplate = item ? resolveContentTemplate(item) : "standard";
+  const rendersArticleBody = item?.status === "published" && contentTemplate !== "facebook-embed";
+  const rendersFeaturedMedia =
+    rendersArticleBody &&
+    (contentTemplate === "feature" || contentTemplate === "update" || item.type === "announcement");
+  // Facebook embeds use the summary and canonical post, not the stored article body or attachments.
+  // Keep the hook unconditional so a client-side transition between templates remains safe.
+  const contentBlocks = useMemo(
+    () => (rendersArticleBody ? parseContentBodyToBlocks(item?.body) : []),
+    [rendersArticleBody, item?.body]
+  );
+  const featuredMedia = rendersFeaturedMedia
+    ? mediaAssets.find((asset) => asset.id === item?.featuredMediaId)
+    : undefined;
+  const featuredMediaImageUrl =
+    contentTemplate === "standard" && featuredMedia?.type === "image"
+      ? resolvePublicImageSource(featuredMedia, "content-featured").src
+      : "";
+  const featuredMediaEmbedUrl = featuredMedia?.type === "video" ? normalizeSafeResourceUrl(featuredMedia.embedUrl) : "";
   const embeddedPdfMediaIds = useMemo(
     () =>
       new Set(
@@ -299,9 +314,9 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
       ),
     [contentBlocks]
   );
-  const attachedMedia = mediaAssets.filter(
-    (asset) => item?.mediaIds?.includes(asset.id) && !embeddedPdfMediaIds.has(asset.id)
-  );
+  const attachedMedia = rendersArticleBody
+    ? mediaAssets.filter((asset) => item?.mediaIds?.includes(asset.id) && !embeddedPdfMediaIds.has(asset.id))
+    : [];
   const isInitialContentLoading = !item && (contentDetailQuery.isLoading || contentDetailQuery.isFetching);
 
   useEffect(() => {
@@ -365,7 +380,6 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
     recordedViewCountState.storageKey === viewCountStorageKey ? recordedViewCountState.count : null;
   const displayedViewCount = recordedViewCount ?? item.viewCount ?? 0;
   const tagList = normalizeTags(item.tags);
-  const contentTemplate = resolveContentTemplate(item);
   const categoryList = normalizeCategoryList(item.category);
 
   if (contentTemplate === "facebook-embed") {

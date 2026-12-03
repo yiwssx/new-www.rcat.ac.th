@@ -103,6 +103,35 @@ describe("siteSettings", () => {
     expect(settings.siteName).toBe(`${"ก".repeat(119)}${familyEmoji}`);
   });
 
+  it("keeps under-limit and exact-limit Unicode text unchanged", () => {
+    const combiningThai = "ก้";
+    const familyEmoji = "👨‍👩‍👧‍👦";
+    const exactLimit = `${combiningThai.repeat(119)}${familyEmoji}`;
+    const settings = normalizeSiteSettings({
+      siteName: `  ${exactLimit}  `,
+      intro: combiningThai.repeat(500),
+      footerTitle: `ข้อความ ${familyEmoji}`
+    });
+
+    expect(settings.siteName).toBe(exactLimit);
+    expect(settings.intro).toBe(combiningThai.repeat(500));
+    expect(settings.footerTitle).toBe(`ข้อความ ${familyEmoji}`);
+  });
+
+  it("truncates oversized text at the same grapheme boundary for short and long fields", () => {
+    const combiningThai = "ก้";
+    const familyEmoji = "👨‍👩‍👧‍👦";
+    const shortPrefix = `${combiningThai.repeat(119)}${familyEmoji}`;
+    const longPrefix = `${familyEmoji.repeat(499)}${combiningThai}`;
+    const settings = normalizeSiteSettings({
+      siteName: `${shortPrefix}${"ท้าย".repeat(1000)}`,
+      intro: `${longPrefix}extra`
+    });
+
+    expect(settings.siteName).toBe(shortPrefix);
+    expect(settings.intro).toBe(longPrefix);
+  });
+
   it("clears unsafe public URLs and keeps allowed map URLs", () => {
     const settings = normalizeSiteSettings({
       facebookUrl: "javascript:alert(1)",

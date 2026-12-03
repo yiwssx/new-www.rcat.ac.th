@@ -207,6 +207,7 @@ export const designTokenCssVariables = {
   "--rcat-color-focus-separation": designTokens.color.focusSeparation,
   "--rcat-focus-ring-shadow": `0 0 0 ${designTokens.control.focusRingOffset}px ${designTokens.color.focusSeparation}, 0 0 0 ${designTokens.control.focusRingExtent}px ${designTokens.color.focusRing}`,
   "--rcat-focus-ring-extent": `${designTokens.control.focusRingExtent}px`,
+  "--rcat-spacing-unit": `${designTokens.spacingUnit}px`,
   "--rcat-radius-sm": `${designTokens.radius.small}px`,
   "--rcat-radius-md": `${designTokens.radius.medium}px`,
   "--rcat-radius-lg": `${designTokens.radius.large}px`,

@@ -508,6 +508,40 @@ test.describe("Public media request budgets", () => {
     expect(carouselRequests(ledger).every((request) => request.width === 480)).toBe(true);
   });
 
+  test("public content card layout preserves responsive spacing and direction", async ({ page }) => {
+    await installFixture(page, false);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const homeCard = page.getByRole("link", { name: /Regular media news/ });
+    await expect(homeCard).toBeVisible();
+    const homeLayout = homeCard.locator(".rcat-content-card-layout");
+    const homeMeta = homeCard.locator(".rcat-content-card-meta");
+    await expect(homeLayout).toHaveCSS("flex-direction", "row");
+    await expect(homeLayout).toHaveCSS("gap", "12px");
+    await expect(homeMeta).toHaveCSS("margin-top", "12px");
+    await expect(homeMeta).toHaveCSS("gap", "4px");
+    await expect(homeMeta).toHaveCSS("flex-direction", "column");
+    await page.setViewportSize({ width: 600, height: 844 });
+    await expect(homeMeta).toHaveCSS("flex-direction", "row");
+
+    await page.goto("/news");
+    const featuredCard = page.getByRole("link", { name: /Featured media news/ });
+    const regularCard = page.getByRole("link", { name: /Regular media news/ });
+    await expect(featuredCard).toBeVisible();
+    await expect(regularCard).toBeVisible();
+    const featuredLayout = featuredCard.locator(".rcat-content-card-layout");
+    const regularLayout = regularCard.locator(".rcat-content-card-layout");
+    const regularMeta = regularCard.locator(".rcat-content-card-meta");
+    await expect(featuredLayout).toHaveCSS("gap", "16px");
+    await expect(regularLayout).toHaveCSS("gap", "16px");
+    await expect(regularLayout).toHaveCSS("flex-direction", "row");
+    await expect(regularMeta).toHaveCSS("margin-top", "16px");
+    await page.setViewportSize({ width: 899, height: 900 });
+    await expect(featuredLayout).toHaveCSS("flex-direction", "column");
+    await page.setViewportSize({ width: 900, height: 900 });
+    await expect(featuredLayout).toHaveCSS("flex-direction", "row");
+  });
+
   test("news cards use thumbnail precedence and small bounded Drive candidates", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const ledger = await installFixture(page, false);
