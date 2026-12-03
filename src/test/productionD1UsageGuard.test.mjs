@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   aggregateD1AnalyticsGroups,
+  assertD1OperationBudget,
   buildD1UsageReport,
   classifyUsageRatio,
   fetchD1Analytics,
@@ -79,6 +80,21 @@ describe("production D1 usage guard", () => {
     expect(formatD1UsageMarkdown(report)).toContain("Rows written utilization: **75.0%**");
   });
 
+  it("reserves the warning-band headroom for planned operations and rejects unbounded estimates", () => {
+    const report = buildD1UsageReport({
+      groups: sampleGroups,
+      now: new Date("2026-08-28T10:00:00.000Z")
+    });
+    expect(assertD1OperationBudget(report, 100_000, 1000)).toMatchObject({ readRatio: 0.2, writeRatio: 0.11 });
+    expect(() => assertD1OperationBudget(report, 2_600_000, 0)).toThrow("budget refused");
+    expect(() => assertD1OperationBudget(report, 0, 65_000)).toThrow("budget refused");
+    expect(() => assertD1OperationBudget(report, undefined, 0)).toThrow("Both D1 operation estimates");
+    expect(() => assertD1OperationBudget(report, 0, -1)).toThrow("Both D1 operation estimates");
+    expect(() => assertD1OperationBudget(report, " ", 0)).toThrow("Both D1 operation estimates");
+    const unavailable = buildD1UsageReport({ groups: [], now: new Date("2026-08-28T10:00:00.000Z") });
+    expect(() => assertD1OperationBudget(unavailable, 100, 100)).toThrow("analytics are not available");
+  });
+
   it("fails closed when thresholds are invalid", () => {
     expect(() =>
       buildD1UsageReport({
@@ -97,7 +113,7 @@ describe("production D1 usage guard", () => {
         start: "2026-08-16",
         endExclusive: "2026-08-30"
       });
-      return new Response(
+      return new globalThis.Response(
         JSON.stringify({
           data: {
             viewer: {
