@@ -40,6 +40,44 @@ dayjs.locale("th");
 const THAI_TIME_ZONE = "Asia/Bangkok";
 const SAFE_DAYJS_DATE_FORMAT = "D MMMM BBBB";
 
+function createServerBangkokOffsetFormatter() {
+  if (typeof window !== "undefined") {
+    return undefined;
+  }
+
+  try {
+    // Keep the existing Day.js path in browsers and non-UTC server runtimes.
+    const hostTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (hostTimeZone !== "UTC" && hostTimeZone !== "Etc/UTC") {
+      return undefined;
+    }
+
+    return new Intl.DateTimeFormat("en-US", { timeZone: THAI_TIME_ZONE, timeZoneName: "longOffset" });
+  } catch {
+    return undefined;
+  }
+}
+
+// A reusable Intl formatter contains no request or user data.
+const serverBangkokOffsetFormatter = createServerBangkokOffsetFormatter();
+
+function inThaiTimeZone(parsed: dayjs.Dayjs) {
+  if (serverBangkokOffsetFormatter && parsed.year() >= 1970 && parsed.year() <= 9998) {
+    const offset = serverBangkokOffsetFormatter
+      .formatToParts(parsed.toDate())
+      .find((part) => part.type === "timeZoneName");
+
+    // The offset comes from the runtime's IANA timezone data, not an assumption
+    // that Bangkok's offset is always +07:00. Preserve the general Day.js path
+    // for historical dates, different offsets or unsupported Intl implementations.
+    if (offset?.value === "GMT+07:00") {
+      return parsed.utc().utcOffset(420);
+    }
+  }
+
+  return parsed.tz(THAI_TIME_ZONE);
+}
+
 export function convertWordPressFormatToDayjs(format: string) {
   const rawFormat = String(format || "").trim();
   const source = /YYYY|MMMM|MM|DD/.test(rawFormat) ? normalizeDateFormat(rawFormat) : rawFormat || "j F Y";
@@ -104,7 +142,7 @@ function formatInThaiTimeZone(value: string | Date, wordpressFormat: string) {
     return "";
   }
 
-  return parsed.tz(THAI_TIME_ZONE).locale("th").format(convertWordPressFormatToDayjs(wordpressFormat));
+  return inThaiTimeZone(parsed).locale("th").format(convertWordPressFormatToDayjs(wordpressFormat));
 }
 
 export function formatDisplayDate(value: string | Date, settings?: Partial<DisplaySettings>) {
