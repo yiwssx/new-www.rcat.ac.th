@@ -12,6 +12,8 @@ on:
     paths:
       - "cloudflare/web-failover/**"
       - "cloudflare/web-parity/**"
+      # Shared SSR entry is consumed by the offline parity candidate.
+      - "src/publicSsr.ts"
       - ".github/workflows/cloudflare-web-parity-candidate.yml"
       - "server/publicSitemap/**"
       - "api/sitemap.mjs"
