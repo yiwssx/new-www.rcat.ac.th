@@ -37,7 +37,7 @@ if (!server.includes("buildContentSecurityPolicy({ scriptNonce: cspNonce })")) {
 
 const middleware = await readFile(new URL("../middleware.ts", import.meta.url), "utf8");
 const edgeWaf = await readFile(new URL("../server/security/edgeWafPolicy.ts", import.meta.url), "utf8");
-if (!middleware.includes('from "@vercel/functions"') || !middleware.includes("evaluateP6bEdgeWaf")) {
+if (!middleware.includes('from "@vercel/functions/middleware"') || !middleware.includes("evaluateP6bEdgeWaf")) {
   fail("Vercel routing middleware WAF is not wired");
 }
 if (!middleware.includes('runtime: "nodejs"')) {
