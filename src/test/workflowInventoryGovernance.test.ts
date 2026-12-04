@@ -89,6 +89,7 @@ describe("workflow inventory governance", () => {
     expect(liveGuard).not.toContain("secrets.");
     expect(liveRelease).toContain("ACTIVATE_CONTROLLED_GATEWAY_PRIMARY");
     expect(liveRelease).toContain("LIVE_CONTROLLED_GATEWAY_ABA");
+    expect(liveRelease).toContain("ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER");
     expect(liveRelease).toContain("EXPECTED_GATEWAY_VERSION:");
     expect(liveRelease).toContain("EXPECTED_CANDIDATE_VERSION:");
     expect(liveRelease).toContain("run: node cloudflare/web-parity/live-gateway-release.mjs");
