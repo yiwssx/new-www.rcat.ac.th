@@ -203,7 +203,7 @@ test("controlled gateway preserves single dispatch A/B/A and never replays on fa
     (
       await handleControlledParityGateway(
         new Request(SITE_ORIGIN + "/"),
-        { ...env, PARITY_MODE: "auto" },
+        { ...env, PARITY_MODE: "unrecognized" },
         { fetchOrigin, trustedClientIp: IP }
       )
     ).status,
@@ -211,6 +211,34 @@ test("controlled gateway preserves single dispatch A/B/A and never replays on fa
   );
   assert.equal(standby.length, 2);
   assert.equal(primary.length, 2);
+
+  // Auto is now an explicit valid mode: healthy public reads stay on primary.
+  const auto = await handleControlledParityGateway(
+    new Request(SITE_ORIGIN + "/"),
+    { ...env, PARITY_MODE: "auto" },
+    { fetchOrigin, trustedClientIp: IP }
+  );
+  assert.equal(auto.status, 200);
+  assert.equal((await auto.json()).mode, "primary");
+  assert.equal(auto.headers.has("X-RCAT-Failover"), false);
+  assert.deepEqual(primary, ["primary", "primary", ""]);
+  assert.deepEqual(standby, ["standby", "lost"]);
+
+  // An ambiguous protected write in auto mode must still never be replayed.
+  const write = await handleControlledParityGateway(
+    new Request(SITE_ORIGIN + "/api/complaint", { method: "POST", body: "auto-lost" }),
+    { ...env, PARITY_MODE: "auto" },
+    {
+      fetchOrigin: async (request) => {
+        primary.push(await request.text());
+        throw new Error("outcome lost");
+      },
+      trustedClientIp: IP
+    }
+  );
+  assert.equal(write.status, 503);
+  assert.deepEqual(primary, ["primary", "primary", "", "auto-lost"]);
+  assert.deepEqual(standby, ["standby", "lost"]);
 });
 
 test("controlled primary pins the project alias, preserves auth/CSRF and never retries a 401", async () => {

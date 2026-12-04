@@ -1,4 +1,5 @@
 // Source-only controlled gateway. No active route, DNS or existing gateway config changes.
+import { createPublicFailover } from "./automatic-public-failover.mjs";
 import { dispatchControlledParity } from "./controlled-parity-router.mjs";
 import {
   SITE_ORIGIN,
@@ -18,10 +19,10 @@ function unavailable(reason) {
 
 // Keep this pinned primary transport inside web-parity. Editing the active
 // SaaS gateway path triggers the existing main-push deployment workflow.
-// Match its origin/loop guards, but NEVER retry a selected request (even a GET).
+// Manual modes never retry a selected request; auto mode only retries eligible public reads.
 const PRIMARY_ORIGIN = "https://new-wwwrcatacth-rcat-it-dev-team.vercel.app";
 
-async function fetchPrimary(original, fetchOrigin) {
+async function fetchPrimary(original, fetchOrigin, signal = original.signal) {
   const incoming = new URL(original.url);
   // ASVS 1.2.2, 4.1.3, 12.2.1: fixed HTTPS origin, URL-parsed path and
   // query, remove untrusted routing metadata, then set our own bridge marker.
@@ -45,7 +46,7 @@ async function fetchPrimary(original, fetchOrigin) {
   ) {
     outgoing.headers.set("Origin", PRIMARY_ORIGIN);
   }
-  const response = await fetchOrigin(outgoing, { redirect: "manual", signal: original.signal });
+  const response = await fetchOrigin(outgoing, { redirect: "manual", signal });
   if (response.status >= 300 && response.status < 400 && response.headers.has("Location")) {
     const redirect = new URL(response.headers.get("Location"), target);
     if (
@@ -66,18 +67,30 @@ async function fetchPrimary(original, fetchOrigin) {
 // Only the actual Cloudflare edge handler may supply the client IP. Caller
 // forwarding and mode headers are not trusted. The provider field gate must
 // confirm CF-Connecting-IP survives the actual SaaS/O2O ingress topology.
-export function handleControlledParityGateway(request, env, { fetchOrigin = globalThis.fetch, trustedClientIp } = {}) {
+const auto = createPublicFailover();
+
+export function handleControlledParityGateway(
+  request,
+  env,
+  { fetchOrigin = globalThis.fetch, trustedClientIp, automatic = auto } = {}
+) {
   if (new URL(request.url).origin !== SITE_ORIGIN) return unavailable("wrong-hostname");
-  return dispatchControlledParity(request, {
-    mode: env?.PARITY_MODE,
-    primary: (original) => fetchPrimary(original, fetchOrigin),
-    standby: async (original) => {
-      if (!validIngressIp(trustedClientIp)) return unavailable("standby-ingress-rejected");
-      if (!validIngressSecret(env?.PARITY_INGRESS_SECRET) || typeof env?.PARITY?.fetch !== "function")
-        return unavailable("runtime-unconfigured");
-      return env.PARITY.fetch(makeParityBindingRequest(original, env.PARITY_INGRESS_SECRET, trustedClientIp));
+  const primary = (original, signal) => fetchPrimary(original, fetchOrigin, signal);
+  const standby = async (original) => {
+    if (!validIngressIp(trustedClientIp)) return unavailable("standby-ingress-rejected");
+    if (!validIngressSecret(env?.PARITY_INGRESS_SECRET) || typeof env?.PARITY?.fetch !== "function")
+      return unavailable("runtime-unconfigured");
+    return env.PARITY.fetch(makeParityBindingRequest(original, env.PARITY_INGRESS_SECRET, trustedClientIp));
+  };
+  if (env?.PARITY_MODE === "auto") {
+    // Protected/non-eligible requests retain exact-one-runtime dispatch.
+    try {
+      return Promise.resolve(automatic(request, { primary, standby })).catch(() => unavailable("runtime-exception"));
+    } catch {
+      return unavailable("runtime-exception");
     }
-  });
+  }
+  return dispatchControlledParity(request, { mode: env?.PARITY_MODE, primary, standby });
 }
 
 export default {
