@@ -29,6 +29,11 @@ test("live primary refresh is separately allowlisted and cannot select standby",
     mode: "primary",
     returnToPrevious: false
   });
+  assert.deepEqual(resolveLiveGatewayOperation("ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER"), {
+    oldMode: "primary",
+    mode: "auto",
+    returnToPrevious: false
+  });
   assert.deepEqual(resolveLiveGatewayOperation("LIVE_CONTROLLED_GATEWAY_ABA"), {
     oldMode: "primary",
     mode: "standby",
@@ -92,7 +97,8 @@ test("primary activation and refresh remain active; live A/B/A returns to exact 
   for (const action of [
     "ACTIVATE_CONTROLLED_GATEWAY_PRIMARY",
     "REFRESH_CONTROLLED_GATEWAY_PRIMARY",
-    "LIVE_CONTROLLED_GATEWAY_ABA"
+    "LIVE_CONTROLLED_GATEWAY_ABA",
+    "ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER"
   ]) {
     const { returnToPrevious } = resolveLiveGatewayOperation(action);
     const f = fixture();
