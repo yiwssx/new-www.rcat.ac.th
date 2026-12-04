@@ -33,7 +33,7 @@ function isDetailRead(pathname: string) {
   }
 }
 
-function isPublicReadPath(pathname: string) {
+export function isPublicReadPath(pathname: string) {
   return STATIC_READ_PATHS.has(pathname) || isDetailRead(pathname);
 }
 
