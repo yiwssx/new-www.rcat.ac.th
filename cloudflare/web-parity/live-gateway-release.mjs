@@ -16,6 +16,7 @@ const CONFIG = "cloudflare/web-parity/wrangler.live-gateway.json";
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const PRIMARY = "ACTIVATE_CONTROLLED_GATEWAY_PRIMARY";
 const ABA = "LIVE_CONTROLLED_GATEWAY_ABA";
+const AUTO = "ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER";
 const REFRESH = "REFRESH_CONTROLLED_GATEWAY_PRIMARY";
 function requireCondition(condition, message) {
   if (!condition) throw new Error(message);
@@ -25,6 +26,7 @@ function requireCondition(condition, message) {
 export function resolveLiveGatewayOperation(action) {
   if (action === PRIMARY) return { oldMode: "legacy", mode: "primary", returnToPrevious: false };
   if (action === REFRESH) return { oldMode: "primary", mode: "primary", returnToPrevious: false };
+  if (action === AUTO) return { oldMode: "primary", mode: "auto", returnToPrevious: false };
   if (action === ABA) return { oldMode: "primary", mode: "standby", returnToPrevious: true };
   throw new Error("Protected exact-revision live operation required");
 }
@@ -108,7 +110,7 @@ export async function guardedTransition({ previous, next, returnToPrevious, acti
   }
 }
 
-async function liveWitness(mode) {
+async function liveWitness(mode, { allowPrimaryOutage = false } = {}) {
   // Operational readback only. No browser script, cookies, protected fixture or writes.
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -132,6 +134,16 @@ async function liveWitness(mode) {
         redirect: "error",
         signal: AbortSignal.timeout(20000)
       });
+      if (
+        allowPrimaryOutage &&
+        mode === "primary" &&
+        ([502, 503, 504].includes(home.status) ||
+          (home.status === 402 && home.headers.get("x-vercel-error") === "DEPLOYMENT_DISABLED"))
+      ) {
+        await home.body?.cancel().catch(() => undefined);
+        console.log("LIVE_GATEWAY_WITNESS=PRIMARY_UNAVAILABLE; exact gateway health confirmed");
+        return;
+      }
       requireCondition(home.ok && /text\/html/i.test(home.headers.get("content-type") || ""), "Public SSR unavailable");
       const reader = home.body.getReader();
       let length = 0;
@@ -154,6 +166,13 @@ async function liveWitness(mode) {
         requireCondition(home.headers.get("x-rcat-ssr-mode") === "candidate", "Standby provenance missing");
       else if (mode === "primary")
         requireCondition(home.headers.get("x-rcat-ssr-mode") !== "candidate", "Unexpected standby provenance");
+      else if (mode === "auto" && home.headers.get("x-rcat-ssr-mode") === "candidate")
+        requireCondition(
+          ["primary-402", "primary-502", "primary-503", "primary-504", "primary-network", "circuit-open"].includes(
+            home.headers.get("x-rcat-failover")
+          ),
+          "Missing automatic fallback provenance"
+        );
       console.log("LIVE_GATEWAY_WITNESS=PASS " + mode);
       return;
     } catch {
@@ -250,8 +269,8 @@ async function main() {
       (await get(script(GATEWAY) + "/versions/" + previous, "worker deployments")).result?.resources?.bindings,
       "primary"
     );
-  await liveWitness(oldMode);
-  console.log("LIVE_GATEWAY_PREFLIGHT=PASS route, candidate, rollback and current public origin verified");
+  await liveWitness(oldMode, { allowPrimaryOutage: action === AUTO });
+  console.log("LIVE_GATEWAY_PREFLIGHT=PASS route, candidate, rollback and current gateway verified");
   console.log("LIVE_GATEWAY_ROLLBACK_VERSION " + previous);
 
   const dir = mkdtempSync(join(tmpdir(), "rcat-live-gateway-"));
@@ -307,7 +326,7 @@ async function main() {
       requireCondition(r.ok && (await r.json()).success === true, "Provider gateway deployment failed");
     };
     const verify = async (expected) => {
-      await liveWitness(expected);
+      await liveWitness(expected, { allowPrimaryOutage: action === AUTO && expected === oldMode });
       requireCondition((await snapshot()) === baseline, "Provider state changed during activation");
     };
     await guardedTransition({
@@ -325,7 +344,9 @@ async function main() {
           ? "primary-standby-primary (read-only witnesses)"
           : action === REFRESH
             ? "primary refreshed"
-            : "primary activated")
+            : action === AUTO
+              ? "automatic public failover activated"
+              : "primary activated")
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });
