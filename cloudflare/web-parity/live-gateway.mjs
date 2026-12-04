@@ -5,7 +5,7 @@ import { SITE_ORIGIN, validIngressIp, validIngressSecret } from "./production-bo
 
 const LEGACY_HEALTH_ORIGIN = "https://rcat-saas-gateway.rcat-digital.workers.dev";
 
-export function handleLiveGateway(request, env, { fetchOrigin = globalThis.fetch } = {}) {
+export function handleLiveGateway(request, env, { fetchOrigin = globalThis.fetch, automatic } = {}) {
   const url = new URL(request.url);
   const trustedClientIp =
     request.cf && !request.cf.worker && validIngressIp(request.headers.get("CF-Connecting-IP"))
@@ -19,7 +19,7 @@ export function handleLiveGateway(request, env, { fetchOrigin = globalThis.fetch
     [SITE_ORIGIN, LEGACY_HEALTH_ORIGIN].includes(url.origin)
   ) {
     const configured =
-      ["primary", "standby"].includes(env?.PARITY_MODE) &&
+      ["primary", "standby", "auto"].includes(env?.PARITY_MODE) &&
       validIngressSecret(env?.PARITY_INGRESS_SECRET) &&
       typeof env?.PARITY?.fetch === "function";
     return Response.json(
@@ -44,7 +44,7 @@ export function handleLiveGateway(request, env, { fetchOrigin = globalThis.fetch
       status: 503,
       headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "X-RCAT-Gateway": "wrong-hostname" }
     });
-  return handleControlledParityGateway(request, env, { fetchOrigin, trustedClientIp });
+  return handleControlledParityGateway(request, env, { fetchOrigin, trustedClientIp, automatic });
 }
 
 export default { fetch: handleLiveGateway };
