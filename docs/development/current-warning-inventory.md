@@ -18,7 +18,7 @@ This file is the current warning/status inventory. The dated 2026-07-19 warning-
 | Image delivery         | Production image delivery uses `rcat-image-production.rcat-digital.workers.dev` for the enabled public image intents                | Keep `.env.production`, image-delivery tests, and the image Worker health contract aligned.                                                |
 | CMS authentication     | CMS Session/RBAC/MFA/CSRF/step-up boundary active; legacy-only auth environment values retired                                      | Operator-verified on 2026-09-11; see `docs/operations/environment-retirement-verification-2026-09-11.md`.                                  |
 | Complaint proxy        | Production Vercel uses server-only `COMPLAINT_API_URI`; retired `VITE_COMPLAINT_API_URI` is absent from the live Vercel environment | Server source may retain compatibility parsing, but the retired variable is not current Production configuration.                          |
-| Reliability roadmap    | Phase 0, Phase A, Phase B/B1-B3, and Phase C complete; no active Reliability Roadmap v2 phase                                                | Use `docs/architecture/current-project-state.md` and `docs/architecture/reliability-roadmap-v2.md`.                               |
+| Reliability roadmap    | Phase 0, Phase A, Phase B/B1-B3, and Phase C complete; no active Reliability Roadmap v2 phase                                       | Use `docs/architecture/current-project-state.md` and `docs/architecture/reliability-roadmap-v2.md`.                                        |
 
 ## Historical Warning Records
 
