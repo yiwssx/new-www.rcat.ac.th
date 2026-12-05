@@ -1,6 +1,6 @@
 # M6.3 Preview Smoke Preflight - 2026-05-27
 
-> Historical record — checkpoint 2026-05-27 at commit `55002fbf57085af58d3975a93992bf801ac895f7`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-05-27 at commit `55002fbf57085af58d3975a93992bf801ac895f7`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: local safety automation only. M6 actual non-production preview smoke remains blocked until preflight reports `READY` and the external preview resources exist outside git.
 

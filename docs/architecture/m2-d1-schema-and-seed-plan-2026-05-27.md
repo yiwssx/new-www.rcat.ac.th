@@ -1,6 +1,6 @@
 # M2 D1 Schema And Seed Plan - 2026-05-27
 
-> Historical record — checkpoint 2026-05-27 at commit `d04a549f88a4196fe38f8e9e4ffd8bb8490f2601`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-05-27 at commit `d04a549f88a4196fe38f8e9e4ffd8bb8490f2601`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: schema, local D1 provisioning, and fake local seed tooling only. This checkpoint does not change frontend or production backend behavior.
 

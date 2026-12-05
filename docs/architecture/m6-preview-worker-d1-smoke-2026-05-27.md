@@ -1,6 +1,6 @@
 # M6 Preview Worker D1 Smoke - 2026-05-27
 
-> Historical record — checkpoint 2026-05-27 at commit `42c4648189e3c4bf5ae90dad2deae17653e3d77d`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-05-27 at commit `42c4648189e3c4bf5ae90dad2deae17653e3d77d`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: actual non-production preview smoke completed successfully using external non-committed preview resources. This is not a production cutover.
 

@@ -1,6 +1,6 @@
 # M7 Public Document List Production Readiness - 2026-06-11
 
-> Historical record — checkpoint 2026-06-11 at commit `814ba241d62217a31c3d9440e405df446e7962ee`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-06-11 at commit `814ba241d62217a31c3d9440e405df446e7962ee`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: production-readiness gate only. Production cutover is not approved.
 

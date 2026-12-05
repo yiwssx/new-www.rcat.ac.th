@@ -1,6 +1,6 @@
 # M5 Non-Production D1 Preview - 2026-05-27
 
-> Historical record — checkpoint 2026-05-27 at commit `fb4bb63482cd795c4495e574d25ddb1b9b22a170`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-05-27 at commit `fb4bb63482cd795c4495e574d25ddb1b9b22a170`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: preview/non-production setup path and sanitized preview seed only. This is not a production cutover.
 

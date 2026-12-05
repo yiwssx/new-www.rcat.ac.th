@@ -1,6 +1,6 @@
 # M6.1 Preview Resource Provisioning - 2026-05-27
 
-> Historical record — checkpoint 2026-05-27 at commit `216ddeb9789d1eeb4c1cbe56b9e6747ab1bd1bab`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-05-27 at commit `216ddeb9789d1eeb4c1cbe56b9e6747ab1bd1bab`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: provisioning record only. M6 remains blocked until external non-production preview resources exist.
 

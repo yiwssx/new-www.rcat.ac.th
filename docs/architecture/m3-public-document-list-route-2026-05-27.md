@@ -1,6 +1,6 @@
 # M3 Public Document List Route - 2026-05-27
 
-> Historical record — checkpoint 2026-05-27 at commit `f76d8533a2c942dc08297e1050736321a95786e5`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-05-27 at commit `f76d8533a2c942dc08297e1050736321a95786e5`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: local Worker D1 route only. This checkpoint does not cut over the frontend or change production backend behavior.
 

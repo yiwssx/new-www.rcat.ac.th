@@ -1,6 +1,6 @@
 # M3.1 Public Document List Parity - 2026-05-27
 
-> Historical record — checkpoint 2026-05-27 at commit `483dbaec6d5b557e1cfd420991440c6974e22d0f`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-05-27 at commit `483dbaec6d5b557e1cfd420991440c6974e22d0f`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: parity fixtures and contract tests only. This checkpoint does not cut over the frontend or change production backend behavior.
 
