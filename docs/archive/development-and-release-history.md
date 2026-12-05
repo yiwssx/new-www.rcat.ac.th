@@ -8,6 +8,8 @@ Current sources: [Project state](../architecture/current-project-state.md), [Run
 
 ## Original records
 
+- [Public Auth Isolation Evidence](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/performance/public-auth-isolation.md) — original `docs/performance/public-auth-isolation.md`. Historical measured entry-graph comparison (Node 24/pnpm 10); not a current build or deployed latency result. Current isolation remains enforced by `src/test/publicAuthImportBoundary.test.ts` and functional CMS auth tests.
+
 The immutable links preserve the full original content, including dated acceptance criteria, measurements, decisions, and limitations. Older checkpoint statuses do not supersede later acceptance.
 
 - [RCAT selective CI canary — 2026-10-28](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/ci-selective-canary-2026-10-28.md) — original `docs/architecture/ci-selective-canary-2026-10-28.md`.
@@ -27,5 +29,10 @@ The immutable links preserve the full original content, including dated acceptan
 ## Retained historical contracts
 
 - [ci-impact-aware-optimization-plan.md](../architecture/ci-impact-aware-optimization-plan.md) — source/test/config consumer: scripts/ci/run-affected-static.test.mjs.
-- [v3.3.2-editor-behavior-parity.md](../workstreams/v3.3.2-editor-behavior-parity.md) — retained live contract or residual field-acceptance evidence.
-- [v3.3.2-editor-dependency-isolation.md](../workstreams/v3.3.2-editor-dependency-isolation.md) — retained live contract or residual field-acceptance evidence.
+
+## Additional consolidated records
+
+- [v3.3.1 Release Baseline](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/releases/v3.3.1-release-baseline.md) — v3.3.1 released and verified at e1c7f0181adff746457e15a6a6d35743f9326763 (PR #505). D1 migrations 0018/0019 and protected Worker release completed; no replay.
+- [v3.3.2 Release Baseline](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/releases/v3.3.2-release-baseline.md) — v3.3.2 released at 2ec76e8bd4a58578145f1308641a7b77b4db56b1 on 2026-10-04 (PR #520). Main CI 37187823374, Production Verification 37188044774, operator-confirmed read-only Admin editor smoke. No new D1/Worker/Apps Script action. Live editor guards are in performance governance.
+- [v3.3.2 Content Editor Behavior Parity](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-editor-behavior-parity.md) — v3.3.2 Task 6 behavior parity matrix is release evidence; existing tests and unchanged data contracts remain required.
+- [v3.3.2 Editor Dependency Graph Isolation](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-editor-dependency-isolation.md) — v3.3.2 Task 8 isolation implementation is release evidence; live fail-closed graph policy is maintained in performance governance.

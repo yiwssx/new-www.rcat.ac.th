@@ -23,7 +23,7 @@ The current Cloudflare model has local development plus one canonical remote pro
 3. Grant the app Page access for the RCAT Facebook Page.
 4. Generate a Page access token with permissions that allow reading Page posts, such as `pages_read_engagement` and any additional permission Meta requires for the Page/app review state.
 5. Prefer a short-lived local shell token while testing. If a long-lived token is used, store it only in a local secret manager or uncommitted environment file.
-6. Set `META_GRAPH_VERSION` explicitly when Meta releases or sunsets Graph API versions. The script currently defaults to `v25.0` if the variable is omitted.
+6. Set `META_GRAPH_VERSION` explicitly when Meta releases or sunsets Graph API versions. The script currently defaults to `v25.0` if the variable is omitted. That is a checked-in default, not a live guarantee of Meta API availability.
 
 ## Environment Variables
 
@@ -112,7 +112,7 @@ Before an approved production import, create and store a D1 backup/export using 
 
 ## Production Import
 
-Production import is a deliberate mutating operator action. Run it only after the generated SQL/report have been reviewed, the backup/recovery path is ready, and the operation is explicitly approved.
+Production import is a deliberate mutating operator action. The completed 129-record November–December 2026 batch is historical evidence in [the batch tracker](../workstreams/facebook-batch-thumbnail-tracker.md), not a queue to replay. Run it only after the generated SQL/report have been reviewed, the backup/recovery path is ready, and the operation is explicitly approved.
 
 ### Mandatory read-budget and reconciliation preflight
 

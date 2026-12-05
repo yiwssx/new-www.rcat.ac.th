@@ -2,7 +2,7 @@
 
 Updated: 2026-09-28.
 
-Status: production rollout active for the bounded `portrait`, `carousel`, and `intro-gate` intents.
+Status: historical production rollout accepted; checked-in configuration still enables the bounded `portrait`, `carousel`, and `intro-gate` intents.
 
 ## Proven baseline
 
@@ -31,7 +31,7 @@ Removing either variable returns public rendering to direct Google Drive thumbna
 
 ## Current rollout scope
 
-- `portrait`: director image
+- `portrait`: director and enabled deputy leadership images
 - `carousel`: homepage carousel desktop/mobile images
 - `intro-gate`: mandatory IntroGate image
 
@@ -49,9 +49,9 @@ Carousel implements the same Worker-to-Drive fallback for its `<picture>` path.
 
 ## Publish-time warmup
 
-CMS writes perform best-effort warmup before the corresponding Cloudflare write:
+CMS save APIs initiate best-effort variant warmup without awaiting it before the corresponding Cloudflare write:
 
-- site settings -> director `portrait` variants;
+- site settings -> director and enabled deputies `portrait` variants;
 - homepage settings -> enabled `intro-gate` variants;
 - carousel slide -> desktop and mobile `carousel` variants.
 

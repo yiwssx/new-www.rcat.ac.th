@@ -8,6 +8,8 @@ Current sources: [Project state](../architecture/current-project-state.md), [Run
 
 ## Original records
 
+- [Mock / Static Content Audit](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/mock-content-audit.md) — original `docs/mock-content-audit.md`. Historical launch-era findings and proposed follow-up, not a current runtime or production acceptance claim. Use the [readiness checklist](../production-readiness-checklist.md) and [launch data runbook](../launch-data-runbook.md) for current operating guidance.
+
 The immutable links preserve the full original content, including dated acceptance criteria, measurements, decisions, and limitations. Older checkpoint statuses do not supersede later acceptance.
 
 - [Admin UX Execution Tracker](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md) — original `docs/admin/admin-ux-execution-tracker.md`. Checkpoint: Status: complete
@@ -27,9 +29,13 @@ The immutable links preserve the full original content, including dated acceptan
 
 - [design-system-ui-ux-cleanup.md](../design/design-system-ui-ux-cleanup.md) — retained live contract or residual field-acceptance evidence.
 - [eservice-theme-alignment.md](../design/eservice-theme-alignment.md) — retained live contract or residual field-acceptance evidence.
-- [admin-settings-leadership-ux-tracker.md](../workstreams/admin-settings-leadership-ux-tracker.md) — retained live contract or residual field-acceptance evidence.
-- [homepage-leadership-crossfade-ux-tracker.md](../workstreams/homepage-leadership-crossfade-ux-tracker.md) — retained live contract or residual field-acceptance evidence.
-- [organization-content-execution-tracker.md](../workstreams/organization-content-execution-tracker.md) — retained live contract or residual field-acceptance evidence.
-- [organization-d1-read-amplification-tracker.md](../workstreams/organization-d1-read-amplification-tracker.md) — retained live contract or residual field-acceptance evidence.
-- [public-mobile-header-refinement-tracker.md](../workstreams/public-mobile-header-refinement-tracker.md) — retained live contract or residual field-acceptance evidence.
-- [ux-content-microcopy-cleanup-tracker.md](../workstreams/ux-content-microcopy-cleanup-tracker.md) — retained live contract or residual field-acceptance evidence.
+
+## Additional consolidated records
+
+- [MUI + Tailwind CSS v4 Cascade Audit](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/design/mui-tailwind-cascade-audit-2026-10-02.md) — MUI/Tailwind cascade migration completed through PRs #472–#475. Permanent regression controls are preserved in the current MUI/Tailwind boundary guide.
+- [Admin Settings Navigation + Homepage Leadership Rotation — UI/UX Execution Tracker](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/admin-settings-leadership-ux-tracker.md) — Issues #599/#600 owner-closed; source and CI verified. Separate Worker release and production field QA not attested.
+- [Homepage Leadership Crossfade UX — Execution Tracker](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/homepage-leadership-crossfade-ux-tracker.md) — PR #623 merged at 7e5d6f60f89e6774975d3d18145b5380d9bb46d8; CI 38680755041 passed. Production deployment and subjective field QA not attested.
+- [Organization Content Workstream Tracker](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/organization-content-execution-tracker.md) — Organization development owner-closed. Phases 0–9 merged (#553), tracker handoff #558 and icon adjustment #559 completed. Phase 10 release owner-reported, not independent complete production/backup/accessibility acceptance. Phase 11 real content operations outside development scope.
+- [D1 Read Amplification & Organization Query Optimization](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/organization-d1-read-amplification-tracker.md) — Issue #796 closed; PR #797 merged at 1831371b2d63873410f91184cab4b9c58d993cf6. Protected release and read-only equivalence completed. November 27–28 query-weighted comparison showed 95.55% fewer rows per execution; traffic mixes differed and browser/CDN hit rate not measured.
+- [Public mobile header refinement](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/public-mobile-header-refinement-tracker.md) — PR #691 merged at 45f27c8c1ae8cc35f2ea40c154ef560534b3c788; exact-head CI, CodeQL, main CI and read-only Production Verification passed. Ribbon artwork approved; final subjective visual acceptance not independently attested.
+- [UX Content & Microcopy Cleanup — Execution Tracker](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/ux-content-microcopy-cleanup-tracker.md) — Issue #634 owner-closed; PRs #639/#640 merged and read-only production verification passed. Owner-operated manual UAT deferred; not a blocker to accepted scope closure.

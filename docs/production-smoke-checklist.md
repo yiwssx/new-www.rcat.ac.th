@@ -1,8 +1,8 @@
 # Production Smoke Checklist
 
-Updated: 2026-09-19.
+Updated: 2026-12-05 (checklist contract; no new field acceptance).
 
-ใช้เช็กลิสต์นี้หลัง Deploy ทุกครั้ง เพื่อยืนยันว่าเว็บไซต์สาธารณะและ CMS ยังทำงานได้ครบตามจุดเสี่ยงหลักก่อนประกาศใช้งานจริง
+ใช้เช็กลิสต์นี้ตามขอบเขต release ที่ได้รับอนุมัติหลัง Deploy เพื่อยืนยันว่าเว็บไซต์สาธารณะและ CMS ยังทำงานได้ครบตามจุดเสี่ยงหลักก่อนประกาศใช้งานจริง
 
 สถานะโครงการปัจจุบันให้อ้างอิง `docs/architecture/current-project-state.md` โดย M20/M21 เป็นประวัติ migration/stabilization ไม่ใช่เฟส active ปัจจุบัน Reliability Roadmap v2 เสร็จครบแล้ว: Phase 0, Phase A, Phase B (B1/B2/B3) และ Phase C เป็น complete เช็กลิสต์นี้ใช้ตรวจ release candidate และไม่ใช่การอนุมัติให้แก้ไข production นอกขอบเขต
 
@@ -72,16 +72,19 @@ Updated: 2026-09-19.
 
 ## 5. Analytics / Runtime Incident Smoke Checks
 
-- [ ] Public pages โหลด analytics ตาม strategy ที่ตั้งค่าไว้
+- [ ] ก่อนยินยอมและหลังปฏิเสธ/ถอนความยินยอม ไม่มี optional analytics หรือ visitor tracking POST
+- [ ] หลังยินยอม Public pages โหลด analytics ตาม strategy ที่ตั้งค่าไว้
 - [ ] GTM โหลดเมื่อเปิด strategy แบบ GTM
-- [ ] GA4 direct `gtag` โหลดเฉพาะเมื่อ strategy เป็น `gtag` หรือ `both`
-- [ ] หน้า login และ admin routes ไม่ส่ง public analytics `page_view`
+- [ ] GA4 direct `gtag` โหลดเฉพาะเมื่อ strategy เป็น `gtag`; ค่าเดิม `both` เป็น alias ของ GTM ไม่ใช่สอง transport
+- [ ] หน้า login, activate-account, reset-password และ admin routes ไม่ส่ง public analytics `page_view`
 - [ ] ตรวจ public `page_view` ใน GTM หรือ GA4 debug tools ถ้ามีสิทธิ์เข้าถึง
 - [ ] ตรวจว่า Vercel Analytics และ Speed Insights โหลดเฉพาะจุดที่คาดไว้
 - [ ] Visitor stats / Who's Online อ่านค่าจาก Cloudflare analytics path และไม่ใช้ browser-side direct Apps Script structured write
 - [ ] ถ้ามี runtime incident ที่ตั้งใจทดสอบ ให้ยืนยันว่า B2 เก็บเฉพาะ privacy-safe allowlisted fields และไม่เก็บ message/stack/token/body/query string
 
 ## 6. Admin CMS / System Health Smoke Checks
+
+การ login และตรวจแบบแก้ไขข้อมูลต้องมีขอบเขตอนุมัติแยกต่างหาก; automatic Phase A เป็น read-only และ C3 disposable fixture เป็น protected manual operation.
 
 - [ ] Fresh unauthenticated `/login` อาจได้ `401` จาก `/api/cms-auth/session` แต่ต้องไม่เรียก Admin capabilities ก่อน authenticated
 - [ ] Fresh unauthenticated `/admin` redirect ไป Login ได้โดยไม่มี anonymous `/api/admin/capabilities` request
@@ -120,7 +123,7 @@ Updated: 2026-09-19.
 - [ ] Speed Insights ไม่แสดง regression ที่ชัดเจน
 - [ ] First load performance ยังอยู่ในระดับที่ยอมรับได้สำหรับผู้ใช้จริง
 
-หมายเหตุ: Phase A automation ใช้ runtime classifier เดียวกับ Vercel ก่อนอ่าน GitHub `Vercel` commit-status context หากสถานะเป็น `Canceled by Ignored Build Step`/`Ignored Build Step` และ diff เป็น non-runtime-only จะถือเป็น expected ignored build และจบสำเร็จโดยไม่รัน browser smoke เพราะไม่มี production deployment ใหม่ แต่ถ้าเป็น runtime-impacting change แล้ว Vercel ignore จะ fail closed ทันที สำหรับ deployment ปกติยังต้องมีสถานะ `success` และ `target_url` ก่อนรัน browser smoke หาก release ต้องการหลักฐานระดับ Vercel deployment ID ให้บันทึก deployment ID/URL เพิ่มเติมตามขอบเขตงานนั้น
+หมายเหตุ: Phase A automation ใช้ runtime classifier เดียวกับ Vercel ก่อนอ่าน GitHub `Vercel` commit-status context โดย non-runtime-only ข้าม deployment wait และ browser smoke ได้ทันที หากสถานะเป็น `Canceled by Ignored Build Step`/`Ignored Build Step` และ diff เป็น non-runtime-only จะถือเป็น expected ignored build และจบสำเร็จโดยไม่รัน browser smoke เพราะไม่มี production deployment ใหม่ แต่ถ้าเป็น runtime-impacting change แล้ว Vercel ignore จะ fail closed ทันที สำหรับ runtime deployment ต้องผ่าน exact-SHA gate โดยใช้สถานะ `success` และ `target_url` หรือหลักฐาน fallback ที่ตรวจสอบ SHA ตาม [Phase A runbook](operations/phase-a-field-qa-foundation.md) ก่อนรัน browser smoke หาก release ต้องการหลักฐานระดับ Vercel deployment ID ให้บันทึก deployment ID/URL เพิ่มเติมตามขอบเขตงานนั้น
 
 ## 8. Rollback Readiness
 

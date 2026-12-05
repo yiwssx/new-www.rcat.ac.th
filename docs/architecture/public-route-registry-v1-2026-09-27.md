@@ -1,6 +1,6 @@
 # Public Route Registry v1
 
-Updated: 2026-09-27
+Introduced: 2026-09-27. Consumer references reconciled: 2026-12-05.
 
 ## Goal
 
@@ -32,9 +32,13 @@ Consumers must derive route metadata from this file rather than maintaining para
 
 ### Runtime sitemap
 
-`api/sitemap.mjs` derives `STATIC_INDEXABLE_ROUTES` from routes where both `indexable` and `sitemap` are true. Dynamic published CMS content remains loaded from the Public API and emitted under `/content/:slug` exactly as before.
+`server/publicSitemap/core.mjs` derives `STATIC_INDEXABLE_ROUTES` from routes where both `indexable` and `sitemap` are true. The Vercel adapter `api/sitemap.mjs` and offline Cloudflare sitemap candidate share this core. Published news, announcements and blog content is emitted under `/content/:slug` (excluding external canonical URLs); valid public organization slugs are emitted under `/organization/:slug`.
 
 Non-indexable registered routes and system-owned roots are excluded from normalized internal sitemap routes.
+
+### Public failover
+
+The automatic public failover policy also consumes the registry (`cloudflare/web-parity/automatic-public-failover.mjs`). Eligibility is separately constrained by that policy and must not be inferred solely from menu or sitemap flags. See the [failover tracker](../workstreams/cloudflare-failover-parity-tracker.md).
 
 ### CMS menu editor
 

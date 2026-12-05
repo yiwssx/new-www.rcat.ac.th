@@ -25,7 +25,7 @@ The Worker:
 
 ## Production scope
 
-The frontend currently enables the Worker for these public image intents:
+The checked-in production frontend configuration (`.env.production`) enables the Worker for these public image intents; this is not a fresh live provider-settings verification:
 
 - `portrait`
 - `carousel`

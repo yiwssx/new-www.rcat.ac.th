@@ -23,3 +23,8 @@ The immutable links preserve the full original content, including dated acceptan
 ## Retained historical contracts
 
 - [cloudflare-web-failover-emergency.md](../operations/cloudflare-web-failover-emergency.md) — source/test/config consumer: .github/workflows/cloudflare-web-failover-check.yml.
+
+## Additional consolidated records
+
+- [P6D Product/UX Improvements](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/operations/p6d-product-ux-improvements.md) — P6D closed 2026-08-30 through PR #176, CI 33299665776 and exact deployment smoke. No further P6 phase was opened.
+- [RCAT production automatic failover — provider-side handoff](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/operations/rcat-production-o2o-handoff.md) — Historical O2O provider handoff of 2026-10-30, superseded by guarded automatic public failover activation on 2026-12-04. Do not replay DNS changes.

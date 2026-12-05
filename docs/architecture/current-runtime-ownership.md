@@ -50,6 +50,8 @@ Admin structured mutations are capability-protected. Revision-aware item/order m
 
 The browser reaches privileged Admin APIs through same-origin Vercel proxy routes.
 
+The Admin Document write seam uses `cloudflare/public-api/src/db/adminDocumentsWriteRepository.ts` for list/read, insert/update, soft delete and publication queries. `cloudflare/public-api/src/routes/adminWrite.ts` retains the route authorization and normalization boundary, optimistic revision handling, zero-row conflict handling, response mapping, audit actor and existing invalidation flow. Preserve the existing route and repository tests; this does not authorize unrelated domain extraction.
+
 ## CMS Authentication
 
 CMS Sessions are the application Admin identity.
@@ -168,7 +170,7 @@ Live visitor statistics remain browser-oriented polling rather than an SSR loade
 
 ## Public Analytics Abuse Protection and Retention
 
-Public analytics write routes remain unauthenticated by design, but Worker-side abuse protection applies rate limits keyed from Cloudflare client-IP metadata into short-lived hashed D1 buckets. The raw IP is not persisted by the rate-limit table.
+Optional browser analytics require explicit affirmative consent; public analytics write routes remain unauthenticated by design. Worker-side abuse protection uses Cloudflare edge rate-limit bindings keyed by a scope-specific SHA-256 hash of Cloudflare client-IP metadata. Production fails closed without the required binding or client metadata. Raw IP is not stored by the rate-limit guard, and current requests do not create a D1 rate-counter row.
 
 Current per-minute ceilings are:
 
@@ -178,7 +180,7 @@ Current per-minute ceilings are:
 
 Runtime-incident ingestion uses its own Cloudflare edge rate-limiting binding at 30 requests/minute/client key; it does not add a D1 rate-counter row for every incident.
 
-Migration `0007_public_analytics_abuse_guard.sql` is required before deploying Worker code that enables the analytics guard. B2 runtime incidents use migration `0014_b2_runtime_incidents.sql`.
+Preserve append-only migration history: `0007_public_analytics_abuse_guard.sql` introduced the historical D1 rate-counter table; its remaining expired buckets are cleaned by retention. B2 runtime incidents use migration `0014_b2_runtime_incidents.sql`. Current enforcement uses the checked-in edge bindings.
 
 Production Worker scheduled cleanup runs daily. Retention policy:
 
@@ -272,6 +274,6 @@ Legacy-only CMS-authentication values retired by the completed final cutover mus
 
 ## Historical Documentation
 
-`docs/architecture/current-migration-status.md`, milestone readiness/cutover notes, [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/m20-cleanup-runtime-ownership.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/m20-cleanup-runtime-ownership.md), `docs/architecture/ssr-implementation-phases.md`, and the M5/M6 Preview provisioning/smoke documents retain historical value but are not the current ownership or environment source when they contain older provider/auth/cache/deployment descriptions.
+`docs/architecture/current-migration-status.md`, milestone readiness/cutover notes, [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/m20-cleanup-runtime-ownership.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/m20-cleanup-runtime-ownership.md), [docs/architecture/ssr-implementation-phases.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/ssr-implementation-phases.md), and the M5/M6 Preview provisioning/smoke documents retain historical value but are not the current ownership or environment source when they contain older provider/auth/cache/deployment descriptions.
 
 In particular, references in historical M5/M6 documents to a persistent non-production `preview` environment describe the migration process at that time. They do not describe the post-2026-08-16 runtime. Historical SSR implementation-phase text describes the integration/cutover state before production activation and does not override the current SSR renderer, asset, provider, cache, or sitemap contracts in this document.

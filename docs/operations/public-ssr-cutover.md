@@ -2,7 +2,7 @@
 
 Updated: 2026-09-28.
 
-Use this checklist when Public SSR changes are explicitly promoted to `main`. A non-main branch or draft PR does not change production.
+Use this checklist when Public SSR changes are explicitly promoted to `main`. A non-main branch or draft PR does not change production. This is the primary Vercel SSR contract; the eligible Cloudflare failover surface has its own acceptance and route boundaries in [the failover tracker](../workstreams/cloudflare-failover-parity-tracker.md).
 
 ## Preconditions
 
@@ -16,7 +16,7 @@ The Public structured-data runtime is Cloudflare-only. Do not restore `PUBLIC_AP
 
 ## Expected routing after deployment
 
-- Public pages such as `/`, `/news`, `/announcements`, `/departments`, `/documents`, `/calendar`, `/contact`, `/search`, `/content/$slug`, and legacy `/$slug` are handled by the Public SSR Function.
+- Public pages such as `/`, `/news`, `/announcements`, `/departments`, `/documents`, `/calendar`, `/contact`, `/search`, `/content/$slug`, `/organization/$slug`, and legacy `/$slug` are handled by the Public SSR Function.
 - `/login`, `/activate-account`, `/reset-password`, `/admin`, and `/admin/**` remain CSR through `csr.html`.
 - `/api/**`, `/sitemap.xml`, static assets, `robots.txt`, and other explicit Vercel routes keep their own routing behavior.
 

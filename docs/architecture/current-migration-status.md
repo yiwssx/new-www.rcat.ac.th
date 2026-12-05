@@ -12,7 +12,7 @@ Use these current documents first:
 - `docs/architecture/current-runtime-ownership.md`
 - `docs/deployment/runtime-deployment-guide.md`
 - `docs/development/environment-variables.md`
-- `docs/releases/v3.3.2-release-baseline.md`
+- `docs/archive/development-and-release-history.md`
 - `docs/operations/environment-retirement-verification-2026-09-11.md`
 - `README.md`
 - `AGENTS.md`

@@ -78,7 +78,7 @@ Add release-oriented synthetic budgets that complement, rather than replace, exi
 
 Status: complete.
 
-C3 uses a manual, `main`-only workflow behind the existing protected `production` Environment. Each run provisions a random-password, non-root editor directly through the protected production D1 infrastructure boundary, executes a real CMS login/Save/Facebook-thumbnail-fallback/publish/public-read/delete flow, and then hard-cleans the exact run-scoped user and content namespace with `always()` cleanup plus zero-row verification.
+C3 uses a manual, `main`-only workflow behind the existing protected `production` Environment. Each run provisions a random-password, non-root editor directly through the protected production D1 infrastructure boundary, executes a real CMS login/Save/Facebook-thumbnail-fallback/publish/public-read/delete flow, and then hard-cleans the exact run-scoped user and content namespace with `always()` cleanup plus zero-row verification only after the clean disposable-fixture preflight has succeeded.
 
 Normal Admin credentials are never placed in test code or workflow secrets for this purpose. The mutable C3 suite remains outside `tests/production`, so it cannot be discovered by the automatic read-only Phase A browser smoke.
 

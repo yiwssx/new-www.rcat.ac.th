@@ -10,6 +10,10 @@
 
 Historical acceptance issue (owner-closed): [#810](https://github.com/yiwssx/new-www.rcat.ac.th/issues/810). Owner-approved scope transfer (2026-11-30): [#800](https://github.com/yiwssx/new-www.rcat.ac.th/issues/800) closed for delivered controlled same-host failover and exact return; F4 and residual F3 field/resource acceptance transfer here, not waived. Emergency [#760](https://github.com/yiwssx/new-www.rcat.ac.th/issues/760) recovery remains complete. Retain full CMS/Auth/Media/Complaint parity acceptance. Do not reopen #796 or the closed staging experiment. Historical checkpoints below are retained as dated evidence, not current deployment state or fresh authorization.
 
+## Current automatic policy (source reconciliation, 2026-12-05)
+
+The positive route/method allowlist in `cloudflare/web-parity/automatic-public-failover.mjs` permits eligible canonical public GET/HEAD, public API reads, sitemap and approved assets, rejects protected/unknown/rewrite/Authorization/Range requests, reconstructs public-only fallback requests and strips Set-Cookie. Qualifying primary 502/503/504, provider pause/disable or network/timeout can trigger fallback; the isolate-local cooldown is 30 seconds and primary timeout 10 seconds, not a global outage SLA. Natural live failover/recovery remains unverified. Historical sections below are dated evidence, not executable next actions.
+
 ## Verified baseline (2026-11-29)
 
 - F1 PR [#798](https://github.com/yiwssx/new-www.rcat.ac.th/pull/798) merged after [exact-head CI 46275991059](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46275991059) 11/11, offline failover and CodeQL PASS. Main `c9cadca0a5183789b1648e7f600021894727fb51`.

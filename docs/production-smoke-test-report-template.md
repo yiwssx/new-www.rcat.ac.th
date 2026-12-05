@@ -1,6 +1,6 @@
 # Production Smoke Test Report Template
 
-Updated: 2026-09-19.
+Updated: 2026-12-05 (template contract reconciliation; no field results asserted).
 
 ใช้เอกสารนี้บันทึกผลตรวจจริงหลัง Deploy โดยอ้างอิงจาก [Production Smoke Checklist](./production-smoke-checklist.md)
 
@@ -149,10 +149,11 @@ Public structured data has no `VITE_PUBLIC_API_PROVIDER` selector. Browser code 
 
 **Overall result:** Not tested / Pass / Fail / Pass with known issues
 
-- [ ] Public pages โหลด analytics ตาม configured strategy
+- [ ] ก่อนยินยอมและหลังปฏิเสธ/ถอนความยินยอม ไม่มี optional analytics หรือ visitor tracking POST
+- [ ] หลังยินยอม Public pages โหลด analytics ตาม configured strategy
 - [ ] GTM โหลดเมื่อเปิด GTM strategy
-- [ ] GA4 direct `gtag` โหลดเฉพาะเมื่อ strategy เป็น `gtag` หรือ `both`
-- [ ] Login/admin routes ไม่ส่ง public analytics `page_view`
+- [ ] GA4 direct `gtag` โหลดเฉพาะเมื่อ strategy เป็น `gtag`; ค่าเดิม `both` เป็น alias ของ GTM ไม่ใช่การส่งสองช่องทาง
+- [ ] Login/admin/activate-account/reset-password routes ไม่ส่ง public analytics `page_view`
 - [ ] ตรวจ public `page_view` ใน GTM/GA4 debug tools แล้ว ถ้ามีสิทธิ์เข้าถึง
 - [ ] Vercel Analytics และ Speed Insights โหลดเฉพาะจุดที่คาดไว้
 - [ ] Visitor stats / Who's Online อ่านจาก Cloudflare analytics path
@@ -163,6 +164,8 @@ Public structured data has no `VITE_PUBLIC_API_PROVIDER` selector. Browser code 
 -
 
 ## 10. Admin CMS / System Health Result
+
+Authenticated or mutable checks require a separately authorized scope. Automatic production verification is read-only; the deliberate disposable CMS field operation is separate. Mark unapproved checks Not tested, never execute them just to complete this template.
 
 **Overall result:** Not tested / Pass / Fail / Pass with known issues
 

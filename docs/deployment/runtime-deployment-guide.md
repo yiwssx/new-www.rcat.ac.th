@@ -19,19 +19,19 @@ Documentation-only work does not require a runtime release, but `scripts/vercel-
 
 ## Deployment Matrix
 
-| Change type                                                 | Required deployment                          | Notes                                                                              |
-| ----------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------- |
-| React/Vite frontend (`src/**`)                              | Vercel                                       | Includes Public SSR hydration client plus Admin/Public/Auth UI.                    |
-| Public SSR / Vercel functions (`api/**`, SSR runtime)       | Vercel                                       | Revalidate routing, HTTP semantics, cache headers, proxies, and crawler output.    |
-| Vercel same-origin proxies/handlers (`server/**`, `api/**`) | Vercel                                       | Includes CMS/Admin, media, complaint, and B3 health-aggregation server behavior.   |
-| Public API Worker (`cloudflare/public-api/src/**`)          | Cloudflare Worker                            | Release explicitly after tests/typecheck; a `main` merge alone does not deploy it. |
-| Image delivery Worker (`cloudflare/image-production/**`)    | Cloudflare Image Production Worker           | Deploys automatically from `main` when its tracked Worker path/workflow changes.   |
-| Worker config                                               | Cloudflare Worker/config operation           | Production changes follow the owning workflow's explicit policy.                   |
-| New D1 schema migration                                     | D1 migration + compatible Worker as required | Append-only; production release workflow applies pending migrations before Worker. |
-| Apps Script `.gs` media bridge                              | Apps Script                                  | Explicit media bridge deployment required.                                         |
-| Dedicated Complaint Apps Script                             | Apps Script                                  | Separate endpoint/deployment from the main media bridge.                           |
-| Documentation only                                          | No runtime deployment                        | Source-control only.                                                               |
-| Tests only                                                  | No runtime deployment                        | Unless accompanying runtime code.                                                  |
+| Change type                                                 | Required deployment                          | Notes                                                                                                                                      |
+| ----------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| React/Vite frontend (`src/**`)                              | Vercel                                       | Includes Public SSR hydration client plus Admin/Public/Auth UI.                                                                            |
+| Public SSR / Vercel functions (`api/**`, SSR runtime)       | Vercel                                       | Revalidate routing, HTTP semantics, cache headers, proxies, and crawler output.                                                            |
+| Vercel same-origin proxies/handlers (`server/**`, `api/**`) | Vercel                                       | Includes CMS/Admin, media, complaint, and B3 health-aggregation server behavior.                                                           |
+| Public API Worker (`cloudflare/public-api/src/**`)          | Cloudflare Worker                            | Release explicitly after tests/typecheck; a `main` merge alone does not deploy it.                                                         |
+| Image delivery Worker (`cloudflare/image-production/**`)    | Cloudflare Image Production Worker           | Deploys automatically from `main` on its tracked Worker source-path push (or explicit manual dispatch); workflow-only PR changes validate. |
+| Worker config                                               | Cloudflare Worker/config operation           | Production changes follow the owning workflow's explicit policy.                                                                           |
+| New D1 schema migration                                     | D1 migration + compatible Worker as required | Append-only; production release workflow applies pending migrations before Worker.                                                         |
+| Apps Script `.gs` media bridge                              | Apps Script                                  | Explicit media bridge deployment required.                                                                                                 |
+| Dedicated Complaint Apps Script                             | Apps Script                                  | Separate endpoint/deployment from the main media bridge.                                                                                   |
+| Documentation only                                          | No runtime deployment                        | Source-control only.                                                                                                                       |
+| Tests only                                                  | No runtime deployment                        | Unless accompanying runtime code.                                                                                                          |
 
 ## Runtime Ownership
 
@@ -76,7 +76,7 @@ If Vercel Production already points at the existing `rcat-public-api-preview` Wo
 
 ### Production image delivery
 
-The current frontend production configuration is:
+The checked-in frontend production configuration is:
 
 ```text
 VITE_PUBLIC_IMAGE_DELIVERY_BASE_URL=https://rcat-image-production.rcat-digital.workers.dev
@@ -136,7 +136,7 @@ See `docs/operations/public-ssr-cutover.md` for live verification and rollback.
 
 ## Cloudflare Public API Worker Production Release
 
-A merge to `main` does **not** deploy the Public API Worker automatically.
+A merge to `main` does **not** deploy the Public API Worker automatically. The migration inventory in [Public API Worker README](../../cloudflare/public-api/README.md) describes tracked files, not applied production state.
 
 ### Canonical production runtime
 
@@ -242,7 +242,7 @@ pnpm exec playwright install --with-deps chromium
 pnpm test:functional
 ```
 
-Blocking PR/push CI validates the committed dependency artifact. Live registry movement is handled by Renovate and the **Dependencies** workflow; the committed dependency-status snapshot is refreshed only through deliberate maintenance/repair.
+Blocking PR/push CI validates the committed dependency artifact. Live registry movement is handled by Renovate and the **Dependency Monitor** workflow; the committed dependency-status snapshot is refreshed only through deliberate maintenance/repair.
 
 ## Deployment Safety
 

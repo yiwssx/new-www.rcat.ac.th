@@ -111,6 +111,10 @@ This release establishes:
 
 The `v3.3.0` Git tag, once created, is the authoritative commit boundary for this release.
 
+### Later governed releases
+
+The v3.3.1 Content Operations and v3.3.2 Content Editor Performance release boundaries are recorded in [CHANGELOG](../CHANGELOG.md), the [current project-state note](architecture/current-project-state.md), and the [development and release archive](archive/development-and-release-history.md). Later toolchain and failover maintenance does not create a new product version by itself.
+
 ## Current Architecture
 
 The current production architecture is broader than a "website template" or a standalone CMS.

@@ -1,6 +1,6 @@
 # Public Pagination
 
-Public list pages use URL-owned pagination so TanStack Router, the browser, and SSR loaders share the same page state. News and Blog now use Worker/D1 pagination for their normal unfiltered archive routes, while filtered `tag`/`category` views deliberately retain the complete snapshot so filtering semantics remain exact across the full archive. Other archive surfaces remain incremental as described below.
+Public list pages use URL-owned pagination so TanStack Router, the browser, and SSR loaders share the same page state. News and Blog use Worker/D1 pagination for both unfiltered and `tag`/`category` filtered archives. The Worker applies archive filters before counting and slicing. Other archive surfaces remain incremental as described below.
 
 ## Home Achievements
 
@@ -60,9 +60,9 @@ This keeps page 2+ crawlable as distinct archive pages without making arbitrary 
 
 `GET /api/public/content?kind=<kind>&page=<page>&pageSize=<pageSize>` uses a D1 `COUNT(*)` query plus a paged `SELECT ... LIMIT ? OFFSET ?` query. The Worker does not load the complete content list and slice it in memory when pagination is requested.
 
-The active unfiltered News and Blog routes use this contract with a page size of 12 from both SSR route loaders and the hydrating browser query. Requested pages therefore return only the content summaries and referenced media needed for that archive page.
+The active News and Blog routes use this contract with a page size of 12 from both SSR route loaders and the hydrating browser query. Requested pages therefore return only the content summaries and referenced media needed for that archive page.
 
-The legacy unpaginated content-list URL remains available where a complete snapshot is still required. In particular, News and Blog `tag`/`category` filter views retain the full snapshot until those filters are moved into a dedicated Worker/D1 filtering contract, preventing a filter from accidentally matching only the currently fetched page.
+The legacy unpaginated content-list URL remains available where a complete snapshot is still required. News and Blog send the active tag/category filters and page input to the Worker. When a filter is provided without explicit pagination, the Worker uses a bounded default page of 20.
 
 ### Announcement public pages
 
@@ -106,7 +106,7 @@ The Search page renders the returned page directly and uses TanStack Router to u
 Paged content/search responses avoid unrelated full-table reads:
 
 - Content list summaries omit article bodies.
-- Unfiltered News and Blog use D1 `COUNT + LIMIT/OFFSET` instead of a complete archive read.
+- Filtered and unfiltered News and Blog use D1 `COUNT + LIMIT/OFFSET` instead of a complete archive read.
 - Announcement `pageItems` use D1 `COUNT + LIMIT/OFFSET`; the route does not call the unpaginated `type=page` list reader.
 - Content list media is loaded only for media IDs referenced by the returned content/page rows.
 - Content detail media is loaded only by the detail item's `featuredMediaId` and `mediaIds` references.
@@ -117,8 +117,7 @@ These boundaries keep dehydrated SSR payloads and D1 work proportional to the re
 ## Current Scope
 
 - Search uses Worker-owned server pagination in the current Public UI.
-- Unfiltered `/news` and `/blog` archives use Worker-owned server pagination in both SSR route loaders and browser queries.
-- News/Blog `tag` or `category` filter views intentionally retain full-list client filtering until Worker-side filter semantics are introduced.
+- Filtered and unfiltered `/news` and `/blog` archives use Worker-owned server pagination; filter parameters are included in the request.
 - The Public page list inside `/announcements` uses Worker-owned server pagination through `pagesPage`.
 - The main announcement list still uses browser pagination and is the next content-list candidate for the combined primary/page-items pagination contract.
 - The home achievement payload remains limited at the Worker public home snapshot level.

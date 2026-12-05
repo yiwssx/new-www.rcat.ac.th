@@ -75,7 +75,7 @@ The CMS must not guess which route form the operator intended.
 
 The Menu screen is bounded structured configuration, not a large unbounded content index.
 
-Prefer the existing full Admin menu tree endpoint for the editor instead of treating hierarchy as a generic paginated flat list.
+The editor builds the complete hierarchy from the existing paginated Admin menu endpoint: `getAllAdminMenuItems` reads page 1 at pageSize 100, then requests the remaining pages and joins their rows before building the tree. The separate compact order query also loads on this screen. Do not replace this with a single flat page or claim a dedicated tree endpoint.
 
 Benefits:
 
@@ -162,7 +162,7 @@ pnpm exec vitest run src/admin/pages/menuPageModel.test.ts src/admin/pages/MenuP
 
 ## Deployment Impact
 
-If the final diff is limited to `src/admin/**`, tests, and docs:
+For a runtime frontend change limited to `src/admin/**` plus tests and docs (docs-only changes follow the canonical deployment guide):
 
 - Vercel: required
 - Cloudflare Worker: not required

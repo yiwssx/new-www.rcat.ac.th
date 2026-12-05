@@ -135,3 +135,7 @@ boundaries on page, paper, or subtle surfaces. MUI secondary contained, outlined
 split centrally.
 
 `pnpm design:check` enforces the canonical source, CSS alias mapping, focus policy, hard-coded color allowlist, icon imports, import boundaries, regression coverage, and CI/quality integration.
+
+## Permanent cascade regression review
+
+Preserve one Emotion cache and identical server/client layer order. Review unlayered CSS precedence, unauthorized Tailwind overrides of MUI internals, CssBaseline/preflight focus behavior, portal styling, duplicated token bridges and conflicting Tailwind className/MUI sx declarations. Do not mix broad UI refactors into cascade infrastructure changes. These are the permanent review checks from the completed October 2026 cascade audit; the dated audit is retained in [closed product workstreams](../archive/closed-product-workstreams.md).

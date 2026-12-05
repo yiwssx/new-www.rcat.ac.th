@@ -39,7 +39,7 @@ Use the current relevant files:
 - `api/sitemap.mjs`;
 - `vercel.json` and routing middleware when relevant;
 - `docs/architecture/public-route-registry-v1-2026-09-27.md`;
-- `docs/architecture/ssr-implementation-phases.md`;
+- [docs/architecture/ssr-implementation-phases.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/ssr-implementation-phases.md);
 - `docs/operations/public-ssr-cutover.md`;
 - `docs/architecture/current-runtime-ownership.md`.
 

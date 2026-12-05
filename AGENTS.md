@@ -60,7 +60,7 @@ Stable baseline invariants retained here for repository consistency checks:
 Canonical references:
 
 - `docs/architecture/current-project-state.md` — canonical current project-state note.
-- `docs/releases/v3.3.2-release-baseline.md` — current release baseline and verification evidence.
+- [docs/releases/v3.3.2-release-baseline.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/releases/v3.3.2-release-baseline.md) — historical release baseline and verification evidence; use current performance governance for live gates.
 - [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md) — closed v3.3.2 workstream execution record.
 - `docs/architecture/post-p5h-current-project-state.md` — preceding 2026-09-20 project-state snapshot; historical after a newer current-state note supersedes it.
 - `docs/architecture/reliability-roadmap-v2.md` — Reliability Roadmap v2 definitions/history.
@@ -70,7 +70,7 @@ Canonical references:
 - `docs/operations/p6c-recovery-reliability.md` — recovery/reliability controls and current consolidated verification ownership.
 - `docs/operations/phase-c-deep-field-verification.md` — completed Phase C and current C3 operation boundary.
 - `docs/operations/d1-recovery-drill.md` — current read-only D1 recovery-drill procedure.
-- `docs/operations/p6d-product-ux-improvements.md` — completed P6D scope.
+- [docs/operations/p6d-product-ux-improvements.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/operations/p6d-product-ux-improvements.md) — completed P6D scope.
 - [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md) — completed Admin UX 00-10 sequence.
 - `docs/design/mui-tailwind-boundary.md` — MUI/Tailwind ownership boundary.
 
@@ -83,7 +83,7 @@ Preserve these architectural boundaries unless the task explicitly redesigns the
 - Public structured reads: Cloudflare Worker + D1.
 - Public analytics/site/content/visitor data: Cloudflare Worker + D1.
 - Admin structured reads/writes: Cloudflare Worker + D1.
-- Admin access: Cloudflare RBAC + D1 `app_admin_users`.
+- Admin access: D1-authoritative CMS Session, active user, role/capabilities, and MFA/CSRF/step-up checks enforced by the Worker; `app_admin_users` is the user record, not an independent authentication path.
 - Admin session proxy: Vercel server-side admin proxy.
 - B3 health aggregation: server-owned `/api/health-aggregation`, explicit refresh only, with public GitHub metadata resolved from current `main`.
 - Media/file bridge: Apps Script behind the Vercel proxy.

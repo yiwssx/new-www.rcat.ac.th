@@ -13,7 +13,7 @@ The normal path is automation-first:
 1. a change reaches `main`;
 2. repository CI completes successfully for that exact commit SHA;
 3. **Production Verification** classifies the commit diff with the same Vercel runtime-impact rules used by `scripts/vercel-ignore-build.mjs`;
-4. an expected Vercel `Ignored Build Step` / `Canceled by Ignored Build Step` status for a non-runtime-only change completes without browser smoke because no new production deployment exists;
+4. a verified non-runtime-only change completes without the deployment wait or browser smoke; an expected Vercel `Ignored Build Step` / `Canceled by Ignored Build Step` outcome does not require a new deployment;
 5. otherwise, the workflow first checks the matching `Vercel` commit status, then GitHub Deployments for the exact-SHA `Production` success, and finally checks a **no-store release witness served by the canonical production origin**. This witness is built from Vercel-supplied Git metadata only during the production build and must prove the target SHA, the `main` ref, GitHub source repository and Vercel production environment; wrong or missing metadata fails closed. Only after the gate passes can production Playwright smoke run against `https://www.rcat.ac.th`.
 
 For documentation and test-contract purposes, an expected ignored build is a non-runtime-only change that the shared classifier intentionally permits Vercel to skip. A runtime-impacting change that is ignored remains a fail-closed condition.
@@ -64,7 +64,7 @@ Expected unauthenticated API 4xx responses are not treated as browser-smoke fail
 
 The active workflow is `.github/workflows/production-verification.yml` and listens for successful repository `CI` completion on `main`.
 
-It checks the exact CI `head_sha`, applies the repository's Vercel runtime-impact classifier, and waits for commit status context `Vercel`:
+It checks the exact CI `head_sha` and applies the repository's Vercel runtime-impact classifier. A non-runtime-only result skips the deployment gate immediately. Runtime-impacting changes proceed to commit status context `Vercel` and the bounded fallback checks:
 
 - expected non-runtime ignored build -> successful no-deployment/no-smoke outcome;
 - ignored build for a runtime-impacting change -> fail closed;

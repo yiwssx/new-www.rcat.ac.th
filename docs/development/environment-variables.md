@@ -36,6 +36,8 @@ Public structured data is Cloudflare-only. There is no `VITE_PUBLIC_API_PROVIDER
 
 Admin structured reads and writes always use the fixed same-origin `/api/admin-proxy` path. No browser variable selects an Admin provider, migration mode, proxy path, or direct Worker Admin origin.
 
+Public image delivery uses the non-secret `VITE_PUBLIC_IMAGE_DELIVERY_BASE_URL` and comma-separated `VITE_PUBLIC_IMAGE_DELIVERY_INTENTS` configuration in `.env.production`. See [Runtime Deployment Guide](../deployment/runtime-deployment-guide.md) for the checked-in production scope. Optional public telemetry requires valid affirmative consent and remains excluded from authentication routes.
+
 ## Vercel Public SSR Variables
 
 Configure the Cloudflare Public API origin server-side for SSR:
@@ -98,6 +100,8 @@ Configure these in Cloudflare Worker environment settings.
 | `CMS_MFA_ENCRYPTION_KEY_VERSION` | Version label for the active CMS MFA encryption key.                       |
 | `DB`                             | D1 database binding containing CMS data, users, credentials, and Sessions. |
 
+`PUBLIC_API_ALLOWED_ORIGINS` controls public-read CORS (wildcard fallback); `PUBLIC_ANALYTICS_ALLOWED_ORIGINS` is the separate explicit browser analytics/incident allowlist. Preserve the checked-in Worker rate-limit bindings; origin policy does not replace abuse protection.
+
 The production Worker `DB` binding targets the existing data-bearing D1 whose legacy physical Cloudflare name is `rcat-public-api-preview`. That physical label does not define an environment anymore; the canonical role is production.
 
 ## GitHub Production Release Secrets
@@ -109,6 +113,8 @@ Cloudflare release workflows run only through the protected GitHub `production` 
 | `CLOUDFLARE_ACCOUNT_ID`          | Cloudflare account used by Wrangler.                                                                                    |
 | `CLOUDFLARE_API_TOKEN`           | Protected Wrangler credential for the explicitly approved release workflow.                                             |
 | `RCAT_PRODUCTION_D1_DATABASE_ID` | UUID of the promoted data-bearing D1, physically still named `rcat-public-api-preview`; authoritative release identity. |
+
+Read-only D1 preflight, recovery drill and auth diagnostic use the separate `CLOUDFLARE_D1_READ_TOKEN`. Manual account analytics observability uses `CLOUDFLARE_ANALYTICS_READ_TOKEN`. Do not substitute a privileged deployment token for either.
 
 The unused empty D1 that was physically named `rcat-public-api-production` was deleted on 2026-08-16 and is not recreated. Set `RCAT_PRODUCTION_D1_DATABASE_ID` only to the UUID of the promoted data-bearing D1 and never commit that UUID to Git.
 
@@ -141,4 +147,4 @@ The current admin runtime uses the Vercel CMS Admin proxy and the role/capabilit
 
 The project is in the **v3.3.2 production-governance and governed-maintenance baseline** on `main`. The v3.3.2 Content Editor Performance release is complete, production-verified, tagged, and published; the preceding v3.3.1 Content Operations D1/Worker release remains complete. Reliability Roadmap v2 Phase 0, Phase A, Phase B/B1-B3, and Phase C are complete, and no reliability, migration, or release workstream is active. Cloudflare environment convergence remains local development plus one protected production runtime. Operator verification on 2026-09-11 closed the complaint-variable migration and CMS-auth legacy-environment retirement follow-ups.
 
-See `docs/architecture/current-project-state.md`, `docs/architecture/current-runtime-ownership.md`, `docs/architecture/production-environment-convergence-2026-08-16.md`, `docs/releases/v3.3.2-release-baseline.md`, and `docs/operations/environment-retirement-verification-2026-09-11.md` for the current state. `docs/architecture/post-p5h-current-project-state.md` is a preceding historical snapshot.
+See `docs/architecture/current-project-state.md`, `docs/architecture/current-runtime-ownership.md`, `docs/architecture/production-environment-convergence-2026-08-16.md`, [docs/releases/v3.3.2-release-baseline.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/releases/v3.3.2-release-baseline.md), and `docs/operations/environment-retirement-verification-2026-09-11.md` for the current state. `docs/architecture/post-p5h-current-project-state.md` is a preceding historical snapshot.

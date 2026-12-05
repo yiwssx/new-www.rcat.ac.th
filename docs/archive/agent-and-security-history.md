@@ -17,6 +17,8 @@ The immutable links preserve the full original content, including dated acceptan
 
 ## Retained historical contracts
 
-- [admin-document-write-seam.md](../architecture/admin-document-write-seam.md) — retained live contract or residual field-acceptance evidence.
-- [agent-skills-observability-ssr-decisions.md](../architecture/agent-skills-observability-ssr-decisions.md) — retained live contract or residual field-acceptance evidence.
-- [security-audit-skill-integration-tracker.md](../workstreams/security-audit-skill-integration-tracker.md) — retained live contract or residual field-acceptance evidence.
+## Additional consolidated records
+
+- [Admin Documents D1 seam — Wave A/B Code Alignment P05](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/admin-document-write-seam.md) — PR #549 implemented the Admin Document D1 repository seam; source acceptance and CI 37878998109, not independent production certification. The current write boundary remains in runtime ownership.
+- [Agent Skills P06/P07 — operational observation and SSR decision record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/agent-skills-observability-ssr-decisions.md) — P06/P07 retained existing Worker observability and buffered Emotion SSR; no configuration or SSR rewrite. CI 37879206231 was synthetic failure-path profiling, not production latency. Provider sampling, retention, cost and success-route field performance remain unverified.
+- [Cloudflare Security Audit Skill Integration](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/security-audit-skill-integration-tracker.md) — PRs #711/#712 completed skill installation and preliminary read-only preflight. Independent six-phase audit #713 remains separate and is not claimed complete.

@@ -1,6 +1,6 @@
 # Production Readiness Checklist
 
-Updated: 2026-09-11.
+Updated: 2026-12-05 (checklist contract; no new field acceptance).
 
 Current project status is defined by `docs/architecture/current-project-state.md`. M20/M21 are historical migration/stabilization records, not active phases. Reliability Roadmap v2 is complete: Phase 0, Phase A, Phase B (B1/B2/B3), and Phase C are complete. This checklist validates a release candidate; it does not authorize unrelated production mutation.
 
@@ -12,7 +12,7 @@ Current production environment baseline is also closed and verified: live Vercel
 - [ ] Apps Script media bridge status verified if media/file operations are in scope.
 - [ ] Apps Script deployed only if latest `apps-script/` media bridge changes require it.
 - [ ] Complaint proxy verified through same-origin `/api/complaint` if complaint behavior changed; do not expose or restore a browser `VITE_` complaint endpoint.
-- [ ] Admin account tested.
+- [ ] Admin account tested within separately approved authenticated QA scope.
 - [ ] Editor account tested.
 - [ ] Public structured data loads from Cloudflare Worker/D1.
 - [ ] Public homepage loads without mock content.
@@ -74,7 +74,7 @@ Current production environment baseline is also closed and verified: live Vercel
 - [ ] Run `pnpm quality`.
 - [ ] Run `pnpm build`.
 - [ ] Confirm Vercel deployment success when Vercel-owned runtime changed.
-- [ ] Run `pnpm gas:push` only when Apps Script media bridge code changed.
+- [ ] If the Apps Script media bridge runtime changed, follow the protected main-only Deploy / Apps Script preflight/release procedure in [its deployment checklist](deployment/apps-script-deployment-checklist.md); local push is development-only.
 - [ ] Clear/reload public CMS cache when relevant to the changed public data path.
 - [ ] Verify Cloudflare public/admin structured data against the canonical production runtime after applicable releases.
 
@@ -82,7 +82,7 @@ Current production environment baseline is also closed and verified: live Vercel
 
 - [ ] Revert latest commit if the issue is frontend-only and redeploy.
 - [ ] Re-deploy previous Vercel deployment if immediate rollback is needed.
-- [ ] For Apps Script media bridge issues, redeploy previous Apps Script version if available.
+- [ ] For Apps Script media bridge issues, use the protected Apps Script Production Rollback workflow to repoint the existing deployment to a verified prior immutable version.
 - [ ] For structured data issues, follow the Cloudflare/D1 operator-approved rollback or pause plan using the canonical production D1 physical resource `rcat-public-api-preview` under `env.production`.
 
 ## Known limitations

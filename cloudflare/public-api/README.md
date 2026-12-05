@@ -26,7 +26,7 @@ Public GET routes include:
 - `/api/public/home`
 - `/api/public/shell`
 - `/api/public/content?kind=<news|announcements|blog>`
-- `/api/public/content?kind=<news|announcements|blog>&page=<n>&pageSize=<1-100>`
+- `/api/public/content?kind=<news|announcements|blog>&page=<n>&pageSize=<1-100>` (News/Blog also accept archive tag/category filters; see [Public Pagination](../../docs/operations/public-pagination.md))
 - `/api/public/content/:identifier`
 - `/api/public/search?q=<query>`
 - `/api/public/search?q=<query>&page=<n>&pageSize=<1-100>`
@@ -107,6 +107,11 @@ Ordered migration files currently committed in `migrations/` are:
 - `0017_cms_wordpress_gap_closure.sql`
 - `0018_content_revision_history_hardening.sql`
 - `0019_content_revision_write_boundary.sql`
+- `0020_organization_content_foundation.sql`
+- `0021_organization_education_qualifications.sql`
+- `0022_public_content_tag_index.sql`
+
+This is the checked-in migration inventory, not proof that every migration is applied remotely. Use the protected read-only preflight to verify actual production migration state.
 
 The duplicate numeric prefix `0007` is a legacy repository fact. Do not rename already-applied migration files. New migrations remain append-only and must use a unique new numeric prefix.
 
@@ -146,4 +151,4 @@ pnpm build
 pnpm quality
 ```
 
-Historical M19/M20 readiness scripts remain useful as repository/evidence guards but must not be treated as the current runtime ownership source. Historical M4-M6 Preview documents record earlier migration work only. Use `docs/architecture/current-project-state.md`, `docs/architecture/current-runtime-ownership.md`, `docs/releases/v3.3.2-release-baseline.md`, and `docs/deployment/runtime-deployment-guide.md` for current production boundaries.
+Historical M19/M20 readiness scripts remain useful as repository/evidence guards but must not be treated as the current runtime ownership source. Historical M4-M6 Preview documents record earlier migration work only. Use `docs/architecture/current-project-state.md`, `docs/architecture/current-runtime-ownership.md`, `docs/archive/development-and-release-history.md`, and `docs/deployment/runtime-deployment-guide.md` for current production boundaries.

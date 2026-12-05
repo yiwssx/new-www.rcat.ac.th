@@ -6,6 +6,10 @@ The project existed before formal semantic versioning. Earlier architecture gene
 
 ## [Unreleased]
 
+### Documentation
+
+- Consolidate superseded project records into topic archives with immutable source links, and reconcile current operational documentation and pinned Agent Skills. No new product release or runtime change is implied.
+
 ## [3.3.2] - 2026-10-04
 
 ### Changed

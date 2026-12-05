@@ -1,29 +1,33 @@
 # Documentation consolidation and reconciliation — file audit
 
-Status: **ACTIVE / partial semantic review**. This inventory records the consolidated working tree against original PR head `a3a4cd7eede31208281bd1697f268d470fef040a`. Retired records have immutable source links and no observed non-Markdown path consumers. Exact-head CI and remaining current-document semantic checks are required before merge. Do not mark the whole repository reviewed solely because structural checks passed.
+Status: **SEMANTIC AUDIT COMPLETE / RELEASE GATES PENDING**. Final reviewed tree is based on PR head `3eed97260d789dd24aaac051b0a58548e0462c1c`. All surviving Markdown files have a closed disposition. Historical records are preserved by immutable links. This is documentation audit closure, not a claim of final-head CI, merge, live field acceptance or production mutation.
 
 ## Current inventory
 
-- Total: 363 Markdown files.
-- Project-owned Markdown outside .agents/skills: 121.
-- Retired originals: 68; consolidated archives: 5.
-- New broken relative Markdown links: 0; non-Markdown references to retired paths: 0.
-- Dependency generator, input hash validation and dependency documentation audit: PASS.
+- Total: 344 Markdown files.
+- Project-owned Markdown outside .agents/skills: 102.
+- Retired originals: 87; consolidated archives: 5.
+- Dependency snapshot hashes and dependency-document audit passed against actual inputs. Final-head CI/review and post-merge verification remain separate gates.
+- Agent Skills: 238 Markdown (including provenance/registry); Project Skills: four RCAT-owned Markdown; Project Documentation: 102 Markdown.
+- Inventory, retired originals/archives, exact vendored blob hashes, local project/RCAT Markdown link paths, and non-Markdown retired-path references independently checked. Zero unresolved dispositions.
+
 - GENERATED: 1.
 - HISTORICAL: 23.
-- INSPECTED-OPEN: 32.
-- OPEN: 31.
-- OPEN-MANIFEST: 1.
-- REVIEWED-NO-CHANGE: 2.
-- UPDATED: 8.
-- UPDATED-OPEN: 29.
+- REVIEWED-NO-CHANGE: 26.
+- UPDATED: 58.
 - VENDORED: 235.
 - VENDORED-ADAPTED: 1.
 
 ## Retired paths and immutable evidence
 
+- `docs/performance/public-auth-isolation.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/performance/public-auth-isolation.md); [Consolidated archive](../archive/development-and-release-history.md).
+
+- `docs/mock-content-audit.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/mock-content-audit.md); [Consolidated archive](../archive/closed-product-workstreams.md).
+
 - `docs/admin/admin-ux-execution-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md); [Consolidated archive](../archive/closed-product-workstreams.md).
 - `docs/admin/admin-ux-practical-workflows-2026-08-22.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-practical-workflows-2026-08-22.md); [Consolidated archive](../archive/closed-product-workstreams.md).
+- `docs/architecture/admin-document-write-seam.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/admin-document-write-seam.md); [Consolidated archive](../archive/agent-and-security-history.md).
+- `docs/architecture/agent-skills-observability-ssr-decisions.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/agent-skills-observability-ssr-decisions.md); [Consolidated archive](../archive/agent-and-security-history.md).
 - `docs/architecture/b3-health-aggregation-implementation-2026-09-11.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/b3-health-aggregation-implementation-2026-09-11.md); [Consolidated archive](../archive/reliability-and-qa-history.md).
 - `docs/architecture/backend-migration-readiness-audit-2026-05-27.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/backend-migration-readiness-audit-2026-05-27.md); [Consolidated archive](../archive/migration-and-architecture-history.md).
 - `docs/architecture/ci-selective-canary-2026-10-28.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/ci-selective-canary-2026-10-28.md); [Consolidated archive](../archive/development-and-release-history.md).
@@ -53,16 +57,20 @@ Status: **ACTIVE / partial semantic review**. This inventory records the consoli
 - `docs/architecture/project-simplification-audit-2026-05-23.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/project-simplification-audit-2026-05-23.md); [Consolidated archive](../archive/migration-and-architecture-history.md).
 - `docs/architecture/project-state-conflict-cleanup-2026-09-08.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/project-state-conflict-cleanup-2026-09-08.md); [Consolidated archive](../archive/migration-and-architecture-history.md).
 - `docs/architecture/refactor-checkpoint-p1-p4-2026-05-24.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/refactor-checkpoint-p1-p4-2026-05-24.md); [Consolidated archive](../archive/migration-and-architecture-history.md).
+- `docs/architecture/ssr-implementation-phases.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/ssr-implementation-phases.md); [Consolidated archive](../archive/migration-and-architecture-history.md).
 - `docs/architecture/structural-refactor-plan-2026-05-23.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/structural-refactor-plan-2026-05-23.md); [Consolidated archive](../archive/migration-and-architecture-history.md).
 - `docs/architecture/wave1-public-read-ownership-checkpoint-2026-05-25.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/wave1-public-read-ownership-checkpoint-2026-05-25.md); [Consolidated archive](../archive/migration-and-architecture-history.md).
 - `docs/architecture/wave2-admin-cms-ownership-checkpoint-2026-05-26.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/wave2-admin-cms-ownership-checkpoint-2026-05-26.md); [Consolidated archive](../archive/migration-and-architecture-history.md).
 - `docs/architecture/wave3-type-ownership-checkpoint-2026-05-26.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/wave3-type-ownership-checkpoint-2026-05-26.md); [Consolidated archive](../archive/migration-and-architecture-history.md).
+- `docs/design/mui-tailwind-cascade-audit-2026-10-02.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/design/mui-tailwind-cascade-audit-2026-10-02.md); [Consolidated archive](../archive/closed-product-workstreams.md).
 - `docs/development/warning-cleanup-baseline.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/development/warning-cleanup-baseline.md); [Consolidated archive](../archive/development-and-release-history.md).
 - `docs/development/warning-cleanup-final-report.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/development/warning-cleanup-final-report.md); [Consolidated archive](../archive/development-and-release-history.md).
 - `docs/operations/cloudflare-o2o-saas-feasibility.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/operations/cloudflare-o2o-saas-feasibility.md); [Consolidated archive](../archive/reliability-and-qa-history.md).
 - `docs/operations/m20-external-evidence-pack.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/operations/m20-external-evidence-pack.md); [Consolidated archive](../archive/migration-and-architecture-history.md).
 - `docs/operations/p5f-security-evidence-2026-08-16.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/operations/p5f-security-evidence-2026-08-16.md); [Consolidated archive](../archive/reliability-and-qa-history.md).
 - `docs/operations/p5h-maintainability-observability-2026-08-16.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/operations/p5h-maintainability-observability-2026-08-16.md); [Consolidated archive](../archive/reliability-and-qa-history.md).
+- `docs/operations/p6d-product-ux-improvements.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/operations/p6d-product-ux-improvements.md); [Consolidated archive](../archive/reliability-and-qa-history.md).
+- `docs/operations/rcat-production-o2o-handoff.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/operations/rcat-production-o2o-handoff.md); [Consolidated archive](../archive/reliability-and-qa-history.md).
 - `docs/operations/saas-o2o-staging-execution.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/operations/saas-o2o-staging-execution.md); [Consolidated archive](../archive/reliability-and-qa-history.md).
 - `docs/performance/frontend-dependency-bundle-risk-2026-05-15.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/performance/frontend-dependency-bundle-risk-2026-05-15.md); [Consolidated archive](../archive/development-and-release-history.md).
 - `docs/performance/public-api-cache-diagnostics-2026-05-20.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/performance/public-api-cache-diagnostics-2026-05-20.md); [Consolidated archive](../archive/development-and-release-history.md).
@@ -72,7 +80,10 @@ Status: **ACTIVE / partial semantic review**. This inventory records the consoli
 - `docs/qa/phase-a-runtime-findings-2026-09-03.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/qa/phase-a-runtime-findings-2026-09-03.md); [Consolidated archive](../archive/reliability-and-qa-history.md).
 - `docs/releases/2026-05-15-production-smoke-report.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/releases/2026-05-15-production-smoke-report.md); [Consolidated archive](../archive/development-and-release-history.md).
 - `docs/releases/stabilization-release-2026-05-23.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/releases/stabilization-release-2026-05-23.md); [Consolidated archive](../archive/development-and-release-history.md).
+- `docs/releases/v3.3.1-release-baseline.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/releases/v3.3.1-release-baseline.md); [Consolidated archive](../archive/development-and-release-history.md).
+- `docs/releases/v3.3.2-release-baseline.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/releases/v3.3.2-release-baseline.md); [Consolidated archive](../archive/development-and-release-history.md).
 - `docs/workstreams/admin-content-workspace-ux-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/admin-content-workspace-ux-tracker.md); [Consolidated archive](../archive/closed-product-workstreams.md).
+- `docs/workstreams/admin-settings-leadership-ux-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/admin-settings-leadership-ux-tracker.md); [Consolidated archive](../archive/closed-product-workstreams.md).
 - `docs/workstreams/agent-skills-code-alignment-final-audit.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/agent-skills-code-alignment-final-audit.md); [Consolidated archive](../archive/agent-and-security-history.md).
 - `docs/workstreams/agent-skills-code-alignment-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/agent-skills-code-alignment-tracker.md); [Consolidated archive](../archive/agent-and-security-history.md).
 - `docs/workstreams/agent-skills-wave-a-b-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/agent-skills-wave-a-b-tracker.md); [Consolidated archive](../archive/agent-and-security-history.md).
@@ -81,15 +92,23 @@ Status: **ACTIVE / partial semantic review**. This inventory records the consoli
 - `docs/workstreams/dependency-artifact-recovery-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/dependency-artifact-recovery-tracker.md); [Consolidated archive](../archive/development-and-release-history.md).
 - `docs/workstreams/dns-cross-project-integrity-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/dns-cross-project-integrity-tracker.md); [Consolidated archive](../archive/development-and-release-history.md).
 - `docs/workstreams/homepage-facebook-social-links-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/homepage-facebook-social-links-tracker.md); [Consolidated archive](../archive/closed-product-workstreams.md).
+- `docs/workstreams/homepage-leadership-crossfade-ux-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/homepage-leadership-crossfade-ux-tracker.md); [Consolidated archive](../archive/closed-product-workstreams.md).
 - `docs/workstreams/node24-ubuntu26-github-actions-migration-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/node24-ubuntu26-github-actions-migration-tracker.md); [Consolidated archive](../archive/development-and-release-history.md).
 - `docs/workstreams/organization-acceptance-and-release-gate.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/organization-acceptance-and-release-gate.md); [Consolidated archive](../archive/closed-product-workstreams.md).
 - `docs/workstreams/organization-chart-v2-2-field-acceptance.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/organization-chart-v2-2-field-acceptance.md); [Consolidated archive](../archive/closed-product-workstreams.md).
 - `docs/workstreams/organization-chart-v2-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/organization-chart-v2-tracker.md); [Consolidated archive](../archive/closed-product-workstreams.md).
+- `docs/workstreams/organization-content-execution-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/organization-content-execution-tracker.md); [Consolidated archive](../archive/closed-product-workstreams.md).
+- `docs/workstreams/organization-d1-read-amplification-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/organization-d1-read-amplification-tracker.md); [Consolidated archive](../archive/closed-product-workstreams.md).
 - `docs/workstreams/organization-legacy-sort-normalization-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/organization-legacy-sort-normalization-tracker.md); [Consolidated archive](../archive/closed-product-workstreams.md).
 - `docs/workstreams/organization-management-ux-v2-1-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/organization-management-ux-v2-1-tracker.md); [Consolidated archive](../archive/closed-product-workstreams.md).
 - `docs/workstreams/organization-unit-false-409-hotfix-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/organization-unit-false-409-hotfix-tracker.md); [Consolidated archive](../archive/closed-product-workstreams.md).
+- `docs/workstreams/public-mobile-header-refinement-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/public-mobile-header-refinement-tracker.md); [Consolidated archive](../archive/closed-product-workstreams.md).
+- `docs/workstreams/security-audit-skill-integration-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/security-audit-skill-integration-tracker.md); [Consolidated archive](../archive/agent-and-security-history.md).
+- `docs/workstreams/ux-content-microcopy-cleanup-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/ux-content-microcopy-cleanup-tracker.md); [Consolidated archive](../archive/closed-product-workstreams.md).
 - `docs/workstreams/v3.3.1-content-ops-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.1-content-ops-tracker.md); [Consolidated archive](../archive/development-and-release-history.md).
 - `docs/workstreams/v3.3.2-content-editor-performance-tracker.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md); [Consolidated archive](../archive/development-and-release-history.md).
+- `docs/workstreams/v3.3.2-editor-behavior-parity.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-editor-behavior-parity.md); [Consolidated archive](../archive/development-and-release-history.md).
+- `docs/workstreams/v3.3.2-editor-dependency-isolation.md` — MERGED-HISTORICAL — [Original record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-editor-dependency-isolation.md); [Consolidated archive](../archive/development-and-release-history.md).
 
 ## Surviving files and dispositions
 
@@ -114,7 +133,7 @@ Status: **ACTIVE / partial semantic review**. This inventory records the consoli
 - `.agents/skills/material-ui-tailwind/reference.md` — VENDORED — mui/material-ui@eb5ec306519d879f57f56d2ee104a8ec395fc1b5; source skills/material-ui-tailwind/reference.md; upstream blob 586d0b1fc72848a878bcf9895ef8bb809d9543c2. Root policy governs applicability.
 - `.agents/skills/rcat-admin-ui/SKILL.md` — UPDATED — RCAT-owned instructions reconciled with canonical lifecycle, cache, failover and design policy; retain root policy precedence.
 - `.agents/skills/rcat-cloudflare-d1/SKILL.md` — UPDATED — RCAT-owned instructions reconciled with canonical lifecycle, cache, failover and design policy; retain root policy precedence.
-- `.agents/skills/rcat-public-routing-ssr/SKILL.md` — UPDATED — RCAT-owned instructions reconciled with canonical lifecycle, cache, failover and design policy; retain root policy precedence.
+- `.agents/skills/rcat-public-routing-ssr/SKILL.md` — UPDATED — RCAT skill points to immutable SSR phase evidence and current canonical runtime policy; initial refresh preserved.
 - `.agents/skills/rcat-workstream-governance/SKILL.md` — UPDATED — RCAT-owned instructions reconciled with canonical lifecycle, cache, failover and design policy; retain root policy precedence.
 - `.agents/skills/react-router/SKILL.md` — VENDORED-ADAPTED — TanStack/router@430068e494b44e5289d40523455f29e2fbd9bd6f; source packages/react-router/skills/react-router/SKILL.md; upstream blob f8df76df02b1b2230dc509fc226c7556e16a17fd. Root policy governs applicability.
 - `.agents/skills/router-core/SKILL.md` — VENDORED — TanStack/router@430068e494b44e5289d40523455f29e2fbd9bd6f; source packages/router-core/skills/router-core/SKILL.md; upstream blob cadb8320371e9acb89ccf5e55d4e690f606528e9. Root policy governs applicability.
@@ -335,26 +354,24 @@ Status: **ACTIVE / partial semantic review**. This inventory records the consoli
 - `.agents/skills/workers-best-practices/references/platform-apis.md` — VENDORED — cloudflare/skills@47dfc2ce969bf62acf8bc231198ade4bb02712e0; source skills/workers-best-practices/references/platform-apis.md; upstream blob 68af36add31e223ea9ac41d8895de7370e80201e. Root policy governs applicability.
 - `.agents/skills/workers-best-practices/references/runtime-patterns.md` — VENDORED — cloudflare/skills@47dfc2ce969bf62acf8bc231198ade4bb02712e0; source skills/workers-best-practices/references/runtime-patterns.md; upstream blob a5564620a27360b26f632611016b61181fff6efa. Root policy governs applicability.
 - `.agents/skills/workers-best-practices/references/skill-feedback.md` — VENDORED — cloudflare/skills@47dfc2ce969bf62acf8bc231198ade4bb02712e0; source skills/workers-best-practices/references/skill-feedback.md; upstream blob 7b641f966140622fcdef02a3f0ea247eddca0e74. Root policy governs applicability.
-- `.github/copilot-instructions.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `.github/pull_request_template.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `AGENTS.md` — UPDATED-OPEN — Consolidation lifecycle and immutable history links updated; final current-state semantic checks remain open.
-- `CHANGELOG.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `README.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `SECURITY.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `apps-script/README.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `cloudflare/image-production/README.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `cloudflare/public-api/README.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `cloudflare/public-api/seed/README.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `cloudflare/public-api/test/fixtures/publicDocuments/README.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/PROJECT_HISTORY.md` — UPDATED-OPEN — Consolidation lifecycle and immutable history links updated; final current-state semantic checks remain open.
-- `docs/admin/admin-menu-management.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/architecture/admin-document-write-seam.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/architecture/agent-skills-observability-ssr-decisions.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `.github/copilot-instructions.md` — UPDATED — Verified canonical project release, current main, source ownership, protected workflow and D1-authoritative CMS session/authorization against current code; clarify user table is not an authentication path.
+- `.github/pull_request_template.md` — REVIEWED-NO-CHANGE — KEEP; package.json confirms all four example commands; CI and release workflows preserve verification and runtime-impact boundaries.
+- `AGENTS.md` — UPDATED — Verified source-of-truth, checkpoint, three documentation scopes, current release, skill links and operational boundaries; clarify Worker-authoritative CMS identity.
+- `CHANGELOG.md` — UPDATED — Verified current package version, #520 and immutable release record, editor hard budget/isolation contracts; add documentation-only unreleased entry without rewriting release history.
+- `README.md` — UPDATED — Verified package identity/version, manifest toolchain and available validation commands, canonical ownership and #847 activation scope; clarify consent-gated analytics.
+- `SECURITY.md` — REVIEWED-NO-CHANGE — Reviewed disclosure and minimal testing policy, supported current main/production and private credential boundary against current runtime/security documents; no live private-reporting configuration verification claimed.
+- `apps-script/README.md` — REVIEWED-NO-CHANGE — Verified Code.gs active media resources, package local clasp pin and protected main-only preflight/release/rollback workflows, immutable version and same deployment identity guards.
+- `cloudflare/image-production/README.md` — UPDATED — Verified allowed widths, fixed quality, source-width and format policy, Timing-Allow-Origin, health endpoint, checked-in production intent config; distinguish repository config from live acceptance.
+- `cloudflare/public-api/README.md` — UPDATED — Verified public route and provider boundaries, current migration inventory including 0020–0022, local/production separation and analytics retention; do not infer applied remote migrations.
+- `cloudflare/public-api/seed/README.md` — UPDATED — Verified tracked seed inventory and local-only commands/test contract; removed nonexistent historical preview seed file claim; preserve fake-only and no remote mutation boundary.
+- `cloudflare/public-api/test/fixtures/publicDocuments/README.md` — REVIEWED-NO-CHANGE — RETAIN-FIXTURE; publicDocumentsParity.test.ts imports both JSON fixtures and checks adapter/Worker parity; sample URLs use example.test.
+- `docs/PROJECT_HISTORY.md` — UPDATED — Verified release boundaries against current state and changelog, immutable history links and archives; link later governed releases without inventing historical versions.
+- `docs/admin/admin-menu-management.md` — UPDATED — Verified MenuPage getAllAdminMenuItems multi-page tree assembly and eager compact order query; reconcile historical full-tree endpoint wording.
 - `docs/architecture/ci-impact-aware-optimization-plan.md` — HISTORICAL — Preserved existing historical contract/path for source/test/config consumer: scripts/ci/run-affected-static.test.mjs. Current runtime guidance is separate.
-- `docs/architecture/ci-protection-evidence-and-retry-runbook.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/architecture/ci-protection-evidence-and-retry-runbook.md` — REVIEWED-NO-CHANGE — Verified current CI impact classifier, full fallback, aggregate quality and exact-tree E2E reuse code/test contracts; retain dated ruleset observations and explicit classic-protection 403 limitation, not fresh provider verification.
 - `docs/architecture/current-migration-status.md` — HISTORICAL — Preserved existing historical contract/path for source/test/config consumer: cloudflare/public-api/scripts/m20-readiness-gate.mjs, cloudflare/public-api/test/m19ParityReadiness.test.ts, cloudflare/public-api/test/m20ReadinessGate.test.ts. Current runtime guidance is separate.
-- `docs/architecture/current-project-state.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/architecture/current-runtime-ownership.md` — UPDATED-OPEN — SSR cache section reconciled with applyVercelPublicSsrCachePolicy in src/vercelSsr.ts; commit bfa68eb. Remaining ownership sections await final verification.
+- `docs/architecture/current-project-state.md` — UPDATED — Verified GitHub merged SHAs for #520/#843/#847/#851/#852; preserve dated release/operational acceptance and unverified field scopes; identify latest audited pre-consolidation main checkpoint.
+- `docs/architecture/current-runtime-ownership.md` — UPDATED — Verified runtime and SSR cache/query contracts, Session metadata, analytics edge bindings and retention, Admin Document/menu and primary/fallback scope; correct obsolete D1 counter model.
 - `docs/architecture/m10-public-document-list-redacted-import-transformer-2026-06-11.md` — HISTORICAL — Preserved existing historical contract/path for source/test/config consumer: cloudflare/public-api/test/publicDocumentsImport.test.ts. Current runtime guidance is separate.
 - `docs/architecture/m11-public-document-list-local-import-dry-run-2026-06-11.md` — HISTORICAL — Preserved existing historical contract/path for source/test/config consumer: cloudflare/public-api/test/publicDocumentsImportDryRun.test.ts, cloudflare/public-api/test/publicDocumentsImportDryRunParity.test.ts. Current runtime guidance is separate.
 - `docs/architecture/m12-public-document-list-import-artifact-manifest-dry-run-2026-06-11.md` — HISTORICAL — Preserved existing historical contract/path for source/test/config consumer: cloudflare/public-api/test/publicDocumentsImportManifestDryRun.test.ts. Current runtime guidance is separate.
@@ -367,92 +384,75 @@ Status: **ACTIVE / partial semantic review**. This inventory records the consoli
 - `docs/architecture/m20-production-readiness-gate.md` — HISTORICAL — Preserved existing historical contract/path for source/test/config consumer: cloudflare/public-api/scripts/m20-readiness-gate.mjs, cloudflare/public-api/test/m20ReadinessGate.test.ts. Current runtime guidance is separate.
 - `docs/architecture/m8-production-cutover-preflight-2026-06-11.md` — HISTORICAL — Preserved existing historical contract/path for source/test/config consumer: cloudflare/public-api/test/productionCutoverPreflight.test.mjs. Current runtime guidance is separate.
 - `docs/architecture/m9-public-document-list-production-data-import-plan-2026-06-11.md` — HISTORICAL — Preserved existing historical contract/path for source/test/config consumer: cloudflare/public-api/test/productionDataImportPlan.test.ts. Current runtime guidance is separate.
-- `docs/architecture/navigation-placeholder-policy.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/architecture/navigation-placeholder-policy.md` — REVIEWED-NO-CHANGE — Verified normalizeMenuHref and Admin menu model, shared CMS link validation, Worker adminLinkValidation tests; intentional placeholders and unsafe URL rejection remain covered.
 - `docs/architecture/post-p5h-current-project-state.md` — HISTORICAL — Preserved existing historical contract/path for source/test/config consumer: config/p6c-recovery-readiness.json, src/test/projectStateConsistency.test.ts. Current runtime guidance is separate.
-- `docs/architecture/production-environment-convergence-2026-08-16.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/architecture/public-route-registry-v1-2026-09-27.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/architecture/reliability-roadmap-v2.md` — OPEN — Inventory only; record evidence of review.
-- `docs/architecture/ssr-implementation-phases.md` — OPEN — Inventory only; record evidence of review.
-- `docs/architecture/worker-bindings-type-boundary.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/architecture/production-environment-convergence-2026-08-16.md` — UPDATED — Verified Wrangler production resource, protected UUID, Deploy / Worker main-only preflight/release, fixture guards and keep_vars; reconciled old master workflow references.
+- `docs/architecture/public-route-registry-v1-2026-09-27.md` — UPDATED — Verified registry, typed route metadata/menu and Worker reservation guards; corrected sitemap core ownership, organization URLs and separate automatic failover eligibility.
+- `docs/architecture/reliability-roadmap-v2.md` — UPDATED — Verified completed phase boundaries and protected C3 preflight-conditional cleanup against production-data-operations; retain roadmap as project-state test consumer, no reopening.
+- `docs/architecture/worker-bindings-type-boundary.md` — REVIEWED-NO-CHANGE — Compared complete Env interface and committed local/production TOML binding inventory, keep_vars and placeholders; workerEnvBindings deterministic guard retained. No dashboard certification.
 - `docs/archive/agent-and-security-history.md` — HISTORICAL — Consolidated closed records with immutable Git evidence, scope limitations, and retained path consumers; verified no new broken relative Markdown links.
 - `docs/archive/closed-product-workstreams.md` — HISTORICAL — Consolidated closed records with immutable Git evidence, scope limitations, and retained path consumers; verified no new broken relative Markdown links.
 - `docs/archive/development-and-release-history.md` — HISTORICAL — Consolidated closed records with immutable Git evidence, scope limitations, and retained path consumers; verified no new broken relative Markdown links.
 - `docs/archive/migration-and-architecture-history.md` — HISTORICAL — Consolidated closed records with immutable Git evidence, scope limitations, and retained path consumers; verified no new broken relative Markdown links.
 - `docs/archive/reliability-and-qa-history.md` — HISTORICAL — Consolidated closed records with immutable Git evidence, scope limitations, and retained path consumers; verified no new broken relative Markdown links.
-- `docs/cms-auth-final-cutover.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/cms-auth-project-closure.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/cms-auth-session-lifecycle.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/deployment/apps-script-deployment-checklist.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/deployment/runtime-deployment-guide.md` — UPDATED-OPEN — SSR cache classes and negative-cache exception reconciled with src/vercelSsr.ts; commit 2ee9167. Remaining deployment commands await final verification.
-- `docs/design/design-system-ui-ux-cleanup.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/design/eservice-theme-alignment.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/design/icon-system.md` — OPEN — Inventory only; record evidence of review.
-- `docs/design/mui-tailwind-boundary.md` — OPEN — Inventory only; record evidence of review.
-- `docs/design/mui-tailwind-cascade-audit-2026-10-02.md` — OPEN — Inventory only; record evidence of review.
+- `docs/cms-auth-final-cutover.md` — UPDATED — Verified current Session/MFA proxy-secret metadata binding and closure regression; label obsolete Preview rollout historical, retain unique controlled rotation and post-retirement rollback boundary.
+- `docs/cms-auth-project-closure.md` — UPDATED — Verified D1 Session metadata validation, historical closure inventory and operator-attested retirement; distinguish User-Agent binding from IP audit metadata; retain project-state fixture consumer.
+- `docs/cms-auth-session-lifecycle.md` — REVIEWED-NO-CHANGE — Verified Worker 30m idle/8h absolute/5m touch, AuthContext session-first bounded reads and activity-aware keepalive constants; preserve failure and draft recovery boundaries.
+- `docs/deployment/apps-script-deployment-checklist.md` — REVIEWED-NO-CHANGE — Verified contract test commands, clasp 3.3.0 release and rollback confirmation, in-place existing deployment update, health and cleanup workflow gates.
+- `docs/deployment/runtime-deployment-guide.md` — UPDATED — Verified Worker/App Script/Image deployment ownership, protected production preflight/release, SSR cache constants, runtime impact and read-only recovery; clarify migration inventory vs applied state and checked-in image config.
+- `docs/design/design-system-ui-ux-cleanup.md` — UPDATED — Verified design token roles, theme/focus, governance and historic acceptance scope; explicitly date performance/contrast evidence to original snapshot, not a current build.
+- `docs/design/eservice-theme-alignment.md` — UPDATED — Replaced obsolete hard-coded palette with actual CSS aliases from src/styles.css and tokens.ts; current shared media/link icon surfaces and focus ring aligned with Admin/Public consumers.
+- `docs/design/icon-system.md` — REVIEWED-NO-CHANGE — Verified ExternalServiceIcon mapping, index.html favicon, carousel Circle exception and design governance script; focused icon and governance tests passed.
+- `docs/design/mui-tailwind-boundary.md` — REVIEWED-NO-CHANGE — Verified token/CssBaseline ownership, runtime Emotion cache layering, CSS focus ring and icon governance; preserve canonical source and cascade regression contract.
 - `docs/design/social-brand-icons.md` — UPDATED — 16 px glyph and 40 px control reconciled with SocialBrandIcon.tsx and SocialIconLink.tsx; commit 85abfc2.
 - `docs/development/commit-convention.md` — REVIEWED-NO-CHANGE — Commit message check verified in .husky/commit-msg and package.json.
-- `docs/development/current-warning-inventory.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/development/dependency-update-and-warning-cleanup.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/development/environment-variables.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/development/current-warning-inventory.md` — REVIEWED-NO-CHANGE — Verified pinned Node26/pnpm12.26.0, tracked production resource placeholders, generated dependency source and dated main CI/operational evidence boundaries.
+- `docs/development/dependency-update-and-warning-cleanup.md` — UPDATED — Compared package scripts, Node/pnpm pins, strict build allowlist, sitemap entry, dependency audit thresholds; corrected additional quality gates and production severity.
+- `docs/development/environment-variables.md` — UPDATED — Verified Node/pnpm contract, public image configuration, consent and telemetry strategy, Worker CORS and separate dedicated read/analytics credentials; preserve dated live operator evidence.
 - `docs/development/git-hooks.md` — REVIEWED-NO-CHANGE — Verified .husky/pre-commit, package.json lint-staged mappings and quality scripts.
-- `docs/development/ui-testing-policy.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/development/ui-testing-policy.md` — REVIEWED-NO-CHANGE — Verified the menu test paths and all validation ladder commands against package.json; focused testing guidance preserves broad release gates.
 - `docs/development/vite-checker.md` — UPDATED — Static import and serve/non-test activation reconciled with vite.config.ts; strict lint verified in package.json; commit c9e0956.
-- `docs/features/public-cookie-consent.md` — UPDATED-OPEN — Storage and cross-tab withdrawal reconciled with publicCookieConsent.ts; commit 06c2b50. Mount and footer verification remains open.
-- `docs/features/public-documents.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/features/public-legal-notices-editorial.md` — OPEN — Inventory only; record evidence of review.
-- `docs/features/site-view-tracking.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/launch-data-runbook.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/maintenance/dependencies.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/features/public-cookie-consent.md` — UPDATED — Verified consent parsing and storage/withdrawal, PublicShellRouteLayout lazy gate and SilentTelemetryBoundary, PublicTelemetry route policy, footer preference event and independent content-detail consent check.
+- `docs/features/public-documents.md` — UPDATED — Verified public home adapter, published/nondeleted repository, order and local full-list filter; remove obsolete keyword-derived fallback and clarify empty state.
+- `docs/features/public-legal-notices-editorial.md` — REVIEWED-NO-CHANGE — Verified public notice sections/table, complaint form fields and optional consent policy against PublicLegalPages, PublicComplaintPage and consent source; institutional approval remains explicitly unverified.
+- `docs/features/site-view-tracking.md` — UPDATED — Verified daily aggregate semantics, public telemetry exclusions, actual keepalive POST path and scoped hashed edge abuse guard; correct cross-day uniqueness and consent verification.
+- `docs/launch-data-runbook.md` — UPDATED — Verified Admin/public routes, managed documents, IntroGate image gate, analytics consent and daily aggregate semantics; restrict mutable QA to authorized scope and link protected Apps Script release.
+- `docs/maintenance/dependencies.md` — UPDATED — Verified manifest, workspace age/build allowlist, Renovate schedule/limits, audit thresholds and actual monitor/repair workflow; correct workflow name, retain hash and compatibility validation.
 - `docs/maintenance/dependency-current-status.md` — GENERATED — Regenerated using checked-in generator on exact source, Node 26/pnpm 12; deps:status:check and deps:docs:audit PASS.
-- `docs/maintenance/dependency-required-quality-bridge.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/mock-content-audit.md` — OPEN — Inventory only; record evidence of review.
-- `docs/operations/admin-backup.md` — OPEN — Inventory only; record evidence of review.
-- `docs/operations/admin-server-pagination.md` — OPEN — Inventory only; record evidence of review.
-- `docs/operations/cloudflare-gateway-two-account-handoff.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/maintenance/dependency-required-quality-bridge.md` — REVIEWED-NO-CHANGE — Compared main-only snapshot-repair condition, freshness gate, bounded branch, exact-SHA CI dispatch/status bridge and maintainer action against workflow and validate-required-quality.sh.
+- `docs/operations/admin-backup.md` — UPDATED — Corrected obsolete no-restore-UI claim: capability-gated portable recovery panel and Worker merge endpoint, size/batch/MFA guards; preserve distinct Time Travel approval and recovery limits.
+- `docs/operations/admin-server-pagination.md` — UPDATED — Verified pagination defaults, bounded reads and order constraints; corrected Menu full-tree assembly and eagerly loaded compact order exception against MenuPage.tsx.
+- `docs/operations/cloudflare-gateway-two-account-handoff.md` — UPDATED — Verified historical legacy handoff versus current SaaS/private candidate policy; mark old DNS/route/CSR rollback instructions non-executable and link current evidence.
 - `docs/operations/cloudflare-web-failover-emergency.md` — HISTORICAL — Preserved existing historical contract/path for source/test/config consumer: .github/workflows/cloudflare-web-failover-check.yml. Current runtime guidance is separate.
-- `docs/operations/d1-recovery-drill.md` — INSPECTED-OPEN — maintenance-recovery.yml confirms read-only acknowledgement, D1 read token, deployment false, and Time Travel info commands. Remaining step and evidence review open.
-- `docs/operations/deployment-history-taxonomy.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/d1-recovery-drill.md` — UPDATED — Verified protected read-only main workflow, dedicated token, identity/metadata and current or past timestamp bookmark lookup; no restore executed.
+- `docs/operations/deployment-history-taxonomy.md` — UPDATED — Compared cleanup implementation and maintenance workflow. Corrected 30-day failure/error retention, pre-taxonomy cutoff, six-hour inactive reconciliation and dry-run.
 - `docs/operations/environment-retirement-verification-2026-09-11.md` — HISTORICAL — Dated operator-attested environment retirement record; current-project-state.md and current-runtime-ownership.md retain its closure without implying a fresh provider check.
-- `docs/operations/facebook-page-import.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/facebook-page-import.md` — UPDATED — Verified exporter defaults v25.0/25/30 days, local transform/rehearsal and 200-row reconciliation/exact revision verification helpers; distinguish checked-in API default and completed batch from new import approval.
 - `docs/operations/m20-readiness-runbook.md` — HISTORICAL — Preserved existing historical contract/path for source/test/config consumer: cloudflare/public-api/scripts/m20-readiness-gate.mjs, cloudflare/public-api/test/m20ReadinessGate.test.ts. Current runtime guidance is separate.
-- `docs/operations/organization-legacy-sort-normalization.md` — OPEN — Inventory only; record evidence of review.
-- `docs/operations/p6a-production-observability.md` — INSPECTED-OPEN — production-verification.yml confirms manual main-only observability, deployment false, 14-day lookback, default limits and severity ratios. Remaining analytics-script and historical evidence review open.
-- `docs/operations/p6b-security-enforcement.md` — UPDATED-OPEN — Healthy primary and automatic public fallback boundaries reconciled with #847 and canonical ownership; commit 809b024. Remaining security control details await source checks.
-- `docs/operations/p6c-recovery-reliability.md` — OPEN — Inventory only; record evidence of review.
-- `docs/operations/p6d-product-ux-improvements.md` — OPEN — Inventory only; record evidence of review.
-- `docs/operations/phase-a-field-qa-foundation.md` — OPEN — Inventory only; record evidence of review.
-- `docs/operations/phase-b-operational-visibility.md` — OPEN — Inventory only; record evidence of review.
-- `docs/operations/phase-c-deep-field-verification.md` — OPEN — Inventory only; record evidence of review.
-- `docs/operations/public-pagination.md` — OPEN — Inventory only; record evidence of review.
-- `docs/operations/public-ssr-cutover.md` — UPDATED-OPEN — Route-specific home/index/detail/404 cache verification aligned with src/vercelSsr.ts; commit e1224f6. Remaining routing and cutover assertions await final review.
-- `docs/operations/rcat-production-o2o-handoff.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/operations/request-correlation.md` — UPDATED-OPEN — Current protocol/cookie/rate-limiter split verified and documented; commit 53c1f97. Remaining dispatcher and route integration review open.
-- `docs/operations/security-hardening.md` — OPEN — Inventory only; record evidence of review.
-- `docs/performance/image-delivery-rollout-2026-09-27.md` — OPEN — Inventory only; record evidence of review.
-- `docs/performance/performance-governance-and-analytics.md` — OPEN — Inventory only; record evidence of review.
-- `docs/performance/public-auth-isolation.md` — OPEN — Inventory only; record evidence of review.
-- `docs/performance/public-media-performance.md` — OPEN — Inventory only; record evidence of review.
-- `docs/performance/public-shell-footer-cls-stability.md` — OPEN — Inventory only; record evidence of review.
-- `docs/performance/rum-slo.md` — OPEN — Inventory only; record evidence of review.
-- `docs/production-readiness-checklist.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/production-smoke-checklist.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/production-smoke-test-report-template.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/qa/README.md` — OPEN — Inventory only; record evidence of review.
-- `docs/releases/v3.3.1-release-baseline.md` — OPEN — Inventory only; record evidence of review.
-- `docs/releases/v3.3.2-release-baseline.md` — OPEN — Inventory only; record evidence of review.
-- `docs/security/audit-sandbox.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/security/automated-audit-preflight.md` — OPEN — Inventory only; record evidence of review.
-- `docs/workstreams/admin-settings-leadership-ux-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/workstreams/cloudflare-failover-parity-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/workstreams/documentation-current-state-reconciliation-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/workstreams/documentation-reconciliation-audit-manifest.md` — OPEN-MANIFEST — Reconcile final tree, exact-head verification and all remaining source claims before marking ready.
-- `docs/workstreams/facebook-batch-thumbnail-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/workstreams/homepage-leadership-crossfade-ux-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/workstreams/organization-content-execution-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/workstreams/organization-d1-read-amplification-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/workstreams/public-mobile-header-refinement-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/workstreams/security-audit-skill-integration-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/workstreams/ux-content-microcopy-cleanup-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/workstreams/v3.3.2-editor-behavior-parity.md` — OPEN — Inventory only; record evidence of review.
-- `docs/workstreams/v3.3.2-editor-dependency-isolation.md` — OPEN — Inventory only; record evidence of review.
-- `docs/workstreams/vercel-fluid-cpu-optimization-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/operations/organization-legacy-sort-normalization.md` — UPDATED — Verified SQL and identity-only guard/test contract; recorded original owner closure with production execution explicitly not performed. Retain unique guarded manual runbook.
+- `docs/operations/p6a-production-observability.md` — REVIEWED-NO-CHANGE — Verified 14-day account GraphQL dataset and manual main-only protected observability, dedicated analytics token, configured 5M/100k thresholds and 50/70/85 percent bands.
+- `docs/operations/p6b-security-enforcement.md` — REVIEWED-NO-CHANGE — Verified CSP/WAF scheduled guard, trusted proxy rate limits 30/120, manual auth anomaly 135min and severity thresholds, retain historical closure evidence.
+- `docs/operations/p6c-recovery-reliability.md` — UPDATED — Verified six-hour reliability smoke, immutable Worker runtime rollback/ancestor guard, Apps Script rollback ownership and strictly read-only D1 drill; clarify actual restore is separate.
+- `docs/operations/phase-a-field-qa-foundation.md` — UPDATED — Verified production-verification workflow_run trust, ancestor/target classification, pre-status non-runtime skip, exact-SHA deployment/witness gates and read-only browser scope.
+- `docs/operations/phase-b-operational-visibility.md` — REVIEWED-NO-CHANGE — Verified dashboard.read route, explicit refresh and 24h/25 group feed, incident privacy/60s/5m/30-per-minute/7d/2000 limits and authorized no-store health aggregation.
+- `docs/operations/phase-c-deep-field-verification.md` — REVIEWED-NO-CHANGE — Verified current C1/C2 read-only budgets, Playwright configuration and C3 protected main-only operation, conditional cleanup and assert-clean fixture verification; preserve historical field acceptance boundaries.
+- `docs/operations/public-pagination.md` — UPDATED — Corrected outdated full-snapshot claim for filtered News/Blog; both send filters/page input to current Worker archive COUNT/LIMIT/OFFSET contract; announcements dual-channel behavior retained.
+- `docs/operations/public-ssr-cutover.md` — UPDATED — Verified primary Vercel route rewrites including organization detail, cache/status/SSR asset contracts and distinct failover acceptance; no fresh production probe claimed.
+- `docs/operations/request-correlation.md` — UPDATED — Verified Node request ownership, CMS dispatcher and correlation fetch, Admin proxy, Worker private-secret trust gate, top-level error response and sanitized log fields; clarify extracted module ownership.
+- `docs/operations/security-hardening.md` — UPDATED — Reconciled obsolete report-only CSP, current SSR nonce/static CSR policy, report bounds, analytics-origin/runtime-incident paths and edge rate limit ownership with source; preserve separate failover scope.
+- `docs/performance/image-delivery-rollout-2026-09-27.md` — UPDATED — Verified checked-in three intents, warmup helper and non-awaited save behavior, enabled deputy portraits, mandatory IntroGate fallback and Worker telemetry header contract.
+- `docs/performance/performance-governance-and-analytics.md` — UPDATED — Verified reference 14/432228/140575 informational metrics, forbidden synchronous associations, consent-gated PublicShellRouteLayout and search-title sanitizer; prior editor hard-budget review retained.
+- `docs/performance/public-media-performance.md` — REVIEWED-NO-CHANGE — Verified central media intent matrix, current parser governance and test command, retain explicitly historical measured request/bundle budgets; no claim of fresh field measurements.
+- `docs/performance/public-shell-footer-cls-stability.md` — REVIEWED-NO-CHANGE — Verified persistent PublicShellRouteLayout, footer state markers, layout governance and deterministic functional fixture; historical CLS and startup measurements not presented as current field results.
+- `docs/performance/rum-slo.md` — REVIEWED-NO-CHANGE — KEEP; PublicShellRouteLayout lazy-loads PublicTelemetry; VercelInsights uses route filtering and both privacy sanitizers; publicTelemetryImportBoundary.test.ts protects the boundary. Objectives are policy, not observed field results.
+- `docs/production-readiness-checklist.md` — UPDATED — Verified release commands, protected Apps Script preflight/release/rollback, approved authenticated QA and canonical deployment boundary; remove obsolete gas:push instruction.
+- `docs/production-smoke-checklist.md` — UPDATED — Verified consent, analytics transport, public SSR, CMS bootstrap and Phase A exact-SHA gate; clarify read-only vs authorized mutable scope and early skip/fallback.
+- `docs/production-smoke-test-report-template.md` — UPDATED — Added explicit consent and auth-route exclusions, distinguish approved mutable checks from automatic read-only production QA; blank template is not acceptance evidence.
+- `docs/qa/README.md` — UPDATED — Verified Production Verification classification and read-only browser job; clarified exact-SHA/runtime-impact ignored-build boundary.
+- `docs/security/audit-sandbox.md` — REVIEWED-NO-CHANGE — Verified pinned separate Node24 image, source staging allowlist/size bounds, Docker resource/isolation flags, env reset and CI/preflight controls; sandbox prerequisite not full audit.
+- `docs/security/automated-audit-preflight.md` — REVIEWED-NO-CHANGE — Checked main/exact-SHA workflow, pinned Node 24 image, four/eight source selection and offline container limits. Presence-only preflight, no claim full audit or rerun.
+- `docs/workstreams/cloudflare-failover-parity-tracker.md` — UPDATED — Verified #847 merged SHA, current automatic positive route/method allowlist, timeout/cooldown, response and non-replay rules via code and focused tests; preserve dated activation and unverified natural outage/protected parity.
+- `docs/workstreams/documentation-current-state-reconciliation-tracker.md` — UPDATED — Reconciled all checkpoints against actual inventory, manifest, validation logs and current PR head; record semantic closure separately from pending exact-head CI/review/merge.
+- `docs/workstreams/documentation-reconciliation-audit-manifest.md` — UPDATED — Verified unique 344-path inventory matches git index; 87 retired paths absent with valid immutable original objects and existing archive targets; 235 exact vendored Markdown blobs match recorded hashes, one adaptation retained; local project/RCAT Markdown paths and retired non-Markdown references pass. All dispositions closed; CI/review/merge separate.
+- `docs/workstreams/facebook-batch-thumbnail-tracker.md` — UPDATED — Verified PR #832 merged at recorded SHA via GitHub and preview validation source/tests; remove superseded merge instruction, preserve historical 129-row import evidence and unverified authenticated pilot.
+- `docs/workstreams/vercel-fluid-cpu-optimization-tracker.md` — UPDATED — Verified #843 merged SHA and UTC/IANA date path, request-local cleanup and regression tests; mark superseded draft action historical; retain dated billing observations, no live CPU claim.

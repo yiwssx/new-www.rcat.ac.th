@@ -2,6 +2,8 @@
 
 **Operation type:** guarded, operator-run D1 data repair. This is **not** a Worker release, D1 schema migration, or GitHub Actions workflow.
 
+Status: **CODE MERGED / OWNER-CLOSED; PRODUCTION DATA NORMALIZATION NOT EXECUTED** (2026-10-12). See the [original closure tracker](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/organization-legacy-sort-normalization-tracker.md). This retained manual procedure is not authorization to reopen or execute the operation.
+
 ## Scope
 
 The first stored `sort_order = 0` within a sibling group is valid. This operation only changes rows in groups with _duplicate_ stored ranks:

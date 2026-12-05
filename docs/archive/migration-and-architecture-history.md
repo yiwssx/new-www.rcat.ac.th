@@ -58,3 +58,7 @@ The immutable links preserve the full original content, including dated acceptan
 - [m9-public-document-list-production-data-import-plan-2026-06-11.md](../architecture/m9-public-document-list-production-data-import-plan-2026-06-11.md) — source/test/config consumer: cloudflare/public-api/test/productionDataImportPlan.test.ts.
 - [post-p5h-current-project-state.md](../architecture/post-p5h-current-project-state.md) — source/test/config consumer: config/p6c-recovery-readiness.json, src/test/projectStateConsistency.test.ts.
 - [m20-readiness-runbook.md](../operations/m20-readiness-runbook.md) — source/test/config consumer: cloudflare/public-api/scripts/m20-readiness-gate.mjs, cloudflare/public-api/test/m20ReadinessGate.test.ts.
+
+## Additional consolidated records
+
+- [SSR/SEO Implementation Phases](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/ssr-implementation-phases.md) — Seven SSR-readiness steps are historical; current runtime ownership and deployment guide govern the live runtime.

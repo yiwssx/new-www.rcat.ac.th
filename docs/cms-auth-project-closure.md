@@ -43,7 +43,7 @@ Browser
   → Google Drive
 ```
 
-Vercel issues and clears the browser cookies, but authentication identity remains D1-authoritative. The Worker validates the opaque Session, active user, Session version, role, capabilities, CSRF token, client metadata, and required step-up assurance before accepting protected work. The media authorization probe authorizes the request without performing a media business write.
+Vercel issues and clears the browser cookies, but authentication identity remains D1-authoritative. The Worker validates the opaque Session, active user, Session version, role, capabilities, CSRF token, required client metadata, and required step-up assurance before accepting protected work. Current Session validation binds the User-Agent hash; client IP is retained as HMAC-protected audit/anomaly metadata rather than a stable authentication factor. The media authorization probe authorizes the request without performing a media business write.
 
 ## 3. Completed phases
 

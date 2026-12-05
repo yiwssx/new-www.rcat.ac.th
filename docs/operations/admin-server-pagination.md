@@ -86,7 +86,7 @@ TanStack Query keys include entity, page, page size, debounced search, filters, 
 
 ## Global ordering mode
 
-Normal Documents, Menu, Carousel, and External Services screens use paginated list endpoints. Their global ordering data is loaded only after the user opens `จัดลำดับ`:
+Documents, Carousel and External Services use paginated list endpoints. Menu instead assembles the full hierarchy from all pages (100 per request) and loads its compact order query on screen entry; see [Admin Menu Management](../admin/admin-menu-management.md). The global order endpoints remain:
 
 - `GET/PUT /api/admin/documents/order`
 - `GET/PUT /api/admin/menu/order`

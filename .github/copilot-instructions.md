@@ -23,7 +23,7 @@ The completed v3.3.2 release does not imply that later maintenance workstreams a
 Use these files as current references:
 
 - `docs/architecture/current-project-state.md` — canonical current project/release state.
-- `docs/releases/v3.3.2-release-baseline.md` — v3.3.2 released performance baseline and verification evidence.
+- [docs/releases/v3.3.2-release-baseline.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/releases/v3.3.2-release-baseline.md) — v3.3.2 released performance baseline and verification evidence.
 - [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md) — closed v3.3.2 workstream execution record.
 - `docs/architecture/current-runtime-ownership.md` — current runtime ownership and branch/deployment boundaries.
 - `docs/deployment/runtime-deployment-guide.md` — current deployment behavior.
@@ -45,7 +45,7 @@ Use these files as current references:
 - Public analytics, site view, content view, visitor presence, and live visitor stats: Cloudflare Worker and D1.
 - B2 Runtime Incident Feed ingest and protected aggregates: Cloudflare Worker and D1.
 - Admin structured reads and writes: Cloudflare Worker and D1.
-- Admin user access: Cloudflare RBAC plus D1 `app_admin_users`.
+- Admin user access: Worker-enforced CMS Session and D1-authoritative active user, role/capabilities, MFA, CSRF, and step-up; `app_admin_users` is the user record, not an independent authentication path.
 - Admin session proxy: Vercel server-side proxy.
 - B3 Health Aggregation: Vercel server-owned `/api/health-aggregation`, explicit refresh only, reading public GitHub workflow/commit-status metadata from current `main`.
 - Media/file bridge: Apps Script behind the Vercel proxy.

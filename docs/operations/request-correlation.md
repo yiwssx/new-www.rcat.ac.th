@@ -1,6 +1,6 @@
 # Request Correlation
 
-Updated: 2026-08-15.
+Introduced: 2026-08-15. Source boundary reviewed: 2026-12-05.
 
 RCAT uses an operational request ID to correlate failures across the Vercel server boundary and the Cloudflare Worker without turning request tracing into an authentication or user-identity mechanism.
 
@@ -26,7 +26,7 @@ Request IDs are UUID-shaped opaque operational values. They are not credentials,
 - The CMS auth dispatcher creates a fresh server-owned request ID before route selection.
 - The ID is present even for rejected/unknown CMS auth routes, which makes support correlation possible for 4xx outcomes.
 - The canonical request adapter preserves the same request ID when dispatching to the selected auth handler.
-- The dispatcher injects a correlation-aware `fetchImpl` into the selected handler. Existing CMS private headers, cookies, tokens, payloads, rate limits, and MFA/lifecycle logic remain owned by `handlers.mjs`; the wrapper adds only `X-RCAT-Request-ID` to the outgoing Worker request.
+- The dispatcher injects a correlation-aware `fetchImpl` into the selected handler. Existing CMS private headers, cookies, tokens, payloads, rate limits, and MFA/lifecycle logic remain owned by the CMS handlers and their extracted protocol, cookie and rate-limiter modules; the wrapper adds only `X-RCAT-Request-ID` to the outgoing Worker request.
 - Login, session, logout, lifecycle, password, and MFA Worker calls therefore preserve the same server-owned request ID without changing authentication behavior.
 
 ### Cloudflare Worker

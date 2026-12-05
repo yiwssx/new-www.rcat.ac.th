@@ -49,7 +49,7 @@ Telemetry is blocked for `/login`, `/activate-account`,
 `/reset-password`, `/admin`, and all `/admin/**` paths. Near matches such
 as `/administrator` remain Public.
 
-`PublicRouteLayout` dynamically imports the optional `PublicTelemetry`
+`PublicShellRouteLayout` dynamically imports the optional `PublicTelemetry`
 entry. Its null Suspense fallback and local silent error boundary keep Public
 rendering independent of telemetry availability. Root, Auth, and Admin must not
 synchronously import or mount Public telemetry.
@@ -57,7 +57,7 @@ synchronously import or mount Public telemetry.
 ## Data minimization
 
 Google page views contain only normalized public path, origin plus normalized
-path, and the current safe document title. Arbitrary queries, hashes, search
+path, and the current safe document title (the search-page title is suppressed by the shared sanitizer). Arbitrary queries, hashes, search
 strings, reset or invitation tokens, email addresses, CMS identifiers,
 authentication state, and browser-storage values are excluded.
 
@@ -166,3 +166,14 @@ associations, and the architecture result. It leaves no tracked build output.
   not vendor collection behavior.
 - Production performance decisions use representative RUM/Speed Insights
   evidence together with runtime errors and route/device context.
+
+## Admin content editor release guards
+
+The current executable guard is `pnpm editor:bundle:check`, run by CI Governance. `scripts/check-admin-editor-bundle.mjs` builds the production graph once and enforces both budgets and isolation; `scripts/editor-dependency-isolation.mjs` rejects missing protected chunk/module metadata.
+
+- Largest first-open editor-specific chunk: strictly below 400,000 raw bytes.
+- Aggregate first-editor-open incremental JavaScript: at most 138,000 gzip bytes.
+- Neither the public synchronous graph (static imports from the HTML entry) nor the initial `/admin/content` static graph may contain `@tiptap/*` or `prosemirror-*` runtime module associations. The guard normalizes module IDs and fails closed on missing associations.
+- Retain editor behavior, `RCAT_BLOCKS_V1` serialization, safe links, draft recovery, session-expiry behavior and existing Worker/API write contracts. Existing parity tests remain acceptance evidence; do not relax assertions or budgets merely to pass CI.
+
+The October 2026 release measurements and acceptance evidence are historical and preserved in [development and release history](../archive/development-and-release-history.md). The thresholds above were verified against the checked-in scripts and CI definition at `3eed97260d789dd24aaac051b0a58548e0462c1c`.
