@@ -1,6 +1,6 @@
 # Organization Chart — Phases 8–9 acceptance and release gate
 
-Updated: 2026-10-11 Asia/Bangkok. **Feature branch only; do not merge or deploy as part of this checkpoint.**
+Updated: 2026-10-11 Asia/Bangkok. **Historical feature-branch acceptance plan.** The Organization Content Phases 0–10 tracker records later owner-confirmed release. Do not replay this checkpoint or use it as authorization for production writes.
 
 ## Public behavior
 

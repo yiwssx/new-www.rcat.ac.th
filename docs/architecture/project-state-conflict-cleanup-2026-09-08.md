@@ -2,13 +2,13 @@
 
 Status: historical cleanup reconciliation record.
 
-> **Historical snapshot.** This file records the repository state as reconciled on 2026-09-08. Its Phase B/B3 status was correct at that checkpoint but was superseded on 2026-09-11 when B3 Health Aggregation and Phase B completed. Current status is defined by `docs/architecture/post-p5h-current-project-state.md` and `docs/architecture/reliability-roadmap-v2.md`. Do not use the status bullets or guardrail wording below as current guidance.
+> **Historical snapshot.** This file records the repository state as reconciled on 2026-09-08. Its Phase B/B3 status was correct at that checkpoint but was superseded on 2026-09-11 when B3 Health Aggregation and Phase B completed. Current status is defined by `docs/architecture/current-project-state.md` and `docs/architecture/reliability-roadmap-v2.md`. Do not use the status bullets or guardrail wording below as current guidance.
 
 ## Purpose
 
 This pass removes active-looking project-state contradictions without deleting milestone evidence that is intentionally retained as history.
 
-The canonical current state is `docs/architecture/post-p5h-current-project-state.md`.
+The canonical current state is `docs/architecture/current-project-state.md`.
 
 ## Conflicts Resolved
 

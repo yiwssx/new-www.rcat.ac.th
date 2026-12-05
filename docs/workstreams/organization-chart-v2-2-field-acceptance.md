@@ -2,6 +2,8 @@
 
 Related: issue #580, PR #581. Production source of truth is protected `main`.
 
+Status: **COMPLETE — owner-accepted V2.2 visual architecture on 2026-10-13.** #585 merged at `c1f35e62645c1a7d255225500638d425938e1831`, exact-head CI 38411962934 passed (10/10), and matching Vercel production and canonical aliases were verified. Owner confirmed chart geometry and explicitly closed #580. Remaining UI/UX, live hydration React #418 and controlled Admin save/reload acceptance transferred to #586 (V2.3); these are not silently marked passed. The following checklist records the historical acceptance plan.
+
 ## Verified pre-merge gates
 
 - The feature branch contains only frontend organization rendering, Admin UX, tests
@@ -44,5 +46,5 @@ Related: issue #580, PR #581. Production source of truth is protected `main`.
 ## Closure boundary
 
 CI approval and the pull request merge are not production acceptance.
-Leave #580 open until the owner has confirmed the live-field checklist.
+#580 is owner-closed for the accepted visual architecture; unverified field items were transferred to #586.
 Do not automatically mutate production organization records during QA.

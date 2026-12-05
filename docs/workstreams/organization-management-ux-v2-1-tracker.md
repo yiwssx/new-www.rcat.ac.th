@@ -1,9 +1,13 @@
 # Organization Management UX V2.1 — execution tracker
 
-**Status:** ACTIVE — NOT RELEASE READY
+**Status:** COMPLETE — V2.1 implementation owner-closed on 2026-10-13.
 **Parent:** GitHub issue #576; V2 rollout issue #574
-**Draft PR:** #577 — `feature/organization-management-ux-v2-1` into `main`
+**Merged PR:** #577 — `feature/organization-management-ux-v2-1` into `main`
 **Baseline:** `4c602089e602c74405127f7f1b1682d68f3e5bb4`
+
+## Final acceptance
+
+#577 merged at `e73664164e3ac54940866a0f3df5e2e52aacb0f0`; compatible Worker #578 and icon follow-up #579 were also delivered. Issue #576 confirms protected Worker release and exact-SHA Vercel READY for #579. Horizontal inter-unit layout and unresolved visual/field acceptance transferred to #580; no claim of complete authenticated UAT. Earlier draft and waiting checkpoints below are historical.
 
 ## Verification-first status
 

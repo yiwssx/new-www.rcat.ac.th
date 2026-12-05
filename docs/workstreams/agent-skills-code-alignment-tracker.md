@@ -1,6 +1,6 @@
 # Agent Skills Wave A/B — Code Alignment Execution Tracker
 
-Status: **COMPLETE — P00–P08 CODE ALIGNMENT (EFFECTIVE ON GREEN PR #550 MAIN MERGE)**
+Status: **COMPLETE — P00–P08 CODE ALIGNMENT; PR #550 MERGED AND VERIFIED**
 
 Updated: 2026-10-09 (Asia/Bangkok)
 
@@ -239,4 +239,4 @@ Suggested implementation branches (future only): `agent/skills-align-p01-accessi
 
 Resumed under explicit user authority on 2026-10-09. P01–P05 implementation/assessment PRs [#545](https://github.com/yiwssx/new-www.rcat.ac.th/pull/545), [#546](https://github.com/yiwssx/new-www.rcat.ac.th/pull/546), [#547](https://github.com/yiwssx/new-www.rcat.ac.th/pull/547), [#548](https://github.com/yiwssx/new-www.rcat.ac.th/pull/548), [#549](https://github.com/yiwssx/new-www.rcat.ac.th/pull/549) merged into protected `main`, all with green exact-head required CI; P03 last merger was `d20a8de7f398e60875c40543333212f6f12da999`. P06/P07 closed **as no-change code-assessment decisions**, explicitly excluding unverified provider settings/production performance. P08 completed the [regression evidence matrix](./agent-skills-code-alignment-final-audit.md) and retained all required quality/security gates.
 
-**Closure gate:** the `COMPLETE` status in this proposed PR #550 becomes authoritative **only after** its exact commit passes all required CI/governance and GitHub confirms merge to protected `main`; the unmerged PR branch is not closure. No production deployment, D1 migration or external provider settings were changed. External Cloudflare/dashboard and successful SSR field-performance observations remain **unverified normal-operations follow-ups**, not assertions of production compliance. Organization Chart stays paused; CodeQL S10 remains independently closed.
+**Closure evidence:** PR #550 merged at `d0aabba1f6ad42adcc188bdcfb4d03680c2acffc`; exact-head CI 37893370562 and main CI 37893731740 passed. Earlier conditional closure wording is superseded. No production deployment, D1 migration or external provider settings were changed. External Cloudflare/dashboard and successful SSR field-performance observations remain **unverified normal-operations follow-ups**, not assertions of production compliance. Organization Chart stays paused; CodeQL S10 remains independently closed.

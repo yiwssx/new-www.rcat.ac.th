@@ -8,7 +8,7 @@ This review focused on project-state and maintenance conflicts that could cause 
 
 The current source of truth is no longer the short 2026-08-25 status snapshot. Use:
 
-- `docs/architecture/post-p5h-current-project-state.md`
+- `docs/architecture/current-project-state.md`
 - `docs/architecture/current-runtime-ownership.md`
 - `docs/deployment/runtime-deployment-guide.md`
 - `docs/architecture/reliability-roadmap-v2.md`
@@ -48,7 +48,7 @@ Resolution: separated the compatibility markers into a clearly named historical 
 
 Future project reports must not describe P6 or M21 as the current project phase unless a newer explicit project-state document reopens that phase.
 
-The canonical status wording has evolved since this 2026-08-25 review. Use `docs/architecture/post-p5h-current-project-state.md` rather than copying the historical status sentence from this file.
+The canonical status wording has evolved since this 2026-08-25 review. Use `docs/architecture/current-project-state.md` rather than copying the historical status sentence from this file.
 
 ## Validation Path
 

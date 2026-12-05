@@ -3,7 +3,7 @@
 GitHub tracking issue: [#574](https://github.com/yiwssx/new-www.rcat.ac.th/issues/574)
 
 Approved: 2026-10-12. Branch: `feature/organization-chart-layout-v2`.
-This is a new workstream, independent of the closed Organization Content Phases 0–10 tracker.
+Status: **COMPLETE — V2 baseline delivered; superseded by later V2.x work.** #575 merged at `4c602089e602c74405127f7f1b1682d68f3e5bb4`; #574 was owner-closed on 2026-10-13. Protected Worker release and Vercel READY were confirmed during V2.1. Outstanding horizontal hierarchy and visual acceptance transferred to #580, subsequently owner-closed for V2.2. The checklist below preserves the original V2 development scope and is not a live deployment instruction.
 
 ## Product specification
 

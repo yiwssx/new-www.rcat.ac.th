@@ -6,7 +6,7 @@ Updated: 2026-08-24.
 
 This document is retained as historical evidence for the M20/M21-era UI/UX and logic stabilization pass. It must not be used as the current project status.
 
-Current project status is defined by `docs/architecture/post-p5h-current-project-state.md`:
+Current project status is defined by `docs/architecture/current-project-state.md`. The following describes the historical post-P5H checkpoint:
 
 - post-P5H production governance baseline
 - governed Renovate dependency maintenance
@@ -54,7 +54,7 @@ Stabilize the public website and admin CMS user experience after the M20 runtime
 
 ## Reporting Rule
 
-Use this phrasing for current status reports:
+Historical status wording (not for current reports):
 
 ```text
 post-P5H production governance baseline + governed dependency maintenance + Admin UX 00-10 completed
