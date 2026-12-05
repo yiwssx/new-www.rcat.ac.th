@@ -212,10 +212,12 @@ Server-side Public API configuration uses `CLOUDFLARE_PUBLIC_API_URL`. Browser c
 
 When deployed to Vercel:
 
-- successful stable/indexable Public index/list SSR: browser `Cache-Control: public, max-age=0, must-revalidate`; Vercel CDN `public, max-age=120, stale-while-revalidate=3600`;
-- dynamic canonical content detail `/content/:slug`: `Cache-Control: no-store` and no shared Vercel CDN cache directive;
+- successful home SSR (`/`): browser `Cache-Control: public, max-age=0, must-revalidate`; Vercel CDN `public, max-age=60`;
+- other successful stable Public index/list SSR: browser revalidation; Vercel CDN `public, max-age=600, stale-while-revalidate=3600`;
+- dynamic canonical content and organization detail (`/content/:slug`, `/organization/:slug`), including 404 responses: `Cache-Control: no-store` and no shared Vercel CDN cache directive;
 - Public Shell browser query: stale after 2 minutes, refetches on window focus and reconnect;
-- Search and error responses: `Cache-Control: no-store`, no Vercel CDN cache directive;
+- other 404 responses: browser revalidation, Vercel CDN `public, max-age=60, stale-while-revalidate=300`, and `X-Robots-Tag: noindex, nofollow`;
+- Search and other error responses: `Cache-Control: no-store`, no Vercel CDN cache directive;
 - permanent legacy redirects: browser revalidation plus Vercel CDN `max-age=86400, stale-while-revalidate=604800`;
 - `csr.html`: `no-store`, `X-Robots-Tag: noindex, nofollow`;
 - manifest-selected client entry/styles and lazy chunks use content-hashed filenames; the SSR build fails closed if the manifest-selected entry/styles are unavailable.
