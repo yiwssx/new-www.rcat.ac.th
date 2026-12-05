@@ -5,13 +5,13 @@ Status: **ACTIVE / incomplete**. This manifest inventories Markdown at PR #853 h
 ## Inventory checkpoint
 
 - Total: 425 Markdown files.
-- UPDATED-OPEN: 88.
+- UPDATED-OPEN: 90.
 - VENDORED: 160.
 - REVIEWED-NO-CHANGE: 3.
-- INSPECTED-OPEN: 46.
+- INSPECTED-OPEN: 47.
 - VENDORED-OPEN: 75.
-- HISTORICAL: 5.
-- OPEN: 44.
+- HISTORICAL: 7.
+- OPEN: 39.
 - UPDATED: 2.
 - BLOCKED-GENERATED: 1.
 - OPEN-MANIFEST: 1.
@@ -284,9 +284,9 @@ Provenance check: 158 identical Git Markdown blobs across registered pins and MU
 - `docs/architecture/ci-protection-evidence-and-retry-runbook.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
 - `docs/architecture/ci-selective-canary-2026-10-28.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
 - `docs/architecture/current-contract-reconciliation-2026-09-16.md` — HISTORICAL — Historical evidence preserved; current-project-state.md is canonical.
-- `docs/architecture/current-migration-status.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/architecture/current-migration-status.md` — HISTORICAL — Explicit superseded snapshot with canonical current-state and runtime links; M19/M20 closed and M21 superseded agree with current-project-state.md. Retained compatibility markers.
 - `docs/architecture/current-project-state.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/architecture/current-runtime-ownership.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/current-runtime-ownership.md` — UPDATED-OPEN — SSR cache section reconciled with applyVercelPublicSsrCachePolicy in src/vercelSsr.ts; commit bfa68eb. Remaining ownership sections await final verification.
 - `docs/architecture/final-refactor-checkpoint-2026-05-26.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/architecture/full-repository-conflict-audit-2026-09-09.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/architecture/google-api-ownership-audit-2026-05-24.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
@@ -339,7 +339,7 @@ Provenance check: 158 identical Git Markdown blobs across registered pins and MU
 - `docs/cms-auth-project-closure.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
 - `docs/cms-auth-session-lifecycle.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
 - `docs/deployment/apps-script-deployment-checklist.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/deployment/runtime-deployment-guide.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/deployment/runtime-deployment-guide.md` — UPDATED-OPEN — SSR cache classes and negative-cache exception reconciled with src/vercelSsr.ts; commit 2ee9167. Remaining deployment commands await final verification.
 - `docs/design/design-system-ui-ux-cleanup.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
 - `docs/design/eservice-theme-alignment.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
 - `docs/design/icon-system.md` — OPEN — Inventory only; record evidence of review.
@@ -369,24 +369,24 @@ Provenance check: 158 identical Git Markdown blobs across registered pins and MU
 - `docs/operations/cloudflare-gateway-two-account-handoff.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/operations/cloudflare-o2o-saas-feasibility.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/operations/cloudflare-web-failover-emergency.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/operations/d1-recovery-drill.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/d1-recovery-drill.md` — INSPECTED-OPEN — maintenance-recovery.yml confirms read-only acknowledgement, D1 read token, deployment false, and Time Travel info commands. Remaining step and evidence review open.
 - `docs/operations/deployment-history-taxonomy.md` — OPEN — Inventory only; record evidence of review.
-- `docs/operations/environment-retirement-verification-2026-09-11.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/environment-retirement-verification-2026-09-11.md` — HISTORICAL — Dated operator-attested environment retirement record; current-project-state.md and current-runtime-ownership.md retain its closure without implying a fresh provider check.
 - `docs/operations/facebook-page-import.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/m20-external-evidence-pack.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/m20-readiness-runbook.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/organization-legacy-sort-normalization.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/p5f-security-evidence-2026-08-16.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/p5h-maintainability-observability-2026-08-16.md` — HISTORICAL — Dated record preserved with closed/historical header and canonical current-state link; commit b9dd6ba.
-- `docs/operations/p6a-production-observability.md` — OPEN — Inventory only; record evidence of review.
-- `docs/operations/p6b-security-enforcement.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/p6a-production-observability.md` — INSPECTED-OPEN — production-verification.yml confirms manual main-only observability, deployment false, 14-day lookback, default limits and severity ratios. Remaining analytics-script and historical evidence review open.
+- `docs/operations/p6b-security-enforcement.md` — UPDATED-OPEN — Healthy primary and automatic public fallback boundaries reconciled with #847 and canonical ownership; commit 809b024. Remaining security control details await source checks.
 - `docs/operations/p6c-recovery-reliability.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/p6d-product-ux-improvements.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/phase-a-field-qa-foundation.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/phase-b-operational-visibility.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/phase-c-deep-field-verification.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/public-pagination.md` — OPEN — Inventory only; record evidence of review.
-- `docs/operations/public-ssr-cutover.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/public-ssr-cutover.md` — UPDATED-OPEN — Route-specific home/index/detail/404 cache verification aligned with src/vercelSsr.ts; commit e1224f6. Remaining routing and cutover assertions await final review.
 - `docs/operations/rcat-production-o2o-handoff.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/operations/request-correlation.md` — UPDATED-OPEN — Current protocol/cookie/rate-limiter split verified and documented; commit 53c1f97. Remaining dispatcher and route integration review open.
 - `docs/operations/saas-o2o-staging-execution.md` — OPEN — Inventory only; record evidence of review.
