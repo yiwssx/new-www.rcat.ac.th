@@ -43,8 +43,8 @@ jobs:
           # ASVS 1.2.5: compare version data without evaluating it as shell code.
           expected_node="$(tr -d '\r\n' < .node-version)"
           actual_node="$(node --version)"
-          [[ "$actual_node" =~ ^v24\.[0-9]+\.[0-9]+$ ]]
-          if [[ "$expected_node" != "24" ]]; then
+          [[ "$actual_node" =~ ^v26\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$expected_node" != "26" ]]; then
             test "$actual_node" = "v$expected_node"
           fi
           # Compare the installed exact pnpm 12 pin with packageManager; never eval manifest data.
