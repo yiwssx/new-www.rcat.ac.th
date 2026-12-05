@@ -2,7 +2,7 @@
 
 Updated: 2026-09-11.
 
-Current project status is defined by `docs/architecture/post-p5h-current-project-state.md`. M20/M21 are historical migration/stabilization records, not active phases. Reliability Roadmap v2 is complete: Phase 0, Phase A, Phase B (B1/B2/B3), and Phase C are complete. This checklist validates a release candidate; it does not authorize unrelated production mutation.
+Current project status is defined by `docs/architecture/current-project-state.md`. M20/M21 are historical migration/stabilization records, not active phases. Reliability Roadmap v2 is complete: Phase 0, Phase A, Phase B (B1/B2/B3), and Phase C are complete. This checklist validates a release candidate; it does not authorize unrelated production mutation.
 
 Current production environment baseline is also closed and verified: live Vercel uses server-only `COMPLAINT_API_URI`, retired `VITE_COMPLAINT_API_URI` is absent, and the CMS-auth observation/legacy-only environment retirement follow-ups are complete for the applicable Vercel/Cloudflare environments. See `docs/operations/environment-retirement-verification-2026-09-11.md`. Do not turn completed retirement work back into a release prerequisite that restores old variables.
 

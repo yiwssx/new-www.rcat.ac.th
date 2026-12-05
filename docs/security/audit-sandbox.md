@@ -13,7 +13,7 @@ It never mounts Git metadata, credentials, host home, dependencies, Docker socke
 
 The container has these enforced restrictions:
 
-- Pinned Node 24 Docker image, fetched by the host before target execution.
+- Pinned Node 24 Docker image, fetched by the host before target execution. This is the intentionally separate audit-fixture sandbox image from `scripts/security-audit/run-sandbox.sh`, not the Node 26 application toolchain.
 - External network disabled with `--network none`; only isolated loopback remains.
 - A read-only image filesystem and a read-only bind-mounted source tree.
 - Only `/scratch` is writable: 32 MiB tmpfs, with `noexec`, `nosuid`, and `nodev`.

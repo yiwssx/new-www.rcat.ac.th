@@ -4,7 +4,7 @@ Updated: 2026-09-11.
 
 This directory contains local-only D1 seed planning and fake seed fixtures. It does not import real data and must not change the canonical production D1.
 
-Project-state note: the M2/M5/M20 migration narrative associated with some fixture names is historical. Current production ownership is Cloudflare Worker + D1 for structured public/admin data, with Apps Script retained only for the media/file bridge and Google Drive operations. Current project status is defined by `docs/architecture/post-p5h-current-project-state.md`.
+Project-state note: the M2/M5/M20 migration narrative associated with some fixture names is historical. Current production ownership is Cloudflare Worker + D1 for structured public/admin data, with Apps Script retained only for the media/file bridge and Google Drive operations. Current project status is defined by `docs/architecture/current-project-state.md`.
 
 Cloudflare currently has local development plus one canonical remote production role. There is no persistent remote Preview environment and the tracked `wrangler.toml` has no `[env.preview]` contract. Do not use old M5 preview commands as current operational instructions.
 

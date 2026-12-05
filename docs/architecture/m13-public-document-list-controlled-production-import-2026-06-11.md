@@ -1,6 +1,6 @@
 # M13 Public Document List Controlled Production Import
 
-> Historical record — checkpoint 2026-06-11 at commit `98ff5931e6860feb807b266462069bc6c065f04f`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-06-11 at commit `98ff5931e6860feb807b266462069bc6c065f04f`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: controlled production D1 import checkpoint only. Production frontend cutover is not approved or executed.
 

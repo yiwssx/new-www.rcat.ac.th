@@ -9,15 +9,20 @@ release, or production constraints.
 
 | Skill | Upstream | Pinned source |
 | --- | --- | --- |
-| `workers-best-practices` | `cloudflare/skills` | `41e0d19858946d18af9ee2c2feebbe2e11d829ff` |
-| `router-query` | `TanStack/router` | `9595b9745dd3a34d283ebb6f6bacd5a82c2e43a1` |
-| `codebase-design` | `mattpocock/skills` | `7a030a8b0dcaa601bb0dda9aaf174affb3d61145` |
-| `improve-codebase-architecture` | `mattpocock/skills` | `7a030a8b0dcaa601bb0dda9aaf174affb3d61145` |
-| `vite` | `antfu/skills` | `e53a142a2420e8cd812cfe9ed0484ab01bc856aa` |
-| `vitest` | `antfu/skills` | `e53a142a2420e8cd812cfe9ed0484ab01bc856aa` |
-| `security-guidance` | `OWASP/secure-agent-playbook` | `1b5fd4cff76075feb56d61ee2985e82516f8c53b` |
+| `workers-best-practices` | `cloudflare/skills` | `47dfc2ce969bf62acf8bc231198ade4bb02712e0` |
+| `router-query` | `TanStack/router` | `430068e494b44e5289d40523455f29e2fbd9bd6f` |
+| `codebase-design` | `mattpocock/skills` | `4536c43243015826ff5a107fa6379f3f2419ae6c` |
+| `improve-codebase-architecture` | `mattpocock/skills` | `4536c43243015826ff5a107fa6379f3f2419ae6c` |
+| `vite` | `antfu/skills` | `891e3274dce6202665d6ad8bf5c5e629c102f31f` |
+| `vitest` | `antfu/skills` | `891e3274dce6202665d6ad8bf5c5e629c102f31f` |
+| `security-guidance` | `OWASP/secure-agent-playbook` | `65d4efd2cd0b081d52101e9708792b944e4ddebb` |
 | `security-audit` | `cloudflare/security-audit-skill` | `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` |
 | `frontend-accessibility-best-practices` | `sergiodxa/agent-skills` | `40e21b46189d5c7de6610b68a25280af863f8775` |
+
+## Pre-Wave-A retained skills
+
+- `material-ui-tailwind`: official `mui/material-ui` skill at `eb5ec306519d879f57f56d2ee104a8ec395fc1b5`; see [UPSTREAM.md](./material-ui-tailwind/UPSTREAM.md) for the pinned source and local formatting boundary. RCAT design-system and cascade policy takes precedence.
+- `vercel-react-best-practices`: exact upstream `vercel-labs/agent-skills@5a37a6329fbad3666c3207392a6a7c0110e92efb` from `skills/react-best-practices`. This refresh re-establishes exact upstream provenance. Apply selectively to React/Vite; Next.js-specific instructions are not RCAT runtime policy.
 
 ## Cloudflare security audit operation
 
@@ -71,3 +76,7 @@ repository.
   and CI/governance process.
 - Adding a skill does not authorize dependency, architecture, deployment, or
   production changes by itself.
+
+## Compatibility and refresh checkpoint
+
+Refreshed 2026-12-05 against exact upstream commits. The checked-in application uses Node 26 and pnpm 12; inspect installed dependency versions before adopting examples. The refreshed Vitest guidance is generated from a 5.1 beta, while RCAT uses the stable version in its lockfile. Generic guidance never authorizes framework migration, production operations, new infrastructure, or dependency changes. Cloudflare feedback requires separate explicit approval before sending any public issue. MUI and OWASP scoped content is unchanged at the newly verified revisions; security-audit and accessibility revisions remain current. Preserve RCAT-specific constraints and documented TanStack relative links.

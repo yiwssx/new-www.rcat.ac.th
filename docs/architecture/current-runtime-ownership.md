@@ -1,8 +1,12 @@
 # Current Runtime Ownership
 
-Updated: 2026-10-03.
+Updated: 2026-12-05 (repository evidence reconciliation).
 
 This document is the current source of truth for runtime ownership. Historical migration milestone documents remain evidence of earlier states; when they conflict with this file about current ownership, authentication boundaries, provider responsibilities, cache policy, environment naming, branch ownership, or deployment behavior, this file takes precedence. Current project/release status is defined by `docs/architecture/current-project-state.md`.
+
+## Public gateway and failover
+
+Vercel is the primary frontend and server/proxy runtime. The same-host Cloudflare SaaS gateway was activated in automatic public failover mode on 2026-12-04 (PR #847; protected activation run 47356948523 and provider readback). Only eligible public reads may use the private parity candidate on qualifying primary failure. Protected requests and ambiguous writes must never be replayed. Canonical Worker/D1 data ownership is unchanged; this is not an independent Cloudflare/D1 outage solution. Natural live-origin outage and recovery observation, and full protected parity, remain unverified. See `docs/workstreams/cloudflare-failover-parity-tracker.md` for current evidence and the exact rollback boundary.
 
 ## Runtime Map
 
@@ -208,10 +212,12 @@ Server-side Public API configuration uses `CLOUDFLARE_PUBLIC_API_URL`. Browser c
 
 When deployed to Vercel:
 
-- successful stable/indexable Public index/list SSR: browser `Cache-Control: public, max-age=0, must-revalidate`; Vercel CDN `public, max-age=120, stale-while-revalidate=3600`;
-- dynamic canonical content detail `/content/:slug`: `Cache-Control: no-store` and no shared Vercel CDN cache directive;
+- successful home SSR (`/`): browser `Cache-Control: public, max-age=0, must-revalidate`; Vercel CDN `public, max-age=60`;
+- other successful stable Public index/list SSR: browser revalidation; Vercel CDN `public, max-age=600, stale-while-revalidate=3600`;
+- dynamic canonical content and organization detail (`/content/:slug`, `/organization/:slug`), including 404 responses: `Cache-Control: no-store` and no shared Vercel CDN cache directive;
 - Public Shell browser query: stale after 2 minutes, refetches on window focus and reconnect;
-- Search and error responses: `Cache-Control: no-store`, no Vercel CDN cache directive;
+- other 404 responses: browser revalidation, Vercel CDN `public, max-age=60, stale-while-revalidate=300`, and `X-Robots-Tag: noindex, nofollow`;
+- Search and other error responses: `Cache-Control: no-store`, no Vercel CDN cache directive;
 - permanent legacy redirects: browser revalidation plus Vercel CDN `max-age=86400, stale-while-revalidate=604800`;
 - `csr.html`: `no-store`, `X-Robots-Tag: noindex, nofollow`;
 - manifest-selected client entry/styles and lazy chunks use content-hashed filenames; the SSR build fails closed if the manifest-selected entry/styles are unavailable.
@@ -225,7 +231,7 @@ This policy intentionally prevents publish/delete checks and normal content-deta
 - D1 schema and structured data -> existing canonical production D1;
 - Apps Script media bridge `.gs` -> Apps Script;
 - dedicated Complaint Apps Script -> its own Apps Script deployment;
-- docs/tests only -> no runtime deployment.
+- docs/tests only -> no runtime deployment required by scope; unclassified paths may still trigger a conservative Vercel build.
 
 Vercel deploys `main` through Git integration. Non-main Vercel deployments are disabled by repository configuration.
 
@@ -254,7 +260,7 @@ Current repository contract:
 - Node `26.x`;
 - pnpm `12.26.0`.
 
-Any document that still describes Node 22 as current is stale historical text.
+Earlier Node 22/24 and pnpm 10/11 requirements are historical. The manifest and shared setup action are authoritative for the current major/pin; provider build/runtime versions require deployment evidence.
 
 ## Security Boundary
 
@@ -266,6 +272,6 @@ Legacy-only CMS-authentication values retired by the completed final cutover mus
 
 ## Historical Documentation
 
-`docs/architecture/current-migration-status.md`, milestone readiness/cutover notes, `docs/architecture/m20-cleanup-runtime-ownership.md`, `docs/architecture/ssr-implementation-phases.md`, and the M5/M6 Preview provisioning/smoke documents retain historical value but are not the current ownership or environment source when they contain older provider/auth/cache/deployment descriptions.
+`docs/architecture/current-migration-status.md`, milestone readiness/cutover notes, [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/m20-cleanup-runtime-ownership.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/m20-cleanup-runtime-ownership.md), `docs/architecture/ssr-implementation-phases.md`, and the M5/M6 Preview provisioning/smoke documents retain historical value but are not the current ownership or environment source when they contain older provider/auth/cache/deployment descriptions.
 
 In particular, references in historical M5/M6 documents to a persistent non-production `preview` environment describe the migration process at that time. They do not describe the post-2026-08-16 runtime. Historical SSR implementation-phase text describes the integration/cutover state before production activation and does not override the current SSR renderer, asset, provider, cache, or sitemap contracts in this document.

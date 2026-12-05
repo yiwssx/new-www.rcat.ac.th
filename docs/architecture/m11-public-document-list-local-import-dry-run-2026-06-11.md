@@ -1,6 +1,6 @@
 # M11 Public Document List Local Import Dry Run - 2026-06-11
 
-> Historical record — checkpoint 2026-06-11 at commit `25af27acf876b1262579e72594672287d3e90e1e`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-06-11 at commit `25af27acf876b1262579e72594672287d3e90e1e`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: local import dry-run only. No D1 writes, production import, deployment, or cutover is executed.
 

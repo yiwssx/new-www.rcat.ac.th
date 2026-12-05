@@ -15,8 +15,8 @@ Implementation: 2026-10-21. This feature is reviewed as a separate stacked PR af
 - Versioned object: `{ "version": 1, "analytics": boolean, "decidedAt": ISO-8601 timestamp }`.
 - Consent expires after **180 days**, and a missing, malformed, future-dated, expired or unknown-version value fails closed.
 - The record is saved locally. It is **not** a server-side immutable consent audit record.
-- Rejection / withdrawal clears first-party analytics visitor ID and throttle keys and attempts cleanup of origin-accessible standard Google Analytics cookies.
-- Withdrawal after prior acceptance reloads the document so the already-mounted third-party SDKs stop running on the new page. Cookies controlled by other origins may require browser-side deletion.
+- Rejection / withdrawal clears the first-party analytics visitor ID, site-view throttle keys and per-content view throttle keys (`rcat.cms.viewed.` prefix), and attempts cleanup of origin-accessible standard Google Analytics cookies.
+- Withdrawal after prior acceptance reloads the document so the already-mounted third-party SDKs stop running on the new page. A storage event also reloads other open tabs when their previous analytics consent is withdrawn. Cookies controlled by other origins may require browser-side deletion.
 - Users can revisit preferences from the public footer without being logged in.
 
 ## Scope and limitations

@@ -2,12 +2,12 @@
 
 # RCAT CI/CD Change-Impact Optimization — Implementation Plan
 
-Status: **PLAN ONLY** — tracking issue [#739](https://github.com/yiwssx/new-www.rcat.ac.th/issues/739)  
+Status: **HISTORICAL PLAN — ACCEPTED IMPLEMENTATION CLOSED 2026-10-28** — tracking issue [#739](https://github.com/yiwssx/new-www.rcat.ac.th/issues/739)  
 Date: 2026-10-28  
 Repository: `yiwssx/new-www.rcat.ac.th`  
 Owner: tracked in GitHub Issue #739
 
-> This document is the approved *planning baseline*, not an implementation of selective CI. No runtime behavior, workflow trigger, branch protection, authentication, Worker/D1 migration, or Vercel deployment setting is modified by this planning change. Implement subsequent work through separate reviewed PRs. This work is independent of the discontinued React/Astro experiment #655; it must not reopen that experiment.
+> The final #739 closeout records #756 merged at `b8b7aab8c6078b423972d075879bf506dc968ec1`, PR CI 40709444613 and main CI 40710542442 (11/11 PASS), and production verification 40711506646 PASS. Broad E2E selection, unproven caching/build reuse and replacing full post-merge CI were explicitly de-scoped, not completed. Current behavior is defined by the checked-in workflows and scripts. This document preserves the original approved *planning baseline*, not an implementation of selective CI. No runtime behavior, workflow trigger, branch protection, authentication, Worker/D1 migration, or Vercel deployment setting is modified by this planning change. Implement subsequent work through separate reviewed PRs. This work is independent of the discontinued React/Astro experiment #655; it must not reopen that experiment.
 
 ## 1. Problem statement
 

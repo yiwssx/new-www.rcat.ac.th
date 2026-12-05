@@ -9,7 +9,7 @@ All three icons:
 - come from the same source and release;
 - use the same `0 0 24 24` viewBox;
 - render through the same MUI `SvgIcon` component;
-- use the same 20 px glyph box;
+- use the same 16 px glyph box;
 - inherit `currentColor`;
 - do not add a runtime dependency, webfont, CDN request, or external image request.
 
@@ -29,7 +29,7 @@ Source repository:
 
 ## Size and control policy
 
-- Brand glyph box: 20 x 20 px on every breakpoint.
+- Brand glyph box: 16 x 16 px on every breakpoint.
 - Compact top-bar control box: 40 x 40 px.
 - The control remains a MUI `IconButton` with `color="inherit"` so the canonical theme and focus contract remain intact.
 - The control has no permanent border, circular outline, or background decoration.

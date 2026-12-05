@@ -151,7 +151,7 @@ B3 crossed its completion gate on 2026-09-11:
 - an unauthenticated request to the exact production deployment `/api/health-aggregation` returned the expected HTTP `401` fail-closed response with `Cache-Control: no-store`, UUID-shaped `X-RCAT-Request-ID`, P6B WAF marker, and enforced security-baseline marker;
 - canonical reliability/project-state guidance is reconciled by the Phase B closure change.
 
-Implementation and production evidence are also recorded in `docs/architecture/b3-health-aggregation-implementation-2026-09-11.md`.
+Implementation and production evidence are also recorded in [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/b3-health-aggregation-implementation-2026-09-11.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/b3-health-aggregation-implementation-2026-09-11.md).
 
 ## Cost boundary
 

@@ -16,13 +16,15 @@ The v3.3.2 Admin editor bundle and Tiptap/ProseMirror dependency-isolation check
 
 M13-M21 and the previous post-P5H project-state note are historical migration/stabilization snapshots. Do not report them as the current active phase or canonical current status.
 
+The completed v3.3.2 release does not imply that later maintenance workstreams are closed. Consult the canonical project-state note and matching workstream tracker for Cloudflare public failover and Vercel Fluid CPU optimization. The checked-in toolchain is Node `26.x` and pnpm `12.x`; use the exact package-manager pin from `package.json`.
+
 ## Current Source Of Truth
 
 Use these files as current references:
 
 - `docs/architecture/current-project-state.md` — canonical current project/release state.
 - `docs/releases/v3.3.2-release-baseline.md` — v3.3.2 released performance baseline and verification evidence.
-- `docs/workstreams/v3.3.2-content-editor-performance-tracker.md` — closed v3.3.2 workstream execution record.
+- [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md) — closed v3.3.2 workstream execution record.
 - `docs/architecture/current-runtime-ownership.md` — current runtime ownership and branch/deployment boundaries.
 - `docs/deployment/runtime-deployment-guide.md` — current deployment behavior.
 - `docs/development/environment-variables.md` — current environment-variable ownership.
@@ -32,7 +34,7 @@ Use these files as current references:
 - `docs/operations/phase-b-operational-visibility.md` — completed Phase B/B1-B3 scope and current consolidated ownership.
 - `docs/operations/phase-c-deep-field-verification.md` — completed Phase C and current manual C3 operation boundary.
 - `docs/operations/d1-recovery-drill.md` — current read-only D1 recovery-drill path.
-- `docs/admin/admin-ux-execution-tracker.md` — completed Admin UX sequence.
+- [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md) — completed Admin UX sequence.
 - `AGENTS.md` — repository-wide agent operating rules.
 
 `docs/architecture/post-p5h-current-project-state.md` and dated M13-M21/migration/audit documents remain historical evidence; they do not override the current source-of-truth files above.

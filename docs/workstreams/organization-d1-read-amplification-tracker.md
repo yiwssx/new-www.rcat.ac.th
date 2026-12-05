@@ -1,14 +1,18 @@
 # D1 Read Amplification & Organization Query Optimization
 
-Status: **ACTIVE — NOT RELEASE READY**
+Status: **COMPLETE — production release and acceptance verified; issue #796 closed**
 
 Tracking issue: [#796](https://github.com/yiwssx/new-www.rcat.ac.th/issues/796).
 
-Draft PR: [#797](https://github.com/yiwssx/new-www.rcat.ac.th/pull/797).
+Merged PR: [#797](https://github.com/yiwssx/new-www.rcat.ac.th/pull/797).
 
 Branch: `fix/organization-d1-read-amplification`.
 
 Baseline main: `95892c5f0e46a15f94c2caacb1b71b4472554a3c`.
+
+## Final acceptance (2026-11-29)
+
+The [#796 closure record](https://github.com/yiwssx/new-www.rcat.ac.th/issues/796) supersedes the earlier development checkpoints. PR #797 merged at `1831371b2d63873410f91184cab4b9c58d993cf6`; exact-head CI 45734640698 and CodeQL 45734633025 passed. Protected Worker preflight 45735834140 and release 45747577532 passed; matching Vercel production and the live release manifest were verified. Read-only legacy/index/scoped API equivalence and visibility checks passed. Two complete UTC days (November 27–28) showed 352.14 versus 7,909.76 rows per execution, a 95.55% observed query-weighted reduction (target at least 90%); query mixes differ and browser/CDN hit rate was not measured. No additional production operation is authorized by this documentation update.
 
 ## Production evidence
 
@@ -33,11 +37,11 @@ These are SQL comparisons, not a post-deployment traffic-weighted daily reductio
 - [x] Add opt-in lightweight index for menu and sitemap callers; preserve legacy full API.
 - [x] Add D1 usage telemetry and query-plan, scoped detail, index/legacy contract tests.
 - [x] Assess existing shared cache and invalidation: Organization is excluded from Worker shared-cache eligibility, and mutation invalidation does not cover organization/personnel. Keep existing 60-second response policy, do not introduce shared personnel caching without safe invalidation and privacy verification. Actual browser/CDN hit ratio remains unmeasured.
-- [ ] Exact-head CI and regression verification, including repository formatting and security gates.
-- [ ] Protected production release gate; no production mutation in source-code phase.
-- [ ] Verify traffic-weighted production read reduction after separately authorized deployment; target at least 90%.
+- [x] Exact-head CI and regression verification, including repository formatting and security gates.
+- [x] Protected production release gate; separately authorized Worker and Vercel release verified.
+- [x] Verify observed query-weighted production read reduction after separately authorized deployment; target at least 90%.
 
-## Verification and next action
+## Historical verification checkpoints
 
 Initial CI [45733005932](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/45733005932) passed Worker, Unit Tests, Integration Tests, Build, Dependencies and Governance. Static Quality failed on tracker Markdown formatting only; aggregate quality failed and E2E was cancelled. Tracker formatting simplified in this checkpoint. New implementation and tests require exact-head CI. Previous test-only head was `ec8a47a41663918e2cb30afff55256d7feb2576e`; check the current PR head and its run, not the superseded run.
 
@@ -45,4 +49,4 @@ CI [45733700811](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/45733
 
 Local checkout and pinned formatter/test runner remain unavailable in this session. Do not mark tests passed or merge on that basis. Preserve all public response contracts, ordering, publication windows, contact consent and RBAC. No production writes, schema migrations, deploy, UI redesign or paid upgrade. Independent of issue #594.
 
-Next: inspect exact-head CI, resolve failures without weakening gates, then prepare reviewed release candidate and preserve separate production approval. Record post-release daily read metrics only after actual deployment.
+No remaining action for the accepted #796 scope. Preserve the final acceptance evidence above; do not replay the protected release.

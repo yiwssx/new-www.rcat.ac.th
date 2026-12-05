@@ -4,10 +4,11 @@ This directory vendors the official Material UI `material-ui-tailwind` agent ski
 
 - Source repository: `mui/material-ui`
 - Source path: `skills/material-ui-tailwind`
-- Pinned upstream commit: `0cb3c247c59d960e15216ebc4c2e12538b750804`
+- Pinned upstream commit: `eb5ec306519d879f57f56d2ee104a8ec395fc1b5`
 - Skill version: `1.0.0`
 - Target Material UI range: `>=9.0.0 <10.0.0`
-- Vendored on: `2026-10-02`
+- Originally vendored on: `2026-10-02`
+- Verified unchanged at the refreshed upstream revision on: `2026-12-05`
 
 The five upstream files (`AGENTS.md`, `README.md`, `SKILL.md`, `metadata.json`, and `reference.md`) are kept unmodified from the pinned snapshot. `UPSTREAM.md` is RCAT-owned provenance metadata and is not part of the upstream skill.
 

@@ -1,6 +1,6 @@
 # M19 Parity And Gap Remediation Readiness
 
-> Historical record — checkpoint 2026-06-19 at commit `2a7470e6d31eadc0e90a758d854aa64f256d5da9`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-06-19 at commit `2a7470e6d31eadc0e90a758d854aa64f256d5da9`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: CLOSED for repository-owned M19 parity remediation. Later post-M19 and M20 preview prerequisites passed externally. This is not production cutover readiness.
 

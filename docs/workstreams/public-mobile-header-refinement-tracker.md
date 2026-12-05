@@ -1,10 +1,14 @@
 # Public mobile header refinement
 
-- **Status:** ACTIVE — mobile visual acceptance correction after successful production verification
+- **Status:** SOURCE AND READ-ONLY PRODUCTION QA VERIFIED — final #691 merged; subjective final visual acceptance not independently attested
 - **Branch:** `fix/public-mobile-header-compact-royal-award`
 - **PR:** [#676](https://github.com/yiwssx/new-www.rcat.ac.th/pull/676)
 - **Scope:** Public mobile top bar, college identity, mourning-ribbon clearance, primary actions/search, compact menu and urgent ticker; responsive regression checks.
 - **Out of scope:** CMS content/settings, royal-award wording/year changes, Worker/D1, authentication, deployment and protected production operations.
+
+## Latest verified delivery
+
+PR #691 merged at `45f27c8c1ae8cc35f2ea40c154ef560534b3c788`; exact-head CI 39762897922, CodeQL 39762890545 and main CI 39765269686 passed. Production Verification 39766792774 executed and passed Read-only Browser Field QA. The owner had accepted the supplied ribbon artwork before #691; do not infer final subjective post-scroll appearance acceptance from automated tests. Earlier active/pending checkpoints below are historical. No new production action is authorized.
 
 ## Decisions
 

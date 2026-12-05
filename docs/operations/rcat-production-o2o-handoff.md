@@ -2,6 +2,8 @@
 
 **Owner decision 2026-10-30 / Tracker #760:** stop repeated staging experiments; implement **Cloudflare for SaaS Orange-to-Orange (O2O)** in the RCAT provider account. Domain operator only edits **one authoritative DNS record**. This is NOT a request to move nameservers or install a Worker in the domain owner's account.
 
+**Historical handoff:** the original operator instructions below record the approved 2026-10-30 scope. The same-host guarded automatic public failover was subsequently activated on 2026-12-04. For current operations use [the failover tracker](../workstreams/cloudflare-failover-parity-tracker.md) and [the deployment guide](../deployment/runtime-deployment-guide.md). Do not replay the original handoff or mutate DNS for documentation reconciliation.
+
 ## Exact architecture and ownership
 
 1. Public canonical website: `https://www.rcat.ac.th/` (authoritative Cloudflare account with kirk/maria nameservers).

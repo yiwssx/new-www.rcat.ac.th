@@ -1,6 +1,8 @@
 # Admin Documents D1 seam — Wave A/B Code Alignment P05
 
-Status: **IMPLEMENTATION PROPOSED — REQUIRES PR-HEAD CI**
+Status: **IMPLEMENTED — PR #549 merged and exact-head CI passed on 2026-10-09.**
+
+Source acceptance: merge `4e6e17c338279e62a1dc21d5506965bd29513050`, [CI 37878998109](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/37878998109), and the [Wave A/B final regression audit](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/agent-skills-code-alignment-final-audit.md). This is source acceptance, not an independent production deployment or field certification.
 
 ## Before
 

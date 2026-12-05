@@ -2,7 +2,7 @@
 
 Status: M20 migration/runtime/domain-cutover scope is closed.
 
-M20 is closed for migration/runtime ownership. M21 owns remaining UI/UX and logic stabilization.
+M20 is closed for migration/runtime ownership. At the historical checkpoint, M21 owned remaining UI/UX and logic stabilization; both are now historical. Use `docs/architecture/current-project-state.md` and `docs/architecture/current-runtime-ownership.md` for current status.
 
 M20 closure is limited to migration, runtime ownership, and domain cutover scope. It does not mean the UI/UX is complete, the system is defect-free, or all business workflows are final.
 
