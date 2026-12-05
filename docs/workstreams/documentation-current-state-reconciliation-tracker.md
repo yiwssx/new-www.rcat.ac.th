@@ -33,6 +33,9 @@ Status: **ACTIVE** — PR #853 source reconciliation; exhaustive review and exac
 - Confirmed the generated snapshot is stale: the manifest column for `@hookform/resolvers` and `vite-plugin-checker` disagrees with current package.json. Use the governed generator; no manual report or hash edits.
 - Previous exact-head CI 47496077394 and offline failover 47496077385 passed; the new head requires fresh checks. The remote Markdown edits preserve the existing formatting style, but pinned Prettier was not executable locally; exact-head format validation remains pending.
 
+- Reconciled Vercel SSR cache contracts in current runtime ownership, deployment guide, and SSR cutover runbook against `src/vercelSsr.ts`: home 60 seconds, other stable index/list 600 seconds plus 3600-second stale-while-revalidate, dynamic content/organization detail including 404 no-store, other SSR 404 bounded negative caching. P6B text now distinguishes the healthy Vercel primary and automatic public-read fallback from the original WAF scope. Four source-reconciliation commits end at `809b0247ce05497489174b4c0e4f2fbd35162b5d`.
+- Classified the superseded migration ledger and dated operator environment-retirement verification as historical. Checked P6A/D1 readiness workflow contracts; remaining source checks stay open. No live provider or runtime changes. Pinned formatter and final-head CI remain unverified.
+
 ## Next action
 
 Continue review in bounded batches from the inventory, correct verified drift without rewriting dated evidence, and inspect the current head and required checks of PR #853. Use the existing generated snapshot workflow rather than changing report hashes by hand.
