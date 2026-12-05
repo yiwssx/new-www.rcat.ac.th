@@ -153,3 +153,7 @@ When a Worker/D1 test or production-preflight guard fails:
 - `workers-best-practices` for generic Worker implementation quality;
 - `security-guidance` for auth/input/network/data boundaries;
 - `vitest` for test isolation and Worker test suites.
+
+## Current maintenance boundary
+
+The current same-host Cloudflare gateway may serve eligible public reads on qualifying primary failures (guarded automatic activation in #847). Do not replay protected or ambiguous writes. This does not change canonical Worker/D1 ownership or establish full protected parity. Consult current runtime ownership and the active failover tracker.

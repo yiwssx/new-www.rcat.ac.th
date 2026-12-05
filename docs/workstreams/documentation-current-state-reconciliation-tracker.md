@@ -1,6 +1,6 @@
 # Documentation current-state reconciliation
 
-Status: **ACTIVE** — PR #853 source reconciliation; exhaustive review and exact-head CI pending.
+Status: **ACTIVE** — PR #853 consolidated documentation and Agent Skills refresh; remaining semantic review and exact-head CI pending.
 
 ## Scope
 
@@ -39,3 +39,10 @@ Status: **ACTIVE** — PR #853 source reconciliation; exhaustive review and exac
 ## Next action
 
 Continue review in bounded batches from the inventory, correct verified drift without rewriting dated evidence, and inspect the current head and required checks of PR #853. Use the existing generated snapshot workflow rather than changing report hashes by hand.
+
+## Consolidated refresh checkpoint — 2026-12-05
+
+- Consolidated 68 superseded/closed records into five topic archives, with immutable originals and 30 retained historical or live-contract candidates. Full repository text-reference inventory found zero non-Markdown consumers of retired paths and no new broken relative Markdown links. Preserved code, tests, config, deployment workflows and package/lockfile inputs.
+- Verified all existing upstream skill groups at exact current candidate commits; refreshed the vendored files and registry, preserved two TanStack relative-link adaptations, and kept Vercel vendored formatting outside project Prettier transformations. Updated four RCAT-owned skills. Security-audit and frontend-accessibility pins remain current; MUI and OWASP scoped bytes unchanged. Generic guidance does not authorize runtime changes.
+- Regenerated dependency snapshot using the canonical generator on Node 26/pnpm 12. Input hashes and dependency-doc audit PASS. This resolves the prior dispatch blocker without editing hashes manually.
+- Current tree inventory is 363 Markdown files, including 121 project-owned files outside the skill tree. This is a structural reduction, not a claim of exhaustive semantic closure. See the updated manifest for residual current-doc checks. One consolidated change set; no further progress-only commits or provider mutations.

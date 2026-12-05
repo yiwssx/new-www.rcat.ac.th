@@ -24,7 +24,7 @@ Use these files as current references:
 
 - `docs/architecture/current-project-state.md` — canonical current project/release state.
 - `docs/releases/v3.3.2-release-baseline.md` — v3.3.2 released performance baseline and verification evidence.
-- `docs/workstreams/v3.3.2-content-editor-performance-tracker.md` — closed v3.3.2 workstream execution record.
+- [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md) — closed v3.3.2 workstream execution record.
 - `docs/architecture/current-runtime-ownership.md` — current runtime ownership and branch/deployment boundaries.
 - `docs/deployment/runtime-deployment-guide.md` — current deployment behavior.
 - `docs/development/environment-variables.md` — current environment-variable ownership.
@@ -34,7 +34,7 @@ Use these files as current references:
 - `docs/operations/phase-b-operational-visibility.md` — completed Phase B/B1-B3 scope and current consolidated ownership.
 - `docs/operations/phase-c-deep-field-verification.md` — completed Phase C and current manual C3 operation boundary.
 - `docs/operations/d1-recovery-drill.md` — current read-only D1 recovery-drill path.
-- `docs/admin/admin-ux-execution-tracker.md` — completed Admin UX sequence.
+- [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md) — completed Admin UX sequence.
 - `AGENTS.md` — repository-wide agent operating rules.
 
 `docs/architecture/post-p5h-current-project-state.md` and dated M13-M21/migration/audit documents remain historical evidence; they do not override the current source-of-truth files above.

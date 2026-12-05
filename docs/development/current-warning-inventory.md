@@ -24,8 +24,8 @@ This file is the current warning/status inventory. The dated 2026-07-19 warning-
 
 The following documents preserve earlier warning/toolchain checkpoints and are intentionally not rewritten as current state:
 
-- `docs/development/warning-cleanup-baseline.md`
-- `docs/development/warning-cleanup-final-report.md`
+- [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/development/warning-cleanup-baseline.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/development/warning-cleanup-baseline.md)
+- [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/development/warning-cleanup-final-report.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/development/warning-cleanup-final-report.md)
 
 Statements there about Node 22, a user-owned Wrangler edit, or warning counts describe their dated checkpoints only.
 

@@ -86,9 +86,9 @@ The v3.3.2 Admin editor bundle and dependency-isolation governance remain active
 
 ## Canonical references
 
-- `docs/workstreams/v3.3.2-content-editor-performance-tracker.md` — closed v3.3.2 execution record and release evidence.
+- [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md) — closed v3.3.2 execution record and release evidence.
 - `docs/releases/v3.3.2-release-baseline.md` — v3.3.2 scope, measured editor-performance baseline, and production closure.
-- `docs/workstreams/v3.3.1-content-ops-tracker.md` — closed v3.3.1 execution record and release evidence.
+- [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.1-content-ops-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.1-content-ops-tracker.md) — closed v3.3.1 execution record and release evidence.
 - `docs/releases/v3.3.1-release-baseline.md` — preceding v3.3.1 Content Operations release baseline.
 - `docs/architecture/current-runtime-ownership.md` — current runtime ownership.
 - `docs/deployment/runtime-deployment-guide.md` — current deployment behavior.
@@ -102,6 +102,6 @@ The v3.3.2 Admin editor bundle and dependency-isolation governance remain active
 - `docs/operations/phase-c-deep-field-verification.md` — completed Phase C and current manual C3 operation boundary.
 - `docs/operations/d1-recovery-drill.md` — current read-only D1 recovery-drill procedure.
 - `docs/operations/p6d-product-ux-improvements.md` — completed P6D scope.
-- `docs/admin/admin-ux-execution-tracker.md` — completed Admin UX 00-10 record.
+- [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md) — completed Admin UX 00-10 record.
 
 `docs/architecture/post-p5h-current-project-state.md` is the preceding 2026-09-20 project-state snapshot. It remains historical evidence but is superseded by this document for current-state reporting.

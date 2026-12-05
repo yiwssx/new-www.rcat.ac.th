@@ -171,3 +171,7 @@ Do not:
 - `material-ui-tailwind`;
 - `vercel-react-best-practices`;
 - `security-guidance` for Admin auth/input/data changes.
+
+## Current maintenance boundary
+
+Use the current design-system and icon policy in docs/design, and installed package versions, not dated UX implementation trackers. Closed acceptance evidence lives in docs/archive/closed-product-workstreams.md; do not infer that deferred subjective or authenticated field acceptance passed.

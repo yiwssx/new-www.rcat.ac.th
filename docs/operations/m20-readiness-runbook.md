@@ -93,7 +93,7 @@ Escalate to the operator if:
 
 ### After M20 Closure
 
-Report redacted closure outcomes to the operator. Do not claim UI/UX completion, business workflow completion, or defect-free production behavior. Use `docs/architecture/m21-ui-ux-logic-stabilization.md` for the next stabilization milestone.
+Report redacted closure outcomes to the operator. Do not claim UI/UX completion, business workflow completion, or defect-free production behavior. Use [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/m21-ui-ux-logic-stabilization.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/m21-ui-ux-logic-stabilization.md) for the next stabilization milestone.
 
 ## Redaction Rules
 

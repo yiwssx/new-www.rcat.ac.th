@@ -189,3 +189,7 @@ Do not:
 - `vite`;
 - `security-guidance`;
 - `frontend-accessibility-best-practices`.
+
+## Current maintenance boundary
+
+Use src/vercelSsr.ts as the source of truth for Vercel SSR cache classes: home 60 seconds; stable list/index 600 seconds plus bounded stale-while-revalidate; dynamic content/organization detail including 404 no-store; other SSR 404s bounded negative caching. The healthy primary remains Vercel, with guarded eligible public-read failover.

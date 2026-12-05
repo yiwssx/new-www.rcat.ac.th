@@ -61,7 +61,7 @@ Canonical references:
 
 - `docs/architecture/current-project-state.md` — canonical current project-state note.
 - `docs/releases/v3.3.2-release-baseline.md` — current release baseline and verification evidence.
-- `docs/workstreams/v3.3.2-content-editor-performance-tracker.md` — closed v3.3.2 workstream execution record.
+- [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md) — closed v3.3.2 workstream execution record.
 - `docs/architecture/post-p5h-current-project-state.md` — preceding 2026-09-20 project-state snapshot; historical after a newer current-state note supersedes it.
 - `docs/architecture/reliability-roadmap-v2.md` — Reliability Roadmap v2 definitions/history.
 - `docs/operations/environment-retirement-verification-2026-09-11.md` — verified environment-retirement evidence.
@@ -71,7 +71,7 @@ Canonical references:
 - `docs/operations/phase-c-deep-field-verification.md` — completed Phase C and current C3 operation boundary.
 - `docs/operations/d1-recovery-drill.md` — current read-only D1 recovery-drill procedure.
 - `docs/operations/p6d-product-ux-improvements.md` — completed P6D scope.
-- `docs/admin/admin-ux-execution-tracker.md` — completed Admin UX 00-10 sequence.
+- [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md) — completed Admin UX 00-10 sequence.
 - `docs/design/mui-tailwind-boundary.md` — MUI/Tailwind ownership boundary.
 
 Historical M13-M21 documents are evidence/history only unless a newer explicit project-state decision reopens their scope.
@@ -242,3 +242,7 @@ pnpm ai:ask
 pnpm ai:validate
 pnpm ai:map
 ```
+
+## Documentation lifecycle
+
+Maintain one canonical current source per topic. Keep active workstream trackers for unfinished scope; once work closes, consolidate dated records into the relevant topic archive under docs/archive and retain exact Git commit/PR evidence, including unverified acceptance boundaries. Do not rewrite historical measurements or replay historical deployment steps. Before retiring a path, check scripts, tests, configs, workflows, and current documentation consumers; preserve required fixtures or make reference-only changes without weakening their assertions. Regenerate generated reports with their canonical generator. Consolidate related changes and checkpoints in the same PR rather than issuing progress-only commits.

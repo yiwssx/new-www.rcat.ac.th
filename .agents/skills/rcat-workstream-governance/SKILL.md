@@ -144,3 +144,7 @@ Use together with the domain skill for the implementation area:
 - `rcat-admin-ui` for Admin UI work;
 - `rcat-public-routing-ssr` for Public routing/SSR work;
 - vendored security, accessibility, Vite, Vitest, Router/Query, architecture, and Worker skills as applicable.
+
+## Current maintenance boundary
+
+Consolidate completed workstream records into the appropriate topic archive, retaining immutable Git and PR evidence. Keep active trackers for unfinished scope and make verification limits explicit. Check file consumers before retirement; do not weaken tests. Group documentation and tracker corrections into one reviewed change set.
