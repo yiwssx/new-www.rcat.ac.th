@@ -1,6 +1,6 @@
 # M20 Cleanup Runtime Ownership
 
-> Historical snapshot — this document freezes the M20 runtime-ownership closure at its stated 2026-07-19 baseline. It is not current project status. Current source of truth: [post-P5H current project state](./post-p5h-current-project-state.md).
+> Historical snapshot — this document freezes the M20 runtime-ownership closure at its stated 2026-07-19 baseline. It is not current project status. Current sources of truth: [project state](./current-project-state.md) and [runtime ownership](./current-runtime-ownership.md).
 
 Status: M20 migration/runtime/domain-cutover scope is closed.
 

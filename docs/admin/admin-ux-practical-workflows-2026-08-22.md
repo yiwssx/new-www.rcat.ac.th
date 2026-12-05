@@ -1,14 +1,14 @@
 # Admin UX Practical Workflows
 
-Status: started on branch `agent/admin-ux-practical-workflows`.
+Status: historical kickoff record for branch `agent/admin-ux-practical-workflows`. The completed sequence is documented in [Admin UX Execution Tracker](./admin-ux-execution-tracker.md); current project state is documented [here](../architecture/current-project-state.md).
 
 Updated: 2026-08-22.
 
 This document records the first practical UX pass after the post-P5H production governance baseline. The intent is to keep runtime and backend ownership stable while improving the admin experience toward a WordPress-like CMS through field-tested workflows.
 
-## Current Project State
+## Project State at the 2026-08-22 Checkpoint
 
-- Current baseline: post-P5H production governance baseline with governed Renovate dependency maintenance.
+- Baseline at that checkpoint: post-P5H production governance baseline with governed Renovate dependency maintenance.
 - Runtime/source boundary: do not change Worker/D1 identity, Apps Script release path, Vercel routing/env, migrations, or auth/session policy as part of this UX pass.
 - UX method: expose the 1-10 workflow map in Admin Dashboard first, then improve each workflow from real production feedback.
 

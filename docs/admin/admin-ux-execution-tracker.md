@@ -11,10 +11,10 @@ It exists to avoid long-lived mixed-scope branches, chat context loss, and unsaf
 
 P6D Product/UX Improvements does not reopen this completed Admin UX 00-10 sequence.
 
-## Current baseline
+## Historical execution baseline
 
 - Repository: `yiwssx/new-www.rcat.ac.th`
-- Default branch: `master`
+- Default branch at that checkpoint: `master` (current default: `main`; see [current project state](../architecture/current-project-state.md))
 - Starting baseline for this tracker: `a1bdd78324d6c386ea675b1b61c334a7c00b3396`
 - Baseline PR already merged: `#127 feat(admin-ux): start practical workflow hub`
 - Tracker PR already merged: `#128 docs(admin-ux): add execution tracker`

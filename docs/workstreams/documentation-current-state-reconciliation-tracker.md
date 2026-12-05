@@ -10,6 +10,7 @@ Status: **ACTIVE** — PR #853 source reconciliation; exhaustive review and exac
 ## Checkpoints
 
 - Inventory complete; targeted old-toolchain and superseded project-state references searched. Core documentation, active failover/CPU trackers, historical warning headers, and current checklist/feature links reconciled in PR #853. Node 24 audit sandbox remains intentionally separate from the application runtime.
+- Corrected canonical runtime-ownership links in 39 dated historical documents; preserved their original checkpoint evidence. Reconciled M20 closure and historical Admin UX headings without reopening closed work.
 - Generated dependency snapshot: PR #852 changed package and lockfile after the snapshot generated in #851. Regenerate using the governed snapshot repair procedure if freshness checks confirm mismatch; do not hand-edit matrix or hashes.
 - Remaining: exhaustive content review of project-owned documents and repository-specific skills, then exact-head format, consistency, dependency-doc audit, CI and any required review. The connector has a per-call request limit and this session cannot clone the repository or run repository-pinned Prettier locally. No merge until the required gates are green.
 - Production boundary: documentation-only scope; root Markdown may trigger the conservative Vercel build classifier after merge. Do not force deployment or replay failover activation.
