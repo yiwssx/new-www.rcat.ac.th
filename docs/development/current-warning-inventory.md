@@ -1,8 +1,8 @@
 # Current Warning Inventory
 
-Last verified date: 2026-09-28 (Asia/Bangkok)
+Last repository evidence reconciliation: 2026-12-05 (Asia/Bangkok); operator-attested environment evidence retains its original date.
 
-Current baseline: `main` after the default-branch and production-deployment cutover.
+Current baseline: `main` at `40a48e1f92d3b975b55d594f6b77c92fcd77e60d`; exact main CI 47483961160 passed all 11 jobs. See `docs/architecture/current-project-state.md` for later operational maintenance.
 
 This file is the current warning/status inventory. The dated 2026-07-19 warning-cleanup files remain historical evidence and must not be used as the current Node, Wrangler, dependency, or CI contract.
 

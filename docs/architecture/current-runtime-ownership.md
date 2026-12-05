@@ -1,8 +1,12 @@
 # Current Runtime Ownership
 
-Updated: 2026-10-03.
+Updated: 2026-12-05 (repository evidence reconciliation).
 
 This document is the current source of truth for runtime ownership. Historical migration milestone documents remain evidence of earlier states; when they conflict with this file about current ownership, authentication boundaries, provider responsibilities, cache policy, environment naming, branch ownership, or deployment behavior, this file takes precedence. Current project/release status is defined by `docs/architecture/current-project-state.md`.
+
+## Public gateway and failover
+
+Vercel is the primary frontend and server/proxy runtime. The same-host Cloudflare SaaS gateway was activated in automatic public failover mode on 2026-12-04 (PR #847; protected activation run 47356948523 and provider readback). Only eligible public reads may use the private parity candidate on qualifying primary failure. Protected requests and ambiguous writes must never be replayed. Canonical Worker/D1 data ownership is unchanged; this is not an independent Cloudflare/D1 outage solution. Natural live-origin outage and recovery observation, and full protected parity, remain unverified. See `docs/workstreams/cloudflare-failover-parity-tracker.md` for current evidence and the exact rollback boundary.
 
 ## Runtime Map
 
@@ -225,7 +229,7 @@ This policy intentionally prevents publish/delete checks and normal content-deta
 - D1 schema and structured data -> existing canonical production D1;
 - Apps Script media bridge `.gs` -> Apps Script;
 - dedicated Complaint Apps Script -> its own Apps Script deployment;
-- docs/tests only -> no runtime deployment.
+- docs/tests only -> no runtime deployment required by scope; unclassified paths may still trigger a conservative Vercel build.
 
 Vercel deploys `main` through Git integration. Non-main Vercel deployments are disabled by repository configuration.
 
@@ -254,7 +258,7 @@ Current repository contract:
 - Node `26.x`;
 - pnpm `12.26.0`.
 
-Any document that still describes Node 22 as current is stale historical text.
+Earlier Node 22/24 and pnpm 10/11 requirements are historical. The manifest and shared setup action are authoritative for the current major/pin; provider build/runtime versions require deployment evidence.
 
 ## Security Boundary
 

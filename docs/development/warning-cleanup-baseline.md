@@ -1,6 +1,6 @@
 # Warning Cleanup Baseline
 
-> **Historical snapshot (2026-07-19).** Every runtime version, warning count, dependency finding, and working-tree observation below belongs to the dated baseline only. Current toolchain source of truth is Node `24.x` with `.node-version` pinning the exact release and pnpm `10.34.9`; use `docs/deployment/runtime-deployment-guide.md`, `docs/architecture/current-runtime-ownership.md`, and `docs/maintenance/dependency-current-status.md` for current state.
+> **Historical snapshot (2026-07-19).** Every runtime version, warning count, dependency finding, and working-tree observation below belongs to the dated baseline only. For the current toolchain rather than the historical baseline, use `docs/deployment/runtime-deployment-guide.md`, `docs/architecture/current-runtime-ownership.md`, and `docs/maintenance/dependency-current-status.md` for current state.
 
 Captured: 2026-07-19 (Asia/Bangkok)
 

@@ -35,9 +35,11 @@ Runtime ownership is intentionally split by responsibility:
 
 Cloudflare remote structured-data runtime is production-only. The canonical production Worker and D1 retain the historical physical name `rcat-public-api-preview` and are promoted in place under `env.production`; the old empty `rcat-public-api-production` resources were deleted and are not current targets.
 
+Vercel remains the primary frontend/SSR origin. The Cloudflare SaaS gateway has guarded automatic public failover enabled (activation verified on 2026-12-04); the fallback is restricted to eligible public reads. Protected requests and ambiguous writes are not replayed. Actual natural-outage failover/recovery and full protected parity remain unverified. See the [failover tracker](docs/workstreams/cloudflare-failover-parity-tracker.md).
+
 The authoritative runtime ownership document is [`docs/architecture/current-runtime-ownership.md`](docs/architecture/current-runtime-ownership.md).
 
-Reliability Roadmap v2 is complete: Phase 0, Phase A, Phase B (B1/B2/B3), and Phase C are complete. There is no active Reliability Roadmap v2 implementation phase; future reliability development requires a new explicit scope. Current status is defined by [`docs/architecture/current-project-state.md`](docs/architecture/current-project-state.md).
+Reliability Roadmap v2 is complete: Phase 0, Phase A, Phase B (B1/B2/B3), and Phase C are complete. There is no active Reliability Roadmap v2 implementation phase; future reliability development requires a new explicit scope. Current status, including later active operational maintenance, is defined by [`docs/architecture/current-project-state.md`](docs/architecture/current-project-state.md).
 
 Production environment retirement follow-ups are also complete and operator-verified as of 2026-09-11: live Vercel Production uses `COMPLAINT_API_URI`, retired `VITE_COMPLAINT_API_URI` is absent from the live Vercel environment, and legacy-only CMS-auth environment values are retired from the applicable Vercel/Cloudflare environments. See [`docs/operations/environment-retirement-verification-2026-09-11.md`](docs/operations/environment-retirement-verification-2026-09-11.md).
 
@@ -177,7 +179,7 @@ General deployment ownership:
 - Cloudflare Worker runtime/config change → Cloudflare Worker deployment.
 - New D1 migration → migration plus compatible Worker release under the repository's production gates.
 - Apps Script media/file bridge change → Apps Script deployment.
-- Documentation/tests-only change → no runtime deployment is required.
+- Documentation/tests-only change → no runtime deployment is required by scope; the existing ignored-build classifier may conservatively build unclassified paths such as root Markdown files. Verify actual deployment impact before merging.
 
 Operational verification is intentionally consolidated:
 

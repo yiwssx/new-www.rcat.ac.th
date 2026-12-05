@@ -4,7 +4,7 @@ Status: **Completed by owner acceptance on 2026-11-18**.
 
 Repository: `yiwssx/new-www.rcat.ac.th`. Master issue: [#717](https://github.com/yiwssx/new-www.rcat.ac.th/issues/717).
 
-This migration concerns GitHub-hosted CI runners, not Vercel, Cloudflare or production server OS upgrades.
+This migration concerns GitHub-hosted CI runners, not Vercel, Cloudflare or production server OS upgrades. Node 24/pnpm 10 entries below are historical acceptance evidence; PR #851 subsequently moved the checked-in application toolchain to Node 26/pnpm 12. See `docs/deployment/runtime-deployment-guide.md` for current requirements.
 
 A checked item means its **disposition has been accepted**, not that every possible production workflow was executed.
 

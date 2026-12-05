@@ -16,6 +16,8 @@ The v3.3.2 Admin editor bundle and Tiptap/ProseMirror dependency-isolation check
 
 M13-M21 and the previous post-P5H project-state note are historical migration/stabilization snapshots. Do not report them as the current active phase or canonical current status.
 
+The completed v3.3.2 release does not imply that later maintenance workstreams are closed. Consult the canonical project-state note and matching workstream tracker for Cloudflare public failover and Vercel Fluid CPU optimization. The checked-in toolchain is Node `26.x` and pnpm `12.x`; use the exact package-manager pin from `package.json`.
+
 ## Current Source Of Truth
 
 Use these files as current references:

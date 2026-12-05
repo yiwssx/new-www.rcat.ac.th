@@ -1,6 +1,6 @@
 # Runtime Deployment Guide
 
-Updated: 2026-09-28.
+Updated: 2026-12-05 (repository evidence reconciliation).
 
 ## Toolchain
 
@@ -9,7 +9,13 @@ Current checked-in contract:
 - Node `26.x`
 - pnpm `12.26.0`
 
-Node 22 is no longer the current project requirement.
+The `.node-version` file tracks major 26; `package.json` pins pnpm 12.26.0. Earlier Node 22/24 and pnpm 10/11 contracts are historical. The shared CI setup reads `.node-version`; provider runtime versions must be verified from deployment evidence.
+
+## Cloudflare public failover
+
+Vercel remains primary. The existing protected Private Cloudflare Parity Candidate workflow (`.github/workflows/cloudflare-web-parity-candidate.yml`) enabled `ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER` on 2026-12-04 (PR #847, run 47356948523). Activation and provider readback passed; eligible public reads may fall back on qualifying primary failures, but protected requests and ambiguous writes must not be replayed. Natural outage/recovery and full protected parity remain unverified. Consult `docs/workstreams/cloudflare-failover-parity-tracker.md` for the verified checkpoint and rollback target. Do not rerun activation or alter DNS, Access, D1 or provider settings as routine maintenance.
+
+Documentation-only work does not require a runtime release, but `scripts/vercel-ignore-build.mjs` intentionally treats unknown paths (including root Markdown) as runtime-impacting. Inspect classification before merging; never force an extra production deployment merely to reconcile docs.
 
 ## Deployment Matrix
 

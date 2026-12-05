@@ -1,6 +1,6 @@
 # Warning Cleanup Final Report
 
-> **Historical snapshot (2026-07-19).** The Node `22.23.1` / `22.x` runtime statements below describe the validated repository state at that dated checkpoint and are not the current toolchain contract. Current source of truth: Node `24.x` (currently pinned by `.node-version`) and pnpm `10.34.9`, as documented in `docs/deployment/runtime-deployment-guide.md` and `docs/architecture/current-runtime-ownership.md`.
+> **Historical snapshot (2026-07-19).** The Node `22.23.1` / `22.x` runtime statements below describe the validated repository state at that dated checkpoint and are not the current toolchain contract. For the current toolchain rather than this historical checkpoint, use `docs/deployment/runtime-deployment-guide.md` and `docs/architecture/current-runtime-ownership.md`.
 
 Verified: 2026-07-19 (Asia/Bangkok)
 

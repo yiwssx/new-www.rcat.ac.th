@@ -43,6 +43,8 @@ Prefer several short, durable transactions over one very long execution chain.
 
 ## Current project-state sources
 
+For operational workstream status, including Cloudflare public failover and Vercel Fluid CPU optimization, follow the current project-state note and the corresponding active tracker rather than a historical release checkpoint.
+
 Do not embed fast-changing project status in this file. Read only the relevant source when the task requires it.
 
 Stable baseline invariants retained here for repository consistency checks:
@@ -121,7 +123,7 @@ Unless explicitly approved as new scope, do not restore:
 - Worker → C3 automatic dispatch;
 - B3 browser-side infrastructure credentials or background polling.
 
-Keep pnpm on the repository-approved v10 toolchain unless a newer explicit repository decision changes that constraint.
+Use the checked-in Node `26.x` and pnpm `12.x` contract; `package.json` pins the exact pnpm release and `.node-version` tracks the Node major. Do not use older toolchain instructions from historical records.
 
 ## Production safety
 
