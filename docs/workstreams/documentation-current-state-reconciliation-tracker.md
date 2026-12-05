@@ -27,6 +27,12 @@ Status: **ACTIVE** — PR #853 source reconciliation; exhaustive review and exac
 
 - Verified 158 vendored Markdown blobs against registered upstream pins and the MUI pin; two TanStack entry files differ only by documented cross-skill links. The MUI provenance record matches current manifest MUI ^9.4.0 / Tailwind ^4.3.3. The 75 pre-Wave-A Vercel skill files are not yet closed: 74 match local import `a172b6cda46110acc20de7adf3850f7c85881d52`, the aggregate AGENTS file was later updated in `188b42629560d87c8098a8a9d894903f0b599e35`, and exact upstream pin remains unverified. Keep the existing selective RCAT usage policy and do not invent a pin.
 
+## Additional source reconciliation
+
+- Fixed Social Brand Icons, Vite checker activation, CMS request-correlation maintainability wording, P5H historical closure, and cookie-consent storage/withdrawal documentation in five commits ending at `06c2b50a9561929f56b95d80568ee9bc32683346`. Recorded file-level dispositions and remaining partial checks in the audit manifest. Commit convention and Git hooks were checked against their actual hook files and manifest scripts.
+- Confirmed the generated snapshot is stale: the manifest column for `@hookform/resolvers` and `vite-plugin-checker` disagrees with current package.json. Use the governed generator; no manual report or hash edits.
+- Previous exact-head CI 47496077394 and offline failover 47496077385 passed; the new head requires fresh checks. The remote Markdown edits preserve the existing formatting style, but pinned Prettier was not executable locally; exact-head format validation remains pending.
+
 ## Next action
 
 Continue review in bounded batches from the inventory, correct verified drift without rewriting dated evidence, and inspect the current head and required checks of PR #853. Use the existing generated snapshot workflow rather than changing report hashes by hand.
