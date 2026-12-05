@@ -8,9 +8,9 @@ Requested scope: CSP cleanup/enforcement + Admin/API rate limits + WAF + auth an
 
 ## Runtime ownership correction
 
-Production browser traffic terminates at Vercel. Vercel owns the public SSR/frontend and same-origin CMS/Admin proxies. The Cloudflare Production Worker owns structured Admin/Auth API execution and D1 owns authoritative state.
+Vercel remains the healthy primary public SSR/frontend and same-origin CMS/Admin proxy runtime. Since the guarded automatic public failover activation on 2026-12-04, the same-host Cloudflare gateway can select an eligible public-read fallback on qualifying primary failures. Protected requests are not replayed. The Cloudflare Production Worker owns structured Admin/Auth API execution and D1 owns authoritative state. See [Current Runtime Ownership](../architecture/current-runtime-ownership.md) for the current routing boundary.
 
-P6B therefore does **not** manage a zone-level Cloudflare WAF for `www.rcat.ac.th`. The earlier zone reconciliation candidate was retired after production evidence showed that the browser-facing WAF boundary belongs to Vercel, while Cloudflare is the backend Worker/D1 boundary.
+P6B's completed WAF scope remains the Vercel edge policy, not a new zone-level Cloudflare WAF for `www.rcat.ac.th`. The earlier zone reconciliation candidate was retired at the P6B checkpoint. This historical scope does not establish full security parity for the later public failover candidate.
 
 ## CSP
 
