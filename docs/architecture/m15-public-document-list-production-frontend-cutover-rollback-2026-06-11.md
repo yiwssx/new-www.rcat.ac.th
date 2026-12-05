@@ -1,6 +1,6 @@
 # M15 Public Document List Production Frontend Cutover And Rollback
 
-> Historical record — checkpoint 2026-06-11 at commit `0c56386e480af4dcae5f1997e1710671d31af2ca`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-06-11 at commit `0c56386e480af4dcae5f1997e1710671d31af2ca`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: production frontend cutover and rollback gate only. Cutover is not executed without explicit approval.
 

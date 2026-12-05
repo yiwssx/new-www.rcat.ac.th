@@ -1,6 +1,6 @@
 # M12 Public Document List Import Artifact Manifest Dry-Run
 
-> Historical record — checkpoint 2026-06-11 at commit `609faabe1ef57923869593a6e23ebf792757bc7a`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-06-11 at commit `609faabe1ef57923869593a6e23ebf792757bc7a`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: local import artifact manifest dry-run only. No D1 writes, production import, deployment, or cutover is executed.
 

@@ -1,6 +1,6 @@
 # M17 Cloudflare Core Public Read Batch Migration
 
-> Historical record — checkpoint 2026-06-13 at commit `22ca929e4b7ad858712a1698c03f49f38d843c90`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-06-13 at commit `22ca929e4b7ad858712a1698c03f49f38d843c90`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: M17-C preview smoke and contract freeze passed through externally confirmed operator execution. This is not a production cutover.
 
