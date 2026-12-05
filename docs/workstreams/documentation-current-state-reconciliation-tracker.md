@@ -25,6 +25,8 @@ Status: **ACTIVE** — PR #853 source reconciliation; exhaustive review and exac
 - Previous exact head `c7d38633413316bf2b495486cc082ee1111063b5`: CI 47495075219, CodeQL 47495072597 and offline failover 47495075182 passed. New documentation changes require fresh final-head checks.
 - Reconciled the historical post-P5H status, M20 canonical link, P5E merged source evidence and September contract reconciliation. The current home freshness class is 60 seconds in `src/config/publicCachePolicy.ts`; historical numeric values are retained in their dated context.
 
+- Verified 158 vendored Markdown blobs against registered upstream pins and the MUI pin; two TanStack entry files differ only by documented cross-skill links. The MUI provenance record matches current manifest MUI ^9.4.0 / Tailwind ^4.3.3. The 75 pre-Wave-A Vercel skill files are not yet closed: 74 match local import `a172b6cda46110acc20de7adf3850f7c85881d52`, the aggregate AGENTS file was later updated in `188b42629560d87c8098a8a9d894903f0b599e35`, and exact upstream pin remains unverified. Keep the existing selective RCAT usage policy and do not invent a pin.
+
 ## Next action
 
 Continue review in bounded batches from the inventory, correct verified drift without rewriting dated evidence, and inspect the current head and required checks of PR #853. Use the existing generated snapshot workflow rather than changing report hashes by hand.

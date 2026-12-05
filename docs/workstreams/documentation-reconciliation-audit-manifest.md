@@ -5,256 +5,261 @@ Status: **ACTIVE / incomplete**. This manifest inventories Markdown at PR #853 h
 ## Inventory checkpoint
 
 - Total: 425 Markdown files.
-- INSPECTED-OPEN: 50.
-- VENDORED-OPEN: 236.
-- UPDATED-OPEN: 89.
+- UPDATED-OPEN: 86.
+- VENDORED: 160.
+- REVIEWED-NO-CHANGE: 1.
+- INSPECTED-OPEN: 49.
+- VENDORED-OPEN: 75.
+- HISTORICAL: 4.
 - OPEN: 48.
 - BLOCKED-GENERATED: 1.
 - OPEN-MANIFEST: 1.
 
+Provenance check: 158 identical Git Markdown blobs across registered pins and MUI; two TanStack entry files have documented relative-link adaptations. This establishes preserved source provenance, not an assertion that all generic upstream recommendations apply to RCAT. The 75 older Vercel files remain open for provenance/applicability review; their exact upstream pin has not been established. The root agent policy governs their use.
+
 ## File inventory and dispositions
 
-- `.agents/skills/README.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `.agents/skills/codebase-design/DEEPENING.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/codebase-design/DESIGN-IT-TWICE.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/codebase-design/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/frontend-accessibility-best-practices/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/frontend-accessibility-best-practices/rules/aria-live-regions.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/frontend-accessibility-best-practices/rules/focus-management.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/frontend-accessibility-best-practices/rules/keyboard-navigation.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/frontend-accessibility-best-practices/rules/reduced-motion.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/frontend-accessibility-best-practices/rules/screen-reader-sr-only.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/frontend-accessibility-best-practices/rules/semantic-html-landmarks.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/frontend-accessibility-best-practices/rules/touch-targets.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/improve-codebase-architecture/HTML-REPORT.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/improve-codebase-architecture/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/material-ui-tailwind/AGENTS.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/material-ui-tailwind/README.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/material-ui-tailwind/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/material-ui-tailwind/UPSTREAM.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/material-ui-tailwind/reference.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/README.md` — UPDATED-OPEN — Added missing provenance pointers for pre-Wave-A MUI and Vercel skills; final content review remains open.
+- `.agents/skills/codebase-design/DEEPENING.md` — VENDORED — Git blob matches mattpocock/skills@7a030a8b0dcaa601bb0dda9aaf174affb3d61145. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/codebase-design/DESIGN-IT-TWICE.md` — VENDORED — Git blob matches mattpocock/skills@7a030a8b0dcaa601bb0dda9aaf174affb3d61145. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/codebase-design/SKILL.md` — VENDORED — Git blob matches mattpocock/skills@7a030a8b0dcaa601bb0dda9aaf174affb3d61145. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/frontend-accessibility-best-practices/SKILL.md` — VENDORED — Git blob matches sergiodxa/agent-skills@40e21b46189d5c7de6610b68a25280af863f8775. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/frontend-accessibility-best-practices/rules/aria-live-regions.md` — VENDORED — Git blob matches sergiodxa/agent-skills@40e21b46189d5c7de6610b68a25280af863f8775. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/frontend-accessibility-best-practices/rules/focus-management.md` — VENDORED — Git blob matches sergiodxa/agent-skills@40e21b46189d5c7de6610b68a25280af863f8775. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/frontend-accessibility-best-practices/rules/keyboard-navigation.md` — VENDORED — Git blob matches sergiodxa/agent-skills@40e21b46189d5c7de6610b68a25280af863f8775. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/frontend-accessibility-best-practices/rules/reduced-motion.md` — VENDORED — Git blob matches sergiodxa/agent-skills@40e21b46189d5c7de6610b68a25280af863f8775. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/frontend-accessibility-best-practices/rules/screen-reader-sr-only.md` — VENDORED — Git blob matches sergiodxa/agent-skills@40e21b46189d5c7de6610b68a25280af863f8775. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/frontend-accessibility-best-practices/rules/semantic-html-landmarks.md` — VENDORED — Git blob matches sergiodxa/agent-skills@40e21b46189d5c7de6610b68a25280af863f8775. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/frontend-accessibility-best-practices/rules/touch-targets.md` — VENDORED — Git blob matches sergiodxa/agent-skills@40e21b46189d5c7de6610b68a25280af863f8775. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/improve-codebase-architecture/HTML-REPORT.md` — VENDORED — Git blob matches mattpocock/skills@7a030a8b0dcaa601bb0dda9aaf174affb3d61145. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/improve-codebase-architecture/SKILL.md` — VENDORED — Git blob matches mattpocock/skills@7a030a8b0dcaa601bb0dda9aaf174affb3d61145. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/material-ui-tailwind/AGENTS.md` — VENDORED — Git blob matches mui/material-ui@0cb3c247c59d960e15216ebc4c2e12538b750804. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/material-ui-tailwind/README.md` — VENDORED — Git blob matches mui/material-ui@0cb3c247c59d960e15216ebc4c2e12538b750804. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/material-ui-tailwind/SKILL.md` — VENDORED — Git blob matches mui/material-ui@0cb3c247c59d960e15216ebc4c2e12538b750804. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/material-ui-tailwind/UPSTREAM.md` — REVIEWED-NO-CHANGE — RCAT provenance record; four Markdown blobs match the pinned MUI source; current manifest MUI ^9.4.0 and Tailwind ^4.3.3 fit its declared major range.
+- `.agents/skills/material-ui-tailwind/reference.md` — VENDORED — Git blob matches mui/material-ui@0cb3c247c59d960e15216ebc4c2e12538b750804. Root AGENTS.md governs RCAT applicability.
 - `.agents/skills/rcat-admin-ui/SKILL.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
 - `.agents/skills/rcat-cloudflare-d1/SKILL.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
 - `.agents/skills/rcat-public-routing-ssr/SKILL.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
 - `.agents/skills/rcat-workstream-governance/SKILL.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `.agents/skills/react-router/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/router-core/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/router-core/auth-and-guards/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/router-core/code-splitting/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/router-core/data-loading/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/router-core/navigation/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/router-core/not-found-and-errors/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/router-core/path-params/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/router-core/search-params/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/router-core/search-params/references/validation-patterns.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/router-core/ssr/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/router-core/type-safety/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/router-query/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-audit/AI-AND-LLM.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-audit/ATTACK-CLASSES.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-audit/CLIENT-SIDE.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-audit/CLOUD-AND-DEPLOYMENT.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-audit/HUNTING.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-audit/MEMORY-SAFETY-AND-BINARY.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-audit/RECONNAISSANCE.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-audit/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-audit/VALIDATION-AND-REPORTING.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-audit/WEB-PROTOCOL-AND-AUTH.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/README.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V1.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V1.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V1.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V1.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V1.5.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V10.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V10.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V10.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V10.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V10.5.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V10.6.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V10.7.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V11.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V11.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V11.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V11.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V11.5.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V11.6.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V11.7.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V12.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V12.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V12.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V13.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V13.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V13.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V13.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V14.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V14.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V14.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V15.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V15.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V15.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V15.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V16.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V16.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V16.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V16.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V16.5.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V17.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V17.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V17.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V2.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V2.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V2.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V2.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V3.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V3.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V3.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V3.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V3.5.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V3.6.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V3.7.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V4.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V4.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V4.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V4.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V5.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V5.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V5.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V5.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V6.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V6.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V6.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V6.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V6.5.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V6.6.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V6.7.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V6.8.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V7.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V7.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V7.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V7.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V7.5.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V7.6.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V8.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V8.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V8.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V8.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V9.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/security-guidance/data/asvs/V9.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/AGENTS.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/README.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/_sections.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/_template.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/advanced-effect-event-deps.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/advanced-event-handler-refs.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/advanced-init-once.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/advanced-use-latest.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/async-api-routes.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/async-cheap-condition-before-await.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/async-defer-await.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/async-dependencies.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/async-parallel.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/async-suspense-boundaries.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/bundle-analyzable-paths.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/bundle-barrel-imports.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/bundle-conditional.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/bundle-defer-third-party.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/bundle-dynamic-imports.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/bundle-preload.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/client-event-listeners.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/client-localstorage-schema.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/client-passive-event-listeners.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/client-swr-dedup.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/js-batch-dom-css.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/js-cache-function-results.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/js-cache-property-access.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/js-cache-storage.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/js-combine-iterations.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/js-early-exit.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/js-flatmap-filter.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/js-hoist-regexp.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/js-index-maps.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/js-length-check-first.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/js-min-max-loop.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/js-request-idle-callback.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/js-set-map-lookups.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/js-tosorted-immutable.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rendering-activity.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rendering-animate-svg-wrapper.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rendering-conditional-render.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rendering-content-visibility.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rendering-hoist-jsx.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rendering-hydration-no-flicker.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rendering-hydration-suppress-warning.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rendering-resource-hints.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rendering-script-defer-async.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rendering-svg-precision.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rendering-usetransition-loading.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rerender-defer-reads.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rerender-dependencies.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rerender-derived-state-no-effect.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rerender-derived-state.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rerender-functional-setstate.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rerender-lazy-state-init.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rerender-memo-with-default-value.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rerender-memo.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rerender-move-effect-to-event.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rerender-no-inline-components.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rerender-simple-expression-in-memo.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rerender-split-combined-hooks.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rerender-transitions.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rerender-use-deferred-value.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/rerender-use-ref-transient-values.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/server-after-nonblocking.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/server-auth-actions.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/server-cache-lru.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/server-cache-react.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/server-dedup-props.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/server-hoist-static-io.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/server-no-shared-module-state.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/server-parallel-fetching.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/server-parallel-nested-fetching.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vercel-react-best-practices/rules/server-serialization.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vite/GENERATION.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vite/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vite/references/build-and-ssr.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vite/references/core-config.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vite/references/core-features.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vite/references/core-plugin-api.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vite/references/environment-api.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vite/references/rolldown-migration.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/GENERATION.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/advanced-environments.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/advanced-projects.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/advanced-type-testing.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/advanced-vi.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/core-cli.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/core-config.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/core-describe.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/core-expect.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/core-hooks.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/core-test-api.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/features-benchmarking.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/features-concurrency.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/features-context.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/features-coverage.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/features-filtering.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/features-mocking.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/features-reporters.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/features-snapshots.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/vitest/references/features-test-tags.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/workers-best-practices/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/workers-best-practices/references/configuration.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/workers-best-practices/references/platform-apis.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
-- `.agents/skills/workers-best-practices/references/runtime-patterns.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/react-router/SKILL.md` — VENDORED — Compared to TanStack/router@9595b9745dd3a34d283ebb6f6bacd5a82c2e43a1; only flat-layout relative links differ as documented in the skills README.
+- `.agents/skills/router-core/SKILL.md` — VENDORED — Git blob matches TanStack/router@9595b9745dd3a34d283ebb6f6bacd5a82c2e43a1. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/router-core/auth-and-guards/SKILL.md` — VENDORED — Git blob matches TanStack/router@9595b9745dd3a34d283ebb6f6bacd5a82c2e43a1. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/router-core/code-splitting/SKILL.md` — VENDORED — Git blob matches TanStack/router@9595b9745dd3a34d283ebb6f6bacd5a82c2e43a1. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/router-core/data-loading/SKILL.md` — VENDORED — Git blob matches TanStack/router@9595b9745dd3a34d283ebb6f6bacd5a82c2e43a1. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/router-core/navigation/SKILL.md` — VENDORED — Git blob matches TanStack/router@9595b9745dd3a34d283ebb6f6bacd5a82c2e43a1. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/router-core/not-found-and-errors/SKILL.md` — VENDORED — Git blob matches TanStack/router@9595b9745dd3a34d283ebb6f6bacd5a82c2e43a1. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/router-core/path-params/SKILL.md` — VENDORED — Git blob matches TanStack/router@9595b9745dd3a34d283ebb6f6bacd5a82c2e43a1. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/router-core/search-params/SKILL.md` — VENDORED — Git blob matches TanStack/router@9595b9745dd3a34d283ebb6f6bacd5a82c2e43a1. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/router-core/search-params/references/validation-patterns.md` — VENDORED — Git blob matches TanStack/router@9595b9745dd3a34d283ebb6f6bacd5a82c2e43a1. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/router-core/ssr/SKILL.md` — VENDORED — Git blob matches TanStack/router@9595b9745dd3a34d283ebb6f6bacd5a82c2e43a1. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/router-core/type-safety/SKILL.md` — VENDORED — Git blob matches TanStack/router@9595b9745dd3a34d283ebb6f6bacd5a82c2e43a1. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/router-query/SKILL.md` — VENDORED — Compared to TanStack/router@9595b9745dd3a34d283ebb6f6bacd5a82c2e43a1; only flat-layout relative links differ as documented in the skills README.
+- `.agents/skills/security-audit/AI-AND-LLM.md` — VENDORED — Git blob matches cloudflare/security-audit-skill@c1c8a8c1471069fb0e188eeaff69b8e8db6564a8. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-audit/ATTACK-CLASSES.md` — VENDORED — Git blob matches cloudflare/security-audit-skill@c1c8a8c1471069fb0e188eeaff69b8e8db6564a8. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-audit/CLIENT-SIDE.md` — VENDORED — Git blob matches cloudflare/security-audit-skill@c1c8a8c1471069fb0e188eeaff69b8e8db6564a8. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-audit/CLOUD-AND-DEPLOYMENT.md` — VENDORED — Git blob matches cloudflare/security-audit-skill@c1c8a8c1471069fb0e188eeaff69b8e8db6564a8. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md` — VENDORED — Git blob matches cloudflare/security-audit-skill@c1c8a8c1471069fb0e188eeaff69b8e8db6564a8. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md` — VENDORED — Git blob matches cloudflare/security-audit-skill@c1c8a8c1471069fb0e188eeaff69b8e8db6564a8. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-audit/HUNTING.md` — VENDORED — Git blob matches cloudflare/security-audit-skill@c1c8a8c1471069fb0e188eeaff69b8e8db6564a8. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-audit/MEMORY-SAFETY-AND-BINARY.md` — VENDORED — Git blob matches cloudflare/security-audit-skill@c1c8a8c1471069fb0e188eeaff69b8e8db6564a8. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md` — VENDORED — Git blob matches cloudflare/security-audit-skill@c1c8a8c1471069fb0e188eeaff69b8e8db6564a8. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-audit/RECONNAISSANCE.md` — VENDORED — Git blob matches cloudflare/security-audit-skill@c1c8a8c1471069fb0e188eeaff69b8e8db6564a8. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md` — VENDORED — Git blob matches cloudflare/security-audit-skill@c1c8a8c1471069fb0e188eeaff69b8e8db6564a8. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-audit/SKILL.md` — VENDORED — Git blob matches cloudflare/security-audit-skill@c1c8a8c1471069fb0e188eeaff69b8e8db6564a8. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md` — VENDORED — Git blob matches cloudflare/security-audit-skill@c1c8a8c1471069fb0e188eeaff69b8e8db6564a8. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-audit/VALIDATION-AND-REPORTING.md` — VENDORED — Git blob matches cloudflare/security-audit-skill@c1c8a8c1471069fb0e188eeaff69b8e8db6564a8. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-audit/WEB-PROTOCOL-AND-AUTH.md` — VENDORED — Git blob matches cloudflare/security-audit-skill@c1c8a8c1471069fb0e188eeaff69b8e8db6564a8. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/SKILL.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/README.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V1.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V1.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V1.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V1.4.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V1.5.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V10.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V10.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V10.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V10.4.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V10.5.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V10.6.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V10.7.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V11.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V11.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V11.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V11.4.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V11.5.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V11.6.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V11.7.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V12.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V12.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V12.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V13.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V13.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V13.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V13.4.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V14.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V14.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V14.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V15.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V15.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V15.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V15.4.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V16.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V16.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V16.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V16.4.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V16.5.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V17.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V17.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V17.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V2.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V2.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V2.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V2.4.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V3.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V3.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V3.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V3.4.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V3.5.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V3.6.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V3.7.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V4.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V4.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V4.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V4.4.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V5.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V5.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V5.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V5.4.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V6.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V6.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V6.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V6.4.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V6.5.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V6.6.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V6.7.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V6.8.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V7.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V7.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V7.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V7.4.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V7.5.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V7.6.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V8.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V8.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V8.3.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V8.4.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V9.1.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/security-guidance/data/asvs/V9.2.md` — VENDORED — Git blob matches OWASP/secure-agent-playbook@1b5fd4cff76075feb56d61ee2985e82516f8c53b. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/AGENTS.md` — VENDORED-OPEN — Local history a172b6c and 188b426 identify import/update; exact upstream pin and applicability review remain open.
+- `.agents/skills/vercel-react-best-practices/README.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/SKILL.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/_sections.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/_template.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/advanced-effect-event-deps.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/advanced-event-handler-refs.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/advanced-init-once.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/advanced-use-latest.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/async-api-routes.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/async-cheap-condition-before-await.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/async-defer-await.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/async-dependencies.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/async-parallel.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/async-suspense-boundaries.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/bundle-analyzable-paths.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/bundle-barrel-imports.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/bundle-conditional.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/bundle-defer-third-party.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/bundle-dynamic-imports.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/bundle-preload.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/client-event-listeners.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/client-localstorage-schema.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/client-passive-event-listeners.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/client-swr-dedup.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/js-batch-dom-css.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/js-cache-function-results.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/js-cache-property-access.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/js-cache-storage.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/js-combine-iterations.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/js-early-exit.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/js-flatmap-filter.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/js-hoist-regexp.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/js-index-maps.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/js-length-check-first.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/js-min-max-loop.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/js-request-idle-callback.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/js-set-map-lookups.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/js-tosorted-immutable.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-activity.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-animate-svg-wrapper.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-conditional-render.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-content-visibility.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-hoist-jsx.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-hydration-no-flicker.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-hydration-suppress-warning.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-resource-hints.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-script-defer-async.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-svg-precision.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-usetransition-loading.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-defer-reads.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-dependencies.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-derived-state-no-effect.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-derived-state.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-functional-setstate.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-lazy-state-init.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-memo-with-default-value.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-memo.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-move-effect-to-event.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-no-inline-components.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-simple-expression-in-memo.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-split-combined-hooks.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-transitions.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-use-deferred-value.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-use-ref-transient-values.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/server-after-nonblocking.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/server-auth-actions.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/server-cache-lru.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/server-cache-react.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/server-dedup-props.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/server-hoist-static-io.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/server-no-shared-module-state.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/server-parallel-fetching.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/server-parallel-nested-fetching.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vercel-react-best-practices/rules/server-serialization.md` — VENDORED-OPEN — Blob equals local import a172b6c; exact original upstream pin not established. Retain upstream text and check RCAT applicability.
+- `.agents/skills/vite/GENERATION.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vite/SKILL.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vite/references/build-and-ssr.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vite/references/core-config.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vite/references/core-features.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vite/references/core-plugin-api.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vite/references/environment-api.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vite/references/rolldown-migration.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/GENERATION.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/SKILL.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/advanced-environments.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/advanced-projects.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/advanced-type-testing.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/advanced-vi.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/core-cli.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/core-config.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/core-describe.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/core-expect.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/core-hooks.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/core-test-api.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/features-benchmarking.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/features-concurrency.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/features-context.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/features-coverage.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/features-filtering.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/features-mocking.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/features-reporters.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/features-snapshots.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/vitest/references/features-test-tags.md` — VENDORED — Git blob matches antfu/skills@e53a142a2420e8cd812cfe9ed0484ab01bc856aa. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/workers-best-practices/SKILL.md` — VENDORED — Git blob matches cloudflare/skills@41e0d19858946d18af9ee2c2feebbe2e11d829ff. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/workers-best-practices/references/configuration.md` — VENDORED — Git blob matches cloudflare/skills@41e0d19858946d18af9ee2c2feebbe2e11d829ff. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/workers-best-practices/references/platform-apis.md` — VENDORED — Git blob matches cloudflare/skills@41e0d19858946d18af9ee2c2feebbe2e11d829ff. Root AGENTS.md governs RCAT applicability.
+- `.agents/skills/workers-best-practices/references/runtime-patterns.md` — VENDORED — Git blob matches cloudflare/skills@41e0d19858946d18af9ee2c2feebbe2e11d829ff. Root AGENTS.md governs RCAT applicability.
 - `.github/copilot-instructions.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `.github/pull_request_template.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
 - `AGENTS.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
@@ -277,7 +282,7 @@ Status: **ACTIVE / incomplete**. This manifest inventories Markdown at PR #853 h
 - `docs/architecture/ci-impact-aware-optimization-plan.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/architecture/ci-protection-evidence-and-retry-runbook.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
 - `docs/architecture/ci-selective-canary-2026-10-28.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/architecture/current-contract-reconciliation-2026-09-16.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/current-contract-reconciliation-2026-09-16.md` — HISTORICAL — Historical evidence preserved; current-project-state.md is canonical.
 - `docs/architecture/current-migration-status.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
 - `docs/architecture/current-project-state.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/architecture/current-runtime-ownership.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
@@ -296,7 +301,7 @@ Status: **ACTIVE / incomplete**. This manifest inventories Markdown at PR #853 h
 - `docs/architecture/m18-admin-d1-write-batch-migration-2026-06-16.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/architecture/m19-parity-gap-assessment-2026-06-19.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/architecture/m2-d1-schema-and-seed-plan-2026-05-27.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/architecture/m20-cleanup-ledger.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m20-cleanup-ledger.md` — HISTORICAL — Historical evidence preserved; current-project-state.md is canonical.
 - `docs/architecture/m20-cleanup-runtime-ownership.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/architecture/m20-production-readiness-gate.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/architecture/m21-ui-ux-logic-stabilization.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
@@ -314,8 +319,8 @@ Status: **ACTIVE / incomplete**. This manifest inventories Markdown at PR #853 h
 - `docs/architecture/navigation-placeholder-policy.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
 - `docs/architecture/p5-shared-types-audit-2026-05-24.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/architecture/p5-types-and-commitlint-checkpoint-2026-05-24.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/architecture/p5e-cache-consistency-2026-08-16.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/architecture/post-p5h-current-project-state.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/p5e-cache-consistency-2026-08-16.md` — HISTORICAL — #110 merge df4fafdb; historical cache values distinguished from current src/config/publicCachePolicy.ts.
+- `docs/architecture/post-p5h-current-project-state.md` — HISTORICAL — Historical evidence preserved; current-project-state.md is canonical.
 - `docs/architecture/production-environment-convergence-2026-08-16.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
 - `docs/architecture/project-conflict-review-2026-08-25.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/architecture/project-simplification-audit-2026-05-23.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.

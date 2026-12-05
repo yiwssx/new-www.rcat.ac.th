@@ -19,6 +19,11 @@ release, or production constraints.
 | `security-audit` | `cloudflare/security-audit-skill` | `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` |
 | `frontend-accessibility-best-practices` | `sergiodxa/agent-skills` | `40e21b46189d5c7de6610b68a25280af863f8775` |
 
+## Pre-Wave-A retained skills
+
+- `material-ui-tailwind`: official `mui/material-ui` skill at `0cb3c247c59d960e15216ebc4c2e12538b750804`; see [UPSTREAM.md](./material-ui-tailwind/UPSTREAM.md) for the pinned source and local formatting boundary. RCAT design-system and cascade policy takes precedence.
+- `vercel-react-best-practices`: retained from local import `a172b6cda46110acc20de7adf3850f7c85881d52` and aggregate guide update `188b42629560d87c8098a8a9d894903f0b599e35`. Exact original upstream commit is not recorded/verified; do not invent a pin or treat Next.js-specific examples as RCAT runtime instructions. Apply selectively under root `AGENTS.md`.
+
 ## Cloudflare security audit operation
 
 The `security-audit` skill is vendored byte-for-byte from the pinned upstream `skills/security-audit/` directory, including companion guidance, the JSON report schema, coverage/findings validators, and their self-tests. The upstream MIT `LICENSE` is copied into the skill directory.
