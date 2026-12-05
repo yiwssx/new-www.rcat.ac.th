@@ -19,16 +19,16 @@ const sharedSetup = readRepoFile(".github/actions/setup-project/action.yml");
 
 describe("repository hygiene consistency", () => {
   it("keeps current toolchain guidance aligned with the repository pins", () => {
-    expect(nodeVersion).toBe("24");
+    expect(nodeVersion).toBe("26");
     expect(packageJson.engines?.node).toBe(`${nodeVersion}.x`);
-    expect(packageJson.engines?.pnpm).toBe("10.x");
-    expect(packageJson.packageManager).toMatch(/^pnpm@10\.\d+\.\d+$/);
+    expect(packageJson.engines?.pnpm).toBe("12.x");
+    expect(packageJson.packageManager).toMatch(/^pnpm@12\.\d+\.\d+$/);
 
     expect(sharedSetup).toMatch(/node-version-file: \.node-version\s+check-latest: true/);
 
     for (const source of [dependencyGuide, environmentGuide]) {
-      expect(source).toContain("Node `24.x`");
-      expect(source).toContain("pnpm `10.x`");
+      expect(source).toContain("Node `26.x`");
+      expect(source).toContain("pnpm `12.x`");
     }
   });
 

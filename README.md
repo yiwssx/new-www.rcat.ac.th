@@ -112,8 +112,8 @@ Third-party packages, fonts, libraries, and assets remain subject to their own l
 
 The checked-in runtime/toolchain contract is:
 
-- Node `24.x`
-- pnpm `10.34.9`
+- Node `26.x`
+- pnpm `12.26.0`
 
 Install dependencies with:
 

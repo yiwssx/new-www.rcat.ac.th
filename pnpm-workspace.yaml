@@ -3,12 +3,13 @@ packages:
 
 minimumReleaseAge: 4320
 
-onlyBuiltDependencies:
-  - esbuild
-  - sharp
-  - workerd
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true
 
 overrides:
+  "minimatch@>=11.0.6 <=11.0.9": 11.0.10
   "source-map-js@>=1.0.0 <1.2.2": 1.2.2
   "brace-expansion@>=4.0.0 <5.0.12": 5.0.12
   "fast-uri@>=3.0.0 <3.1.9": 3.1.9

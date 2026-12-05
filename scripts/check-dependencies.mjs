@@ -22,7 +22,7 @@ const manifestErrors = [];
 
 function pnpmInvocation(args) {
   const pnpmCliPath = String(process.env.npm_execpath || "").trim();
-  if (pnpmCliPath) {
+  if (pnpmCliPath && /\.(?:cjs|mjs|js)$/i.test(pnpmCliPath)) {
     return { command: process.execPath, args: [pnpmCliPath, ...args] };
   }
   if (process.platform === "win32") {
@@ -173,11 +173,6 @@ function readInstalledPackage(packageName) {
   } catch {
     return null;
   }
-}
-
-function yamlList(key) {
-  const match = workspaceConfig.match(new RegExp(`^${key}:\\s*\\r?\\n((?:\\s+-[^\\r\\n]+\\r?\\n?)*)`, "m"));
-  return match ? [...match[1].matchAll(/^\s+-\s+([^\s#]+)/gm)].map((item) => normalizeYamlScalar(item[1])) : [];
 }
 
 console.log("Deterministic dependency manifest and policy checks:");
@@ -393,11 +388,17 @@ record(
   `bcryptjs ${directSpecifier("bcryptjs")}; @types/bcryptjs ${directSpecifier("@types/bcryptjs") || "absent"}`
 );
 
-const onlyBuiltDependencies = yamlList("onlyBuiltDependencies").sort();
+const allowBuilds = [
+  ...(workspaceConfig.match(/^allowBuilds:\s*\r?\n((?:[ \t]+[^\r\n]+\r?\n?)*)/m)?.[1] || "").matchAll(
+    /^[ \t]+([^\s:#]+):[ \t]*true[ \t]*$/gm
+  )
+]
+  .map((item) => item[1])
+  .sort();
 record(
   "pnpm build-script allowlist",
-  JSON.stringify(onlyBuiltDependencies) === JSON.stringify(["esbuild", "sharp", "workerd"]),
-  onlyBuiltDependencies.length ? onlyBuiltDependencies.join(", ") : "missing"
+  JSON.stringify(allowBuilds) === JSON.stringify(["esbuild", "sharp", "workerd"]),
+  allowBuilds.length ? allowBuilds.join(", ") : "missing"
 );
 record(
   "pnpm strict dependency builds",
