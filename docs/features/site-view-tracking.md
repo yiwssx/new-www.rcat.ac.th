@@ -5,7 +5,7 @@ Updated: 2026-09-11.
 The public website records lightweight, privacy-friendly site view counters through the Cloudflare Worker and D1 public analytics path.
 This replaces manual visitor statistic entry for the `Website Visitors / สถิติผู้เข้าชมเว็บไซต์` card.
 
-Project-state note: site-view tracking is part of the post-P5H production baseline and is owned by Cloudflare Worker and D1. Current project status is defined by `docs/architecture/post-p5h-current-project-state.md`; M20/M21 are historical migration/stabilization records and are not active phases.
+Project-state note: site-view tracking is part of the post-P5H production baseline and is owned by Cloudflare Worker and D1. Current project status is defined by `docs/architecture/current-project-state.md`; M20/M21 are historical migration/stabilization records and are not active phases.
 
 ## Consent precondition (2026-10-21)
 

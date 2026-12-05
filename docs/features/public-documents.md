@@ -8,7 +8,7 @@ Public Documents adds a dedicated CMS module for downloadable public files such 
 
 Published document metadata is now structured data owned by Cloudflare Worker + D1. Existing content pages are not deleted or converted automatically.
 
-Project-state note: Public document structured data is part of the post-P5H production baseline and is owned by Cloudflare Worker and D1; Google Drive files remain behind the Apps Script media/file bridge. Current project status is defined by `docs/architecture/post-p5h-current-project-state.md`; M20/M21 are historical records, not active phases.
+Project-state note: Public document structured data is part of the post-P5H production baseline and is owned by Cloudflare Worker and D1; Google Drive files remain behind the Apps Script media/file bridge. Current project status is defined by `docs/architecture/current-project-state.md`; M20/M21 are historical records, not active phases.
 
 ## Admin Workflow
 
