@@ -6,8 +6,8 @@ Updated: 2026-09-28.
 
 Current checked-in contract:
 
-- Node `24.x`
-- pnpm `10.34.9`
+- Node `26.x`
+- pnpm `12.26.0`
 
 Node 22 is no longer the current project requirement.
 

@@ -185,8 +185,8 @@ describe("direct dependency latest policy", () => {
     expect(result.status).toBe(DEPENDENCY_STATUS.invalidException);
   });
 
-  it("allows only the active runtime compatibility exception package", () => {
-    expect(validateCompatibilityExceptionPackages({ "@types/node": {} })).toEqual({ valid: true, errors: [] });
+  it("allows no compatibility exceptions on the current runtime", () => {
+    expect(validateCompatibilityExceptionPackages({})).toEqual({ valid: true, errors: [] });
   });
 
   it("rejects a TypeScript compatibility exception now that aliases are tracked directly", () => {
@@ -199,11 +199,11 @@ describe("direct dependency latest policy", () => {
     expect(result.errors).toContain("typescript is not an allowed compatibility exception");
   });
 
-  it("rejects removal of the runtime compatibility exception", () => {
-    const result = validateCompatibilityExceptionPackages({});
+  it("rejects the retired runtime compatibility exception", () => {
+    const result = validateCompatibilityExceptionPackages({ "@types/node": {} });
 
     expect(result.valid).toBe(false);
-    expect(result.errors).toContain("@types/node compatibility exception is missing");
+    expect(result.errors).toContain("@types/node is not an allowed compatibility exception");
   });
 
   it("validates the TypeScript selection against the typescript-eslint peer range", () => {

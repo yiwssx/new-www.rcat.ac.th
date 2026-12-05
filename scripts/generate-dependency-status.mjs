@@ -33,7 +33,7 @@ function hashFile(path) {
 }
 
 function pnpmInvocation(args) {
-  if (process.env.npm_execpath && /pnpm/i.test(basename(process.env.npm_execpath))) {
+  if (process.env.npm_execpath && /pnpm.*\.(?:cjs|mjs|js)$/i.test(basename(process.env.npm_execpath))) {
     return {
       command: process.execPath,
       args: [process.env.npm_execpath, ...args]

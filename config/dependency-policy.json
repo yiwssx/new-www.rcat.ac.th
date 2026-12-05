@@ -1,14 +1,3 @@
 {
-  "compatibilityExceptions": {
-    "@types/node": {
-      "selected": "24.19.0",
-      "blockedLatestMajor": 26,
-      "reason": "The project runtime, local pin, and CI are on Node 24, so the latest @types/node release in major 24 is selected.",
-      "validation": {
-        "kind": "runtime-major",
-        "runtimeFile": ".node-version"
-      },
-      "verifyWith": ["pnpm view @types/node dist-tags --json", "pnpm view @types/node@24 version --json"]
-    }
-  }
+  "compatibilityExceptions": {}
 }

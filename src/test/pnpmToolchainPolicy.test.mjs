@@ -4,22 +4,22 @@ import { describe, expect, it } from "vitest";
 import { validatePnpmRuntime } from "../../scripts/pnpm-toolchain-policy.mjs";
 
 describe("pnpm manifest toolchain policy", () => {
-  it("accepts updated stable pnpm 10 pins without changing the major contract", () => {
-    expect(validatePnpmRuntime("pnpm@10.34.5", "10.x", "10.34.5")).toBe(true);
-    expect(validatePnpmRuntime("pnpm@10.35.1", "10.x", "10.35.1")).toBe(true);
+  it("accepts updated stable pnpm 12 pins without changing the major contract", () => {
+    expect(validatePnpmRuntime("pnpm@12.26.0", "12.x", "12.26.0")).toBe(true);
+    expect(validatePnpmRuntime("pnpm@12.26.1", "12.x", "12.26.1")).toBe(true);
   });
 
   it("rejects ranges, prereleases, major drift and a runtime different from the manifest", () => {
-    for (const pin of ["pnpm@10.x", "pnpm@^10.34.5", "pnpm@11.0.0", "pnpm@10.35.0-rc.1", "npm@10.34.5"]) {
-      expect(validatePnpmRuntime(pin, "10.x", "10.34.5")).toBe(false);
+    for (const pin of ["pnpm@12.x", "pnpm@^12.26.0", "pnpm@11.0.0", "pnpm@12.27.0-rc.1", "npm@12.26.0"]) {
+      expect(validatePnpmRuntime(pin, "12.x", "12.26.0")).toBe(false);
     }
-    expect(validatePnpmRuntime("pnpm@10.34.5", "11.x", "10.34.5")).toBe(false);
-    expect(validatePnpmRuntime("pnpm@10.34.5", "10.x", "10.35.0")).toBe(false);
+    expect(validatePnpmRuntime("pnpm@12.26.0", "11.x", "12.26.0")).toBe(false);
+    expect(validatePnpmRuntime("pnpm@12.26.0", "12.x", "12.27.0")).toBe(false);
   });
 
   it("keeps all 19 pnpm setups manifest-managed", () => {
     const manifest = JSON.parse(readFileSync("package.json", "utf8"));
-    expect(manifest.packageManager).toMatch(/^pnpm@10\.\d+\.\d+$/);
+    expect(manifest.packageManager).toMatch(/^pnpm@12\.\d+\.\d+$/);
     const paths = [
       ".github/actions/setup-project/action.yml",
       ...readdirSync(".github/workflows")

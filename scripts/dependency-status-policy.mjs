@@ -15,7 +15,7 @@ export const ACCEPTED_DEPENDENCY_STATUSES = new Set([
   DEPENDENCY_STATUS.compatibilityException
 ]);
 
-export const ALLOWED_COMPATIBILITY_EXCEPTION_PACKAGES = Object.freeze(["@types/node"]);
+export const ALLOWED_COMPATIBILITY_EXCEPTION_PACKAGES = Object.freeze([]);
 
 export function validateCompatibilityExceptionPackages(exceptions) {
   if (!exceptions || typeof exceptions !== "object" || Array.isArray(exceptions)) {

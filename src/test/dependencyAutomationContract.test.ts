@@ -90,7 +90,7 @@ describe("dependency automation contract", () => {
         expect.objectContaining({
           matchPackageNames: ["@types/node"],
           rangeStrategy: "bump",
-          allowedVersions: ">=24.0.0 <25.0.0"
+          allowedVersions: ">=26.0.0 <27.0.0"
         }),
         expect.objectContaining({
           matchPackageNames: ["react", "react-dom"],
@@ -125,7 +125,7 @@ describe("dependency automation contract", () => {
     );
   });
 
-  it("keeps the pnpm 10 Renovate rule schema-valid and manual-review only", () => {
+  it("keeps the pnpm 12 Renovate rule schema-valid and manual-review only", () => {
     const rules = renovate.packageRules as Array<Record<string, unknown>>;
     for (const rule of rules) {
       if (rule.matchUpdateTypes !== undefined) {
@@ -144,7 +144,7 @@ describe("dependency automation contract", () => {
     );
     expect(pnpmRule).toEqual(
       expect.objectContaining({
-        allowedVersions: ">=10.0.0 <11.0.0",
+        allowedVersions: ">=12.0.0 <13.0.0",
         enabled: true,
         automerge: false,
         addLabels: ["manual-review", "toolchain"]
