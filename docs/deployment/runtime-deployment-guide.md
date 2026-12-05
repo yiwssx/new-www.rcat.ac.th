@@ -119,11 +119,13 @@ TanStack Router renders Public SSR through `renderRouterToStream`; the Emotion c
 
 ### Public SSR cache policy
 
-- Stable/index/list Public SSR surfaces: browser revalidation; bounded Vercel CDN freshness with stale-while-revalidate.
-- Dynamic canonical content detail `/content/:slug`: `Cache-Control: no-store`; no shared Vercel CDN cache directive.
+- Home SSR: browser revalidation; Vercel CDN `public, max-age=60`.
+- Other stable/index/list Public SSR surfaces: browser revalidation; Vercel CDN `public, max-age=600, stale-while-revalidate=3600`.
+- Dynamic canonical content and organization detail (`/content/:slug`, `/organization/:slug`), including 404 responses: `Cache-Control: no-store`; no shared Vercel CDN cache directive.
 - Public Shell browser query: short client staleness window with refetch on focus/reconnect.
 - Search: `no-store`, `X-Robots-Tag: noindex, follow`.
-- 4xx/5xx: `no-store` and noindex protection where applicable.
+- Other SSR 404 responses: browser revalidation; Vercel CDN `public, max-age=60, stale-while-revalidate=300`; `X-Robots-Tag: noindex, nofollow`.
+- Remaining 4xx/5xx: `no-store` and noindex protection where applicable.
 - Permanent legacy `/$slug` redirect: longer redirect CDN policy.
 - `csr.html`: `no-store`, `noindex, nofollow`.
 - Client entry/styles and lazy chunks are manifest-selected content-hashed assets; do not restore fixed client asset names.
