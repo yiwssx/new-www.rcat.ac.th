@@ -1,5 +1,7 @@
 # P5H Maintainability / Observability — 2026-08-16
 
+Status: **HISTORICAL / COMPLETE**. This dated record preserves the original implementation and release sequence. The current default branch is `main`; see [Current Project State](../architecture/current-project-state.md) for current workflow ownership and closure. Do not replay the historical release or audit steps below.
+
 ## Scope
 
 P5H closes three production-hardening goals without changing RCAT's runtime ownership model:
