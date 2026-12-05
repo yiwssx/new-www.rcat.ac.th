@@ -2,6 +2,8 @@
 
 **Date:** 2026-10-29 · **Tracker:** #760 · **Safety:** NO PRODUCTION DNS/ROUTE/NAME-SERVER CHANGES.
 
+**Historical feasibility assessment:** the following records the 2026-10-29 investigation. The later O2O handoff and 2026-12-04 guarded public automatic failover activation supersede pre-activation instructions. Use [the failover tracker](../workstreams/cloudflare-failover-parity-tracker.md) for current evidence; no repeat DNS or provider changes are authorized.
+
 ## Decision and architecture
 
 Use Cloudflare for SaaS with Orange-to-Orange (O2O) if, and only if, an independently owned **active provider zone**, SaaS feature eligibility, custom hostname + certificate validation, and end-to-end primary-origin proof are established. The original `rcat.ac.th` zone remains authoritative in the external organization account; no registrar transfer, zone takeover, or nameserver change.

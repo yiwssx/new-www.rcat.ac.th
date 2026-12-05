@@ -1,7 +1,11 @@
 # RCAT SaaS/O2O and institutional service isolation — cross-project tracker
 
-**Status: ACTIVE / P0 — monitoring merged, AnyFlip public access not recovered.**
+**Status: COMPLETE — #786 closed by owner acceptance on 2026-11-10; ongoing DNS guard remains normal maintenance.**
 Incident: [#786](https://github.com/yiwssx/new-www.rcat.ac.th/issues/786) · SaaS/O2O: [#760](https://github.com/yiwssx/new-www.rcat.ac.th/issues/760).
+
+## Final owner acceptance (2026-11-10)
+
+The final [#786 issue discussion](https://github.com/yiwssx/new-www.rcat.ac.th/issues/786) records owner-confirmed external AnyFlip access, external HTTPS `/healthz` HTTP 200, and unaffected RMS, PDF, IoT and Radio; www was previously accepted under #760. AnyFlip #63 and new-www #787/#788 were merged and isolation/CI checks passed. The issue is closed. The earlier outage observations and pending checklist below are historical; the exact DNS root cause and conditional diagnostic execution were not independently established. Do not repeat accepted tests or reopen the incident without new evidence.
 
 ## Scope and operator decision (2026-11-02)
 

@@ -4,6 +4,8 @@
 
 **ข้อห้าม:** ห้ามโอนโดเมน .ac.th, เปลี่ยน Nameserver, เปิดใช้งาน Pending Zone ที่ไม่ใช่ของผู้ดูแลเดิม หรือแก้ DNS Production โดยพลการ
 
+**บันทึกประวัติการส่งมอบ:** คู่มือนี้เป็นหลักฐาน ณ วันที่ระบุ ไม่ใช่คำสั่งให้ดำเนินการ DNS ซ้ำ ระบบ automatic public failover เปิดใช้งานแล้วเมื่อ 4 ธันวาคม 2569 ให้ใช้ [Failover Tracker](../workstreams/cloudflare-failover-parity-tracker.md) และ [Runtime Deployment Guide](../deployment/runtime-deployment-guide.md) เป็นข้อมูลปัจจุบัน
+
 ## ความรับผิดชอบ
 
 | ฝ่าย             | Cloudflare Account                    | หน้าที่                                                                             |

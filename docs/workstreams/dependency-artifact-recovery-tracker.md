@@ -1,6 +1,13 @@
 # December 2026 dependency artifact recovery
 
-**Status:** ACTIVE — final dependency PR CI verification
+**Status:** COMPLETE — all three dependency PRs merged and CI verified on 2026-12-02.
+
+## Final acceptance
+
+- [#828](https://github.com/yiwssx/new-www.rcat.ac.th/pull/828) merged at `7b612ded52e84a85268bca2242dfa720847b5a0b`; exact-head CI 46828699541 and main CI 46830047899 passed.
+- [#827](https://github.com/yiwssx/new-www.rcat.ac.th/pull/827) merged at `e71932e5f9131da79fe8b764ad8fa00c123784eb`; exact-head CI 46830411560 and main CI 46831476331 passed.
+- [#826](https://github.com/yiwssx/new-www.rcat.ac.th/pull/826) merged at `52f4852739641574c8ce9d553e157ba7fc417ce1`; exact-head CI 46831716398 and main CI 46832538450 passed.
+- Earlier waiting states below are historical. Do not reopen this recovery or rerun the superseded heads.
 
 ## Scope and constraints
 
@@ -36,6 +43,4 @@
 
 ## Next action
 
-Reconcile current PR head SHAs, latest CI and review threads. Merge only after every required
-gate has passed on the current base. Document the final completion evidence after all three
-PRs are merged; never rerun a superseded failing head.
+None for this completed scope. Continue normal governed dependency maintenance for new changes.

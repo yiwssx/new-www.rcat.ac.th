@@ -51,4 +51,4 @@ Existing CI lanes include Dependencies, Static Quality, Unit Tests, Integration 
 
 ## Final acceptance recording
 
-P03 final merged SHA and CI are now recorded. The code-alignment closure on the canonical tracker becomes authoritative **only after** PR #550's required CI and protected-main merge succeed. This is a conditional final gate, not a claim that an unmerged branch is complete.
+PR [#550](https://github.com/yiwssx/new-www.rcat.ac.th/pull/550) merged on 2026-10-09 at `d0aabba1f6ad42adcc188bdcfb4d03680c2acffc`. Exact-head CI 37893370562 and main CI 37893731740 passed. P00–P08 source alignment is closed; P06/P07 provider and field observations remain explicitly unverified. Earlier conditional acceptance language is historical.
