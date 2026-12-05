@@ -1,6 +1,6 @@
 # M14 Public Document List Production Worker Smoke
 
-> Historical record — checkpoint 2026-06-11 at commit `0f3db96514372e517e752219ddb955571e2e5a86`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-06-11 at commit `0f3db96514372e517e752219ddb955571e2e5a86`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: direct production Worker smoke gate only. Production frontend cutover is not approved or executed.
 

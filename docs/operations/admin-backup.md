@@ -18,7 +18,7 @@ For routine readiness checks prefer the protected repository workflows documente
 2. Open **Admin > สำรองข้อมูล**.
 3. Confirm the page title is **สำรองข้อมูลระบบ**.
 
-Editor and viewer accounts can see the page but cannot run count or download actions.
+Count and download actions require the respective `backup.counts` and `backup.download` capabilities; authorization is enforced by the Worker.
 
 ## Check Counts
 
@@ -174,4 +174,4 @@ For tabletop exercises:
 
 ## Restore Status
 
-The CMS Admin UI does not provide a restore/import button. That is intentional: restore is a destructive operator action and remains outside the normal web-admin write path. D1 Time Travel is the documented production point-in-time recovery mechanism; logical JSON/SQL exports are additional recovery and inspection layers.
+D1 Time Travel remains the production point-in-time recovery mechanism and requires explicit incident approval. The Admin UI also offers a distinct portable logical backup recovery panel for authorized administrators with `backup.restore`. Its Worker endpoint `POST /api/admin/backup/recover` requires the administrator role and recent MFA assurance, enforces a 4 MiB request limit and accepts schema versions 1 and 2. This operation merges supported tables in bounded batches (100 statements), not a full database replacement or point-in-time restore. Do not assume atomicity across batches. It requires separately approved recovery scope and validation; do not execute it as a routine deployment or documentation check.

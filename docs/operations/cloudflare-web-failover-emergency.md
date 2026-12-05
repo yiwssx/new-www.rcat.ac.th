@@ -2,6 +2,8 @@
 
 Incident tracker: [#760](https://github.com/yiwssx/new-www.rcat.ac.th/issues/760). Prepared on 2026-10-29. **Do not treat code or a successful Worker deployment as a production DNS cutover.**
 
+**Historical incident runbook:** this records the original #760 public CSR standby and pre-O2O preparation, not the present live gateway configuration. The successor guarded public automatic failover was activated on 2026-12-04 under PR #847. Use `docs/workstreams/cloudflare-failover-parity-tracker.md` and `docs/deployment/runtime-deployment-guide.md` for current operations; do not execute the historical DNS/route steps as a current runbook.
+
 ## Scope and boundaries
 
 - Primary remains the original Vercel SSR frontend and same-origin proxy stack.

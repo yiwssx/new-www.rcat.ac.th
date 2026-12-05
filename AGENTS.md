@@ -43,6 +43,8 @@ Prefer several short, durable transactions over one very long execution chain.
 
 ## Current project-state sources
 
+For operational workstream status, including Cloudflare public failover and Vercel Fluid CPU optimization, follow the current project-state note and the corresponding active tracker rather than a historical release checkpoint.
+
 Do not embed fast-changing project status in this file. Read only the relevant source when the task requires it.
 
 Stable baseline invariants retained here for repository consistency checks:
@@ -58,8 +60,8 @@ Stable baseline invariants retained here for repository consistency checks:
 Canonical references:
 
 - `docs/architecture/current-project-state.md` — canonical current project-state note.
-- `docs/releases/v3.3.2-release-baseline.md` — current release baseline and verification evidence.
-- `docs/workstreams/v3.3.2-content-editor-performance-tracker.md` — closed v3.3.2 workstream execution record.
+- [docs/releases/v3.3.2-release-baseline.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/releases/v3.3.2-release-baseline.md) — historical release baseline and verification evidence; use current performance governance for live gates.
+- [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md) — closed v3.3.2 workstream execution record.
 - `docs/architecture/post-p5h-current-project-state.md` — preceding 2026-09-20 project-state snapshot; historical after a newer current-state note supersedes it.
 - `docs/architecture/reliability-roadmap-v2.md` — Reliability Roadmap v2 definitions/history.
 - `docs/operations/environment-retirement-verification-2026-09-11.md` — verified environment-retirement evidence.
@@ -68,8 +70,8 @@ Canonical references:
 - `docs/operations/p6c-recovery-reliability.md` — recovery/reliability controls and current consolidated verification ownership.
 - `docs/operations/phase-c-deep-field-verification.md` — completed Phase C and current C3 operation boundary.
 - `docs/operations/d1-recovery-drill.md` — current read-only D1 recovery-drill procedure.
-- `docs/operations/p6d-product-ux-improvements.md` — completed P6D scope.
-- `docs/admin/admin-ux-execution-tracker.md` — completed Admin UX 00-10 sequence.
+- [docs/operations/p6d-product-ux-improvements.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/operations/p6d-product-ux-improvements.md) — completed P6D scope.
+- [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md) — completed Admin UX 00-10 sequence.
 - `docs/design/mui-tailwind-boundary.md` — MUI/Tailwind ownership boundary.
 
 Historical M13-M21 documents are evidence/history only unless a newer explicit project-state decision reopens their scope.
@@ -81,7 +83,7 @@ Preserve these architectural boundaries unless the task explicitly redesigns the
 - Public structured reads: Cloudflare Worker + D1.
 - Public analytics/site/content/visitor data: Cloudflare Worker + D1.
 - Admin structured reads/writes: Cloudflare Worker + D1.
-- Admin access: Cloudflare RBAC + D1 `app_admin_users`.
+- Admin access: D1-authoritative CMS Session, active user, role/capabilities, and MFA/CSRF/step-up checks enforced by the Worker; `app_admin_users` is the user record, not an independent authentication path.
 - Admin session proxy: Vercel server-side admin proxy.
 - B3 health aggregation: server-owned `/api/health-aggregation`, explicit refresh only, with public GitHub metadata resolved from current `main`.
 - Media/file bridge: Apps Script behind the Vercel proxy.
@@ -121,7 +123,7 @@ Unless explicitly approved as new scope, do not restore:
 - Worker → C3 automatic dispatch;
 - B3 browser-side infrastructure credentials or background polling.
 
-Keep pnpm on the repository-approved v10 toolchain unless a newer explicit repository decision changes that constraint.
+Use the checked-in Node `26.x` and pnpm `12.x` contract; `package.json` pins the exact pnpm release and `.node-version` tracks the Node major. Do not use older toolchain instructions from historical records.
 
 ## Production safety
 
@@ -240,3 +242,7 @@ pnpm ai:ask
 pnpm ai:validate
 pnpm ai:map
 ```
+
+## Documentation lifecycle
+
+Maintain one canonical current source per topic. Keep active workstream trackers for unfinished scope; once work closes, consolidate dated records into the relevant topic archive under docs/archive and retain exact Git commit/PR evidence, including unverified acceptance boundaries. Do not rewrite historical measurements or replay historical deployment steps. Before retiring a path, check scripts, tests, configs, workflows, and current documentation consumers; preserve required fixtures or make reference-only changes without weakening their assertions. Regenerate generated reports with their canonical generator. Consolidate related changes and checkpoints in the same PR rather than issuing progress-only commits.

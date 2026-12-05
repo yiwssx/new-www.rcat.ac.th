@@ -1,6 +1,6 @@
 # Runtime Deployment Guide
 
-Updated: 2026-09-28.
+Updated: 2026-12-05 (repository evidence reconciliation).
 
 ## Toolchain
 
@@ -9,23 +9,29 @@ Current checked-in contract:
 - Node `26.x`
 - pnpm `12.26.0`
 
-Node 22 is no longer the current project requirement.
+The `.node-version` file tracks major 26; `package.json` pins pnpm 12.26.0. Earlier Node 22/24 and pnpm 10/11 contracts are historical. The shared CI setup reads `.node-version`; provider runtime versions must be verified from deployment evidence.
+
+## Cloudflare public failover
+
+Vercel remains primary. The existing protected Private Cloudflare Parity Candidate workflow (`.github/workflows/cloudflare-web-parity-candidate.yml`) enabled `ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER` on 2026-12-04 (PR #847, run 47356948523). Activation and provider readback passed; eligible public reads may fall back on qualifying primary failures, but protected requests and ambiguous writes must not be replayed. Natural outage/recovery and full protected parity remain unverified. Consult `docs/workstreams/cloudflare-failover-parity-tracker.md` for the verified checkpoint and rollback target. Do not rerun activation or alter DNS, Access, D1 or provider settings as routine maintenance.
+
+Documentation-only work does not require a runtime release, but `scripts/vercel-ignore-build.mjs` intentionally treats unknown paths (including root Markdown) as runtime-impacting. Inspect classification before merging; never force an extra production deployment merely to reconcile docs.
 
 ## Deployment Matrix
 
-| Change type                                                 | Required deployment                          | Notes                                                                              |
-| ----------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------- |
-| React/Vite frontend (`src/**`)                              | Vercel                                       | Includes Public SSR hydration client plus Admin/Public/Auth UI.                    |
-| Public SSR / Vercel functions (`api/**`, SSR runtime)       | Vercel                                       | Revalidate routing, HTTP semantics, cache headers, proxies, and crawler output.    |
-| Vercel same-origin proxies/handlers (`server/**`, `api/**`) | Vercel                                       | Includes CMS/Admin, media, complaint, and B3 health-aggregation server behavior.   |
-| Public API Worker (`cloudflare/public-api/src/**`)          | Cloudflare Worker                            | Release explicitly after tests/typecheck; a `main` merge alone does not deploy it. |
-| Image delivery Worker (`cloudflare/image-production/**`)    | Cloudflare Image Production Worker           | Deploys automatically from `main` when its tracked Worker path/workflow changes.   |
-| Worker config                                               | Cloudflare Worker/config operation           | Production changes follow the owning workflow's explicit policy.                   |
-| New D1 schema migration                                     | D1 migration + compatible Worker as required | Append-only; production release workflow applies pending migrations before Worker. |
-| Apps Script `.gs` media bridge                              | Apps Script                                  | Explicit media bridge deployment required.                                         |
-| Dedicated Complaint Apps Script                             | Apps Script                                  | Separate endpoint/deployment from the main media bridge.                           |
-| Documentation only                                          | No runtime deployment                        | Source-control only.                                                               |
-| Tests only                                                  | No runtime deployment                        | Unless accompanying runtime code.                                                  |
+| Change type                                                 | Required deployment                          | Notes                                                                                                                                      |
+| ----------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| React/Vite frontend (`src/**`)                              | Vercel                                       | Includes Public SSR hydration client plus Admin/Public/Auth UI.                                                                            |
+| Public SSR / Vercel functions (`api/**`, SSR runtime)       | Vercel                                       | Revalidate routing, HTTP semantics, cache headers, proxies, and crawler output.                                                            |
+| Vercel same-origin proxies/handlers (`server/**`, `api/**`) | Vercel                                       | Includes CMS/Admin, media, complaint, and B3 health-aggregation server behavior.                                                           |
+| Public API Worker (`cloudflare/public-api/src/**`)          | Cloudflare Worker                            | Release explicitly after tests/typecheck; a `main` merge alone does not deploy it.                                                         |
+| Image delivery Worker (`cloudflare/image-production/**`)    | Cloudflare Image Production Worker           | Deploys automatically from `main` on its tracked Worker source-path push (or explicit manual dispatch); workflow-only PR changes validate. |
+| Worker config                                               | Cloudflare Worker/config operation           | Production changes follow the owning workflow's explicit policy.                                                                           |
+| New D1 schema migration                                     | D1 migration + compatible Worker as required | Append-only; production release workflow applies pending migrations before Worker.                                                         |
+| Apps Script `.gs` media bridge                              | Apps Script                                  | Explicit media bridge deployment required.                                                                                                 |
+| Dedicated Complaint Apps Script                             | Apps Script                                  | Separate endpoint/deployment from the main media bridge.                                                                                   |
+| Documentation only                                          | No runtime deployment                        | Source-control only.                                                                                                                       |
+| Tests only                                                  | No runtime deployment                        | Unless accompanying runtime code.                                                                                                          |
 
 ## Runtime Ownership
 
@@ -70,7 +76,7 @@ If Vercel Production already points at the existing `rcat-public-api-preview` Wo
 
 ### Production image delivery
 
-The current frontend production configuration is:
+The checked-in frontend production configuration is:
 
 ```text
 VITE_PUBLIC_IMAGE_DELIVERY_BASE_URL=https://rcat-image-production.rcat-digital.workers.dev
@@ -113,11 +119,13 @@ TanStack Router renders Public SSR through `renderRouterToStream`; the Emotion c
 
 ### Public SSR cache policy
 
-- Stable/index/list Public SSR surfaces: browser revalidation; bounded Vercel CDN freshness with stale-while-revalidate.
-- Dynamic canonical content detail `/content/:slug`: `Cache-Control: no-store`; no shared Vercel CDN cache directive.
+- Home SSR: browser revalidation; Vercel CDN `public, max-age=60`.
+- Other stable/index/list Public SSR surfaces: browser revalidation; Vercel CDN `public, max-age=600, stale-while-revalidate=3600`.
+- Dynamic canonical content and organization detail (`/content/:slug`, `/organization/:slug`), including 404 responses: `Cache-Control: no-store`; no shared Vercel CDN cache directive.
 - Public Shell browser query: short client staleness window with refetch on focus/reconnect.
 - Search: `no-store`, `X-Robots-Tag: noindex, follow`.
-- 4xx/5xx: `no-store` and noindex protection where applicable.
+- Other SSR 404 responses: browser revalidation; Vercel CDN `public, max-age=60, stale-while-revalidate=300`; `X-Robots-Tag: noindex, nofollow`.
+- Remaining 4xx/5xx: `no-store` and noindex protection where applicable.
 - Permanent legacy `/$slug` redirect: longer redirect CDN policy.
 - `csr.html`: `no-store`, `noindex, nofollow`.
 - Client entry/styles and lazy chunks are manifest-selected content-hashed assets; do not restore fixed client asset names.
@@ -128,7 +136,7 @@ See `docs/operations/public-ssr-cutover.md` for live verification and rollback.
 
 ## Cloudflare Public API Worker Production Release
 
-A merge to `main` does **not** deploy the Public API Worker automatically.
+A merge to `main` does **not** deploy the Public API Worker automatically. The migration inventory in [Public API Worker README](../../cloudflare/public-api/README.md) describes tracked files, not applied production state.
 
 ### Canonical production runtime
 
@@ -234,7 +242,7 @@ pnpm exec playwright install --with-deps chromium
 pnpm test:functional
 ```
 
-Blocking PR/push CI validates the committed dependency artifact. Live registry movement is handled by Renovate and the **Dependencies** workflow; the committed dependency-status snapshot is refreshed only through deliberate maintenance/repair.
+Blocking PR/push CI validates the committed dependency artifact. Live registry movement is handled by Renovate and the **Dependency Monitor** workflow; the committed dependency-status snapshot is refreshed only through deliberate maintenance/repair.
 
 ## Deployment Safety
 

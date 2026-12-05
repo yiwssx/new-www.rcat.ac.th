@@ -6,7 +6,7 @@ Updated: 2026-09-11.
 
 This runbook is for entering and verifying real production data before public launch or a deliberate production content/configuration review. It should be used by staff, editors, reviewers, and admins while preparing or validating the school website for real visitors.
 
-Current project status is defined by `docs/architecture/post-p5h-current-project-state.md`. M20/M21 are historical migration/stabilization records, not active phases. Reliability Roadmap v2 is complete: Phase 0, Phase A, Phase B (B1/B2/B3), and Phase C are complete. This runbook does not authorize unrelated production data mutation.
+Current project status is defined by `docs/architecture/current-project-state.md`. M20/M21 are historical migration/stabilization records, not active phases. Reliability Roadmap v2 is complete: Phase 0, Phase A, Phase B (B1/B2/B3), and Phase C are complete. This runbook does not authorize unrelated production data mutation.
 
 - Do not use mock data.
 - Do not use `example.com`.
@@ -41,7 +41,7 @@ When unsure, keep a section disabled or leave an optional field empty. Empty is 
 14. Verify protected Admin/System Health surfaces.
 15. Final mobile/tablet/desktop QA.
 
-Deploy Apps Script only when media/file bridge code under `apps-script/` changed.
+Deploy Apps Script only when the approved media/file bridge change requires it, via the protected main-only [Apps Script deployment checklist](deployment/apps-script-deployment-checklist.md). A staff data-entry review is not a source deployment authorization.
 
 ## Site Settings Data Entry
 
@@ -97,7 +97,7 @@ Verify on public homepage:
 
 - [ ] Gate appears only when enabled.
 - [ ] Image is real and approved.
-- [ ] Primary button enters the website.
+- [ ] Primary button enters the website only after the enabled current image loads successfully; both delivery failures keep the mandatory gate in place and expose retry.
 - [ ] Secondary button is hidden when label or URL is empty.
 - [ ] Secondary button opens the correct real URL when configured.
 
@@ -232,7 +232,7 @@ Fields:
 
 Rules:
 
-- Enable only if public display of the generated values is approved.
+- Enable only if public display of the generated values is approved. Optional analytics collection requires affirmative visitor consent regardless of the display setting. Monthly, yearly and historical user totals sum daily distinct-browser counts; they are not deduplicated people across days.
 - Keep disabled if analytics behavior or display policy is not approved.
 - Record who approved public display and when it should be reviewed.
 
@@ -333,12 +333,13 @@ Pages:
 - [ ] `/contact`
 - [ ] `/search?q=...`
 - [ ] `/content/[slug]`
+- [ ] `/organization/[slug]`
 
 For `/content/[slug]`, remember that current production deliberately uses `Cache-Control: no-store`; do not expect the shared CDN cache behavior used by stable index/list SSR pages.
 
 ## Admin Verification
 
-For each applicable admin page, verify:
+For each applicable admin page, verify only within explicitly approved authenticated/data-entry scope; automatic production QA is read-only:
 
 - [ ] Admin can access
 - [ ] Editor access is correct

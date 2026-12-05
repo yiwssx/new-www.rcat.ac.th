@@ -1,8 +1,8 @@
 # Current Warning Inventory
 
-Last verified date: 2026-09-28 (Asia/Bangkok)
+Last repository evidence reconciliation: 2026-12-05 (Asia/Bangkok); operator-attested environment evidence retains its original date.
 
-Current baseline: `main` after the default-branch and production-deployment cutover.
+Current baseline: `main` at `40a48e1f92d3b975b55d594f6b77c92fcd77e60d`; exact main CI 47483961160 passed all 11 jobs. See `docs/architecture/current-project-state.md` for later operational maintenance.
 
 This file is the current warning/status inventory. The dated 2026-07-19 warning-cleanup files remain historical evidence and must not be used as the current Node, Wrangler, dependency, or CI contract.
 
@@ -18,14 +18,14 @@ This file is the current warning/status inventory. The dated 2026-07-19 warning-
 | Image delivery         | Production image delivery uses `rcat-image-production.rcat-digital.workers.dev` for the enabled public image intents                | Keep `.env.production`, image-delivery tests, and the image Worker health contract aligned.                                                |
 | CMS authentication     | CMS Session/RBAC/MFA/CSRF/step-up boundary active; legacy-only auth environment values retired                                      | Operator-verified on 2026-09-11; see `docs/operations/environment-retirement-verification-2026-09-11.md`.                                  |
 | Complaint proxy        | Production Vercel uses server-only `COMPLAINT_API_URI`; retired `VITE_COMPLAINT_API_URI` is absent from the live Vercel environment | Server source may retain compatibility parsing, but the retired variable is not current Production configuration.                          |
-| Reliability roadmap    | Phase 0, Phase A, Phase B/B1-B3, and Phase C complete; no active Reliability Roadmap v2 phase                                       | Use `docs/architecture/post-p5h-current-project-state.md` and `docs/architecture/reliability-roadmap-v2.md`.                               |
+| Reliability roadmap    | Phase 0, Phase A, Phase B/B1-B3, and Phase C complete; no active Reliability Roadmap v2 phase                                       | Use `docs/architecture/current-project-state.md` and `docs/architecture/reliability-roadmap-v2.md`.                                        |
 
 ## Historical Warning Records
 
 The following documents preserve earlier warning/toolchain checkpoints and are intentionally not rewritten as current state:
 
-- `docs/development/warning-cleanup-baseline.md`
-- `docs/development/warning-cleanup-final-report.md`
+- [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/development/warning-cleanup-baseline.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/development/warning-cleanup-baseline.md)
+- [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/development/warning-cleanup-final-report.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/development/warning-cleanup-final-report.md)
 
 Statements there about Node 22, a user-owned Wrangler edit, or warning counts describe their dated checkpoints only.
 

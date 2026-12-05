@@ -1,12 +1,19 @@
 # Vercel Fluid Active CPU optimization
 
-Status: **ACTIVE** — #838–840 and #842 runtime releases plus workflow-only #841 production-verified; sustained CPU attribution and quota protection remain open; measured server date formatting candidate in source review.
+Status: **ACTIVE** — #838–840, #842 and #843 runtime releases plus workflow-only #841 production-verified; sustained CPU attribution and quota protection remain open.
+
+## Latest verified checkpoint (2026-12-04 ICT)
+
+- [#843](https://github.com/yiwssx/new-www.rcat.ac.th/pull/843) merged at `35e593694546de0e0d7ac96c3c735fc75acb974c` and was production-accepted on 2026-12-03 18:44 ICT. Main CI 47097274035 passed 11/11, Chromium 153/153, Production Verification 47098251392 passed actual browser QA 18/18. The PR records exact deployment and both canonical alias readback.
+- Offline interleaved SSR home median reductions were 7.8–11.6%; article routes were variable. These are not production billing measurements.
+- Last evidenced team dashboard in #843 (2026-12-04 11:45 ICT): 3h48m/4h (95%, 12m headroom). Lower observed SSR CPU/request and P75 are encouraging but workload mix is uncontrolled and quota was still rising. Do not present this dated value as live usage.
+- Continue read-only representative release-free measurements and alerts at 3h50m/3h55m; no additional runtime release or production traffic is authorized by this record. Earlier candidate/pending statements below describe pre-#843 checkpoints.
 
 ## Scope and boundaries
 
 - Reduce avoidable Vercel middleware and Public SSR CPU without changing site freshness, authorization, SEO, canonical routing, or production failover ownership.
-- Current production and main baseline: #842 merge `9e0bee22b7eab57a5b5c5290ae4e20fad736979b`, Vercel `dpl_G2xvViVDuedGCtFri6gafdJNp6Jj` READY, both canonical aliases exact deployment. Main CI and Production QA passed.
-- Candidate branch `perf/fluid-cpu-bangkok-date-format` uses an IANA-derived offset fast path only in UTC server runtimes; original Day.js conversion remains for browsers, non-UTC and historical dates. Require exact-head CI and separate owner approval for merge; no provider/DNS, Worker/D1, protected operations or extra live test traffic.
+- Historical pre-#843 production and main baseline: #842 merge `9e0bee22b7eab57a5b5c5290ae4e20fad736979b`, Vercel `dpl_G2xvViVDuedGCtFri6gafdJNp6Jj` READY, both canonical aliases exact deployment. Main CI and Production QA passed.
+- Merged #843 candidate branch `perf/fluid-cpu-bangkok-date-format` used an IANA-derived offset fast path only in UTC server runtimes; original Day.js conversion remains for browsers, non-UTC and historical dates. Require exact-head CI and separate owner approval for merge; no provider/DNS, Worker/D1, protected operations or extra live test traffic.
 
 ## Checkpoints
 
@@ -30,4 +37,4 @@ Status: **ACTIVE** — #838–840 and #842 runtime releases plus workflow-only #
 - #840 local real renderer: 12 sequential published-content fixture responses, all 200 with expected content; tracked live finite query GC timers 24 to 0. Targeted 42/42 tests, lint, P6B, TypeScript PASS. [TanStack SSR guidance](https://tanstack.com/query/latest/docs/framework/react/guides/ssr#high-memory-consumption-on-server): clear finite-GC request-local QueryClient after buffered HTML/hydration, including error exits; preserve browser query policies, CSP and data ownership.
 - New release probe cadence changes only the last-resort public Vercel manifest frequency, not checks for successful main SHA, statuses, deployments, no-store/manifest validation, browser CSP/QA, WAF, reliability, or DNS. Keep the existing 10-second spacing and 30-attempt timeout; potential readiness detection lag up to two additional polling intervals on the fallback path only.
 - New cadence verification: both original gate bodies fail the new request-count regression (30/30 manifest checks); candidate passes 8/8 offline shell-gate scenarios, 10/10 existing exact-SHA Deployment/manifest tests, 14/14 Phase A/workflow inventory Vitest tests, scoped Prettier/strict ESLint, P6B enforcement and diff check. All four changed paths classify as non-runtime in the existing Vercel ignored-build policy. No live test HTTP requests were made.
-- Next: open draft PR for the measured date formatting candidate, require exact-head CI including actual browser E2E and Node date parity before separate owner approval; use release-free production metrics after 15:08 ICT to assess whether another release is justified. No extra live test traffic.
+- Historical next action (superseded by merged #843): open and validate the date formatting candidate. Current action is the read-only release-free observation in the latest checkpoint; no extra live test traffic or new release is authorized.

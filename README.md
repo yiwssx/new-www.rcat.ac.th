@@ -22,7 +22,7 @@ Runtime ownership is intentionally split by responsibility:
 - **Public website:** React + TypeScript with server-side rendering and hydration on Vercel.
 - **Public routing and SEO:** SSR-aware TanStack Router routes, runtime metadata, and runtime sitemap handling.
 - **Structured public data and Search:** Cloudflare Worker + D1; Search filtering, ordering, counting, and pagination are backend-owned.
-- **Public analytics and visitor statistics:** Cloudflare Worker + D1.
+- **Public analytics and visitor statistics:** consent-gated optional browser collection, Cloudflare edge rate limits, Worker + D1 aggregates.
 - **Runtime Incident Feed (B2):** privacy-safe browser incident ingest and authenticated operator aggregates through Cloudflare Worker + D1.
 - **CMS/admin structured reads and writes:** Cloudflare Worker + D1.
 - **CMS identity, sessions, RBAC, MFA, CSRF, step-up assurance, revocation, and user lifecycle:** Cloudflare Worker + D1 through same-origin Vercel proxy routes.
@@ -35,9 +35,11 @@ Runtime ownership is intentionally split by responsibility:
 
 Cloudflare remote structured-data runtime is production-only. The canonical production Worker and D1 retain the historical physical name `rcat-public-api-preview` and are promoted in place under `env.production`; the old empty `rcat-public-api-production` resources were deleted and are not current targets.
 
+Vercel remains the primary frontend/SSR origin. The Cloudflare SaaS gateway has guarded automatic public failover enabled (activation verified on 2026-12-04); the fallback is restricted to eligible public reads. Protected requests and ambiguous writes are not replayed. Actual natural-outage failover/recovery and full protected parity remain unverified. See the [failover tracker](docs/workstreams/cloudflare-failover-parity-tracker.md).
+
 The authoritative runtime ownership document is [`docs/architecture/current-runtime-ownership.md`](docs/architecture/current-runtime-ownership.md).
 
-Reliability Roadmap v2 is complete: Phase 0, Phase A, Phase B (B1/B2/B3), and Phase C are complete. There is no active Reliability Roadmap v2 implementation phase; future reliability development requires a new explicit scope. Current status is defined by [`docs/architecture/current-project-state.md`](docs/architecture/current-project-state.md).
+Reliability Roadmap v2 is complete: Phase 0, Phase A, Phase B (B1/B2/B3), and Phase C are complete. There is no active Reliability Roadmap v2 implementation phase; future reliability development requires a new explicit scope. Current status, including later active operational maintenance, is defined by [`docs/architecture/current-project-state.md`](docs/architecture/current-project-state.md).
 
 Production environment retirement follow-ups are also complete and operator-verified as of 2026-09-11: live Vercel Production uses `COMPLAINT_API_URI`, retired `VITE_COMPLAINT_API_URI` is absent from the live Vercel environment, and legacy-only CMS-auth environment values are retired from the applicable Vercel/Cloudflare environments. See [`docs/operations/environment-retirement-verification-2026-09-11.md`](docs/operations/environment-retirement-verification-2026-09-11.md).
 
@@ -177,7 +179,7 @@ General deployment ownership:
 - Cloudflare Worker runtime/config change → Cloudflare Worker deployment.
 - New D1 migration → migration plus compatible Worker release under the repository's production gates.
 - Apps Script media/file bridge change → Apps Script deployment.
-- Documentation/tests-only change → no runtime deployment is required.
+- Documentation/tests-only change → no runtime deployment is required by scope; the existing ignored-build classifier may conservatively build unclassified paths such as root Markdown files. Verify actual deployment impact before merging.
 
 Operational verification is intentionally consolidated:
 
@@ -215,8 +217,8 @@ Primary current-state documents:
 - Changelog: [`CHANGELOG.md`](CHANGELOG.md)
 - Runtime ownership: [`docs/architecture/current-runtime-ownership.md`](docs/architecture/current-runtime-ownership.md)
 - Current project state: [`docs/architecture/current-project-state.md`](docs/architecture/current-project-state.md)
-- v3.3.2 release baseline: [`docs/releases/v3.3.2-release-baseline.md`](docs/releases/v3.3.2-release-baseline.md)
-- v3.3.2 workstream tracker: [`docs/workstreams/v3.3.2-content-editor-performance-tracker.md`](docs/workstreams/v3.3.2-content-editor-performance-tracker.md)
+- v3.3.2 release baseline: [`docs/releases/v3.3.2-release-baseline.md`](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/releases/v3.3.2-release-baseline.md)
+- v3.3.2 workstream tracker: [[https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md)](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md)
 - Reliability Roadmap v2: [`docs/architecture/reliability-roadmap-v2.md`](docs/architecture/reliability-roadmap-v2.md)
 - Environment variables: [`docs/development/environment-variables.md`](docs/development/environment-variables.md)
 - Production environment retirement verification: [`docs/operations/environment-retirement-verification-2026-09-11.md`](docs/operations/environment-retirement-verification-2026-09-11.md)

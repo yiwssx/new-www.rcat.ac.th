@@ -2,6 +2,8 @@
 
 ## Scope and snapshot
 
+The measurements and budget headroom in this record are historical results for the original cleanup snapshot, not a new build or field verification. Current token, cascade and media governance remain owned by the source and canonical design documentation.
+
 - Starting master: `cf2fd45214b53c163e9db3edcb4b7d13f06d8419`
 - Corrected snapshot: working tree on `refactor/design-system-ui-ux-cleanup` before the final commit
 - Scope: design tokens, theme policy, justified shared primitives, representative Public/Auth/Admin cleanup, deterministic tests, and repository governance
@@ -188,7 +190,7 @@ Baseline Public and Admin page-overflow failures were already 0. Public controls
 | Raw bytes           |  375,137 |   387,207 | 388,000 |
 | Gzip bytes          |  123,325 |   126,260 | 127,000 |
 
-The Public startup graph remains within unchanged limits, with 793 raw bytes and 740 gzip bytes of remaining
+At the measured cleanup snapshot, the Public startup graph remained within its then-applicable limits, with 793 raw bytes and 740 gzip bytes of remaining
 headroom. Public telemetry remains outside the forbidden synchronous associations.
 
 `media:check` preserves approved image/iframe owners, responsive widths, high-priority owners, and centralized Drive thumbnails. `layout:check` preserves the persistent shell, Footer Directory state identifiers, non-focusable loading geometry, and ready content during background refetch.
@@ -241,3 +243,7 @@ Documented exceptions are:
 - The synchronous bundle has 793 raw bytes and 740 gzip bytes of headroom, so future eager Public imports remain
   constrained.
 - This is representative migration rather than a redesign or an exhaustive replacement of every local `sx` layout value.
+
+## Public header acceptance boundary
+
+The accepted mobile-header scope preserves full Thai/English institutional names and royal-award introduction, two primary actions with mobile search below, the supplied mourning-ribbon artwork and clearance without horizontal indentation. The supplied `public/mourning-ribbon.svg` blob at the reviewed source checkpoint is `4e0add4cc734e487eb1ed9d44c65a6cb589ccf73`. PR #691 verified source, CI and read-only production QA; this is not independent subjective final visual acceptance. See [closed product workstreams](../archive/closed-product-workstreams.md) for historical evidence.

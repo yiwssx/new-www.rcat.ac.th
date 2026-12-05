@@ -1,8 +1,18 @@
 # Cloudflare failover functional parity — #810 (continuation of #800)
 
-**Status: ACTIVE source repair — #800 and #810 owner-closed; delivered F0–F3 implementation/private provisioning and F5 controlled same-host failover/return remain accepted. Full F4 and residual F3 field/resource acceptance were not established. Vercel remains primary; no further private preview tests.**
+**Status: ACTIVE verification — #847 merged and guarded automatic public failover activation PASS (2026-12-04). Vercel remains primary when healthy. Natural outage/recovery observation, full F4 and residual F3 protected field/resource acceptance remain open. #800 and #810 remain owner-closed.**
+
+## Latest verified checkpoint — 2026-12-04 ICT
+
+- PR [#847](https://github.com/yiwssx/new-www.rcat.ac.th/pull/847) squash merged at `84fbe7d646288d38fdd923e670cc5c4894148426`; exact-head CI 47348938371 and offline/Workerd/Chromium/Wrangler 47348938359 passed; exact main CI 47353842421 and CodeQL passed before activation.
+- Owner-authorized [protected activation 47356948523](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/47356948523) passed: primary witness, preflight, auto witness and operation PASS. Provider readback reported gateway mode `auto` at 100%, unchanged candidate at 100%, and verified previous-version rollback target. Exact version evidence is in the final #847 PR comment; no fresh provider mutation or readback was performed for this documentation update.
+- Natural live-origin outage/automatic recovery observation is pending. No deliberate outage, protected request replay, DNS/D1/Access or Vercel setting changes are authorized. The earlier pre-activation next-action notes below are historical and superseded by this checkpoint.
 
 Historical acceptance issue (owner-closed): [#810](https://github.com/yiwssx/new-www.rcat.ac.th/issues/810). Owner-approved scope transfer (2026-11-30): [#800](https://github.com/yiwssx/new-www.rcat.ac.th/issues/800) closed for delivered controlled same-host failover and exact return; F4 and residual F3 field/resource acceptance transfer here, not waived. Emergency [#760](https://github.com/yiwssx/new-www.rcat.ac.th/issues/760) recovery remains complete. Retain full CMS/Auth/Media/Complaint parity acceptance. Do not reopen #796 or the closed staging experiment. Historical checkpoints below are retained as dated evidence, not current deployment state or fresh authorization.
+
+## Current automatic policy (source reconciliation, 2026-12-05)
+
+The positive route/method allowlist in `cloudflare/web-parity/automatic-public-failover.mjs` permits eligible canonical public GET/HEAD, public API reads, sitemap and approved assets, rejects protected/unknown/rewrite/Authorization/Range requests, reconstructs public-only fallback requests and strips Set-Cookie. Qualifying primary 502/503/504, provider pause/disable or network/timeout can trigger fallback; the isolate-local cooldown is 30 seconds and primary timeout 10 seconds, not a global outage SLA. Natural live failover/recovery remains unverified. Historical sections below are dated evidence, not executable next actions.
 
 ## Verified baseline (2026-11-29)
 

@@ -8,7 +8,7 @@ Public Documents adds a dedicated CMS module for downloadable public files such 
 
 Published document metadata is now structured data owned by Cloudflare Worker + D1. Existing content pages are not deleted or converted automatically.
 
-Project-state note: Public document structured data is part of the post-P5H production baseline and is owned by Cloudflare Worker and D1; Google Drive files remain behind the Apps Script media/file bridge. Current project status is defined by `docs/architecture/post-p5h-current-project-state.md`; M20/M21 are historical records, not active phases.
+Project-state note: Public document structured data is part of the post-P5H production baseline and is owned by Cloudflare Worker and D1; Google Drive files remain behind the Apps Script media/file bridge. Current project status is defined by `docs/architecture/current-project-state.md`; M20/M21 are historical records, not active phases.
 
 ## Admin Workflow
 
@@ -34,9 +34,9 @@ Project-state note: Public document structured data is part of the post-P5H prod
 
 Published documents are returned through `public-document-list` and included in `public-home.documentItems`.
 
-The homepage keeps the existing `DocumentListCard` visual design. Managed documents link directly to `fileUrl`. Legacy keyword-derived content pages still link to `/content/:slug` only when the D1 `documents` table has no published documents.
+The homepage keeps the existing `DocumentListCard` visual design. Managed documents link directly to `fileUrl`. The Worker home snapshot maps published managed documents; it does not synthesize documents from keyword-derived content pages.
 
-The standalone public archive is available at `/documents`. It is a TanStack Router public route backed by the same public document-list query contract, supports the validated public pagination search state, and provides client-side title/category filtering over the loaded document page without changing document ownership.
+The standalone public archive is available at `/documents`. It is a TanStack Router public route backed by the same public document-list query contract, supports the validated public pagination search state, and provides client-side title/category filtering over the loaded document list before local pagination without changing document ownership.
 
 Draft documents are excluded from all public responses.
 
@@ -68,6 +68,7 @@ Public documents sort by:
 1. pinned first
 2. order ascending
 3. publishedAt descending
+4. updatedAt descending
 
 ## Cache Behavior
 
@@ -95,7 +96,7 @@ Migration path:
 3. Confirm the homepage document card and `/documents` archive use the managed document links.
 4. Keep or archive the old content pages manually as editorial policy requires.
 
-If the D1 `documents` table has no published records, the homepage temporarily falls back to the old keyword-derived page list.
+If the D1 `documents` table has no published records, the managed document card can display its empty state. Do not assume that historical keyword-derived pages are automatically restored as document records.
 
 ## Deployment And Verification
 

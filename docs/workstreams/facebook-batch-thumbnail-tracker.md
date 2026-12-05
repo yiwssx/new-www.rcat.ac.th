@@ -1,8 +1,8 @@
 # Facebook batch thumbnail preparation
 
-Status: **HISTORICAL IMPORT COMPLETE; PREVIEW HARDENING REVIEW PENDING**
+Status: **HISTORICAL IMPORT COMPLETE; PREVIEW HARDENING MERGED; AUTHENTICATED MEDIA-ONLY PILOT UNVERIFIED**
 
-Updated: 2026-12-03
+Updated: 2026-12-05 (repository evidence reconciliation)
 
 ## Scope and constraints
 
@@ -23,7 +23,7 @@ Updated: 2026-12-03
 - [x] Prepare and verify all 129 approved covers; recover the 18 rejected covers from real source photos, video posters or video frames through the authenticated media upload UI.
 - [x] Reconcile the historical source queue, exclude 6 newsletters and 8 existing items, author distinct Thai metadata and tags, and validate completeness and duplicates before SQL preflight.
 - [x] Recheck D1 duplicates, retain a pre-write recovery point, import approved content in one governed operation and verify the published result.
-- [ ] Review and merge preview-hardening PR #832 after required CI; deploy only through the authorized workflow.
+- [x] Review and merge preview-hardening PR #832 after required CI.
 - [ ] Verify the hardened preview path with a small authenticated media-only pilot after approved deployment.
 
 ## Completed historical import
@@ -40,8 +40,10 @@ One authorized atomic D1 operation inserted 128 rows and published 1 existing dr
 
 ## Preview hardening
 
+Final source acceptance: #832 merged on 2026-12-03 at `d1cc70f78dc3d42a3494891266a78852b3d66169`. Exact-head CI 47015191838 and main CI 47016301320 passed. Production Verification 47017126666 passed the actual read-only browser field QA; other operation jobs were skipped. This evidence is not an authenticated media-only pilot, which remains unverified. The earlier PR preparation details below are historical.
+
 Batch tool PR [#830](https://github.com/yiwssx/new-www.rcat.ac.th/pull/830) was merged. The live media retry exposed a separate preview quality defect: icon MIME/dimensions and source-only media identity could allow invalid cached covers.
 
-PR [#832](https://github.com/yiwssx/new-www.rcat.ac.th/pull/832), branch `fix/facebook-preview-image-quality`, rejects non-raster/undersized previews, attempts bounded fallback candidates, and uses verified content-informed media identity. Local regression suite passed 11/11; [CI at the code head](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46881689075) passed all 11 jobs before this documentation update. The previous exact-head CI #5179 also passed. PR #831's historical documentation has been reconciled into this tracker; use #832 as the single remaining Facebook preview-hardening PR. Update it to the current `main`, verify the resulting exact-head CI and review before merging, and retain the separate authorized deployment and production media-only pilot gates. This fix was not deployed for the completed import; the manually recovered covers used the existing CMS media workflow.
+PR [#832](https://github.com/yiwssx/new-www.rcat.ac.th/pull/832), branch `fix/facebook-preview-image-quality`, rejects non-raster/undersized previews, attempts bounded fallback candidates, and uses verified content-informed media identity. Local regression suite passed 11/11; [CI at the code head](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/46881689075) passed all 11 jobs before this documentation update. The previous exact-head CI #5179 also passed. PR #831's historical documentation has been reconciled into this tracker. PR #832 is now merged; the earlier instruction to update and merge it is superseded. Preserve the separate authenticated media-only pilot gate; read-only production QA does not satisfy it. This fix was not deployed for the completed import; the manually recovered covers used the existing CMS media workflow.
 
 Keep detailed source mappings, import payloads and recovery evidence outside the repository. Do not delete unused rejected media as part of this workstream. A valid-size raster still requires source-subject visual verification.

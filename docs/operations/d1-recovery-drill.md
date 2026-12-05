@@ -18,7 +18,7 @@ The drill may run only from `main` after explicit acknowledgement that the produ
 
 The read-only readiness job uses the protected `production` Environment with `deployment: false`. GitHub still applies the Environment's credential and approval boundary, but no GitHub Deployment object is created for this verification-only run. The workflow run remains the audit record, and no deployment-history cleanup job is required.
 
-The authoritative Time Travel readiness gate is successful execution of `wrangler d1 time-travel info rcat-public-api-preview --json` together with a non-empty bookmark. The bookmark is retained only in runner temporary storage and is not printed or committed.
+The authoritative Time Travel readiness gate is successful execution of `wrangler d1 time-travel info rcat-public-api-preview --json` (optionally with a validated past `restore_timestamp` input) together with a non-empty bookmark. This is a read-only target lookup, never a restore. The bookmark is retained only in runner temporary storage and is not printed or committed.
 
 A production restore remains a separate manual incident action governed by `docs/operations/admin-backup.md`. A restore must require an explicit incident decision, a captured pre-restore bookmark, an approved target, and post-restore validation.
 

@@ -111,6 +111,10 @@ This release establishes:
 
 The `v3.3.0` Git tag, once created, is the authoritative commit boundary for this release.
 
+### Later governed releases
+
+The v3.3.1 Content Operations and v3.3.2 Content Editor Performance release boundaries are recorded in [CHANGELOG](../CHANGELOG.md), the [current project-state note](architecture/current-project-state.md), and the [development and release archive](archive/development-and-release-history.md). Later toolchain and failover maintenance does not create a new product version by itself.
+
 ## Current Architecture
 
 The current production architecture is broader than a "website template" or a standalone CMS.
@@ -149,3 +153,13 @@ Keeping the original commit graph preserves:
 - forensic and operational traceability.
 
 Product history is curated here; engineering history remains intact in Git.
+
+## Consolidated historical records
+
+For current runtime and operating policy, use [Current project state](architecture/current-project-state.md) and [Current runtime ownership](architecture/current-runtime-ownership.md). Closed implementation records are indexed by topic rather than maintained as competing current guides.
+
+- [Agent skills and security history](archive/agent-and-security-history.md)
+- [Closed product and UX workstreams](archive/closed-product-workstreams.md)
+- [Development, toolchain, and release history](archive/development-and-release-history.md)
+- [Migration and architecture history](archive/migration-and-architecture-history.md)
+- [Reliability, QA, and failover history](archive/reliability-and-qa-history.md)

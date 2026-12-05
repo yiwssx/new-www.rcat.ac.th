@@ -5,7 +5,7 @@ Updated: 2026-09-11.
 The public website records lightweight, privacy-friendly site view counters through the Cloudflare Worker and D1 public analytics path.
 This replaces manual visitor statistic entry for the `Website Visitors / สถิติผู้เข้าชมเว็บไซต์` card.
 
-Project-state note: site-view tracking is part of the post-P5H production baseline and is owned by Cloudflare Worker and D1. Current project status is defined by `docs/architecture/post-p5h-current-project-state.md`; M20/M21 are historical migration/stabilization records and are not active phases.
+Project-state note: site-view tracking is part of the post-P5H production baseline and is owned by Cloudflare Worker and D1. Current project status is defined by `docs/architecture/current-project-state.md`; M20/M21 are historical migration/stabilization records and are not active phases.
 
 ## Consent precondition (2026-10-21)
 
@@ -25,13 +25,13 @@ are documented in `docs/features/public-cookie-consent.md`.
 - `totalViews`: accepted public page views.
 - `usersToday`: unique anonymous browser visitor ids active today.
 - `usersYesterday`: unique anonymous browser visitor ids active yesterday.
-- `usersThisMonth`: unique anonymous browser visitor ids active in the current month.
-- `usersThisYear`: unique anonymous browser visitor ids active in the current year.
-- `totalUsers`: unique anonymous browser visitor ids seen historically.
+- `usersThisMonth`: sum of daily unique-browser counts in the current month.
+- `usersThisYear`: sum of daily unique-browser counts in the current year.
+- `totalUsers`: sum of daily unique-browser counts across retained daily aggregates.
 - `onlineUsers`: unique anonymous browser visitor ids active in the last 5 minutes.
 - `updatedAt`: latest accepted site view timestamp.
 
-Unique users are browser-based, not identity-based. A person using two browsers or clearing storage can be counted as more than one visitor.
+Daily unique users are browser-based, not identity-based. A person using two browsers or clearing storage can be counted more than once. Month, year and historical totals are not cross-day deduplicated people or browsers.
 
 ## Privacy Model
 
@@ -49,17 +49,19 @@ The tracking request sends only:
 - page title, capped to a short public string
 - optional referrer origin only, not the full referrer URL
 
-The system does not collect email, name, login state, IP address, or raw user agent. Do not add those fields to this endpoint.
+The analytics payload does not include email, name, login state, IP address or raw user agent. The Worker separately uses Cloudflare client-IP metadata to derive a scoped hashed key for edge rate limiting; do not store raw IP or extend the analytics payload.
 
 ## Tracking Behavior
 
 Only public routes are tracked. These routes are excluded:
 
 - `/login`
+- `/activate-account`
+- `/reset-password`
 - `/admin`
 - `/admin/*`
 
-The tracker runs on route changes and sends the request with `navigator.sendBeacon()` when available. If beacon is unavailable, it falls back to `fetch()` with `keepalive: true`. The request is fire-and-forget; page rendering does not wait for it, and failures are ignored silently.
+The tracker runs on route changes and dispatches the Cloudflare POST with `fetch()` and `keepalive: true`. The request is fire-and-forget; page rendering does not wait for it, and failures are ignored silently.
 
 The frontend throttles duplicate tracking for the same path for 30 minutes to avoid React StrictMode double effects and repeated refreshes. The Cloudflare Worker/D1 analytics path also enforces server-side throttling and aggregation rules for site view, content view, visitor presence, and live visitor stats.
 
@@ -94,7 +96,7 @@ Public structured data and analytics are Cloudflare-only. There is no `VITE_PUBL
 
 1. Deploy the frontend and/or Worker only when the corresponding source changed.
 2. Confirm the approved Cloudflare Worker/D1 production runtime is configured.
-3. Open a public page in a normal browser.
+3. Open a public page in a normal browser, verify no tracking before consent, then explicitly accept optional analytics for the test.
 4. In DevTools Network, filter for the configured Cloudflare Public API origin.
 5. Confirm a non-blocking public analytics request.
 6. Refresh the same path repeatedly and confirm the 30-minute throttle prevents excessive increments.

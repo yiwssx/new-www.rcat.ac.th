@@ -23,3 +23,4 @@ pnpm-lock.yaml
 .agents/skills/security-guidance/**
 .agents/skills/frontend-accessibility-best-practices/**
 .agents/skills/security-audit/**
+.agents/skills/vercel-react-best-practices/**

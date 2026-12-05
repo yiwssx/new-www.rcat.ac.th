@@ -4,7 +4,7 @@ Updated: 2026-09-11.
 
 This directory contains local-only D1 seed planning and fake seed fixtures. It does not import real data and must not change the canonical production D1.
 
-Project-state note: the M2/M5/M20 migration narrative associated with some fixture names is historical. Current production ownership is Cloudflare Worker + D1 for structured public/admin data, with Apps Script retained only for the media/file bridge and Google Drive operations. Current project status is defined by `docs/architecture/post-p5h-current-project-state.md`.
+Project-state note: the M2/M5/M20 migration narrative associated with some fixture names is historical. Current production ownership is Cloudflare Worker + D1 for structured public/admin data, with Apps Script retained only for the media/file bridge and Google Drive operations. Current project status is defined by `docs/architecture/current-project-state.md`.
 
 Cloudflare currently has local development plus one canonical remote production role. There is no persistent remote Preview environment and the tracked `wrangler.toml` has no `[env.preview]` contract. Do not use old M5 preview commands as current operational instructions.
 
@@ -12,7 +12,6 @@ Cloudflare currently has local development plus one canonical remote production 
 
 - `public-documents.sample.json` is fake row-shaped data for contract and safety tests only.
 - `public-documents.seed.sql` is a repeatable fake local D1 seed for the `documents` table only.
-- `public-documents.preview.seed.sql` is a historical preview-era fake fixture retained for repository/test history; it is not a current remote deployment seed.
 - `public-read-core.seed.sql` is a fake local/dev seed for broader public-read coverage.
 - Every external URL uses `example.test`.
 - The sample is marked with `sampleOnly: true`.
@@ -54,9 +53,9 @@ pnpm wrangler d1 execute rcat-public-api-local --local --file cloudflare/public-
 
 ## Historical Preview Fixture
 
-`public-documents.preview.seed.sql` was created for the former M5 Preview verification strategy. It is retained as historical fake fixture data because migration/test history is append-only where practical.
+The former M5 Preview seed procedure is historical. No preview seed file or remote Preview configuration exists in the current tracked seed directory.
 
-Do not run it remotely with `--env preview`. The repository no longer defines a persistent Preview environment. If a new non-production remote environment is ever explicitly approved, its resource names, configuration, safety gates, and seed procedure require a new scoped design rather than reviving the old commands.
+Do not run local fixtures remotely or revive `--env preview` commands. The repository no longer defines a persistent Preview environment. If a new non-production remote environment is ever explicitly approved, its resource names, configuration, safety gates, and seed procedure require a new scoped design rather than reviving the old commands.
 
 ## Future Import Sources
 

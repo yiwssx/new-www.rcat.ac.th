@@ -2,7 +2,7 @@
 
 Updated: 2026-09-28.
 
-Use this checklist when Public SSR changes are explicitly promoted to `main`. A non-main branch or draft PR does not change production.
+Use this checklist when Public SSR changes are explicitly promoted to `main`. A non-main branch or draft PR does not change production. This is the primary Vercel SSR contract; the eligible Cloudflare failover surface has its own acceptance and route boundaries in [the failover tracker](../workstreams/cloudflare-failover-parity-tracker.md).
 
 ## Preconditions
 
@@ -16,7 +16,7 @@ The Public structured-data runtime is Cloudflare-only. Do not restore `PUBLIC_AP
 
 ## Expected routing after deployment
 
-- Public pages such as `/`, `/news`, `/announcements`, `/departments`, `/documents`, `/calendar`, `/contact`, `/search`, `/content/$slug`, and legacy `/$slug` are handled by the Public SSR Function.
+- Public pages such as `/`, `/news`, `/announcements`, `/departments`, `/documents`, `/calendar`, `/contact`, `/search`, `/content/$slug`, `/organization/$slug`, and legacy `/$slug` are handled by the Public SSR Function.
 - `/login`, `/activate-account`, `/reset-password`, `/admin`, and `/admin/**` remain CSR through `csr.html`.
 - `/api/**`, `/sitemap.xml`, static assets, `robots.txt`, and other explicit Vercel routes keep their own routing behavior.
 
@@ -43,7 +43,7 @@ Expected:
 - HEAD: same status/headers as GET but no body;
 - Public upstream outage: `503`, `Retry-After: 300`, `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow`.
 
-For successful stable Public index/list pages, browsers should revalidate and the Vercel CDN should use 2-minute freshness plus 1-hour stale-while-revalidate. Canonical dynamic `/content/$slug` responses are intentionally `no-store` so CMS unpublish/delete cannot leave a stale published page in shared cache. Permanent legacy redirects use the longer redirect CDN policy.
+Successful home SSR uses browser revalidation and 60-second Vercel CDN freshness without stale-while-revalidate. Other successful stable Public index/list pages use browser revalidation and 600-second CDN freshness plus 1-hour stale-while-revalidate. Canonical dynamic `/content/$slug` and `/organization/$slug` responses, including 404s, are intentionally `no-store`. Permanent legacy redirects use the longer redirect CDN policy. Other SSR 404s use browser revalidation, 60-second CDN freshness, 300-second stale-while-revalidate, and noindex protection.
 
 ## No-JavaScript / crawler HTML checks
 
@@ -98,9 +98,9 @@ Then verify Admin/Auth separately:
 
 ## Vercel cache checks
 
-Repeat a successful stable Public index/list GET after a short interval and inspect Vercel cache/debug headers available on the deployment. Confirm that the response is eligible for Vercel CDN caching with the current 2-minute freshness / 1-hour stale-while-revalidate policy.
+Repeat a successful stable Public index/list GET after a short interval and inspect Vercel cache/debug headers available on the deployment. Confirm the route-specific policy in `src/vercelSsr.ts`: home uses 60-second freshness, while other stable index/list routes use 600-second freshness and 1-hour stale-while-revalidate.
 
-For `/content/<published-slug>`, confirm `Cache-Control: no-store` and no `Vercel-CDN-Cache-Control` header. Dynamic content detail, Search, and error responses must not be held in shared Vercel cache.
+For canonical content and organization detail, including missing slugs, confirm `Cache-Control: no-store` and no `Vercel-CDN-Cache-Control` header. Search and other non-404 error responses remain outside the shared Vercel cache. For other SSR 404s, verify the bounded negative-cache policy and noindex protection.
 
 Do not use browser `max-age` to hold Public HTML stale: browsers should revalidate, while shared Vercel caching is limited to stable Public SSR surfaces.
 

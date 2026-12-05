@@ -6,6 +6,10 @@ The project existed before formal semantic versioning. Earlier architecture gene
 
 ## [Unreleased]
 
+### Documentation
+
+- Consolidate superseded project records into topic archives with immutable source links, and reconcile current operational documentation and pinned Agent Skills. No new product release or runtime change is implied.
+
 ## [3.3.2] - 2026-10-04
 
 ### Changed
@@ -94,7 +98,7 @@ The entries below preserve completed production work that preceded the explicit 
 
 - Governed dependency maintenance continues under the existing Renovate, release-age, freshness, security-audit, and CI/governance policies.
 - Historical migration, closure, cutover, and dated audit documents remain preserved as evidence; current source-of-truth documents take precedence when historical wording differs from the live architecture or project state.
-- Added `docs/architecture/current-contract-reconciliation-2026-09-16.md` to record the verified Session-before-capabilities and Facebook Post/Reel invariants without rewriting dated historical release evidence.
+- Added [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/current-contract-reconciliation-2026-09-16.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/current-contract-reconciliation-2026-09-16.md) to record the verified Session-before-capabilities and Facebook Post/Reel invariants without rewriting dated historical release evidence.
 
 ## [3.3.0] - 2026-08-26
 

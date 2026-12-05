@@ -10,7 +10,7 @@ This project enables development-time TypeScript checking so type errors surface
 
 - Runs automatically in the Vite dev server (`pnpm dev`).
 - Intentionally disabled during production builds; it does not run during `pnpm build`.
-- The plugin is dynamically imported only for Vite `serve` mode, so tests and production builds do not load the checker plugin.
+- `vite.config.ts` imports the checker statically but activates it only when `command === "serve"` and `mode !== "test"`. Tests and production builds do not activate the checker.
 
 ## Enabled checks
 
@@ -22,8 +22,8 @@ The ESLint checker is intentionally skipped.
 
 Reason:
 
-- The current project lint command allows warnings and currently reports an accepted React Compiler compatibility warning for TanStack Table usage.
-- Enabling ESLint in the dev overlay would either duplicate full-repo lint work during development or require stricter warning behavior than `pnpm lint`, making the dev server noisier than the release gate.
+- `pnpm lint` allows warnings; `pnpm lint:strict` enforces zero warnings in the quality gate. See the current warning inventory for dated evidence.
+- Enabling ESLint in the dev overlay would duplicate lint work during development. Keep the strict repository quality gate separate.
 - ESLint remains available through `pnpm lint` and the lightweight Husky + `lint-staged` pre-commit hook.
 
 ## What it does not replace

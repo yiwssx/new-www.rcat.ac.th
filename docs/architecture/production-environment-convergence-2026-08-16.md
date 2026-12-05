@@ -1,12 +1,12 @@
 # Production Environment Convergence
 
-Updated: 2026-08-16.
+Decision: 2026-08-16. Operational references reconciled: 2026-12-05.
 
 Status: current architecture decision.
 
 ## Decision
 
-RCAT Cloudflare runtime uses two operational tiers only:
+The RCAT structured-data Worker and D1 use two operational tiers only:
 
 - local development: `rcat-public-api-local`;
 - production: the existing Worker and data-bearing D1 that were originally provisioned with the physical Cloudflare name `rcat-public-api-preview`.
@@ -30,7 +30,7 @@ D1 identity          protected UUID in RCAT_PRODUCTION_D1_DATABASE_ID
 
 The legacy physical name must not be interpreted as a Preview environment. The protected D1 UUID is authoritative for database release identity. Production workflows verify the exact account-scoped D1 resource and UUID before any migration or Worker deployment.
 
-The repository keeps `production-placeholder` in `wrangler.toml`; the real UUID is injected only by the protected GitHub `Production` environment.
+The repository keeps `production-placeholder` in `wrangler.toml`; the real UUID is injected only by the protected GitHub `production` environment.
 
 ## Runtime Model
 
@@ -54,18 +54,20 @@ There is no separate Cloudflare Preview Worker, Preview D1 tier, or replacement 
 
 Production release remains manual and protected:
 
-1. run `Worker Production Preflight` from `master`;
+1. run [Deploy / Worker](../../.github/workflows/worker-production.yml) on `main` with operation `preflight`;
 2. verify exact production D1 physical resource + protected UUID;
 3. verify a current Time Travel bookmark;
 4. review unapplied migrations;
 5. run fixture integrity gates;
-6. only then run `Worker Production Release`;
+6. only then run the same protected workflow with operation `release`;
 7. apply pending migrations to the existing data-bearing D1 if any;
 8. deploy the `env.production` configuration in place to the existing Worker physical name `rcat-public-api-preview`.
 
 The preflight is read-only. A production release updates the existing Worker; it does not create a replacement `rcat-public-api-production` Worker.
 
 Wrangler is configured with `keep_vars = true` so dashboard-managed non-secret variables that are not represented in the tracked config are preserved during the in-place deployment. Cloudflare encrypted secrets are preserved by Wrangler deploy unless explicitly deleted.
+
+The production Worker/D1 identity decision does not restrict separate image delivery or the public web failover gateway. See [current runtime ownership](current-runtime-ownership.md) for those boundaries.
 
 ## Vercel Boundary
 

@@ -1,12 +1,12 @@
 # Production Smoke Test Report Template
 
-Updated: 2026-09-19.
+Updated: 2026-12-05 (template contract reconciliation; no field results asserted).
 
 ใช้เอกสารนี้บันทึกผลตรวจจริงหลัง Deploy โดยอ้างอิงจาก [Production Smoke Checklist](./production-smoke-checklist.md)
 
-สถานะโครงการปัจจุบันให้อ้างอิง `docs/architecture/post-p5h-current-project-state.md` โดย M20/M21 เป็นประวัติการย้ายระบบและ stabilization ไม่ใช่เฟสที่ active ปัจจุบัน Reliability Roadmap v2 เสร็จครบแล้ว: Phase 0, Phase A, Phase B (B1/B2/B3) และ Phase C เป็น complete เอกสารนี้บันทึกผล smoke test และไม่ใช่การอนุมัติให้แก้ไข production นอกขอบเขต
+สถานะโครงการปัจจุบันให้อ้างอิง `docs/architecture/current-project-state.md` โดย M20/M21 เป็นประวัติการย้ายระบบและ stabilization ไม่ใช่เฟสที่ active ปัจจุบัน Reliability Roadmap v2 เสร็จครบแล้ว: Phase 0, Phase A, Phase B (B1/B2/B3) และ Phase C เป็น complete เอกสารนี้บันทึกผล smoke test และไม่ใช่การอนุมัติให้แก้ไข production นอกขอบเขต
 
-สัญญา runtime ที่ปรับให้ตรงกันล่าสุดเมื่อ 2026-09-16 บันทึกไว้ใน `docs/architecture/current-contract-reconciliation-2026-09-16.md`
+สัญญา runtime ที่ปรับให้ตรงกันล่าสุดเมื่อ 2026-09-16 บันทึกไว้ใน [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/current-contract-reconciliation-2026-09-16.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/current-contract-reconciliation-2026-09-16.md)
 
 ## 1. Deployment Information
 
@@ -149,10 +149,11 @@ Public structured data has no `VITE_PUBLIC_API_PROVIDER` selector. Browser code 
 
 **Overall result:** Not tested / Pass / Fail / Pass with known issues
 
-- [ ] Public pages โหลด analytics ตาม configured strategy
+- [ ] ก่อนยินยอมและหลังปฏิเสธ/ถอนความยินยอม ไม่มี optional analytics หรือ visitor tracking POST
+- [ ] หลังยินยอม Public pages โหลด analytics ตาม configured strategy
 - [ ] GTM โหลดเมื่อเปิด GTM strategy
-- [ ] GA4 direct `gtag` โหลดเฉพาะเมื่อ strategy เป็น `gtag` หรือ `both`
-- [ ] Login/admin routes ไม่ส่ง public analytics `page_view`
+- [ ] GA4 direct `gtag` โหลดเฉพาะเมื่อ strategy เป็น `gtag`; ค่าเดิม `both` เป็น alias ของ GTM ไม่ใช่การส่งสองช่องทาง
+- [ ] Login/admin/activate-account/reset-password routes ไม่ส่ง public analytics `page_view`
 - [ ] ตรวจ public `page_view` ใน GTM/GA4 debug tools แล้ว ถ้ามีสิทธิ์เข้าถึง
 - [ ] Vercel Analytics และ Speed Insights โหลดเฉพาะจุดที่คาดไว้
 - [ ] Visitor stats / Who's Online อ่านจาก Cloudflare analytics path
@@ -163,6 +164,8 @@ Public structured data has no `VITE_PUBLIC_API_PROVIDER` selector. Browser code 
 -
 
 ## 10. Admin CMS / System Health Result
+
+Authenticated or mutable checks require a separately authorized scope. Automatic production verification is read-only; the deliberate disposable CMS field operation is separate. Mark unapproved checks Not tested, never execute them just to complete this template.
 
 **Overall result:** Not tested / Pass / Fail / Pass with known issues
 

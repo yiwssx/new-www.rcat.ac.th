@@ -39,7 +39,7 @@ Use the current relevant files:
 - `api/sitemap.mjs`;
 - `vercel.json` and routing middleware when relevant;
 - `docs/architecture/public-route-registry-v1-2026-09-27.md`;
-- `docs/architecture/ssr-implementation-phases.md`;
+- [docs/architecture/ssr-implementation-phases.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/ssr-implementation-phases.md);
 - `docs/operations/public-ssr-cutover.md`;
 - `docs/architecture/current-runtime-ownership.md`.
 
@@ -189,3 +189,7 @@ Do not:
 - `vite`;
 - `security-guidance`;
 - `frontend-accessibility-best-practices`.
+
+## Current maintenance boundary
+
+Use src/vercelSsr.ts as the source of truth for Vercel SSR cache classes: home 60 seconds; stable list/index 600 seconds plus bounded stale-while-revalidate; dynamic content/organization detail including 404 no-store; other SSR 404s bounded negative caching. The healthy primary remains Vercel, with guarded eligible public-read failover.

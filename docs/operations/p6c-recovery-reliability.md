@@ -60,7 +60,7 @@ This preserves the append-only database history while allowing application runti
 
 ### D1
 
-D1 recovery readiness is now part of the consolidated maintenance/recovery workflow inventory rather than a standalone `d1-recovery-drill.yml` workflow. The readiness path remains read-only unless an explicitly authorized incident restore is selected. It verifies the exact protected production D1 identity and resolves Time Travel metadata/bookmarks without restoring anything during a normal drill.
+D1 recovery readiness is now part of the consolidated maintenance/recovery workflow inventory rather than a standalone `d1-recovery-drill.yml` workflow. The readiness workflow remains strictly read-only, including when an optional historical timestamp is selected. Actual incident restore is a separate, explicitly authorized manual operation. It verifies the exact protected production D1 identity and resolves Time Travel metadata/bookmarks without restoring anything during a normal drill.
 
 A real D1 restore is an incident-only destructive action. Before approving one:
 

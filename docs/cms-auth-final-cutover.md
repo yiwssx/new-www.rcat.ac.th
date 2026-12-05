@@ -2,7 +2,7 @@
 
 Updated: 2026-09-11.
 
-This runbook governs the Preview and Production rollout procedure used for the permanent CMS-only authentication path. It contains no credentials or deployment-specific identifiers. The cutover stages below are retained as historical operational procedure; current runtime/environment ownership is defined by `docs/architecture/current-runtime-ownership.md`.
+This runbook records the historical Preview and Production rollout procedure used for the permanent CMS-only authentication path. There is no current persistent remote Preview Worker/D1 tier. It contains no credentials or deployment-specific identifiers. The cutover stages below are retained as historical operational procedure; current runtime/environment ownership is defined by `docs/architecture/current-runtime-ownership.md`.
 
 Phase 8 changed code only. It did not itself deploy, change a remote environment, migrate D1, revoke a Session, reset MFA, or retire a remote secret.
 
@@ -53,7 +53,7 @@ Never record a real identifier, password, token, Recovery Code, cookie, encrypti
 - Existing CMS Sessions remain compatible; Phase 8 has no migration.
 - At the original Phase 8 closure, the direct Vercel Function inventory was exactly `admin-proxy`, `apps-script-proxy`, `cms-auth`, and `sitemap`; later project work may add Functions without reopening this migration.
 
-## Stage A — Preview
+## Stage A — Preview (historical; do not rerun)
 
 1. Confirm a current Preview D1 backup or export.
 2. Confirm migrations through `0013`.
@@ -149,7 +149,7 @@ Retire values only through the approved environment-management process. Never co
 
 This stage is complete for the CMS-auth migration. On 2026-09-11, the operator directly inspected both Vercel and Cloudflare environment configuration and confirmed the Legacy-only values are retired from the applicable live environments. See `docs/operations/environment-retirement-verification-2026-09-11.md`.
 
-## Stage E — Optional coordinated rotation
+## Stage E — Optional coordinated rotation (current maintenance boundary)
 
 `CMS_AUTH_PROXY_SECRET` may be rotated later in a controlled maintenance window:
 
@@ -161,7 +161,7 @@ This stage is complete for the CMS-auth migration. On 2026-09-11, the operator d
 6. Immediately verify password/TOTP Login, an Admin read, a CSRF-protected mutation, and Integrations.
 7. Monitor authorization and proxy errors after rotation.
 
-Do not perform this rotation as part of the Phase 8 coding task.
+Do not perform this rotation as part of ordinary code or documentation maintenance. It requires a separately authorized operational decision.
 
 ## Stage F — Rollback
 

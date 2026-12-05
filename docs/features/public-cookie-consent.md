@@ -1,10 +1,10 @@
 # Public Cookie Consent and Privacy Boundary
 
-Implementation: 2026-10-21. This feature is reviewed as a separate stacked PR after the public legal policy pages.
+Implementation: 2026-10-21. Current consent and telemetry boundary reviewed against source on 2026-12-05.
 
 ## Default decision
 
-- Until a valid explicit decision is loaded, public analytics components **do not mount**.
+- The Public shell lazily mounts `PublicTelemetry` only after valid explicit analytics consent, inside the silent telemetry boundary; the telemetry module also enforces its public-route policy.
 - Before consent or after rejection, Google Tag Manager/Analytics, Vercel Analytics/Speed Insights and first-party Cloudflare/D1 public visitor tracking are disabled by the same boundary.
 - Essential staff authentication, CSRF and MFA cookies are not controlled by this feature and must remain functional.
 - Public pages, search, legal information and public read-only data remain accessible without opting in.
@@ -15,9 +15,9 @@ Implementation: 2026-10-21. This feature is reviewed as a separate stacked PR af
 - Versioned object: `{ "version": 1, "analytics": boolean, "decidedAt": ISO-8601 timestamp }`.
 - Consent expires after **180 days**, and a missing, malformed, future-dated, expired or unknown-version value fails closed.
 - The record is saved locally. It is **not** a server-side immutable consent audit record.
-- Rejection / withdrawal clears first-party analytics visitor ID and throttle keys and attempts cleanup of origin-accessible standard Google Analytics cookies.
-- Withdrawal after prior acceptance reloads the document so the already-mounted third-party SDKs stop running on the new page. Cookies controlled by other origins may require browser-side deletion.
-- Users can revisit preferences from the public footer without being logged in.
+- Rejection / withdrawal clears the first-party analytics visitor ID, site-view throttle keys and per-content view throttle keys (`rcat.cms.viewed.` prefix), and attempts cleanup of origin-accessible standard Google Analytics cookies.
+- Withdrawal after prior acceptance reloads the document so the already-mounted third-party SDKs stop running on the new page. A storage event also reloads other open tabs when their previous analytics consent is withdrawn. Cookies controlled by other origins may require browser-side deletion.
+- Users can revisit preferences from the public footer without being logged in. The footer triggers `openPublicCookiePreferences`; content-detail view tracking also independently rechecks explicit consent before its optional collection POST.
 
 ## Scope and limitations
 

@@ -5,7 +5,7 @@
 
 ## 1. Purpose and scope
 
-This document defines the durable dependency policy for the RCAT public website, CMS, Cloudflare Worker, test suites, and repository tooling. The committed `docs/maintenance/dependency-current-status.md` file is a reviewed snapshot, while current registry movement is reported by Renovate and the scheduled Dependency Monitoring workflow.
+This document defines the durable dependency policy for the RCAT public website, CMS, Cloudflare Worker, test suites, and repository tooling. The committed `docs/maintenance/dependency-current-status.md` file is a reviewed snapshot, while current registry movement is reported by Renovate and the scheduled Dependency Monitor workflow.
 
 Dependency maintenance must preserve production behavior, authentication and authorization contracts, route boundaries, Worker bindings, data contracts, and repository quality gates.
 
@@ -163,7 +163,7 @@ For committed changes, use a normal reviewable revert. Do not use destructive Gi
 
 ## 21. Documentation update procedure
 
-The committed dependency status document is an operator snapshot, not a required mutation on every Renovate PR. Current registry movement is visible in the Dependency Dashboard and scheduled Dependency Monitoring output.
+The committed dependency status document is an operator snapshot, not a required mutation on every Renovate PR. Current registry movement is visible in the Dependency Dashboard and scheduled Dependency Monitor output.
 
 When an operator deliberately wants to refresh the committed snapshot, run:
 

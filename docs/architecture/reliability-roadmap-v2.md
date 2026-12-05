@@ -58,7 +58,7 @@ The existing CMS Session and Worker `dashboard.read` boundary remain authoritati
 
 Completion evidence: PR #270 merged to `master` as `cda947149fee0e79791bfc401efbc5c33f3adbb9`; final implementation head `b10ab8c99117fa1e254bd420df3f69de5ec77182` passed repository CI #2007, run `34547284821`; Vercel production deployment `dpl_94AZDYbaLc61t2XbmxMFCw1GQZyP` for the merge SHA reached `READY`; and an unauthenticated request to the exact production deployment endpoint returned the expected HTTP `401` fail-closed response with `Cache-Control: no-store`, Request ID correlation, and enforced P6B security markers.
 
-The normative implementation and closure evidence is recorded in `docs/architecture/b3-health-aggregation-implementation-2026-09-11.md` and `docs/operations/phase-b-operational-visibility.md`.
+The normative implementation and closure evidence is recorded in [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/b3-health-aggregation-implementation-2026-09-11.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/architecture/b3-health-aggregation-implementation-2026-09-11.md) and `docs/operations/phase-b-operational-visibility.md`.
 
 ## Phase C scope
 
@@ -78,7 +78,7 @@ Add release-oriented synthetic budgets that complement, rather than replace, exi
 
 Status: complete.
 
-C3 uses a manual, `main`-only workflow behind the existing protected `production` Environment. Each run provisions a random-password, non-root editor directly through the protected production D1 infrastructure boundary, executes a real CMS login/Save/Facebook-thumbnail-fallback/publish/public-read/delete flow, and then hard-cleans the exact run-scoped user and content namespace with `always()` cleanup plus zero-row verification.
+C3 uses a manual, `main`-only workflow behind the existing protected `production` Environment. Each run provisions a random-password, non-root editor directly through the protected production D1 infrastructure boundary, executes a real CMS login/Save/Facebook-thumbnail-fallback/publish/public-read/delete flow, and then hard-cleans the exact run-scoped user and content namespace with `always()` cleanup plus zero-row verification only after the clean disposable-fixture preflight has succeeded.
 
 Normal Admin credentials are never placed in test code or workflow secrets for this purpose. The mutable C3 suite remains outside `tests/production`, so it cannot be discovered by the automatic read-only Phase A browser smoke.
 

@@ -1,6 +1,6 @@
 # Request Correlation
 
-Updated: 2026-08-15.
+Introduced: 2026-08-15. Source boundary reviewed: 2026-12-05.
 
 RCAT uses an operational request ID to correlate failures across the Vercel server boundary and the Cloudflare Worker without turning request tracing into an authentication or user-identity mechanism.
 
@@ -26,8 +26,8 @@ Request IDs are UUID-shaped opaque operational values. They are not credentials,
 - The CMS auth dispatcher creates a fresh server-owned request ID before route selection.
 - The ID is present even for rejected/unknown CMS auth routes, which makes support correlation possible for 4xx outcomes.
 - The canonical request adapter preserves the same request ID when dispatching to the selected auth handler.
-- The dispatcher injects a correlation-aware `fetchImpl` into the selected handler. Existing CMS private headers, cookies, tokens, payloads, rate limits, and MFA/lifecycle logic remain owned by `handlers.mjs`; the wrapper adds only `X-RCAT-Request-ID` to the outgoing Worker request.
-- Login, session, logout, lifecycle, password, and MFA Worker calls therefore preserve the same server-owned request ID without rewriting the 48 KB auth handler monolith.
+- The dispatcher injects a correlation-aware `fetchImpl` into the selected handler. Existing CMS private headers, cookies, tokens, payloads, rate limits, and MFA/lifecycle logic remain owned by the CMS handlers and their extracted protocol, cookie and rate-limiter modules; the wrapper adds only `X-RCAT-Request-ID` to the outgoing Worker request.
+- Login, session, logout, lifecycle, password, and MFA Worker calls therefore preserve the same server-owned request ID without changing authentication behavior.
 
 ### Cloudflare Worker
 
@@ -65,4 +65,4 @@ When a user reports an Admin/CMS error, capture the `X-RCAT-Request-ID` response
 
 ## Maintainability Next Step
 
-CMS request correlation is now end-to-end without requiring a whole-file rewrite of `server/cmsAuth/handlers.mjs`. The next maintainability phase can therefore split that file by business responsibility rather than by observability pressure. Prefer extracting shared protocol/upstream primitives first, then login/session, lifecycle, password, and MFA handlers in small behavior-preserving PRs with the existing authentication regression suite kept intact.
+CMS request correlation remains end-to-end. The earlier proposal to extract shared protocol primitives is historical: `server/cmsAuth/handlers.mjs` now imports `protocol.mjs`, `rateLimiters.mjs`, and `cookies.mjs`. Preserve the current authentication regression suite and do not reopen completed maintainability work merely to reconcile documentation.

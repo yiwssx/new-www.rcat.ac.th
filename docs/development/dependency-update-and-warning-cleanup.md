@@ -6,19 +6,19 @@ The pnpm workspace policy uses `allowBuilds` with `strictDepBuilds: true`. Only 
 
 ## Commands
 
-| Command                 | Purpose                                                                                    |
-| ----------------------- | ------------------------------------------------------------------------------------------ |
-| `pnpm lint:frontend`    | Lint React/frontend TypeScript.                                                            |
-| `pnpm lint:server`      | Lint Vercel/API/server scripts and root config files.                                      |
-| `pnpm lint:worker`      | Lint Worker source, tests, and Worker scripts.                                             |
-| `pnpm lint:apps-script` | Lint Apps Script in its Google/shared-global environment.                                  |
-| `pnpm lint:strict`      | Lint all active source with zero warnings allowed.                                         |
-| `pnpm quality:full`     | Run format, strict lint, unit, integration, build, and Worker typecheck gates.             |
-| `pnpm quality:release`  | Run `quality:full` and Playwright functional tests.                                        |
-| `pnpm deps:outdated`    | Report direct dependency freshness; exit 1 is informational.                               |
-| `pnpm deps:audit`       | Report all installed advisories.                                                           |
-| `pnpm deps:peers`       | Fail a frozen install when pnpm 12 detects a peer-dependency problem.                      |
-| `pnpm deps:check`       | Always run outdated and audit reports; enforce audit findings at high severity by default. |
+| Command                 | Purpose                                                                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint:frontend`    | Lint React/frontend TypeScript.                                                                                              |
+| `pnpm lint:server`      | Lint Vercel/API/server scripts and root config files.                                                                        |
+| `pnpm lint:worker`      | Lint Worker source, tests, and Worker scripts.                                                                               |
+| `pnpm lint:apps-script` | Lint Apps Script in its Google/shared-global environment.                                                                    |
+| `pnpm lint:strict`      | Lint all active source with zero warnings allowed.                                                                           |
+| `pnpm quality:full`     | Run format, strict lint, unit, integration, build, performance, media, layout, design, and Worker typecheck gates.           |
+| `pnpm quality:release`  | Run `quality:full` and Playwright functional tests.                                                                          |
+| `pnpm deps:outdated`    | Report direct dependency freshness; exit 1 is informational.                                                                 |
+| `pnpm deps:audit`       | Report all installed advisories.                                                                                             |
+| `pnpm deps:peers`       | Fail a frozen install when pnpm 12 detects a peer-dependency problem.                                                        |
+| `pnpm deps:check`       | Always run outdated and audit reports; enforce all-dependency high and production-dependency moderate thresholds by default. |
 
 Pass another threshold to the reporter when a stricter review is agreed, for example `pnpm deps:check -- --audit-level=moderate`.
 
