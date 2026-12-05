@@ -5,13 +5,14 @@ Status: **ACTIVE / incomplete**. This manifest inventories Markdown at PR #853 h
 ## Inventory checkpoint
 
 - Total: 425 Markdown files.
-- UPDATED-OPEN: 86.
+- UPDATED-OPEN: 88.
 - VENDORED: 160.
-- REVIEWED-NO-CHANGE: 1.
-- INSPECTED-OPEN: 49.
+- REVIEWED-NO-CHANGE: 3.
+- INSPECTED-OPEN: 46.
 - VENDORED-OPEN: 75.
-- HISTORICAL: 4.
-- OPEN: 48.
+- HISTORICAL: 5.
+- OPEN: 44.
+- UPDATED: 2.
 - BLOCKED-GENERATED: 1.
 - OPEN-MANIFEST: 1.
 
@@ -344,17 +345,17 @@ Provenance check: 158 identical Git Markdown blobs across registered pins and MU
 - `docs/design/icon-system.md` — OPEN — Inventory only; record evidence of review.
 - `docs/design/mui-tailwind-boundary.md` — OPEN — Inventory only; record evidence of review.
 - `docs/design/mui-tailwind-cascade-audit-2026-10-02.md` — OPEN — Inventory only; record evidence of review.
-- `docs/design/social-brand-icons.md` — OPEN — Inventory only; record evidence of review.
-- `docs/development/commit-convention.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/design/social-brand-icons.md` — UPDATED — 16 px glyph and 40 px control reconciled with SocialBrandIcon.tsx and SocialIconLink.tsx; commit 85abfc2.
+- `docs/development/commit-convention.md` — REVIEWED-NO-CHANGE — Commit message check verified in .husky/commit-msg and package.json.
 - `docs/development/current-warning-inventory.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/development/dependency-update-and-warning-cleanup.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
 - `docs/development/environment-variables.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/development/git-hooks.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/development/git-hooks.md` — REVIEWED-NO-CHANGE — Verified .husky/pre-commit, package.json lint-staged mappings and quality scripts.
 - `docs/development/ui-testing-policy.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
-- `docs/development/vite-checker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/development/vite-checker.md` — UPDATED — Static import and serve/non-test activation reconciled with vite.config.ts; strict lint verified in package.json; commit c9e0956.
 - `docs/development/warning-cleanup-baseline.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/development/warning-cleanup-final-report.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/features/public-cookie-consent.md` — OPEN — Inventory only; record evidence of review.
+- `docs/features/public-cookie-consent.md` — UPDATED-OPEN — Storage and cross-tab withdrawal reconciled with publicCookieConsent.ts; commit 06c2b50. Mount and footer verification remains open.
 - `docs/features/public-documents.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
 - `docs/features/public-legal-notices-editorial.md` — OPEN — Inventory only; record evidence of review.
 - `docs/features/site-view-tracking.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
@@ -376,7 +377,7 @@ Provenance check: 158 identical Git Markdown blobs across registered pins and MU
 - `docs/operations/m20-readiness-runbook.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/organization-legacy-sort-normalization.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/p5f-security-evidence-2026-08-16.md` — OPEN — Inventory only; record evidence of review.
-- `docs/operations/p5h-maintainability-observability-2026-08-16.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/p5h-maintainability-observability-2026-08-16.md` — HISTORICAL — Dated record preserved with closed/historical header and canonical current-state link; commit b9dd6ba.
 - `docs/operations/p6a-production-observability.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/p6b-security-enforcement.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/p6c-recovery-reliability.md` — OPEN — Inventory only; record evidence of review.
@@ -387,7 +388,7 @@ Provenance check: 158 identical Git Markdown blobs across registered pins and MU
 - `docs/operations/public-pagination.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/public-ssr-cutover.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/rcat-production-o2o-handoff.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
-- `docs/operations/request-correlation.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/request-correlation.md` — UPDATED-OPEN — Current protocol/cookie/rate-limiter split verified and documented; commit 53c1f97. Remaining dispatcher and route integration review open.
 - `docs/operations/saas-o2o-staging-execution.md` — OPEN — Inventory only; record evidence of review.
 - `docs/operations/security-hardening.md` — OPEN — Inventory only; record evidence of review.
 - `docs/performance/frontend-dependency-bundle-risk-2026-05-15.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
