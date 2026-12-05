@@ -1,6 +1,8 @@
 # P5E Cache Consistency — 2026-08-16
 
-Status: implementation candidate; closure requires green CI on the P5E pull request.
+Status: historical implementation record — PR [#110](https://github.com/yiwssx/new-www.rcat.ac.th/pull/110) merged on 2026-08-16 at `df4fafdb50bbfb58ad658585a83dc3f48ef9c90f`.
+
+The cache policy below describes that checkpoint, not the current cache contract. Use `src/config/publicCachePolicy.ts` and `docs/architecture/current-runtime-ownership.md` for current ownership and freshness; for example, the current `home` freshness class is 60 seconds, distinct from `collection`. Do not replay the historical closure checklist.
 
 ## Goal
 

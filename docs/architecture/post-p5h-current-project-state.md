@@ -1,6 +1,8 @@
 # Post-P5H Current Project State
 
-Status: current project-state note.
+Status: historical / superseded project-state snapshot.
+
+For current project status use `docs/architecture/current-project-state.md`. The statements below preserve the 2026-09-20 checkpoint and must not be used as current operational instructions.
 
 Updated: 2026-09-20.
 

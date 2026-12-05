@@ -1,6 +1,6 @@
 # M20 Cleanup Ledger
 
-> Historical record — this ledger preserves M20/M21-era closure and handoff wording as audit evidence. It is not current project status. Current source of truth: [post-P5H current project state](./post-p5h-current-project-state.md).
+> Historical record — this ledger preserves M20/M21-era closure and handoff wording as audit evidence. It is not current project status. Current source of truth: [Current project state](./current-project-state.md).
 
 Date: 2026-06-24
 

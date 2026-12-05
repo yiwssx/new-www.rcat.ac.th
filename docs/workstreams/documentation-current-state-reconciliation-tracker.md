@@ -18,6 +18,13 @@ Status: **ACTIVE** — PR #853 source reconciliation; exhaustive review and exac
 - Remaining: exhaustive content review of project-owned documents and repository-specific skills, then exact-head format, consistency, dependency-doc audit, CI and any required review. The connector has a per-call request limit and this session cannot clone the repository or run repository-pinned Prettier locally. No merge until the required gates are green.
 - Production boundary: documentation-only scope; root Markdown may trigger the conservative Vercel build classifier after merge. Do not force deployment or replay failover activation.
 
+## Consolidated audit checkpoint
+
+- Owner requires one complete documentation reconciliation and one final merge; PR #853 is draft until every audit item is resolved. Do not enable auto-merge during the review.
+- [File-level audit manifest](./documentation-reconciliation-audit-manifest.md) inventories the exact prior head and records preliminary dispositions, not a claim of final review. Resolve every OPEN or BLOCKED row before release.
+- Previous exact head `c7d38633413316bf2b495486cc082ee1111063b5`: CI 47495075219, CodeQL 47495072597 and offline failover 47495075182 passed. New documentation changes require fresh final-head checks.
+- Reconciled the historical post-P5H status, M20 canonical link, P5E merged source evidence and September contract reconciliation. The current home freshness class is 60 seconds in `src/config/publicCachePolicy.ts`; historical numeric values are retained in their dated context.
+
 ## Next action
 
 Continue review in bounded batches from the inventory, correct verified drift without rewriting dated evidence, and inspect the current head and required checks of PR #853. Use the existing generated snapshot workflow rather than changing report hashes by hand.

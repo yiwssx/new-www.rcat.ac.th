@@ -1,0 +1,441 @@
+# Documentation reconciliation — file-level audit manifest
+
+Status: **ACTIVE / incomplete**. This manifest inventories Markdown at PR #853 head `c7d38633413316bf2b495486cc082ee1111063b5`, plus this manifest itself. No row is a final pass merely because the file was changed, screened, or vendored. Finish source-level review and record a specific evidence reference for each final disposition. Use final statuses `REVIEWED-NO-CHANGE`, `UPDATED`, `HISTORICAL`, `VENDORED`, or `GENERATED` only when justified; keep unresolved rows OPEN/BLOCKED. Preserve historical dates and pinned upstream material. Reconcile tree membership after subsequent changes. No runtime changes.
+
+## Inventory checkpoint
+
+- Total: 425 Markdown files.
+- INSPECTED-OPEN: 50.
+- VENDORED-OPEN: 236.
+- UPDATED-OPEN: 89.
+- OPEN: 48.
+- BLOCKED-GENERATED: 1.
+- OPEN-MANIFEST: 1.
+
+## File inventory and dispositions
+
+- `.agents/skills/README.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `.agents/skills/codebase-design/DEEPENING.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/codebase-design/DESIGN-IT-TWICE.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/codebase-design/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/frontend-accessibility-best-practices/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/frontend-accessibility-best-practices/rules/aria-live-regions.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/frontend-accessibility-best-practices/rules/focus-management.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/frontend-accessibility-best-practices/rules/keyboard-navigation.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/frontend-accessibility-best-practices/rules/reduced-motion.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/frontend-accessibility-best-practices/rules/screen-reader-sr-only.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/frontend-accessibility-best-practices/rules/semantic-html-landmarks.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/frontend-accessibility-best-practices/rules/touch-targets.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/improve-codebase-architecture/HTML-REPORT.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/improve-codebase-architecture/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/material-ui-tailwind/AGENTS.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/material-ui-tailwind/README.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/material-ui-tailwind/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/material-ui-tailwind/UPSTREAM.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/material-ui-tailwind/reference.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/rcat-admin-ui/SKILL.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `.agents/skills/rcat-cloudflare-d1/SKILL.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `.agents/skills/rcat-public-routing-ssr/SKILL.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `.agents/skills/rcat-workstream-governance/SKILL.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `.agents/skills/react-router/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/router-core/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/router-core/auth-and-guards/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/router-core/code-splitting/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/router-core/data-loading/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/router-core/navigation/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/router-core/not-found-and-errors/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/router-core/path-params/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/router-core/search-params/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/router-core/search-params/references/validation-patterns.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/router-core/ssr/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/router-core/type-safety/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/router-query/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-audit/AI-AND-LLM.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-audit/ATTACK-CLASSES.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-audit/CLIENT-SIDE.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-audit/CLOUD-AND-DEPLOYMENT.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-audit/DATA-ISOLATION-AND-LIFECYCLE.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-audit/HUNTING.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-audit/MEMORY-SAFETY-AND-BINARY.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-audit/RECONNAISSANCE.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-audit/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-audit/VALIDATION-AND-REPORTING.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-audit/WEB-PROTOCOL-AND-AUTH.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/README.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V1.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V1.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V1.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V1.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V1.5.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V10.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V10.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V10.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V10.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V10.5.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V10.6.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V10.7.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V11.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V11.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V11.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V11.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V11.5.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V11.6.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V11.7.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V12.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V12.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V12.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V13.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V13.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V13.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V13.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V14.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V14.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V14.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V15.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V15.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V15.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V15.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V16.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V16.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V16.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V16.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V16.5.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V17.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V17.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V17.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V2.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V2.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V2.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V2.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V3.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V3.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V3.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V3.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V3.5.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V3.6.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V3.7.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V4.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V4.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V4.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V4.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V5.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V5.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V5.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V5.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V6.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V6.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V6.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V6.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V6.5.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V6.6.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V6.7.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V6.8.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V7.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V7.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V7.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V7.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V7.5.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V7.6.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V8.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V8.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V8.3.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V8.4.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V9.1.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/security-guidance/data/asvs/V9.2.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/AGENTS.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/README.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/_sections.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/_template.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/advanced-effect-event-deps.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/advanced-event-handler-refs.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/advanced-init-once.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/advanced-use-latest.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/async-api-routes.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/async-cheap-condition-before-await.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/async-defer-await.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/async-dependencies.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/async-parallel.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/async-suspense-boundaries.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/bundle-analyzable-paths.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/bundle-barrel-imports.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/bundle-conditional.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/bundle-defer-third-party.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/bundle-dynamic-imports.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/bundle-preload.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/client-event-listeners.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/client-localstorage-schema.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/client-passive-event-listeners.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/client-swr-dedup.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/js-batch-dom-css.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/js-cache-function-results.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/js-cache-property-access.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/js-cache-storage.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/js-combine-iterations.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/js-early-exit.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/js-flatmap-filter.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/js-hoist-regexp.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/js-index-maps.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/js-length-check-first.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/js-min-max-loop.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/js-request-idle-callback.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/js-set-map-lookups.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/js-tosorted-immutable.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-activity.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-animate-svg-wrapper.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-conditional-render.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-content-visibility.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-hoist-jsx.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-hydration-no-flicker.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-hydration-suppress-warning.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-resource-hints.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-script-defer-async.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-svg-precision.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rendering-usetransition-loading.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-defer-reads.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-dependencies.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-derived-state-no-effect.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-derived-state.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-functional-setstate.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-lazy-state-init.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-memo-with-default-value.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-memo.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-move-effect-to-event.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-no-inline-components.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-simple-expression-in-memo.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-split-combined-hooks.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-transitions.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-use-deferred-value.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/rerender-use-ref-transient-values.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/server-after-nonblocking.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/server-auth-actions.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/server-cache-lru.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/server-cache-react.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/server-dedup-props.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/server-hoist-static-io.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/server-no-shared-module-state.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/server-parallel-fetching.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/server-parallel-nested-fetching.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vercel-react-best-practices/rules/server-serialization.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vite/GENERATION.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vite/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vite/references/build-and-ssr.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vite/references/core-config.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vite/references/core-features.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vite/references/core-plugin-api.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vite/references/environment-api.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vite/references/rolldown-migration.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/GENERATION.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/advanced-environments.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/advanced-projects.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/advanced-type-testing.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/advanced-vi.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/core-cli.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/core-config.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/core-describe.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/core-expect.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/core-hooks.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/core-test-api.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/features-benchmarking.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/features-concurrency.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/features-context.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/features-coverage.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/features-filtering.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/features-mocking.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/features-reporters.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/features-snapshots.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/vitest/references/features-test-tags.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/workers-best-practices/SKILL.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/workers-best-practices/references/configuration.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/workers-best-practices/references/platform-apis.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.agents/skills/workers-best-practices/references/runtime-patterns.md` — VENDORED-OPEN — Check registered upstream provenance/local adaptations; preserve pinned reference content.
+- `.github/copilot-instructions.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `.github/pull_request_template.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `AGENTS.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `CHANGELOG.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `README.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `SECURITY.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `apps-script/README.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `cloudflare/image-production/README.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `cloudflare/public-api/README.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `cloudflare/public-api/seed/README.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `cloudflare/public-api/test/fixtures/publicDocuments/README.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/PROJECT_HISTORY.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/admin/admin-menu-management.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/admin/admin-ux-execution-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/admin/admin-ux-practical-workflows-2026-08-22.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/admin-document-write-seam.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/agent-skills-observability-ssr-decisions.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/architecture/b3-health-aggregation-implementation-2026-09-11.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/architecture/backend-migration-readiness-audit-2026-05-27.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/ci-impact-aware-optimization-plan.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/ci-protection-evidence-and-retry-runbook.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/architecture/ci-selective-canary-2026-10-28.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/architecture/current-contract-reconciliation-2026-09-16.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/current-migration-status.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/architecture/current-project-state.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/current-runtime-ownership.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/final-refactor-checkpoint-2026-05-26.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/full-repository-conflict-audit-2026-09-09.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/google-api-ownership-audit-2026-05-24.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m1-cloudflare-public-api-skeleton-2026-05-27.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m10-public-document-list-redacted-import-transformer-2026-06-11.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m11-public-document-list-local-import-dry-run-2026-06-11.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m12-public-document-list-import-artifact-manifest-dry-run-2026-06-11.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m13-public-document-list-controlled-production-import-2026-06-11.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m14-public-document-list-production-worker-smoke-2026-06-11.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m15-public-document-list-production-frontend-cutover-rollback-2026-06-11.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m16-cloudflare-first-backend-reset-2026-06-13.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m17-cloudflare-core-public-read-batch-2026-06-13.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m18-admin-d1-write-batch-migration-2026-06-16.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m19-parity-gap-assessment-2026-06-19.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m2-d1-schema-and-seed-plan-2026-05-27.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m20-cleanup-ledger.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m20-cleanup-runtime-ownership.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m20-production-readiness-gate.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m21-ui-ux-logic-stabilization.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m3-1-public-document-list-parity-2026-05-27.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m3-public-document-list-route-2026-05-27.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m4-preview-public-document-provider-switch-2026-05-27.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m5-non-production-d1-preview-2026-05-27.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m6-1-preview-resource-provisioning-2026-05-27.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m6-3-preview-smoke-preflight-2026-05-27.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m6-preview-worker-d1-smoke-2026-05-27.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m7-public-document-list-production-readiness-2026-06-11.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m8-production-cutover-preflight-2026-06-11.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/m9-public-document-list-production-data-import-plan-2026-06-11.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/mui-tailwind-icons-audit-2026-05-23.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/navigation-placeholder-policy.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/architecture/p5-shared-types-audit-2026-05-24.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/p5-types-and-commitlint-checkpoint-2026-05-24.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/p5e-cache-consistency-2026-08-16.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/post-p5h-current-project-state.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/production-environment-convergence-2026-08-16.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/architecture/project-conflict-review-2026-08-25.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/project-simplification-audit-2026-05-23.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/project-state-conflict-cleanup-2026-09-08.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/public-route-registry-v1-2026-09-27.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/architecture/refactor-checkpoint-p1-p4-2026-05-24.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/reliability-roadmap-v2.md` — OPEN — Inventory only; record evidence of review.
+- `docs/architecture/ssr-implementation-phases.md` — OPEN — Inventory only; record evidence of review.
+- `docs/architecture/structural-refactor-plan-2026-05-23.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/wave1-public-read-ownership-checkpoint-2026-05-25.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/wave2-admin-cms-ownership-checkpoint-2026-05-26.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/wave3-type-ownership-checkpoint-2026-05-26.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/architecture/worker-bindings-type-boundary.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/cms-auth-final-cutover.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/cms-auth-project-closure.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/cms-auth-session-lifecycle.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/deployment/apps-script-deployment-checklist.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/deployment/runtime-deployment-guide.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/design/design-system-ui-ux-cleanup.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/design/eservice-theme-alignment.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/design/icon-system.md` — OPEN — Inventory only; record evidence of review.
+- `docs/design/mui-tailwind-boundary.md` — OPEN — Inventory only; record evidence of review.
+- `docs/design/mui-tailwind-cascade-audit-2026-10-02.md` — OPEN — Inventory only; record evidence of review.
+- `docs/design/social-brand-icons.md` — OPEN — Inventory only; record evidence of review.
+- `docs/development/commit-convention.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/development/current-warning-inventory.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/development/dependency-update-and-warning-cleanup.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/development/environment-variables.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/development/git-hooks.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/development/ui-testing-policy.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/development/vite-checker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/development/warning-cleanup-baseline.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/development/warning-cleanup-final-report.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/features/public-cookie-consent.md` — OPEN — Inventory only; record evidence of review.
+- `docs/features/public-documents.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/features/public-legal-notices-editorial.md` — OPEN — Inventory only; record evidence of review.
+- `docs/features/site-view-tracking.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/launch-data-runbook.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/maintenance/dependencies.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/maintenance/dependency-current-status.md` — BLOCKED-GENERATED — Generated snapshot predates #852 package/lock change; governed generation required.
+- `docs/maintenance/dependency-required-quality-bridge.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/mock-content-audit.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/admin-backup.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/admin-server-pagination.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/cloudflare-gateway-two-account-handoff.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/operations/cloudflare-o2o-saas-feasibility.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/operations/cloudflare-web-failover-emergency.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/operations/d1-recovery-drill.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/deployment-history-taxonomy.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/environment-retirement-verification-2026-09-11.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/facebook-page-import.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/m20-external-evidence-pack.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/m20-readiness-runbook.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/organization-legacy-sort-normalization.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/p5f-security-evidence-2026-08-16.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/p5h-maintainability-observability-2026-08-16.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/p6a-production-observability.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/p6b-security-enforcement.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/p6c-recovery-reliability.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/p6d-product-ux-improvements.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/phase-a-field-qa-foundation.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/phase-b-operational-visibility.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/phase-c-deep-field-verification.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/public-pagination.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/public-ssr-cutover.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/rcat-production-o2o-handoff.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/operations/request-correlation.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/saas-o2o-staging-execution.md` — OPEN — Inventory only; record evidence of review.
+- `docs/operations/security-hardening.md` — OPEN — Inventory only; record evidence of review.
+- `docs/performance/frontend-dependency-bundle-risk-2026-05-15.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/performance/image-delivery-rollout-2026-09-27.md` — OPEN — Inventory only; record evidence of review.
+- `docs/performance/performance-governance-and-analytics.md` — OPEN — Inventory only; record evidence of review.
+- `docs/performance/public-api-cache-diagnostics-2026-05-20.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/performance/public-auth-isolation.md` — OPEN — Inventory only; record evidence of review.
+- `docs/performance/public-media-performance.md` — OPEN — Inventory only; record evidence of review.
+- `docs/performance/public-shell-footer-cls-stability.md` — OPEN — Inventory only; record evidence of review.
+- `docs/performance/rum-slo.md` — OPEN — Inventory only; record evidence of review.
+- `docs/performance/vercel-speed-investigation-2026-05-15.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/production-readiness-checklist.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/production-smoke-checklist.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/production-smoke-test-report-template.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/qa/README.md` — OPEN — Inventory only; record evidence of review.
+- `docs/qa/cms-editorial-governance-completion-2026-09-23.md` — OPEN — Inventory only; record evidence of review.
+- `docs/qa/phase-a-completion-checklist.md` — OPEN — Inventory only; record evidence of review.
+- `docs/qa/phase-a-runtime-findings-2026-09-03.md` — OPEN — Inventory only; record evidence of review.
+- `docs/releases/2026-05-15-production-smoke-report.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/releases/stabilization-release-2026-05-23.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/releases/v3.3.1-release-baseline.md` — OPEN — Inventory only; record evidence of review.
+- `docs/releases/v3.3.2-release-baseline.md` — OPEN — Inventory only; record evidence of review.
+- `docs/security/audit-sandbox.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/security/automated-audit-preflight.md` — OPEN — Inventory only; record evidence of review.
+- `docs/workstreams/admin-content-workspace-ux-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/workstreams/admin-settings-leadership-ux-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/workstreams/agent-skills-code-alignment-final-audit.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/workstreams/agent-skills-code-alignment-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/workstreams/agent-skills-wave-a-b-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/workstreams/cloudflare-failover-parity-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/workstreams/codeql-security-remediation-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/workstreams/d1-content-read-budget-tracker.md` — OPEN — Inventory only; record evidence of review.
+- `docs/workstreams/dependency-artifact-recovery-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/workstreams/dns-cross-project-integrity-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/workstreams/documentation-current-state-reconciliation-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/workstreams/documentation-reconciliation-audit-manifest.md` — OPEN-MANIFEST — Audit control; finalize and reconcile inventory before merge.
+- `docs/workstreams/facebook-batch-thumbnail-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/workstreams/homepage-facebook-social-links-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/workstreams/homepage-leadership-crossfade-ux-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/workstreams/node24-ubuntu26-github-actions-migration-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/workstreams/organization-acceptance-and-release-gate.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/workstreams/organization-chart-v2-2-field-acceptance.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/workstreams/organization-chart-v2-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/workstreams/organization-content-execution-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/workstreams/organization-d1-read-amplification-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/workstreams/organization-legacy-sort-normalization-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/workstreams/organization-management-ux-v2-1-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/workstreams/organization-unit-false-409-hotfix-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/workstreams/public-mobile-header-refinement-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.
+- `docs/workstreams/security-audit-skill-integration-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/workstreams/ux-content-microcopy-cleanup-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/workstreams/v3.3.1-content-ops-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/workstreams/v3.3.2-content-editor-performance-tracker.md` — INSPECTED-OPEN — Prior source read/status screening; finish semantic/source cross-check.
+- `docs/workstreams/v3.3.2-editor-behavior-parity.md` — OPEN — Inventory only; record evidence of review.
+- `docs/workstreams/v3.3.2-editor-dependency-isolation.md` — OPEN — Inventory only; record evidence of review.
+- `docs/workstreams/vercel-fluid-cpu-optimization-tracker.md` — UPDATED-OPEN — PR #853 reconciliation; verify final content and references against source.

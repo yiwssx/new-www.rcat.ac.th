@@ -56,4 +56,4 @@ The following current operational documents are reconciled with these contracts:
 
 Dated release reports and migration/closure snapshots may describe older Facebook fallback behavior, earlier function inventories, earlier migration counts, or previous toolchain states. Those statements remain valid historical evidence when the file clearly identifies its dated/snapshot context.
 
-Current behavior is determined by current code, `docs/architecture/current-runtime-ownership.md`, `docs/architecture/post-p5h-current-project-state.md`, this reconciliation record, and the current operational checklists.
+Current behavior is determined by current code, `docs/architecture/current-runtime-ownership.md`, `docs/architecture/current-project-state.md`, and the current operational checklists. This dated reconciliation preserves the September 2026 evidence.
