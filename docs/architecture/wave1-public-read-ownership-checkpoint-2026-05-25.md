@@ -1,6 +1,6 @@
 # Wave 1 Public Read Ownership Checkpoint - 2026-05-25
 
-> Historical record — checkpoint 2026-05-25 at commit `81b5571209b92b880fe7996d98b3f349ec498b4a`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-05-25 at commit `81b5571209b92b880fe7996d98b3f349ec498b4a`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 ## Executive Summary
 

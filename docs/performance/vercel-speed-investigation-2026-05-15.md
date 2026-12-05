@@ -1,6 +1,6 @@
 # Vercel Speed Investigation: 2026-05-15
 
-> Historical record — checkpoint 2026-05-15 at commit `097132e8943473c46b714dc800bb3ae3d093feff`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](../architecture/m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-05-15 at commit `097132e8943473c46b714dc800bb3ae3d093feff`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](../architecture/current-runtime-ownership.md).
 
 ## Scope
 

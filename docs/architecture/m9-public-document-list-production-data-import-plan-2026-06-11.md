@@ -1,6 +1,6 @@
 # M9 Public Document List Production Data Import Plan - 2026-06-11
 
-> Historical record — checkpoint 2026-06-11 at commit `006908eb711525a606070122aa2180eadeca520a`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-06-11 at commit `006908eb711525a606070122aa2180eadeca520a`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: production data import planning only. No production import, migration, deployment, or cutover is executed.
 

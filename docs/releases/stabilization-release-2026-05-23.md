@@ -1,6 +1,6 @@
 # Stabilization Release Report
 
-> Historical record — checkpoint 2026-05-23 at commit `89f52461acc6240f0cf4b7e9d51497978470fe29`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](../architecture/m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-05-23 at commit `89f52461acc6240f0cf4b7e9d51497978470fe29`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](../architecture/current-runtime-ownership.md).
 
 Date: 2026-05-23
 

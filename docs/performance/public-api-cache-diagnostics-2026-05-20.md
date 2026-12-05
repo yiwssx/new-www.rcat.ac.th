@@ -1,6 +1,6 @@
 # Public API Cache Diagnostics - 2026-05-20
 
-> Historical record — checkpoint 2026-05-20 at commit `47bfc6cb619b58cc50edfdb03c91e4ecf905122c`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](../architecture/m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-05-20 at commit `47bfc6cb619b58cc50edfdb03c91e4ecf905122c`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](../architecture/current-runtime-ownership.md).
 
 ## Observed Issue
 

@@ -1,6 +1,6 @@
 # Refactor Checkpoint P1-P4 - 2026-05-24
 
-> Historical record — checkpoint 2026-05-24 at commit `b13d07d1459f6a831a4c49ee7409b81cef749da6`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-05-24 at commit `b13d07d1459f6a831a4c49ee7409b81cef749da6`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 Status: architecture checkpoint audit. This report documents the post-refactor state after P1 through P4. It does not change runtime behavior, UI, routes, Apps Script behavior, API response shapes, cache behavior, auth, analytics, CMS schema, dependencies, or shared types.
 

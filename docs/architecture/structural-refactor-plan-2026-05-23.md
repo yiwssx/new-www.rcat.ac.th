@@ -1,6 +1,6 @@
 # Structural Refactor Plan - 2026-05-23
 
-> Historical record — checkpoint 2026-05-23 at commit `6f320fc8803662a4dd170a4034bf5202651e289f`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-05-23 at commit `6f320fc8803662a4dd170a4034bf5202651e289f`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 This is a documentation-only plan for reducing structural risk in the RCAT public website, CMS admin, and Apps Script backend. It does not propose a rewrite, framework migration, schema change, API response change, cache behavior change, or UI redesign.
 

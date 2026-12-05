@@ -1,6 +1,6 @@
 # P5 Types and Commitlint Checkpoint - 2026-05-24
 
-> Historical record — checkpoint 2026-05-24 at commit `2416838845217da4a2af6be6ab1fb1103b499a6e`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-05-24 at commit `2416838845217da4a2af6be6ab1fb1103b499a6e`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 ## Executive Summary
 

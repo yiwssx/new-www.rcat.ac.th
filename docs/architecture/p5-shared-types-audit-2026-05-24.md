@@ -1,4 +1,4 @@
-> Historical record — checkpoint 2026-05-24 at commit `e810f631ea6604d266c8dcf59d848412b13dca0c`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [M20 cleanup runtime ownership](./m20-cleanup-runtime-ownership.md).
+> Historical record — checkpoint 2026-05-24 at commit `e810f631ea6604d266c8dcf59d848412b13dca0c`. Measurements and runtime statements below are preserved as historical evidence, not current state. Current source of truth: [Current runtime ownership](./current-runtime-ownership.md).
 
 # P5 Shared Types Audit - 2026-05-24
 
