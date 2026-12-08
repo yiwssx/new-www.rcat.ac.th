@@ -8,6 +8,12 @@ allowBuilds:
   sharp: true
   workerd: true
 
+permissions:
+  "@tanstack/react-router":
+    skills: false
+  "@tanstack/react-table":
+    skills: false
+
 overrides:
   "minimatch@>=11.0.6 <=11.0.9": 11.0.10
   "source-map-js@>=1.0.0 <1.2.2": 1.2.2
