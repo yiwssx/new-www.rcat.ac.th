@@ -1,6 +1,6 @@
 # Cloudflare CLI read-only canary
 
-Status: source candidate; CLI execution evidence pending CI. 2026-12-09.
+Status: standalone canary passed on 2026-12-09; integrated CI candidate pending exact-head checks.
 
 Cloudflare released cf 1.0 on 2026-12-08. Use it alongside Wrangler for resource discovery and diagnostics; keep existing Wrangler local development, build, production deploy, D1 backup/import and failover workflows unchanged.
 
@@ -10,7 +10,7 @@ Cloudflare released cf 1.0 on 2026-12-08. Use it alongside Wrangler for resource
 
 ## Acceptance
 
-The Cloudflare CLI Read-only Canary installs exactly cf 1.0.0 on a disposable GitHub runner, validates command discovery and the D1 list GET schema, and uses no Cloudflare credentials. A successful run validates installation and command discovery, not live account authentication or deployment parity.
+The existing CI Worker lane incorporates the credential-free canary and installs exactly cf 1.0.0 on a disposable GitHub runner, validates command discovery and the D1 list GET schema, and uses no Cloudflare credentials. The separate canary was removed to preserve the existing 15-workflow inventory. A successful run validates installation and command discovery, not live account authentication or deployment parity.
 
 Live read-only API inspection on 2026-12-09 found the canonical production Worker and D1 under their retained physical name `rcat-public-api-preview` in the RCAT account. This was API evidence, not cf execution evidence.
 
