@@ -1,0 +1,40 @@
+name: Cloudflare CLI Read-only Canary
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/cloudflare-cli-readonly-canary.yml"
+      - "docs/operations/cloudflare-cli-readonly-canary.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cli-discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+      - name: Install pinned CLI and validate offline command discovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --global cf@1.0.0
+          cf --version
+          test "$(npm list --global --depth=0 --json | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).dependencies.cf.version')" = "1.0.0"
+          cf cli search "list D1 databases" > "$RUNNER_TEMP/cf-discovery.json"
+          cf schema d1 list > "$RUNNER_TEMP/cf-schema.json"
+          cf d1 --help
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            import { join } from "node:path";
+            const read = (file) => JSON.parse(readFileSync(join(process.env.RUNNER_TEMP, file), "utf8"));
+            const matches = read("cf-discovery.json");
+            const schema = read("cf-schema.json");
+            if (!Array.isArray(matches) || !matches.some((entry) => entry.command === "cf d1 list")) throw new Error("D1 list discovery mismatch");
+            if (String(schema.httpMethod).toUpperCase() !== "GET" || !String(schema.path).includes("/d1/database")) throw new Error("D1 list schema mismatch");
+            console.log("CF_CLI_DISCOVERY=PASS; CF_D1_LIST_SCHEMA=PASS");
+          '
