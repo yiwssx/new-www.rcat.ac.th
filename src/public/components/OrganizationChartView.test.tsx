@@ -127,9 +127,7 @@ describe("public organization chart A/B", () => {
     const person = teacher.assignments[0].person;
     person.employmentPosition = "ครู";
     person.educationQualifications = "ปริญญาโท สาขาวิชาเทคโนโลยีสารสนเทศ";
-    render(
-      <OrganizationChartView mode="rows" positions={[teacher]} media={new Map()} showEducationQualifications />
-    );
+    render(<OrganizationChartView mode="rows" positions={[teacher]} media={new Map()} showEducationQualifications />);
     expect(screen.getByText(person.displayName)).toBeVisible();
     expect(screen.getAllByText("ครู")).toHaveLength(1);
     expect(screen.queryByText(/ปริญญาโท/)).not.toBeInTheDocument();
