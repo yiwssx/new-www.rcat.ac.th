@@ -560,7 +560,9 @@ test("wide unit hierarchy opens at its root and supports local pan and reset on 
   await controls.getByRole("button", { name: "เลื่อนขวา", exact: true }).click();
   await expect.poll(rootOffset).toBeGreaterThan(20);
   expect(detailCalls).toBe(requestsBeforePan);
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
+    .toBe(true);
 });
 
 test.describe("Organization V2.2 Phase 5 high-cardinality browser regression", () => {
