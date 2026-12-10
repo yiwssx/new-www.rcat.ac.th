@@ -220,7 +220,11 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
                     <Typography sx={{ fontWeight: 700, lineHeight: 1.55, overflowWrap: "break-word" }}>
                       {row.display_name}
                     </Typography>
-                    <Typography color="text.secondary" variant="body2" sx={{ lineHeight: 1.55, overflowWrap: "break-word" }}>
+                    <Typography
+                      color="text.secondary"
+                      variant="body2"
+                      sx={{ lineHeight: 1.55, overflowWrap: "break-word" }}
+                    >
                       {[row.personnel_type, row.employment_position].filter(Boolean).join(" · ") ||
                         "ยังไม่ระบุประเภทและตำแหน่ง"}
                     </Typography>
