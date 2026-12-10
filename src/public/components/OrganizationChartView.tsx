@@ -6,6 +6,7 @@ import type { MediaAsset } from "../../types";
 import type { PublicOrganizationPosition } from "../../features/public-organization";
 import OrganizationPersonCard from "./OrganizationPersonCard";
 import { organizationBranchConnectors } from "./organizationBranchConnectors";
+import OrganizationChartViewport from "./OrganizationChartViewport";
 
 interface Props {
   positions: PublicOrganizationPosition[];
@@ -79,13 +80,11 @@ export default function OrganizationChartView({ positions, layout, media, showEd
 
   if (mode === "rows") {
     return (
-      <Box
-        role="region"
-        tabIndex={0}
-        className="rcat-focus-ring"
-        data-org-position-flow="top-down"
-        aria-label="ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้"
-        sx={{ width: "100%", minWidth: 0, maxWidth: "100%", overflowX: "auto", pb: 2, overscrollBehaviorX: "contain" }}
+      <OrganizationChartViewport
+        kind="position"
+        label="ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้"
+        anchorSelector="[data-org-position-cards]"
+        resetKey={sorted[0]?.id}
       >
         <Stack spacing={0} sx={{ alignItems: "center", width: "max-content", minWidth: "100%" }}>
           {rows.map((group, index) => (
@@ -129,7 +128,7 @@ export default function OrganizationChartView({ positions, layout, media, showEd
             </Box>
           ))}
         </Stack>
-      </Box>
+      </OrganizationChartViewport>
     );
   }
 
@@ -197,25 +196,15 @@ export default function OrganizationChartView({ positions, layout, media, showEd
   }
 
   return (
-    <Box
-      role="region"
-      tabIndex={0}
-      className="rcat-focus-ring"
-      data-org-position-flow="top-down"
-      aria-label="ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด"
-      sx={{
-        width: "100%",
-        minWidth: 0,
-        maxWidth: "100%",
-        overflowX: "auto",
-        pb: 2,
-        outlineOffset: 2,
-        overscrollBehaviorX: "contain"
-      }}
+    <OrganizationChartViewport
+      kind="position"
+      label="ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด"
+      anchorSelector="[data-org-position-cards]"
+      resetKey={byParent.get(null)?.[0]?.id}
     >
       <Box sx={{ display: "flex", justifyContent: "center", width: "max-content", minWidth: "100%" }}>
         {branch(null, new Set())}
       </Box>
-    </Box>
+    </OrganizationChartViewport>
   );
 }
