@@ -15,7 +15,9 @@ function resetViewport(viewport: HTMLDivElement, anchorSelector?: string) {
   const anchor = anchorSelector ? viewport.querySelector(anchorSelector) : null;
   const bounds = viewport.getBoundingClientRect();
   const target = anchor?.getBoundingClientRect();
-  viewport.scrollLeft = target ? viewport.scrollLeft + target.left - bounds.left + (target.width - bounds.width) / 2 : 0;
+  viewport.scrollLeft = target
+    ? viewport.scrollLeft + target.left - bounds.left + (target.width - bounds.width) / 2
+    : 0;
 }
 
 /** Native scrolling stays available to touch, keyboard and assistive technology. */
