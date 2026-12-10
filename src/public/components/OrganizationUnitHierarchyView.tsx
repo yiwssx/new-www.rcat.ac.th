@@ -16,6 +16,7 @@ import type {
   PublicOrganizationUnitBranch
 } from "../../features/public-organization/hierarchy";
 import OrganizationUnitPositionContent from "./OrganizationUnitPositionContent";
+import { organizationBranchConnectors } from "./organizationBranchConnectors";
 import {
   defaultOrganizationPersonnelScope,
   selectOrganizationPersonnelUnits,
@@ -89,7 +90,7 @@ function UnitBranch({ branch }: { branch: PublicOrganizationUnitBranch }) {
         <Box
           component="ul"
           data-org-children-of={unit.contentId}
-          sx={{
+          sx={(theme) => ({
             display: "flex",
             flexDirection: "row",
             justifyContent: "center",
@@ -102,16 +103,8 @@ function UnitBranch({ branch }: { branch: PublicOrganizationUnitBranch }) {
             m: 0,
             p: 0,
             pt: 3,
-            "&::before": {
-              content: '""',
-              position: "absolute",
-              top: 0,
-              left: "50%",
-              height: 24,
-              borderLeft: "2px solid",
-              borderColor: "divider"
-            }
-          }}
+            ...organizationBranchConnectors(theme, 1.5)
+          })}
         >
           {children.map((child) => (
             <UnitBranch key={child.unit.contentId} branch={child} />
