@@ -80,7 +80,9 @@ function UnitBranch({ branch }: { branch: PublicOrganizationUnitBranch }) {
             outlineOffset: -3
           }}
         >
-          {unit.title}
+          <Box component="span" sx={{ minWidth: 0, maxWidth: "100%" }}>
+            {unit.title}
+          </Box>
         </Link>
       </Card>
       {children.length > 0 && (
