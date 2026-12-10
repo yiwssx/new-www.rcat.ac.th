@@ -16,6 +16,7 @@ import type {
   PublicOrganizationUnitBranch
 } from "../../features/public-organization/hierarchy";
 import OrganizationUnitPositionContent from "./OrganizationUnitPositionContent";
+import OrganizationChartViewport from "./OrganizationChartViewport";
 import { organizationBranchConnectors } from "./organizationBranchConnectors";
 import {
   defaultOrganizationPersonnelScope,
@@ -165,31 +166,18 @@ export default function OrganizationUnitHierarchyView({
         <>
           {hasChildUnits && (
             <>
-              <Box
-                role="region"
-                className="rcat-focus-ring"
-                data-org-direction="top-down"
-                tabIndex={0}
-                aria-label="ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้"
-                sx={{
-                  width: "100%",
-                  maxWidth: "100%",
-                  minWidth: 0,
-                  overflowX: "auto",
-                  overflowY: "hidden",
-                  scrollbarWidth: "thin",
-                  touchAction: "pan-x pan-y",
-                  overscrollBehaviorX: "contain",
-                  pb: 2,
-                  pt: 1
-                }}
+              <OrganizationChartViewport
+                kind="unit"
+                label="ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้"
+                anchorSelector="[data-org-unit-navigation-card]"
+                resetKey={hierarchy.root!.unit.contentId}
               >
                 <Box sx={{ display: "flex", justifyContent: "center", width: "max-content", minWidth: "100%" }}>
                   <Box component="ul" sx={{ listStyle: "none", display: "flex", p: 0, m: 0 }}>
                     <UnitBranch branch={hierarchy.root!} />
                   </Box>
                 </Box>
-              </Box>
+              </OrganizationChartViewport>
             </>
           )}
           {otherDepartments.length > 0 && (
