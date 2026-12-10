@@ -532,6 +532,37 @@ test.describe("Organization V2.2 Phase 5 final browser regression", () => {
   }
 });
 
+test("wide unit hierarchy opens at its root and supports local pan and reset on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await installOrganizationFixture(page, "rows", false, 8);
+  let detailCalls = 0;
+  page.on("request", (request) => {
+    if (request.url().includes("/api/public/organization/")) detailCalls += 1;
+  });
+  await page.goto("/organization/" + encodeURIComponent(slug));
+  await dismissGateIfVisible(page);
+  const region = page.getByRole("region", { name: "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้" });
+  const controls = region.locator("..");
+  const root = region.getByRole("link", { name: "ฝ่ายวิชาการ" });
+  const rootOffset = () =>
+    root.evaluate((element) => {
+      const viewport = element.closest('[role="region"]')!;
+      const anchor = element.getBoundingClientRect();
+      const bounds = viewport.getBoundingClientRect();
+      return Math.abs(anchor.left + anchor.width / 2 - bounds.left - bounds.width / 2);
+    });
+  await expect.poll(rootOffset).toBeLessThanOrEqual(2);
+  const requestsBeforePan = detailCalls;
+  await controls.getByRole("button", { name: "เลื่อนซ้าย", exact: true }).click();
+  await expect.poll(rootOffset).toBeGreaterThan(20);
+  await controls.getByRole("button", { name: "กลับตำแหน่งหลัก", exact: true }).click();
+  await expect.poll(rootOffset).toBeLessThanOrEqual(2);
+  await controls.getByRole("button", { name: "เลื่อนขวา", exact: true }).click();
+  await expect.poll(rootOffset).toBeGreaterThan(20);
+  expect(detailCalls).toBe(requestsBeforePan);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
 test.describe("Organization V2.2 Phase 5 high-cardinality browser regression", () => {
   for (const width of [390, 1440]) {
     test(
