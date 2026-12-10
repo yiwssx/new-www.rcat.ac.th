@@ -203,9 +203,7 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
           {list.isPending && <Typography role="status">กำลังโหลดรายชื่อบุคลากร…</Typography>}
           {list.isError && <Alert severity="error">ไม่สามารถโหลดรายชื่อบุคลากร กรุณาลองใหม่</Alert>}
           {!list.isPending && !list.isError && rows.length === 0 && (
-            <Alert severity="info">
-              {query ? "ไม่พบบุคลากรที่ตรงกับคำค้น" : "ยังไม่มีบุคลากรในทะเบียนกลาง"}
-            </Alert>
+            <Alert severity="info">{query ? "ไม่พบบุคลากรที่ตรงกับคำค้น" : "ยังไม่มีบุคลากรในทะเบียนกลาง"}</Alert>
           )}
           {rows.map((row) => (
             <Box key={row.id} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2, p: 2, minWidth: 0 }}>
