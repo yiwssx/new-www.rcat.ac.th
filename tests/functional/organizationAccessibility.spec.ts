@@ -480,6 +480,34 @@ test.describe("Organization V2.2 Phase 5 final browser regression", () => {
           : null;
       });
       expect(connectors).toEqual({ branchCount: 3, line: "2px" });
+      const siblingRail = await hierarchy.getByRole("link", { name: "ฝ่ายวิชาการ" }).evaluate((link) => {
+        const children = link.closest("li")?.querySelectorAll(":scope > ul > li");
+        if (!children || children.length !== 3) return null;
+        const [first, middle, last] = Array.from(children);
+        return {
+          firstLeft: getComputedStyle(first, "::before").display,
+          firstRight: getComputedStyle(first, "::after").borderTopWidth,
+          middleLeft: getComputedStyle(middle, "::before").borderTopWidth,
+          middleRight: getComputedStyle(middle, "::after").borderTopWidth,
+          lastLeft: getComputedStyle(last, "::before").borderTopWidth,
+          lastRight: getComputedStyle(last, "::after").borderTopWidth,
+          stems: Array.from(children).map((child) => getComputedStyle(child, "::after").borderLeftWidth)
+        };
+      });
+      expect(siblingRail).toEqual({
+        firstLeft: "none",
+        firstRight: "2px",
+        middleLeft: "2px",
+        middleRight: "2px",
+        lastLeft: "2px",
+        lastRight: "0px",
+        stems: ["2px", "2px", "2px"]
+      });
+      const childStem = await tree.locator('[data-org-position-id="work2-member"]').evaluate((child) => ({
+        line: getComputedStyle(child, "::after").borderLeftWidth,
+        rail: getComputedStyle(child, "::after").borderTopWidth
+      }));
+      expect(childStem).toEqual({ line: "2px", rail: "0px" });
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
         .toBe(true);
