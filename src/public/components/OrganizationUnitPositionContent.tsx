@@ -3,6 +3,7 @@ import Stack from "@mui/material/Stack";
 import type { PublicOrganizationPosition, PublicOrganizationUnit } from "../../features/public-organization";
 import type { MediaAsset } from "../../types";
 import OrganizationChartView from "./OrganizationChartView";
+import OrganizationChartViewport from "./OrganizationChartViewport";
 import OrganizationPersonCard from "./OrganizationPersonCard";
 
 interface Props {
@@ -30,12 +31,10 @@ export default function OrganizationUnitPositionContent({ unit, positions, media
           mode={unit.chartMode}
         />
       ) : (
-        <Box
-          role="region"
-          tabIndex={0}
-          className="rcat-focus-ring"
-          aria-label={"ตำแหน่งของ" + unit.title + " เลื่อนแนวนอนได้"}
-          sx={{ maxWidth: "100%", minWidth: 0, overflowX: "auto", overscrollBehaviorX: "contain", pb: 1 }}
+        <OrganizationChartViewport
+          kind="cards"
+          label={"ตำแหน่งของ" + unit.title + " เลื่อนแนวนอนได้"}
+          resetKey={unit.contentId}
         >
           <Stack direction="row" spacing={1.5} sx={{ width: "max-content", minWidth: "100%", alignItems: "stretch" }}>
             {positions.flatMap((position) => {
@@ -51,7 +50,7 @@ export default function OrganizationUnitPositionContent({ unit, positions, media
               ));
             })}
           </Stack>
-        </Box>
+        </OrganizationChartViewport>
       )}
     </Box>
   );
