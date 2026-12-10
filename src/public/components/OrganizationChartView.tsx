@@ -5,6 +5,7 @@ import { chartPlacement, type OrganizationChartLayout } from "../../../shared/or
 import type { MediaAsset } from "../../types";
 import type { PublicOrganizationPosition } from "../../features/public-organization";
 import OrganizationPersonCard from "./OrganizationPersonCard";
+import { organizationBranchConnectors } from "./organizationBranchConnectors";
 
 interface Props {
   positions: PublicOrganizationPosition[];
@@ -148,7 +149,7 @@ export default function OrganizationChartView({ positions, layout, media, showEd
     return (
       <Box
         component="ul"
-        sx={{
+        sx={(theme) => ({
           display: "flex",
           flexDirection: "row",
           justifyContent: "center",
@@ -161,18 +162,8 @@ export default function OrganizationChartView({ positions, layout, media, showEd
           m: 0,
           p: 0,
           pt: parentId ? 3 : 0,
-          "&::before": parentId
-            ? {
-                content: '""',
-                position: "absolute",
-                top: 0,
-                left: "50%",
-                height: 24,
-                borderLeft: "2px solid",
-                borderColor: "divider"
-              }
-            : {}
-        }}
+          ...(parentId ? organizationBranchConnectors(theme, 2) : {})
+        })}
       >
         {siblings.map((position) => {
           if (ancestors.has(position.id)) return null;
@@ -189,19 +180,7 @@ export default function OrganizationChartView({ positions, layout, media, showEd
                 flexDirection: "column",
                 alignItems: "center",
                 position: "relative",
-                minWidth: 210,
-                "&::before":
-                  parentId && siblings.length > 1
-                    ? {
-                        content: '""',
-                        position: "absolute",
-                        top: -24,
-                        left: "50%",
-                        height: 24,
-                        borderLeft: "2px solid",
-                        borderColor: "divider"
-                      }
-                    : {}
+                minWidth: 210
               }}
             >
               <PositionCards
