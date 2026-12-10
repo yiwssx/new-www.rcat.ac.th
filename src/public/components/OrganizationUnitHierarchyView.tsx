@@ -61,17 +61,27 @@ function UnitBranch({ branch }: { branch: PublicOrganizationUnitBranch }) {
           borderColor: branch.level === 0 ? "primary.main" : "divider"
         }}
       >
-        <CardContent sx={{ p: 1.25, "&:last-child": { pb: 1.25 } }}>
-          <Typography
-            component="div"
-            variant="body2"
-            sx={{ fontWeight: 700, lineHeight: 1.4, textAlign: "center", overflowWrap: "anywhere" }}
-          >
-            <Link href={"/organization/" + encodeURIComponent(unit.slug)} underline="hover" color="inherit">
-              {unit.title}
-            </Link>
-          </Typography>
-        </CardContent>
+        <Link
+          href={"/organization/" + encodeURIComponent(unit.slug)}
+          underline="hover"
+          color="inherit"
+          className="rcat-focus-ring"
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            minHeight: branch.level === 0 ? 78 : 74,
+            p: 1.25,
+            textAlign: "center",
+            fontWeight: 700,
+            lineHeight: 1.55,
+            overflowWrap: "break-word",
+            "&:hover": { bgcolor: "action.hover" },
+            outlineOffset: -3
+          }}
+        >
+          {unit.title}
+        </Link>
       </Card>
       {children.length > 0 && (
         <Box
