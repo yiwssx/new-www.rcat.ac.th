@@ -68,14 +68,30 @@ export default function OrganizationPersonCard({ position, assignment, media, sh
                   <BadgeOutlinedIcon color="disabled" sx={{ fontSize: 50 }} aria-hidden="true" />
                 )}
               </Box>
-              <Typography variant="body1" sx={{ fontWeight: 700, lineHeight: 1.55, wordBreak: "normal", overflowWrap: "break-word", maxWidth: "100%" }}>
+              <Typography
+                variant="body1"
+                sx={{ fontWeight: 700, lineHeight: 1.55, wordBreak: "normal", overflowWrap: "break-word", maxWidth: "100%" }}
+              >
                 {person.displayName}
               </Typography>
-              <Typography variant="body2" sx={{ fontWeight: 600, lineHeight: 1.55, wordBreak: "normal", overflowWrap: "break-word", maxWidth: "100%" }}>
+              <Typography
+                variant="body2"
+                sx={{ fontWeight: 600, lineHeight: 1.55, wordBreak: "normal", overflowWrap: "break-word", maxWidth: "100%" }}
+              >
                 {position.title}
               </Typography>
               {secondaryTitle && (
-                <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 400, lineHeight: 1.55, wordBreak: "normal", overflowWrap: "break-word", maxWidth: "100%" }}>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{
+                    fontWeight: 400,
+                    lineHeight: 1.55,
+                    wordBreak: "normal",
+                    overflowWrap: "break-word",
+                    maxWidth: "100%"
+                  }}
+                >
                   {secondaryTitle}
                 </Typography>
               )}
