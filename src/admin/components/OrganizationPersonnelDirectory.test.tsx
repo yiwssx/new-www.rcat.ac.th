@@ -122,6 +122,35 @@ describe("Phase 5 canonical personnel directory", () => {
     expect(await screen.findByText("ค้นพบจากเซิร์ฟเวอร์")).toBeInTheDocument();
   });
 
+  it("distinguishes an empty search from an empty personnel registry", async () => {
+    api.getCollection.mockImplementation(
+      async (_collection: string, _limit: number, _offset: number, options: { search: string }) => ({
+        items: options.search ? [] : [person],
+        nextOffset: null,
+        total: options.search ? 0 : 1,
+        maximumItems: 100,
+        generatedAt: ""
+      })
+    );
+    show();
+    await screen.findByText(person.display_name);
+    fireEvent.change(screen.getByRole("textbox", { name: "ค้นหาบุคลากรทั้งหมด" }), {
+      target: { value: "ไม่พบ" }
+    });
+    expect(await screen.findByText("ไม่พบบุคลากรที่ตรงกับคำค้น")).toBeInTheDocument();
+    expect(screen.queryByText("ยังไม่มีบุคลากรในทะเบียนกลาง")).not.toBeInTheDocument();
+  });
+
+  it("reports whether another page remains without requesting it automatically", async () => {
+    show();
+    await screen.findByText(person.display_name);
+    expect(screen.getByText(/ยังมีรายการเพิ่มเติม/)).toBeInTheDocument();
+    expect(api.getCollection).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "โหลดบุคลากรเพิ่มเติม" }));
+    expect(await screen.findByText(/ไม่มีหน้าถัดไป/)).toBeInTheDocument();
+    expect(api.getCollection).toHaveBeenCalledTimes(2);
+  });
+
   it("creates one canonical record with contact visibility disabled by default", async () => {
     show(true);
     fireEvent.click(await screen.findByRole("button", { name: "เพิ่มบุคลากร" }));

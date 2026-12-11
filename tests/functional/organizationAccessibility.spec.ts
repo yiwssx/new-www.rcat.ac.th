@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { installPublicAuthIsolationFixture } from "./fixtures/publicAuthIsolationFixture";
+import { verifyOrganizationFullscreenDialog } from "./fixtures/organizationFullscreenDialog";
 
 const slug = "ฝ่ายวิชาการ";
 const sampleUnit = {
@@ -480,6 +481,34 @@ test.describe("Organization V2.2 Phase 5 final browser regression", () => {
           : null;
       });
       expect(connectors).toEqual({ branchCount: 3, line: "2px" });
+      const siblingRail = await hierarchy.getByRole("link", { name: "ฝ่ายวิชาการ" }).evaluate((link) => {
+        const children = link.closest("li")?.querySelectorAll(":scope > ul > li");
+        if (!children || children.length !== 3) return null;
+        const [first, middle, last] = Array.from(children);
+        return {
+          firstLeft: getComputedStyle(first, "::before").display,
+          firstRight: getComputedStyle(first, "::after").borderTopWidth,
+          middleLeft: getComputedStyle(middle, "::before").borderTopWidth,
+          middleRight: getComputedStyle(middle, "::after").borderTopWidth,
+          lastLeft: getComputedStyle(last, "::before").borderTopWidth,
+          lastRight: getComputedStyle(last, "::after").borderTopWidth,
+          stems: Array.from(children).map((child) => getComputedStyle(child, "::after").borderLeftWidth)
+        };
+      });
+      expect(siblingRail).toEqual({
+        firstLeft: "none",
+        firstRight: "2px",
+        middleLeft: "2px",
+        middleRight: "2px",
+        lastLeft: "2px",
+        lastRight: "0px",
+        stems: ["2px", "2px", "2px"]
+      });
+      const childStem = await tree.locator('[data-org-position-id="work2-member"]').evaluate((child) => ({
+        line: getComputedStyle(child, "::after").borderLeftWidth,
+        rail: getComputedStyle(child, "::after").borderTopWidth
+      }));
+      expect(childStem).toEqual({ line: "2px", rail: "0px" });
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
         .toBe(true);
@@ -502,6 +531,39 @@ test.describe("Organization V2.2 Phase 5 final browser regression", () => {
       expect(detailCalls).toBeLessThanOrEqual(2);
     });
   }
+});
+
+test("wide unit hierarchy opens at its root and supports local pan and reset on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await installOrganizationFixture(page, "rows", false, 8);
+  let detailCalls = 0;
+  page.on("request", (request) => {
+    if (request.url().includes("/api/public/organization/")) detailCalls += 1;
+  });
+  await page.goto("/organization/" + encodeURIComponent(slug));
+  await dismissGateIfVisible(page);
+  const region = page.getByRole("region", { name: "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้" });
+  const controls = region.locator("..");
+  const root = region.getByRole("link", { name: "ฝ่ายวิชาการ" });
+  const rootOffset = () =>
+    root.evaluate((element) => {
+      const viewport = element.closest('[role="region"]')!;
+      const anchor = element.getBoundingClientRect();
+      const bounds = viewport.getBoundingClientRect();
+      return Math.abs(anchor.left + anchor.width / 2 - bounds.left - bounds.width / 2);
+    });
+  await expect.poll(rootOffset).toBeLessThanOrEqual(2);
+  const requestsBeforePan = detailCalls;
+  await controls.getByRole("button", { name: "เลื่อนซ้าย", exact: true }).click();
+  await expect.poll(rootOffset).toBeGreaterThan(20);
+  await controls.getByRole("button", { name: "กลับตำแหน่งหลัก", exact: true }).click();
+  await expect.poll(rootOffset).toBeLessThanOrEqual(2);
+  await controls.getByRole("button", { name: "เลื่อนขวา", exact: true }).click();
+  await expect.poll(rootOffset).toBeGreaterThan(20);
+  expect(detailCalls).toBe(requestsBeforePan);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
+    .toBe(true);
 });
 
 test.describe("Organization V2.2 Phase 5 high-cardinality browser regression", () => {
@@ -643,3 +705,91 @@ test.describe("Organization field regression: multiple people holding one positi
     }
   }
 });
+
+test("unit chart zoom and fullscreen retain focus, hierarchy and request scope", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await installOrganizationFixture(page, "rows", false, 8);
+  const organizationRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/public/organization")) organizationRequests.push(request.url());
+  });
+  await page.goto("/organization/" + encodeURIComponent(slug));
+  await dismissGateIfVisible(page);
+  const region = page.getByRole("region", { name: "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้" });
+  const controls = region.locator("..").getByRole("group", { name: "ปรับมุมมองผัง" });
+  const root = region.getByRole("link", { name: "ฝ่ายวิชาการ" });
+  const width = () => root.evaluate((node) => node.getBoundingClientRect().width);
+  const normalWidth = await width();
+  const requests = organizationRequests.length;
+  const zoomIn = controls.getByRole("button", { name: "ขยายผัง" });
+  const zoomOut = controls.getByRole("button", { name: "ย่อผัง" });
+  await zoomIn.focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(width).toBeGreaterThan(normalWidth);
+  await expect(zoomIn).toBeFocused();
+  await expect(controls.getByRole("button", { name: /ขนาดปัจจุบัน 125%/ })).toBeVisible();
+  await zoomOut.click();
+  await zoomOut.click();
+  await expect.poll(width).toBeLessThan(normalWidth);
+  await controls.getByRole("button", { name: /ขนาดปัจจุบัน 75%/ }).click();
+  await expect.poll(width).toBe(normalWidth);
+
+  const fullscreen = controls.getByRole("button", { name: "เต็มหน้าจอ" });
+  await fullscreen.focus();
+  await page.keyboard.press("Enter");
+  await expect(fullscreen).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => region.evaluate((node) => document.fullscreenElement?.contains(node))).toBe(true);
+  await fullscreen.click();
+  await expect(fullscreen).toHaveAttribute("aria-pressed", "false");
+  await expect(fullscreen).toBeFocused();
+  await expect(root).toBeAttached();
+  expect(organizationRequests).toHaveLength(requests);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+});
+
+test.describe("Organization mobile touch", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 900 } });
+
+  test("a touch pan scrolls the hierarchy without widening the page", async ({ page }) => {
+    await installOrganizationFixture(page, "rows", false, 8);
+    await page.goto("/organization/" + encodeURIComponent(slug));
+    await dismissGateIfVisible(page);
+    const region = page.getByRole("region", { name: "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้" });
+    await region.scrollIntoViewIfNeeded();
+    const scroll = () => region.evaluate((element) => element.scrollLeft);
+    await expect.poll(scroll).toBeGreaterThan(0);
+    const initial = await scroll();
+    const bounds = (await region.boundingBox())!;
+    const client = await page.context().newCDPSession(page);
+    const start = {
+      x: Math.round(bounds.x + bounds.width - 28),
+      y: Math.round(Math.min(870, bounds.y + bounds.height / 2))
+    };
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] });
+    for (let step = 1; step <= 6; step++) {
+      await client.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: start.x - step * 24, y: start.y }]
+      });
+    }
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect.poll(scroll).toBeGreaterThan(initial + 30);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+  });
+});
+
+const personnelChartRegions = {
+  rows: "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+  tree: "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+  cards: "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้"
+} as const;
+
+for (const mode of ["rows", "tree", "cards"] as const) {
+  test(`fullscreen personnel details remain visible and accessible in Public ${mode}`, async ({ page }) => {
+    await installOrganizationFixture(page, mode);
+    await page.goto("/organization/" + encodeURIComponent(slug));
+    await dismissGateIfVisible(page);
+    const chart = page.getByRole("region", { name: personnelChartRegions[mode], exact: true });
+    await verifyOrganizationFullscreenDialog(page, chart, "บุคลากรทดสอบ");
+  });
+}

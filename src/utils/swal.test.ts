@@ -99,6 +99,19 @@ describe("blocking loading progress", () => {
     );
     await vi.waitFor(() => expect(swalInstance.showLoading).toHaveBeenCalledTimes(1));
   });
+  it("ignores a late loading callback after a fast save opened its result", async () => {
+    showBlockingLoading("กำลังย้ายบุคลากร");
+    await vi.waitFor(() => expect(swalInstance.fire).toHaveBeenCalledTimes(1));
+    const loadingOptions = swalInstance.fire.mock.calls[0]?.[0] as { didOpen: (popup: HTMLElement) => void };
+    await appSwal.close();
+    await showSuccessResult("ย้ายการมอบหมายสำเร็จ");
+
+    loadingOptions.didOpen(document.createElement("div"));
+    await Promise.resolve();
+    expect(swalInstance.showLoading).not.toHaveBeenCalled();
+    expect(swalInstance.update).not.toHaveBeenCalled();
+  });
+
   it("keeps result modals above an active MUI editor dialog", async () => {
     const modal = document.createElement("div");
     modal.className = "MuiModal-root";

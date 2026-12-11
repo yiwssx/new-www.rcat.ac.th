@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -24,6 +24,18 @@ interface Props {
 
 export default function OrganizationPersonCard({ position, assignment, media, showEducationQualifications }: Props) {
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [dialogContainer, setDialogContainer] = useState<HTMLElement>();
+
+  useEffect(() => {
+    if (!detailsOpen || !dialogContainer) return;
+    const ownerDocument = dialogContainer.ownerDocument;
+    const closeOnFullscreenExit = () => {
+      if (ownerDocument.fullscreenElement !== dialogContainer) setDetailsOpen(false);
+    };
+    ownerDocument.addEventListener("fullscreenchange", closeOnFullscreenExit);
+    return () => ownerDocument.removeEventListener("fullscreenchange", closeOnFullscreenExit);
+  }, [detailsOpen, dialogContainer]);
+
   const person = assignment?.person;
   const portrait = person?.photoMediaId ? media.get(person.photoMediaId) : undefined;
   const secondaryTitle = person ? distinctEmploymentTitle(position.title, person.employmentPosition) : "";
@@ -37,10 +49,10 @@ export default function OrganizationPersonCard({ position, assignment, media, sh
 
   return (
     <>
-      <Card variant="outlined" sx={{ width: 236, flexShrink: 0, borderRadius: 2, height: "100%" }}>
-        <CardContent sx={{ textAlign: "center", p: 1.75, "&:last-child": { pb: 1.75 } }}>
+      <Card variant="outlined" sx={{ width: 236, flexShrink: 0, borderRadius: 3, height: "100%" }}>
+        <CardContent sx={{ textAlign: "center", p: 2, "&:last-child": { pb: 2 } }}>
           {person ? (
-            <Stack spacing={1} sx={{ alignItems: "center" }}>
+            <Stack spacing={1.25} sx={{ alignItems: "center", minWidth: 0 }}>
               <Box
                 data-org-photo-ratio="3:4"
                 sx={{
@@ -68,21 +80,62 @@ export default function OrganizationPersonCard({ position, assignment, media, sh
                   <BadgeOutlinedIcon color="disabled" sx={{ fontSize: 50 }} aria-hidden="true" />
                 )}
               </Box>
-              <Typography variant="body2" sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>
+              <Typography
+                variant="body1"
+                sx={{
+                  fontWeight: 700,
+                  lineHeight: 1.55,
+                  wordBreak: "normal",
+                  overflowWrap: "break-word",
+                  maxWidth: "100%"
+                }}
+              >
                 {person.displayName}
               </Typography>
-              <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  fontWeight: 600,
+                  lineHeight: 1.55,
+                  wordBreak: "normal",
+                  overflowWrap: "break-word",
+                  maxWidth: "100%"
+                }}
+              >
                 {position.title}
               </Typography>
               {secondaryTitle && (
-                <Typography variant="caption" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{
+                    fontWeight: 400,
+                    lineHeight: 1.55,
+                    wordBreak: "normal",
+                    overflowWrap: "break-word",
+                    maxWidth: "100%"
+                  }}
+                >
                   {secondaryTitle}
                 </Typography>
               )}
               <Button
                 variant="text"
                 size="small"
-                onClick={() => setDetailsOpen(true)}
+                sx={{ minHeight: 44 }}
+                onClick={(event) => {
+                  const trigger = event.currentTarget;
+                  const { body, fullscreenElement } = trigger.ownerDocument;
+                  // A body portal is below an element in the fullscreen top layer.
+                  setDialogContainer(
+                    fullscreenElement instanceof HTMLElement &&
+                      fullscreenElement.contains(trigger) &&
+                      !fullscreenElement.contains(body)
+                      ? fullscreenElement
+                      : undefined
+                  );
+                  setDetailsOpen(true);
+                }}
                 aria-label={`ดูรายละเอียด ${person.displayName}`}
               >
                 ดูรายละเอียด
@@ -104,6 +157,7 @@ export default function OrganizationPersonCard({ position, assignment, media, sh
       {person && assignment && (
         <Dialog
           open={detailsOpen}
+          container={dialogContainer}
           onClose={() => setDetailsOpen(false)}
           fullWidth
           maxWidth="xs"

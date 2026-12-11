@@ -16,6 +16,8 @@ import type {
   PublicOrganizationUnitBranch
 } from "../../features/public-organization/hierarchy";
 import OrganizationUnitPositionContent from "./OrganizationUnitPositionContent";
+import OrganizationChartViewport from "./OrganizationChartViewport";
+import { organizationBranchConnectors } from "./organizationBranchConnectors";
 import {
   defaultOrganizationPersonnelScope,
   selectOrganizationPersonnelUnits,
@@ -61,23 +63,35 @@ function UnitBranch({ branch }: { branch: PublicOrganizationUnitBranch }) {
           borderColor: branch.level === 0 ? "primary.main" : "divider"
         }}
       >
-        <CardContent sx={{ p: 1.25, "&:last-child": { pb: 1.25 } }}>
-          <Typography
-            component="div"
-            variant="body2"
-            sx={{ fontWeight: 700, lineHeight: 1.4, textAlign: "center", overflowWrap: "anywhere" }}
-          >
-            <Link href={"/organization/" + encodeURIComponent(unit.slug)} underline="hover" color="inherit">
-              {unit.title}
-            </Link>
-          </Typography>
-        </CardContent>
+        <Link
+          href={"/organization/" + encodeURIComponent(unit.slug)}
+          underline="hover"
+          color="inherit"
+          className="rcat-focus-ring"
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            minHeight: branch.level === 0 ? 78 : 74,
+            p: 1.25,
+            textAlign: "center",
+            fontWeight: 700,
+            lineHeight: 1.55,
+            overflowWrap: "break-word",
+            "&:hover": { bgcolor: "action.hover" },
+            outlineOffset: -3
+          }}
+        >
+          <Box component="span" sx={{ minWidth: 0, maxWidth: "100%" }}>
+            {unit.title}
+          </Box>
+        </Link>
       </Card>
       {children.length > 0 && (
         <Box
           component="ul"
           data-org-children-of={unit.contentId}
-          sx={{
+          sx={(theme) => ({
             display: "flex",
             flexDirection: "row",
             justifyContent: "center",
@@ -90,16 +104,8 @@ function UnitBranch({ branch }: { branch: PublicOrganizationUnitBranch }) {
             m: 0,
             p: 0,
             pt: 3,
-            "&::before": {
-              content: '""',
-              position: "absolute",
-              top: 0,
-              left: "50%",
-              height: 24,
-              borderLeft: "2px solid",
-              borderColor: "divider"
-            }
-          }}
+            ...organizationBranchConnectors(theme, 1.5)
+          })}
         >
           {children.map((child) => (
             <UnitBranch key={child.unit.contentId} branch={child} />
@@ -160,31 +166,18 @@ export default function OrganizationUnitHierarchyView({
         <>
           {hasChildUnits && (
             <>
-              <Box
-                role="region"
-                className="rcat-focus-ring"
-                data-org-direction="top-down"
-                tabIndex={0}
-                aria-label="ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้"
-                sx={{
-                  width: "100%",
-                  maxWidth: "100%",
-                  minWidth: 0,
-                  overflowX: "auto",
-                  overflowY: "hidden",
-                  scrollbarWidth: "thin",
-                  touchAction: "pan-x pan-y",
-                  overscrollBehaviorX: "contain",
-                  pb: 2,
-                  pt: 1
-                }}
+              <OrganizationChartViewport
+                kind="unit"
+                label="ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้"
+                anchorSelector="[data-org-unit-navigation-card]"
+                resetKey={hierarchy.root!.unit.contentId}
               >
                 <Box sx={{ display: "flex", justifyContent: "center", width: "max-content", minWidth: "100%" }}>
                   <Box component="ul" sx={{ listStyle: "none", display: "flex", p: 0, m: 0 }}>
                     <UnitBranch branch={hierarchy.root!} />
                   </Box>
                 </Box>
-              </Box>
+              </OrganizationChartViewport>
             </>
           )}
           {otherDepartments.length > 0 && (

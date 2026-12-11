@@ -336,3 +336,13 @@ describe("Phase 4 Organization Admin list/editor", () => {
     expect(screen.getByRole("textbox", { name: "ชื่อหน่วยงาน" })).toHaveValue("งานไม่ควรหาย");
   });
 });
+
+it("distinguishes an unavailable unit list from an empty builder and allows retry", async () => {
+  api.getCollection.mockRejectedValueOnce(new Error("unavailable"));
+  renderPage("positions");
+  expect(screen.getByRole("status")).toHaveTextContent("กำลังโหลดหน่วยงาน");
+  expect(await screen.findByText("โหลดรายการหน่วยงานไม่สำเร็จ")).toBeVisible();
+  expect(screen.queryByRole("tree")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "ลองอีกครั้ง" }));
+  expect(await screen.findByRole("treeitem", { name: "ฝ่ายบริหารทรัพยากร" })).toBeInTheDocument();
+});

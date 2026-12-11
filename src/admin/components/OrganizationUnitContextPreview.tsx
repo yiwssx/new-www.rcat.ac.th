@@ -6,6 +6,8 @@ import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { OrganizationUnitListRow } from "../../features/organization-admin";
+import OrganizationChartViewport from "../../public/components/OrganizationChartViewport";
+import { organizationBranchConnectors } from "../../public/components/organizationBranchConnectors";
 
 interface Props {
   selected: OrganizationUnitListRow;
@@ -33,7 +35,7 @@ function ContextNode({
   onSelect: (unit: OrganizationUnitListRow) => void;
 }) {
   return (
-    <Box component="li" sx={{ listStyle: "none", flex: "0 0 208px", minWidth: 0 }}>
+    <Box component="li" sx={{ listStyle: "none", flex: "0 0 208px", minWidth: 0, position: "relative" }}>
       <Button
         fullWidth
         variant={selected ? "contained" : "outlined"}
@@ -97,71 +99,43 @@ export default function OrganizationUnitContextPreview({ selected, units, allUni
         <Chip size="small" label={"Revision: " + selected.unit_revision} variant="outlined" />
         <Chip size="small" label={"หน่วยงานระดับเดียวกันที่โหลด: " + context.peers.length} variant="outlined" />
       </Stack>
-      <Box
-        role="region"
-        tabIndex={0}
-        className="rcat-focus-ring"
-        aria-label="ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน"
-        data-org-direction="top-down"
-        sx={{ maxWidth: "100%", minWidth: 0, overflowX: "auto", overscrollBehaviorX: "contain", pb: 2, pt: 1 }}
+      <OrganizationChartViewport
+        kind="unit"
+        label="ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน"
+        anchorSelector='[aria-current="true"]'
+        resetKey={selected.content_id}
       >
         <Stack direction="column" sx={{ width: "max-content", minWidth: "100%", alignItems: "center", px: 1 }}>
           <Box component="ul" data-org-level="parent" sx={{ p: 0, m: 0, display: "flex", justifyContent: "center" }}>
             <ContextNode unit={root} selected={root.content_id === selected.content_id} onSelect={onSelect} />
           </Box>
           {children.length > 0 && (
-            <>
-              <Box aria-hidden="true" sx={{ height: 20, borderLeft: "2px solid", borderColor: "divider" }} />
-              <Box
-                component="ul"
-                data-org-level="peers"
-                sx={{
-                  display: "flex",
-                  justifyContent: "center",
-                  position: "relative",
-                  gap: 1.5,
-                  m: 0,
-                  p: 0,
-                  pt: 3,
-                  "&::before":
-                    children.length > 1
-                      ? {
-                          content: '""',
-                          position: "absolute",
-                          top: 0,
-                          left: 104,
-                          right: 104,
-                          borderTop: "2px solid",
-                          borderColor: "divider"
-                        }
-                      : undefined,
-                  "& > li": {
-                    position: "relative",
-                    "&::before": {
-                      content: '""',
-                      position: "absolute",
-                      top: -24,
-                      left: "50%",
-                      height: 24,
-                      borderLeft: "2px solid",
-                      borderColor: "divider"
-                    }
-                  }
-                }}
-              >
-                {children.map((unit) => (
-                  <ContextNode
-                    key={unit.content_id}
-                    unit={unit}
-                    selected={unit.content_id === selected.content_id}
-                    onSelect={onSelect}
-                  />
-                ))}
-              </Box>
-            </>
+            <Box
+              component="ul"
+              data-org-level="peers"
+              sx={(theme) => ({
+                display: "flex",
+                justifyContent: "center",
+                position: "relative",
+                gap: 1.5,
+                m: 0,
+                p: 0,
+                pt: 3,
+                ...organizationBranchConnectors(theme, 1.5)
+              })}
+            >
+              {children.map((unit) => (
+                <ContextNode
+                  key={unit.content_id}
+                  unit={unit}
+                  selected={unit.content_id === selected.content_id}
+                  onSelect={onSelect}
+                />
+              ))}
+            </Box>
           )}
         </Stack>
-      </Box>
+      </OrganizationChartViewport>
     </Stack>
   );
 }

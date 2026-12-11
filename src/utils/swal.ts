@@ -21,6 +21,7 @@ const blockingProgressPattern = /^(\d{1,3})%\s*[•-]\s*(.+)$/u;
 
 let appSwalPromise: Promise<AppSwalInstance> | null = null;
 let latestBlockingLoading: BlockingLoadingState | null = null;
+let blockingLoadingGeneration = 0;
 
 function escapeHtml(value: string) {
   return value.replace(
@@ -137,17 +138,17 @@ export function getSwalErrorText(error: unknown, fallback: string) {
 export function showBlockingLoading(title: string, text = defaultBlockingLoadingText) {
   const state = { title, text };
   latestBlockingLoading = state;
+  const generation = ++blockingLoadingGeneration;
 
   void appSwal.fire({
     ...createBlockingLoadingOptions(state),
     didOpen: (popup) => {
+      const latest = latestBlockingLoading;
+      // SweetAlert calls didOpen asynchronously, even after a fast save replaced the dialog.
+      if (!latest || generation !== blockingLoadingGeneration) return;
       alignBlockingContainerWithMuiModalStack(popup);
       void appSwal.showLoading();
-
-      const latest = latestBlockingLoading;
-      if (latest) {
-        void appSwal.update(createBlockingLoadingOptions(latest));
-      }
+      void appSwal.update(createBlockingLoadingOptions(latest));
     }
   });
 }

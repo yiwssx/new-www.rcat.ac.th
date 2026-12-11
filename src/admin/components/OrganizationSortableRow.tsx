@@ -29,9 +29,9 @@ export function OrganizationSortableRow({
           size="small"
           variant="outlined"
           aria-label={`ลากจัดลำดับ ${label}`}
-          sx={{ mb: 0.5, touchAction: "none", cursor: "grab" }}
+          sx={{ mb: 0.5, minHeight: 44, touchAction: "none", cursor: "grab" }}
         >
-          จับลากเพื่อเรียงลำดับ
+          ลากจัดลำดับ
         </Button>
       )}
       {children}
@@ -64,9 +64,9 @@ export function OrganizationDraggableGroupHeading({
           size="small"
           variant="outlined"
           aria-label={`ลากจัดลำดับ ${label}`}
-          sx={{ mb: 0.5, touchAction: "none", cursor: "grab" }}
+          sx={{ mb: 0.5, minHeight: 44, touchAction: "none", cursor: "grab" }}
         >
-          จับลากเพื่อเรียงลำดับ
+          ลากจัดลำดับ
         </Button>
       )}
       {children}

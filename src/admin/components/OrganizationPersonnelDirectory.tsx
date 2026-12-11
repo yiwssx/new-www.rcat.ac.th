@@ -58,7 +58,6 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
   });
   const rows = useMemo(() => list.data?.pages.flatMap((page) => page.items) ?? [], [list.data]);
   // The server searches across all canonical personnel records, not just the loaded page.
-  const visible = rows;
   const total = list.data?.pages[0]?.total;
 
   const save = useMutation({
@@ -204,12 +203,9 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
           {list.isPending && <Typography role="status">กำลังโหลดรายชื่อบุคลากร…</Typography>}
           {list.isError && <Alert severity="error">ไม่สามารถโหลดรายชื่อบุคลากร กรุณาลองใหม่</Alert>}
           {!list.isPending && !list.isError && rows.length === 0 && (
-            <Alert severity="info">ยังไม่มีบุคลากรในทะเบียนกลาง</Alert>
+            <Alert severity="info">{query ? "ไม่พบบุคลากรที่ตรงกับคำค้น" : "ยังไม่มีบุคลากรในทะเบียนกลาง"}</Alert>
           )}
-          {rows.length > 0 && visible.length === 0 && (
-            <Typography color="text.secondary">ไม่พบบุคลากรที่ตรงกับคำค้น</Typography>
-          )}
-          {visible.map((row) => (
+          {rows.map((row) => (
             <Box key={row.id} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2, p: 2, minWidth: 0 }}>
               <Stack
                 direction={{ xs: "column", sm: "row" }}
@@ -219,8 +215,14 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
                 <Stack direction="row" spacing={1.5} sx={{ minWidth: 0, alignItems: "center" }}>
                   <Avatar aria-hidden="true">{row.display_name.slice(0, 1)}</Avatar>
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>{row.display_name}</Typography>
-                    <Typography color="text.secondary" variant="body2" sx={{ overflowWrap: "anywhere" }}>
+                    <Typography sx={{ fontWeight: 700, lineHeight: 1.55, overflowWrap: "break-word" }}>
+                      {row.display_name}
+                    </Typography>
+                    <Typography
+                      color="text.secondary"
+                      variant="body2"
+                      sx={{ lineHeight: 1.55, overflowWrap: "break-word" }}
+                    >
                       {[row.personnel_type, row.employment_position].filter(Boolean).join(" · ") ||
                         "ยังไม่ระบุประเภทและตำแหน่ง"}
                     </Typography>
@@ -247,6 +249,7 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
                     <Button
                       startIcon={<DeleteOutlineOutlinedIcon />}
                       color="error"
+                      sx={{ color: "error.dark" }}
                       onClick={() => void handleRemove(row)}
                       disabled={save.isPending || remove.isPending}
                     >
@@ -264,8 +267,17 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
           )}
           {list.isFetchNextPageError && <Alert severity="error">โหลดรายชื่อหน้าถัดไปไม่สำเร็จ กรุณาลองใหม่</Alert>}
           {rows.length > 0 && (
-            <Typography variant="caption" color="text.secondary">
-              แสดง {rows.length} รายการที่โหลดแล้ว (100 รายการต่อหน้า)
+            <Typography variant="caption" color="text.secondary" role="status">
+              แสดง {rows.length} รายการที่โหลดแล้ว
+              {typeof total === "number" ? " จาก " + total + " รายการ" : ""}
+              {" · "}
+              {list.isFetchNextPageError
+                ? "โหลดรายการไม่ครบ"
+                : list.hasNextPage
+                  ? "ยังมีรายการเพิ่มเติม"
+                  : list.isError
+                    ? "ไม่สามารถยืนยันความครบถ้วน"
+                    : "ไม่มีหน้าถัดไป"}
             </Typography>
           )}
         </Stack>

@@ -1,5 +1,7 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { installAuthenticatedDesignSystemCmsFixture } from "./fixtures/designSystemCmsFixture";
+import { verifyOrganizationFullscreenDialog } from "./fixtures/organizationFullscreenDialog";
 
 const units = [
   {
@@ -78,9 +80,27 @@ const assignment = {
   enabled: 1,
   revision: 7
 };
-const person = { id: "person-1", display_name: "บุคลากรหนึ่งคน", active: 1, revision: 3 };
+const person = {
+  id: "person-1",
+  display_name: "บุคลากรหนึ่งคน",
+  personnel_type: "staff",
+  employment_position: "บุคลากรสนับสนุน",
+  education_qualifications: "",
+  photo_media_id: null,
+  public_email: "",
+  public_phone: "",
+  show_public_email: 0,
+  show_public_phone: 0,
+  active: 1,
+  revision: 3
+};
 
-async function installTransferFixture(page: Page) {
+async function installTransferFixture(
+  page: Page,
+  writeStatus: 200 | 409 | 428 = 200,
+  view: "assignments" | "charts" = "assignments"
+) {
+  let persisted = assignment;
   const requests: Array<{ path: string; body: unknown; method: string; revision: string | undefined }> = [];
   await installAuthenticatedDesignSystemCmsFixture(page);
   await page.route("**/api/admin-proxy*", async (route: Route) => {
@@ -111,15 +131,20 @@ async function installTransferFixture(page: Page) {
         body: request.postDataJSON(),
         revision: request.headers()["x-rcat-expected-revision"]
       });
+      if (writeStatus === 200) persisted = { ...assignment, position_id: "position-2", revision: 8 };
+      if (writeStatus === 409) persisted = { ...assignment, revision: 8 };
       await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ item: { ...assignment, position_id: "position-2", revision: 8 } })
+        status: writeStatus,
+        json:
+          writeStatus === 200
+            ? { item: persisted }
+            : { error: writeStatus === 409 ? "stale revision" : "expected revision required" }
       });
       return;
     }
     const collection = target.pathname.split("/").pop() ?? "";
     const unitId = target.searchParams.get("unitContentId");
+    const currentUnitId = positions.find((position) => position.id === persisted.position_id)?.unit_content_id;
     const items =
       collection === "units"
         ? units
@@ -128,11 +153,11 @@ async function installTransferFixture(page: Page) {
             ? positions.filter((item) => item.unit_content_id === unitId)
             : positions
           : collection === "assignments"
-            ? unitId === "work-1"
-              ? [assignment]
+            ? unitId === currentUnitId
+              ? [persisted]
               : []
             : collection === "personnel"
-              ? unitId === "work-1"
+              ? unitId === currentUnitId
                 ? [person]
                 : []
               : [];
@@ -148,8 +173,12 @@ async function installTransferFixture(page: Page) {
       })
     });
   });
-  await page.goto("/admin/organization/assignments");
-  await page.getByRole("heading", { name: "มอบหมายหน้าที่" }).first().waitFor();
+  await page.goto(`/admin/organization/${view}`);
+  if (view === "charts") {
+    await page.getByRole("button", { name: "เปิดรายการลำดับชั้น (สำหรับเลือกหน่วยงาน)" }).click();
+  } else {
+    await page.getByRole("heading", { name: "มอบหมายหน้าที่" }).first().waitFor();
+  }
   await page.getByRole("treeitem", { name: /งานการบัญชี/ }).click();
   await expect(page.getByText("บุคลากรหนึ่งคน")).toBeVisible();
   return requests;
@@ -166,6 +195,11 @@ test("single-occupant drag opens transfer dialog and cancel does not write", asy
   await expect(page.getByRole("dialog", { name: "ย้ายบุคลากรข้ามตำแหน่งหรือหน่วยงาน" })).toBeVisible();
   await page.getByRole("dialog").getByRole("button", { name: "ยกเลิก" }).click();
   await expect(page.getByRole("dialog", { name: "ย้ายบุคลากรข้ามตำแหน่งหรือหน่วยงาน" })).toHaveCount(0);
+  const audit = await new AxeBuilder({ page })
+    .include("main")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(audit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
   expect(requests).toHaveLength(0);
 });
 
@@ -207,4 +241,68 @@ test("assignment transfer chooser selects another work unit, requires confirmati
       body: { positionId: "position-2", autoSortOrder: true }
     });
   });
+
+  const result = page.getByRole("dialog", { name: "ย้ายการมอบหมายสำเร็จ" });
+  await expect(result).toBeVisible();
+  await result.getByRole("button", { name: "ตกลง", exact: true }).click();
+  await expect(page.getByRole("main")).toBeVisible();
+  await page.reload();
+  await page.getByRole("treeitem", { name: "งานการเงิน" }).click();
+  await expect(page.getByText("บุคลากรหนึ่งคน", { exact: true })).toHaveCount(1);
+  await page.getByRole("treeitem", { name: "งานการบัญชี" }).click();
+  await expect(page.getByText("เจ้าหน้าที่ประจำงาน", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("บุคลากรหนึ่งคน", { exact: true })).toHaveCount(0);
+  expect(requests).toHaveLength(1);
+});
+
+for (const status of [409, 428] as const) {
+  test(`assignment transfer closes rejected revision ${status} without replay or moving the person`, async ({
+    page
+  }) => {
+    const requests = await installTransferFixture(page, status);
+    await page.getByRole("button", { name: "ย้ายตำแหน่งหรือหน่วยงาน", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "ย้ายบุคลากรข้ามตำแหน่งหรือหน่วยงาน" });
+    await dialog.getByRole("combobox", { name: "หน่วยงานปลายทาง" }).click();
+    await page.getByRole("option", { name: "งานการเงิน" }).click();
+    await dialog.getByRole("combobox", { name: "ตำแหน่งปลายทาง" }).click();
+    await page.getByRole("option", { name: "เจ้าหน้าที่งานการเงิน" }).click();
+    await dialog.getByRole("button", { name: "ตรวจสอบและยืนยันการย้าย" }).click();
+    await dialog.getByRole("button", { name: "ยืนยันย้าย", exact: true }).click();
+
+    const result = page.getByRole("dialog", { name: "ย้ายการมอบหมายไม่สำเร็จ" });
+    await expect(result).toBeVisible();
+    await result.getByRole("button", { name: "ตกลง", exact: true }).click();
+    await expect(page.getByRole("main")).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByText("บุคลากรหนึ่งคน", { exact: true })).toHaveCount(1);
+    await expect(
+      page.getByRole("main").getByText(status === 409 ? /ตรวจสอบรายการล่าสุด/ : /ระบบไม่สามารถตรวจสอบ Revision ได้/)
+    ).toBeVisible();
+    expect(requests).toHaveLength(1);
+    expect(requests[0]?.revision).toBe("7");
+  });
+}
+
+test.describe("Organization assignment transfer touch controls", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 900 } });
+
+  test("opens and cancels the cross-unit chooser without a drag or write", async ({ page }) => {
+    const requests = await installTransferFixture(page);
+    const open = page.getByRole("button", { name: "ย้ายตำแหน่งหรือหน่วยงาน", exact: true });
+    await open.tap();
+    const dialog = page.getByRole("dialog", { name: "ย้ายบุคลากรข้ามตำแหน่งหรือหน่วยงาน" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "ยกเลิก", exact: true }).tap();
+    await expect(dialog).toHaveCount(0);
+    await expect(open).toBeFocused();
+    expect(requests).toHaveLength(0);
+  });
+});
+
+test("fullscreen personnel details remain visible and accessible in Admin Chart Preview", async ({ page }) => {
+  const requests = await installTransferFixture(page, 200, "charts");
+  const preview = page.getByRole("region", { name: "ตัวอย่างผังสายบังคับบัญชาก่อนบันทึก", exact: true });
+  const chart = preview.getByRole("region", { name: "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้", exact: true });
+  await verifyOrganizationFullscreenDialog(page, chart, "บุคลากรหนึ่งคน");
+  expect(requests).toHaveLength(0);
 });

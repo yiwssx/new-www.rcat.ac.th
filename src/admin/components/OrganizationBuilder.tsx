@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { flushSync } from "react-dom";
 import { DragDropProvider } from "@dnd-kit/react";
 import { arrayMove } from "@dnd-kit/helpers";
 import { isSortable } from "@dnd-kit/react/sortable";
@@ -21,6 +22,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { RichTreeView } from "@mui/x-tree-view/RichTreeView";
 import { isAdminStaleRevisionError } from "../../features/admin-write/errors";
+import { CmsAuthError } from "../../features/cms-auth/errors";
 import {
   createOrganizationRecord,
   deleteOrganizationRecord,
@@ -438,25 +440,33 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
     if (!canManage || busy || !assignment || assignment.position_id === position.id) return;
     setBusy(true);
     setError("");
-    showBlockingLoading("กำลังย้ายบุคลากร");
+    setNotice("");
     try {
       await transferOrganizationAssignment(assignment.id, assignment.revision, position.id);
     } catch (cause) {
-      await appSwal.close();
-      const message = isAdminStaleRevisionError(cause)
-        ? "การมอบหมายถูกแก้ไขโดยผู้ดูแลอื่น กรุณาโหลดรายการล่าสุด"
-        : asMessage(cause);
+      const stale =
+        isAdminStaleRevisionError(cause) ||
+        (cause instanceof Error &&
+          cause.message === "assignment changed or recipient already assigned; refresh and retry");
+      const missingRevision = cause instanceof CmsAuthError && cause.status === 428 && !cause.assurance;
+      const mustReload = stale || missingRevision;
+      let message = asMessage(cause);
+      if (stale) message = "การมอบหมายถูกแก้ไขแล้วหรือมีผู้รับหน้าที่นี้อยู่ กรุณาตรวจสอบรายการล่าสุด";
+      if (missingRevision) message = "ระบบไม่สามารถตรวจสอบ Revision ได้ กรุณาโหลดรายการล่าสุดก่อนย้าย";
       setError(message);
+      if (mustReload) {
+        // Release the MUI modal’s accessibility state before SweetAlert reads the page.
+        flushSync(() => setMovingAssignment(null));
+      }
       await refresh().catch(() => {});
       setBusy(false);
-      await showErrorResult("ย้ายการมอบหมายไม่สำเร็จ", new Error(message), "ตรวจสอบความจุหรือข้อมูลซ้ำแล้วลองใหม่");
+      if (mustReload) await showErrorResult("ย้ายการมอบหมายไม่สำเร็จ", new Error(message), "กรุณาลองอีกครั้ง");
       return;
     }
-    setMovingAssignment(null);
+    flushSync(() => setMovingAssignment(null));
     await refresh().catch(() => setError("ย้ายแล้ว แต่โหลดรายการล่าสุดไม่สำเร็จ กรุณารีเฟรช"));
     setNotice("ย้ายการมอบหมายและบันทึกประวัติแล้ว");
     setBusy(false);
-    await appSwal.close();
     await showSuccessResult("ย้ายการมอบหมายสำเร็จ");
   }
 
@@ -573,16 +583,18 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
           <Box>
             <Typography variant="h2" sx={{ fontSize: "1.25rem" }}>
               {view === "charts"
-                ? "จัดผังองค์กร"
+                ? "ลำดับชั้นและตัวอย่างผัง"
                 : view === "assignments"
-                  ? "มอบหมายหน้าที่"
+                  ? "หน้าที่ตามตำแหน่ง"
                   : view === "positions"
-                    ? "จัดการตำแหน่ง"
+                    ? "ตำแหน่งตามหน่วยงาน"
                     : "ตัวจัดโครงสร้างองค์กร"}
             </Typography>
-            <Typography color="text.secondary" variant="body2">
-              เลือกฝ่าย งาน หรือแผนก แล้วกำหนดตำแหน่งและหน้าที่ของบุคลากรคนเดียวในหลายหน่วยงานได้
-            </Typography>
+            {view === "legacy" && (
+              <Typography color="text.secondary" variant="body2">
+                เลือกฝ่าย งาน หรือแผนก แล้วกำหนดตำแหน่งและหน้าที่ของบุคลากรคนเดียวในหลายหน่วยงานได้
+              </Typography>
+            )}
           </Box>
           {error && (
             <Alert severity="error" role="alert">
@@ -646,7 +658,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                           size="small"
                           fullWidth
                           variant={selectedUnitId === unit.content_id ? "contained" : "text"}
-                          sx={{ justifyContent: "flex-start", textAlign: "left" }}
+                          sx={{ justifyContent: "flex-start", textAlign: "left", minHeight: 44 }}
                           onClick={() => {
                             setSelectedUnitId(unit.content_id);
                             setSelectedUnitSnapshot(unit);
@@ -708,7 +720,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                       ? "ตำแหน่งใน " + selectedUnit.title
                       : view === "charts"
                         ? "ค้นหาหรือเปิดรายการหน่วยงานเพื่อจัดผัง"
-                        : "เลือกหน่วยงานจากรายการด้านซ้าย"}
+                        : "เลือกหน่วยงานจากรายการลำดับชั้น"}
                   </Typography>
                   {selectedUnit && canManage && view !== "charts" && (
                     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
@@ -915,6 +927,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                                           )}
                                           <Button
                                             color="error"
+                                            sx={{ color: "error.dark" }}
                                             onClick={() => void remove("positions", position)}
                                             disabled={busy}
                                           >
@@ -984,6 +997,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                                                   </Button>
                                                   <Button
                                                     color="error"
+                                                    sx={{ color: "error.dark" }}
                                                     disabled={busy}
                                                     onClick={() => void remove("assignments", assignment)}
                                                   >
@@ -997,6 +1011,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                                                   variant="outlined"
                                                   disabled={busy || Boolean(assignmentsQuery.hasNextPage)}
                                                   onClick={() => openTransfer(assignment)}
+                                                  sx={{ minHeight: 44 }}
                                                 >
                                                   ย้ายตำแหน่งหรือหน่วยงาน
                                                 </Button>
@@ -1411,6 +1426,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
               sourceUnit={selectedUnit}
               units={units}
               busy={busy}
+              error={error}
               onClose={() => !busy && setMovingAssignment(null)}
               onTransfer={confirmTransfer}
             />

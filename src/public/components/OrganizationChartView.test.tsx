@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { PublicOrganizationPosition } from "../../features/public-organization";
 import OrganizationChartView from "./OrganizationChartView";
@@ -120,5 +120,19 @@ describe("public organization chart A/B", () => {
     expect(within(region).getByText("นาย ก")).toBeInTheDocument();
     expect(within(region).getByText("นาง ข")).toBeInTheDocument();
     expect(within(region).queryByText("บุคลากรตัวอย่างอื่น")).not.toBeInTheDocument();
+  });
+
+  it("preserves Thai names, distinct role labels and details-only qualifications in the shared card", () => {
+    const teacher = position("teacher", "ครู", "นายสมชาย ตัวอย่างชื่อภาษาไทยที่มีความยาว");
+    const person = teacher.assignments[0].person;
+    person.employmentPosition = "ครู";
+    person.educationQualifications = "ปริญญาโท สาขาวิชาเทคโนโลยีสารสนเทศ";
+    render(<OrganizationChartView mode="rows" positions={[teacher]} media={new Map()} showEducationQualifications />);
+    expect(screen.getByText(person.displayName)).toBeVisible();
+    expect(screen.getAllByText("ครู")).toHaveLength(1);
+    expect(screen.queryByText(/ปริญญาโท/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: `ดูรายละเอียด ${person.displayName}` }));
+    const details = screen.getByRole("dialog", { name: person.displayName });
+    expect(within(details).getByText(/ปริญญาโท/)).toBeVisible();
   });
 });

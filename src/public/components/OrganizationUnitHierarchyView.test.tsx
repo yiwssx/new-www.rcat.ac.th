@@ -48,6 +48,16 @@ describe("Organization Unit Hierarchy V2.2 Phase 2", () => {
     expect(region).toHaveAttribute("tabindex", "0");
   });
 
+  it("uses one keyboard-focusable navigation link per unit card", () => {
+    setup([unit("root", null), unit("child", "root")]);
+    const link = screen.getByRole("link", { name: "หน่วยงาน child" });
+    expect(link).toHaveClass("rcat-focus-ring");
+    expect(link).toHaveAttribute("href", "/organization/child");
+    const card = link.closest('[data-org-unit-navigation-card="true"]');
+    expect(card?.firstElementChild).toBe(link);
+    expect(within(card as HTMLElement).getAllByRole("link")).toHaveLength(1);
+  });
+
   it("centers the single-child chain without flattening it into a list of sections", () => {
     setup([unit("root", null), unit("next", "root"), unit("third", "next")]);
     const region = screen.getByRole("region", { name: /ผังลำดับชั้นหน่วยงาน/ });
