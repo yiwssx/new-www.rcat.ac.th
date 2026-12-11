@@ -24,6 +24,7 @@ import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import { organizationChipSx, organizationTypography } from "../../features/public-organization/typography";
 import { RichTreeView } from "@mui/x-tree-view/RichTreeView";
 import { isAdminStaleRevisionError } from "../../features/admin-write/errors";
 import { CmsAuthError } from "../../features/cms-auth/errors";
@@ -628,7 +629,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
           display: view === "charts" || legacy || mobileUnitPickerOpen ? "block" : { xs: "none", md: "block" }
         }}
       >
-        <Typography variant="h3" sx={{ fontSize: "1rem", mb: 1 }}>
+        <Typography variant="h3" sx={{ ...organizationTypography.sectionHeading, fontSize: "1rem", mb: 1 }}>
           {view === "charts" ? "หน่วยงาน" : "ลำดับชั้นหน่วยงาน"}
         </Typography>
         {!legacy && (
@@ -710,7 +711,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                 setMobileUnitPickerOpen(false);
                 setError("");
               }}
-              sx={{ "& .MuiTreeItem-label": { whiteSpace: "normal", overflowWrap: "anywhere" } }}
+              sx={{ "& .MuiTreeItem-label": { ...organizationTypography.adminPrimary, whiteSpace: "normal" } }}
             />
           </Box>
         )}
@@ -762,7 +763,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Stack spacing={2}>
                   <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ justifyContent: "space-between" }}>
-                    <Typography variant="h3" sx={{ fontSize: "1rem", overflowWrap: "anywhere" }}>
+                    <Typography variant="h3" sx={{ ...organizationTypography.sectionHeading, fontSize: "1rem" }}>
                       {selectedUnit
                         ? "ตำแหน่งใน " + selectedUnit.title
                         : view === "charts"
@@ -879,10 +880,15 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                                   sx={{ alignItems: "center", justifyContent: "space-between" }}
                                 >
                                   <Box sx={{ minWidth: 0 }}>
-                                    <Typography sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>
+                                    <Typography sx={organizationTypography.adminPrimary}>
                                       {group.label || "ตำแหน่งไม่ระบุกลุ่ม"}
                                     </Typography>
-                                    <Chip size="small" variant="outlined" label={"กลุ่มลำดับ " + (groupIndex + 1)} />
+                                    <Chip
+                                      sx={organizationChipSx}
+                                      size="small"
+                                      variant="outlined"
+                                      label={"กลุ่มลำดับ " + (groupIndex + 1)}
+                                    />
                                   </Box>
                                   <Stack direction="row" sx={{ flexShrink: 0 }}>
                                     {handle}
@@ -955,11 +961,12 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                                           >
                                             {positionHandle}
                                             <Box sx={{ minWidth: 0 }}>
-                                              <Typography sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>
+                                              <Typography sx={organizationTypography.adminPrimary}>
                                                 {position.title}
                                               </Typography>
                                               <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap" }}>
                                                 <Chip
+                                                  sx={organizationChipSx}
                                                   size="small"
                                                   label={
                                                     "อันดับ " + (siblings.findIndex((row) => row.id === position.id) + 1)
@@ -971,6 +978,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                                                   !assignmentsQuery.isPending &&
                                                   !assignmentsQuery.isError && (
                                                     <Chip
+                                                      sx={organizationChipSx}
                                                       size="small"
                                                       label={
                                                         "ผู้ดำรงตำแหน่ง " +
@@ -1074,14 +1082,13 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                                                     >
                                                       {assignmentHandle}
                                                       <Box sx={{ minWidth: 0 }}>
-                                                        <Typography sx={{ overflowWrap: "anywhere" }}>
+                                                        <Typography sx={organizationTypography.adminPrimary}>
                                                           {byPerson.get(assignment.personnel_id)?.display_name ??
                                                             "บุคลากร " + assignment.personnel_id}
                                                         </Typography>
                                                         <Typography
-                                                          variant="body2"
                                                           color="text.secondary"
-                                                          sx={{ overflowWrap: "anywhere" }}
+                                                          sx={organizationTypography.adminSecondary}
                                                         >
                                                           {assignment.duty_detail || "ยังไม่ระบุหน้าที่"} · ลำดับ {index + 1}
                                                           {assignment.enabled === 0 ? " · ปิดการแสดงผล" : ""}

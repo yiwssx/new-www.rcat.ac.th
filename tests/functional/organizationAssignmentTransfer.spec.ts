@@ -335,6 +335,9 @@ test("F6-C02 and C03 Admin Charts expose one save revision and separate preview 
     }
     const chart = preview.getByRole("region", { name: regionName, exact: true });
     const summary = chart.locator("..").locator("summary");
+    await expect(chart.getByText("บุคลากรหนึ่งคน", { exact: true })).toHaveCSS("font-size", "14px");
+    await expect(chart.getByText("เจ้าหน้าที่ประจำงาน", { exact: true })).toHaveCSS("font-size", "13px");
+    await expect(summary).toHaveCSS("font-size", "13px");
     await expect(summary).toHaveAccessibleName("มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี");
     await expect(summary).toHaveAttribute("aria-controls", (await chart.getAttribute("id"))!);
     await expect(revision).toHaveCount(1);

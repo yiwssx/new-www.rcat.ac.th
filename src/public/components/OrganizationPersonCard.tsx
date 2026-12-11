@@ -11,6 +11,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { PublicOrganizationAssignment, PublicOrganizationPosition } from "../../features/public-organization";
+import { organizationTextFlow, organizationTypography } from "../../features/public-organization/typography";
 import type { MediaAsset } from "../../types";
 import PublicResponsiveImage from "../../shared/media/PublicResponsiveImage";
 import {
@@ -104,51 +105,19 @@ export default function OrganizationPersonCard({
                   <BadgeOutlinedIcon color="disabled" sx={{ fontSize: 50 }} aria-hidden="true" />
                 )}
               </Box>
-              <Typography
-                variant="body1"
-                sx={{
-                  fontWeight: 700,
-                  lineHeight: 1.5,
-                  wordBreak: "normal",
-                  overflowWrap: "anywhere",
-                  maxWidth: "100%"
-                }}
-              >
-                {person.displayName}
-              </Typography>
+              <Typography sx={{ ...organizationTypography.name, maxWidth: "100%" }}>{person.displayName}</Typography>
               {!positionTitleInGroup && (
-                <Typography
-                  variant="body2"
-                  sx={{
-                    fontWeight: 600,
-                    lineHeight: 1.5,
-                    wordBreak: "normal",
-                    overflowWrap: "anywhere",
-                    maxWidth: "100%"
-                  }}
-                >
-                  {position.title}
-                </Typography>
+                <Typography sx={{ ...organizationTypography.position, maxWidth: "100%" }}>{position.title}</Typography>
               )}
               {secondaryTitle && (
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{
-                    fontWeight: 400,
-                    lineHeight: 1.5,
-                    wordBreak: "normal",
-                    overflowWrap: "anywhere",
-                    maxWidth: "100%"
-                  }}
-                >
+                <Typography color="text.secondary" sx={{ ...organizationTypography.secondary, maxWidth: "100%" }}>
                   {secondaryTitle}
                 </Typography>
               )}
               <Button
                 variant="text"
                 size="small"
-                sx={{ minHeight: 44 }}
+                sx={{ ...organizationTypography.secondary, fontWeight: 600, minHeight: 44, maxWidth: "100%" }}
                 onClick={(event) => {
                   const trigger = event.currentTarget;
                   const { body, fullscreenElement } = trigger.ownerDocument;
@@ -170,10 +139,8 @@ export default function OrganizationPersonCard({
           ) : (
             <Stack spacing={1} sx={{ alignItems: "center", py: 2 }}>
               <BadgeOutlinedIcon color="disabled" sx={{ fontSize: 50 }} />
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                {position.title}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography sx={{ ...organizationTypography.position, maxWidth: "100%" }}>{position.title}</Typography>
+              <Typography color="text.secondary" sx={{ ...organizationTypography.secondary, maxWidth: "100%" }}>
                 ยังไม่มีผู้ดำรงตำแหน่ง
               </Typography>
             </Stack>
@@ -192,11 +159,11 @@ export default function OrganizationPersonCard({
         >
           <DialogTitle
             id={`org-person-details-${assignment.id}`}
-            sx={{ p: 2, pb: 1.25, fontSize: "1.25rem", lineHeight: 1.4, overflowWrap: "anywhere" }}
+            sx={{ ...organizationTypography.sectionHeading, p: 2, pb: 1.25 }}
           >
             {person.displayName}
           </DialogTitle>
-          <DialogContent dividers sx={{ px: 2, py: 1.5, overflowWrap: "anywhere" }}>
+          <DialogContent dividers sx={{ ...organizationTextFlow, px: 2, py: 1.5 }}>
             <Stack spacing={1.5}>
               <Typography>
                 <strong>ตำแหน่งในองค์กร:</strong> {position.title}

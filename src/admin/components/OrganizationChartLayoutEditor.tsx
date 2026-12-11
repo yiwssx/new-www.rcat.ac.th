@@ -9,6 +9,7 @@ import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import { organizationChipSx, organizationTypography } from "../../features/public-organization/typography";
 import {
   chartPlacement,
   parseOrganizationChartLayout,
@@ -195,7 +196,7 @@ export default function OrganizationChartLayoutEditor({
     <Card variant="outlined" sx={{ mt: 1, minWidth: 0, borderRadius: 1 }}>
       <CardContent sx={{ px: 1.5, py: 1.5, "&:last-child": { pb: 1.5 } }}>
         <Stack spacing={1.5}>
-          <Typography variant="h3" sx={{ fontSize: "1rem", fontWeight: 700, overflowWrap: "anywhere" }}>
+          <Typography variant="h3" sx={{ ...organizationTypography.sectionHeading, fontSize: "1rem" }}>
             {unitPicker ? "ตำแหน่งใน " + unit.title : "จัดระดับและผังบุคลากร"}
           </Typography>
           <Box
@@ -270,7 +271,7 @@ export default function OrganizationChartLayoutEditor({
                 }}
               >
                 <Stack spacing={1.5}>
-                  <Typography variant="h4" sx={{ fontSize: "1.05rem", fontWeight: 700 }}>
+                  <Typography variant="h4" sx={{ ...organizationTypography.sectionHeading, fontSize: "1rem" }}>
                     ตัวอย่างผัง
                   </Typography>
                   {previewPositions.length === 0 ? (
@@ -315,7 +316,7 @@ export default function OrganizationChartLayoutEditor({
               </Box>
               {(mode === "rows" || mode === "tree") && (
                 <Stack data-org-chart-pane spacing={1} sx={{ gridArea: "fields", minWidth: 0 }}>
-                  <Typography variant="h4" sx={{ fontSize: "1.125rem", fontWeight: 700 }}>
+                  <Typography variant="h4" sx={organizationTypography.sectionHeading}>
                     จัดตำแหน่งในผัง
                   </Typography>
                   {positions.length > 3 && (
@@ -342,7 +343,9 @@ export default function OrganizationChartLayoutEditor({
                           });
                         return (
                           <Box key={position.id} sx={{ borderTop: 1, borderColor: "divider", py: 1 }}>
-                            <Typography sx={{ fontWeight: 600, mb: 1 }}>{position.title}</Typography>
+                            <Typography sx={{ ...organizationTypography.adminPrimary, mb: 1 }}>
+                              {position.title}
+                            </Typography>
                             <Stack
                               data-testid={`organization-position-layout-controls-${position.id}`}
                               sx={{
@@ -485,22 +488,24 @@ export default function OrganizationChartLayoutEditor({
           >
             <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
               <Chip
+                sx={organizationChipSx}
                 size="small"
                 variant="outlined"
                 label={"บันทึกแล้ว: " + (savedMode === "rows" ? "แบบ A" : savedMode === "tree" ? "แบบ B" : "Cards")}
               />
-              <Chip size="small" variant="outlined" label={"ฉบับข้อมูล: " + unit.unit_revision} />
+              <Chip sx={organizationChipSx} size="small" variant="outlined" label={"ฉบับข้อมูล: " + unit.unit_revision} />
               <Chip
                 size="small"
                 variant="outlined"
                 sx={
                   isChanged
                     ? {
+                        ...organizationChipSx,
                         color: semanticStatusTokens.warning.text,
                         bgcolor: semanticStatusTokens.warning.background,
                         borderColor: semanticStatusTokens.warning.border
                       }
-                    : undefined
+                    : organizationChipSx
                 }
                 label={isChanged ? "มีการแก้ไขที่ยังไม่บันทึก" : "ตรงกับข้อมูลที่บันทึก"}
               />

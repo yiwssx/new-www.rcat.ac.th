@@ -11,6 +11,7 @@ import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import { organizationChipSx, organizationTypography } from "../../features/public-organization/typography";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -212,25 +213,22 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
                 <Stack direction="row" spacing={1.5} sx={{ minWidth: 0, alignItems: "center" }}>
                   <Avatar aria-hidden="true">{row.display_name.slice(0, 1)}</Avatar>
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography sx={{ fontWeight: 700, lineHeight: 1.55, overflowWrap: "break-word" }}>
-                      {row.display_name}
-                    </Typography>
-                    <Typography
-                      color="text.secondary"
-                      variant="body2"
-                      sx={{ lineHeight: 1.55, overflowWrap: "break-word" }}
-                    >
+                    <Typography sx={organizationTypography.adminPrimary}>{row.display_name}</Typography>
+                    <Typography color="text.secondary" sx={organizationTypography.adminSecondary}>
                       {[personnelTypeLabel(row.personnel_type), row.employment_position].filter(Boolean).join(" · ") ||
                         "ยังไม่ระบุประเภทและตำแหน่ง"}
                     </Typography>
                     <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap", mt: 0.5 }}>
                       <Chip
+                        sx={organizationChipSx}
                         size="small"
                         label={row.active === 1 ? "ปฏิบัติงาน" : "ไม่ปฏิบัติงาน"}
                         color={row.active === 1 ? "success" : "default"}
                         variant="outlined"
                       />
-                      {!!row.photo_media_id && <Chip size="small" label="มีรูปจากคลังสื่อ" variant="outlined" />}
+                      {!!row.photo_media_id && (
+                        <Chip sx={organizationChipSx} size="small" label="มีรูปจากคลังสื่อ" variant="outlined" />
+                      )}
                     </Stack>
                   </Box>
                 </Stack>

@@ -7,6 +7,7 @@ import FullscreenIcon from "@mui/icons-material/Fullscreen";
 import FullscreenExitIcon from "@mui/icons-material/FullscreenExit";
 import ZoomInIcon from "@mui/icons-material/ZoomIn";
 import ZoomOutIcon from "@mui/icons-material/ZoomOut";
+import { organizationTypography } from "../../features/public-organization/typography";
 
 interface Props {
   label: string;
@@ -132,8 +133,7 @@ export default function OrganizationChartViewport({
               borderRadius: 1,
               cursor: "pointer",
               color: "primary.main",
-              fontSize: "0.875rem",
-              fontWeight: 600
+              ...organizationTypography.chartLabel
             }}
           >
             มุมมองผัง
@@ -176,7 +176,7 @@ export default function OrganizationChartViewport({
                 variant="text"
                 aria-label={`คืนขนาดผังเป็น 100% (ขนาดปัจจุบัน ${zoom}%)`}
                 aria-controls={viewportId}
-                sx={{ minWidth: 56, minHeight: 44 }}
+                sx={{ ...organizationTypography.chartLabel, minWidth: 56, minHeight: 44 }}
                 onClick={() => setZoom(100)}
               >
                 {zoom}%
@@ -210,7 +210,7 @@ export default function OrganizationChartViewport({
                   size="small"
                   variant="outlined"
                   aria-controls={viewportId}
-                  sx={{ minHeight: 44 }}
+                  sx={{ ...organizationTypography.chartLabel, minHeight: 44 }}
                   onClick={() => pan(-1)}
                 >
                   เลื่อนซ้าย
@@ -219,7 +219,7 @@ export default function OrganizationChartViewport({
                   size="small"
                   variant="outlined"
                   aria-controls={viewportId}
-                  sx={{ minHeight: 44 }}
+                  sx={{ ...organizationTypography.chartLabel, minHeight: 44 }}
                   onClick={() => {
                     if (viewportRef.current) resetViewport(viewportRef.current, anchorSelector);
                   }}
@@ -230,7 +230,7 @@ export default function OrganizationChartViewport({
                   size="small"
                   variant="outlined"
                   aria-controls={viewportId}
-                  sx={{ minHeight: 44 }}
+                  sx={{ ...organizationTypography.chartLabel, minHeight: 44 }}
                   onClick={() => pan(1)}
                 >
                   เลื่อนขวา
@@ -242,7 +242,10 @@ export default function OrganizationChartViewport({
       </Box>
       {fullscreenError && <Box role="status">เปิดหรือปิดมุมมองเต็มหน้าจอไม่สำเร็จ</Box>}
       {overflow && (
-        <Box component="p" sx={{ m: 0, color: "text.secondary", fontSize: "0.875rem" }}>
+        <Box
+          component="p"
+          sx={{ ...organizationTypography.chartLabel, fontWeight: 400, m: 0, color: "text.secondary" }}
+        >
           <span aria-hidden="true">↔ </span>เลื่อนดูผัง
         </Box>
       )}
