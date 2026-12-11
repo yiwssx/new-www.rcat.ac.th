@@ -1,0 +1,86 @@
+{
+  "source_handoff_sha256": "4c37dca323a52d29162852a4ea494bb2f0dbad6d3c09e50934931fe0df68da03",
+  "scope": "Fixture-only hit-test fields extracted from the reviewed source handoff.",
+  "surfaces": {
+    "public-rows": {
+      "before": {
+        "source_sha": "0286cab8ee7bc2ce16a30033066c17ec5fc2bbec",
+        "status": "failed",
+        "hit_test": {
+          "insideFullscreen": false,
+          "receivesPointer": false
+        },
+        "screenshot": "fullscreen/public-rows/before.png"
+      },
+      "final": {
+        "source_sha": "3fdb204178c37cefc53b94b29f2c3b8a0da9e4b9",
+        "status": "passed",
+        "hit_test": {
+          "insideFullscreen": true,
+          "receivesPointer": true
+        },
+        "screenshot": "fullscreen/public-rows/final.png"
+      }
+    },
+    "public-tree": {
+      "before": {
+        "source_sha": "0286cab8ee7bc2ce16a30033066c17ec5fc2bbec",
+        "status": "failed",
+        "hit_test": {
+          "insideFullscreen": false,
+          "receivesPointer": false
+        },
+        "screenshot": "fullscreen/public-tree/before.png"
+      },
+      "final": {
+        "source_sha": "3fdb204178c37cefc53b94b29f2c3b8a0da9e4b9",
+        "status": "passed",
+        "hit_test": {
+          "insideFullscreen": true,
+          "receivesPointer": true
+        },
+        "screenshot": "fullscreen/public-tree/final.png"
+      }
+    },
+    "public-cards": {
+      "before": {
+        "source_sha": "0286cab8ee7bc2ce16a30033066c17ec5fc2bbec",
+        "status": "failed",
+        "hit_test": {
+          "insideFullscreen": false,
+          "receivesPointer": false
+        },
+        "screenshot": "fullscreen/public-cards/before.png"
+      },
+      "final": {
+        "source_sha": "3fdb204178c37cefc53b94b29f2c3b8a0da9e4b9",
+        "status": "passed",
+        "hit_test": {
+          "insideFullscreen": true,
+          "receivesPointer": true
+        },
+        "screenshot": "fullscreen/public-cards/final.png"
+      }
+    },
+    "admin-chart-preview": {
+      "before": {
+        "source_sha": "0286cab8ee7bc2ce16a30033066c17ec5fc2bbec",
+        "status": "failed",
+        "hit_test": {
+          "insideFullscreen": false,
+          "receivesPointer": false
+        },
+        "screenshot": "fullscreen/admin-chart-preview/before.png"
+      },
+      "final": {
+        "source_sha": "3fdb204178c37cefc53b94b29f2c3b8a0da9e4b9",
+        "status": "passed",
+        "hit_test": {
+          "insideFullscreen": true,
+          "receivesPointer": true
+        },
+        "screenshot": "fullscreen/admin-chart-preview/final.png"
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "application_head": "3fdb204178c37cefc53b94b29f2c3b8a0da9e4b9",
+  "spec": "tests/functional/organizationPositionGroupDnd.spec.ts",
+  "project": "chromium",
+  "chromium_version": "156.0.8078.79",
+  "playwright_version": "1.65.2",
+  "clean_checkout": true,
+  "execution": "One worker, fixture-only Playwright run",
+  "coverage_scope": "Supplemental Group DnD cases, disjoint from the earlier 52 selected cases on this SHA",
+  "counts": {
+    "passed": 5,
+    "failed": 0,
+    "flaky": 0,
+    "skipped": 0
+  },
+  "tests": [
+    {
+      "title": "a single-position group can be dragged to another group, reviewed and canceled without writes",
+      "line": 123,
+      "status": "passed"
+    },
+    {
+      "title": "explicit cross-group move saves complete source and target layout atomically",
+      "line": 140,
+      "status": "passed"
+    },
+    {
+      "title": "group order can be changed by keyboard-accessible controls",
+      "line": 164,
+      "status": "passed"
+    },
+    {
+      "title": "dragging a group heading changes group order without moving personnel",
+      "line": 179,
+      "status": "passed"
+    },
+    {
+      "title": "dragging within one position group only reorders the group's positions",
+      "line": 197,
+      "status": "passed"
+    }
+  ]
+}
