@@ -10,6 +10,7 @@ import ZoomOutIcon from "@mui/icons-material/ZoomOut";
 
 interface Props {
   label: string;
+  controlsContext?: string;
   kind: "unit" | "position" | "cards";
   anchorSelector?: string;
   resetKey?: string;
@@ -27,7 +28,15 @@ function resetViewport(viewport: HTMLDivElement, anchorSelector?: string) {
 }
 
 /** Native scrolling stays available to touch, keyboard and assistive technology. */
-export default function OrganizationChartViewport({ label, kind, anchorSelector, resetKey, heading, children }: Props) {
+export default function OrganizationChartViewport({
+  label,
+  controlsContext = label,
+  kind,
+  anchorSelector,
+  resetKey,
+  heading,
+  children
+}: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const viewportId = useId();
@@ -110,6 +119,8 @@ export default function OrganizationChartViewport({ label, kind, anchorSelector,
         >
           <Box
             component="summary"
+            aria-label={`มุมมองผัง: ${controlsContext}`}
+            aria-controls={viewportId}
             className="rcat-focus-ring"
             sx={{
               display: "list-item",

@@ -307,6 +307,41 @@ test("fullscreen personnel details remain visible and accessible in Admin Chart 
   expect(requests).toHaveLength(0);
 });
 
+test("F6-C02 and C03 Admin Charts expose one save revision and separate preview controls", async ({ page }) => {
+  const requests = await installTransferFixture(page, 200, "charts");
+  const revision = page.getByText("ฉบับข้อมูล: 0", { exact: true });
+  const save = page.getByRole("button", { name: "บันทึกโครงสร้างผัง", exact: true });
+  await expect(revision).toHaveCount(1);
+  await expect(save.locator("..").getByText("ฉบับข้อมูล: 0", { exact: true })).toBeVisible();
+  await expect(page.getByText("สถานะ: เผยแพร่แล้ว", { exact: true })).toBeVisible();
+  await expect(page.getByText("ข้อมูลตำแหน่งครบ", { exact: true })).toBeVisible();
+  await expect(save).toBeDisabled();
+
+  const context = page.getByRole("region", { name: /ตัวอย่างผังหน่วยงานจากบนลงล่าง/ });
+  const hierarchyControl = context.locator("..").locator("summary");
+  await expect(hierarchyControl).toHaveAccessibleName("มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี");
+  await expect(hierarchyControl).toHaveAttribute("aria-controls", (await context.getAttribute("id"))!);
+  const preview = page.getByRole("region", { name: "ตัวอย่างผังสายบังคับบัญชาก่อนบันทึก", exact: true });
+  for (const [mode, regionName] of [
+    ["", "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้"],
+    ["แบบ A — แบ่งตามระดับและแถว", "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้"],
+    ["แบบ B — สายบังคับบัญชา", "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด"]
+  ]) {
+    if (mode) {
+      await page.getByRole("combobox", { name: "รูปแบบผัง" }).click();
+      await page.getByRole("option", { name: mode, exact: true }).click();
+      await expect(save).toBeEnabled();
+      await expect(page.getByText("มีการแก้ไขที่ยังไม่บันทึก", { exact: true })).toBeVisible();
+    }
+    const chart = preview.getByRole("region", { name: regionName, exact: true });
+    const summary = chart.locator("..").locator("summary");
+    await expect(summary).toHaveAccessibleName("มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี");
+    await expect(summary).toHaveAttribute("aria-controls", (await chart.getAttribute("id"))!);
+    await expect(revision).toHaveCount(1);
+  }
+  expect(requests).toHaveLength(0);
+});
+
 test("keyboard drag reaches the assignment transfer band without writing on cancel", async ({ page }) => {
   const requests = await installTransferFixture(page);
   const handle = page.getByRole("button", { name: "ลากจัดลำดับ บุคลากรหนึ่งคน", exact: true });

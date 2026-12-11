@@ -14,6 +14,7 @@ interface Props {
   media: Map<string, MediaAsset>;
   showEducationQualifications: boolean;
   mode: "rows" | "tree";
+  controlsContext?: string;
 }
 
 /**
@@ -81,7 +82,14 @@ function PositionCards({
   );
 }
 
-export default function OrganizationChartView({ positions, layout, media, showEducationQualifications, mode }: Props) {
+export default function OrganizationChartView({
+  positions,
+  layout,
+  media,
+  showEducationQualifications,
+  mode,
+  controlsContext
+}: Props) {
   const sorted = useMemo(
     () =>
       [...positions].sort((a, b) => {
@@ -109,6 +117,7 @@ export default function OrganizationChartView({ positions, layout, media, showEd
       <OrganizationChartViewport
         kind="position"
         label="ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้"
+        controlsContext={controlsContext}
         anchorSelector="[data-org-position-cards]"
         resetKey={sorted[0]?.id}
       >
@@ -222,6 +231,7 @@ export default function OrganizationChartView({ positions, layout, media, showEd
     <OrganizationChartViewport
       kind="position"
       label="ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด"
+      controlsContext={controlsContext}
       anchorSelector="[data-org-position-cards]"
       resetKey={byParent.get(null)?.[0]?.id}
     >

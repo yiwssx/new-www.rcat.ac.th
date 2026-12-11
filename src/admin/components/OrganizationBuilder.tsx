@@ -581,11 +581,19 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
       </Button>
     ) : null;
 
+  const chartEditorReady =
+    view === "charts" &&
+    Boolean(selectedUnit) &&
+    !positionsQuery.isPending &&
+    !positionsQuery.hasNextPage &&
+    !positionsQuery.isError;
+
   const unitContext = view === "charts" && selectedUnit && (
     <OrganizationUnitContextPreview
       selected={selectedUnit}
       units={units}
       allUnitsLoaded={allUnitsLoaded}
+      showRevision={!chartEditorReady}
       onSelect={(unit) => {
         setSelectedUnitId(unit.content_id);
         setSelectedUnitSnapshot(unit);
@@ -594,12 +602,6 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
     />
   );
 
-  const chartEditorReady =
-    view === "charts" &&
-    Boolean(selectedUnit) &&
-    !positionsQuery.isPending &&
-    !positionsQuery.hasNextPage &&
-    !positionsQuery.isError;
   const unitPicker = (
     <Box sx={{ minWidth: 0 }}>
       {(view === "positions" || view === "assignments") && (

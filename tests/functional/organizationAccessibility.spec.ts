@@ -21,7 +21,8 @@ async function installOrganizationFixture(
   mixed = false,
   extraSiblings = 0,
   twoCardPositions = false,
-  multiOccupants = false
+  multiOccupants = false,
+  vacantPosition = false
 ) {
   const chartUnit = {
     ...sampleUnit,
@@ -182,6 +183,20 @@ async function installOrganizationFixture(
                   ]
                 }
               ]),
+          ...(vacantPosition
+            ? [
+                {
+                  id: "vacant-position",
+                  unitContentId: "division-1",
+                  title: "ตำแหน่งประสานงานหลักสูตรที่ว่าง",
+                  groupLabel: "",
+                  groupSortOrder: 2,
+                  sortOrder: 0,
+                  displayStyle: "default",
+                  assignments: []
+                }
+              ]
+            : []),
           ...(mixed
             ? [
                 {
@@ -848,6 +863,74 @@ for (const width of [360, 390, 430, 630, 768, 1280, 1440]) {
     await page.keyboard.press("Escape");
     await expect(summary).toBeFocused();
     await expect(expand).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
+test("F6-C03 Public chart disclosures identify their own chart and restore keyboard focus", async ({ page }) => {
+  await installOrganizationFixture(page, "rows", true);
+  await page.goto("/organization/" + encodeURIComponent(slug));
+  await dismissGateIfVisible(page);
+  await showAllDivisionPersonnel(page);
+
+  const charts = [
+    ["ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้", "ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ"],
+    ["ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้", "ผังบุคลากร ฝ่ายวิชาการ"],
+    ["ตำแหน่งของงานทะเบียน เลื่อนแนวนอนได้", "ผังบุคลากร งานทะเบียน"],
+    ["ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด", "ผังบุคลากร งานพัฒนาหลักสูตรและการเรียนรู้"]
+  ];
+  const viewportIds = [];
+  for (const [regionName, context] of charts) {
+    const chart = page.getByRole("region", { name: regionName, exact: true });
+    const panel = chart.locator("..");
+    const summary = panel.locator("summary");
+    const id = await chart.getAttribute("id");
+    expect(id).toBeTruthy();
+    viewportIds.push(id);
+    await expect(summary).toHaveAccessibleName(`มุมมองผัง: ${context}`);
+    await expect(summary).toHaveText("มุมมองผัง");
+    await expect(summary).toHaveAttribute("aria-controls", id!);
+    const zoom = panel.getByRole("button", { name: "ขยายผัง", exact: true });
+    for (const key of ["Enter", "Space"]) {
+      await summary.press(key);
+      await expect(zoom).toBeVisible();
+      await expect(zoom).toHaveAttribute("aria-controls", id!);
+      await zoom.press("Escape");
+      await expect(summary).toBeFocused();
+      await expect(zoom).toBeHidden();
+    }
+  }
+  expect(new Set(viewportIds).size).toBe(charts.length);
+});
+
+for (const width of [360, 390, 430, 630, 768, 1280, 1440]) {
+  test(`F6-C01 Cards keep the vacant position compact at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await installOrganizationFixture(page, "cards", false, 0, true, true, true);
+    await page.goto("/organization/" + encodeURIComponent(slug));
+    await dismissGateIfVisible(page);
+    const chart = page.getByRole("region", { name: "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้" });
+    const occupied = chart.locator("[data-org-assignment]");
+    const vacant = chart.locator(".MuiCard-root").filter({ hasText: "ตำแหน่งประสานงานหลักสูตรที่ว่าง" });
+    await expect(occupied).toHaveCount(3);
+    await expect(vacant.getByText("ยังไม่มีผู้ดำรงตำแหน่ง")).toBeVisible();
+    const vacancy = (await vacant.boundingBox())!;
+    const cards = await occupied.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const { width, height, x, y } = node.getBoundingClientRect();
+        const photo = node.querySelector("[data-org-photo-ratio]")!.getBoundingClientRect();
+        return { width, height, x, y, photo: [photo.width, photo.height] };
+      })
+    );
+    for (const [index, card] of cards.entries()) {
+      expect(card.photo).toEqual([120, 160]);
+      expect(card.height).toBe(cards[0]!.height);
+      expect(card.width).toBe(vacancy.width);
+      expect(card.y).toBeCloseTo(vacancy.y, 0);
+      expect(card.x).toBeLessThan(cards[index + 1]?.x ?? vacancy.x);
+    }
+    expect(vacancy.height).toBeLessThan(cards[0]!.height);
+    expect(await vacant.evaluate((node) => node.scrollWidth)).toBeLessThanOrEqual(vacancy.width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }

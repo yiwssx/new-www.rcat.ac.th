@@ -25,6 +25,7 @@ interface Props {
   media: Map<string, MediaAsset>;
   showEducationQualifications: boolean;
   positionTitleInGroup?: boolean;
+  compactVacancy?: boolean;
 }
 
 export default function OrganizationPersonCard({
@@ -32,7 +33,8 @@ export default function OrganizationPersonCard({
   assignment,
   media,
   showEducationQualifications,
-  positionTitleInGroup = false
+  positionTitleInGroup = false,
+  compactVacancy = false
 }: Props) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [dialogContainer, setDialogContainer] = useState<HTMLElement>();
@@ -67,6 +69,7 @@ export default function OrganizationPersonCard({
           width: { xs: 164, sm: 176 },
           "@media (max-width:375px)": { width: 150 },
           flexShrink: 0,
+          alignSelf: compactVacancy && !person ? "flex-start" : undefined,
           borderRadius: 1.5
         }}
       >

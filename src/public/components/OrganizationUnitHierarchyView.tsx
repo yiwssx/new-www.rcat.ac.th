@@ -192,6 +192,7 @@ export default function OrganizationUnitHierarchyView({
                 <OrganizationChartViewport
                   kind="unit"
                   label="ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้"
+                  controlsContext={"ผังโครงสร้างหน่วยงาน " + hierarchy.root!.unit.title}
                   anchorSelector="[data-org-unit-navigation-card]"
                   resetKey={hierarchy.root!.unit.contentId}
                   heading={

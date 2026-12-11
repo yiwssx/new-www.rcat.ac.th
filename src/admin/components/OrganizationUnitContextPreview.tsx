@@ -13,6 +13,7 @@ interface Props {
   selected: OrganizationUnitListRow;
   units: readonly OrganizationUnitListRow[];
   allUnitsLoaded: boolean;
+  showRevision?: boolean;
   onSelect: (unit: OrganizationUnitListRow) => void;
 }
 
@@ -68,7 +69,13 @@ function ContextNode({
 }
 
 /** Shows the local parent + loaded sibling context without downloading the whole organization. */
-export default function OrganizationUnitContextPreview({ selected, units, allUnitsLoaded, onSelect }: Props) {
+export default function OrganizationUnitContextPreview({
+  selected,
+  units,
+  allUnitsLoaded,
+  showRevision = true,
+  onSelect
+}: Props) {
   const context = useMemo(() => focusedUnitContext(selected, units), [selected, units]);
   const root = context.parent ?? selected;
   const children = context.parent
@@ -92,7 +99,7 @@ export default function OrganizationUnitContextPreview({ selected, units, allUni
       )}
       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <Chip size="small" label={"สถานะ: " + statusLabel[selected.status]} variant="outlined" />
-        <Chip size="small" label={"ฉบับข้อมูล: " + selected.unit_revision} variant="outlined" />
+        {showRevision && <Chip size="small" label={"ฉบับข้อมูล: " + selected.unit_revision} variant="outlined" />}
         <Chip size="small" label={"หน่วยงานระดับเดียวกันที่โหลด: " + context.peers.length} variant="outlined" />
       </Stack>
       <OrganizationChartViewport
@@ -103,6 +110,7 @@ export default function OrganizationUnitContextPreview({ selected, units, allUni
           </Typography>
         }
         label="ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน"
+        controlsContext={"ตัวอย่างลำดับหน่วยงาน " + selected.title}
         anchorSelector='[aria-current="true"]'
         resetKey={selected.content_id}
       >

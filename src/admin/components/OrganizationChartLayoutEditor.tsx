@@ -291,6 +291,7 @@ export default function OrganizationChartLayoutEditor({
                         }}
                         positions={previewPositions}
                         media={new Map()}
+                        controlsContext={"ตัวอย่างผังบุคลากร " + unit.title}
                       />
                     ) : (
                       <Typography variant="body2" color="text.secondary">
@@ -304,6 +305,7 @@ export default function OrganizationChartLayoutEditor({
                       layout={layout}
                       media={new Map()}
                       showEducationQualifications={unit.unit_kind === "department"}
+                      controlsContext={"ตัวอย่างผังบุคลากร " + unit.title}
                     />
                   )}
                   <Typography variant="caption" color="text.secondary">
