@@ -581,16 +581,18 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
           <Box>
             <Typography variant="h2" sx={{ fontSize: "1.25rem" }}>
               {view === "charts"
-                ? "จัดผังองค์กร"
+                ? "ลำดับชั้นและตัวอย่างผัง"
                 : view === "assignments"
-                  ? "มอบหมายหน้าที่"
+                  ? "หน้าที่ตามตำแหน่ง"
                   : view === "positions"
-                    ? "จัดการตำแหน่ง"
+                    ? "ตำแหน่งตามหน่วยงาน"
                     : "ตัวจัดโครงสร้างองค์กร"}
             </Typography>
-            <Typography color="text.secondary" variant="body2">
-              เลือกฝ่าย งาน หรือแผนก แล้วกำหนดตำแหน่งและหน้าที่ของบุคลากรคนเดียวในหลายหน่วยงานได้
-            </Typography>
+            {view === "legacy" && (
+              <Typography color="text.secondary" variant="body2">
+                เลือกฝ่าย งาน หรือแผนก แล้วกำหนดตำแหน่งและหน้าที่ของบุคลากรคนเดียวในหลายหน่วยงานได้
+              </Typography>
+            )}
           </Box>
           {error && (
             <Alert severity="error" role="alert">
@@ -923,6 +925,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                                           )}
                                           <Button
                                             color="error"
+                                            sx={{ color: "error.dark" }}
                                             onClick={() => void remove("positions", position)}
                                             disabled={busy}
                                           >
@@ -992,6 +995,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                                                   </Button>
                                                   <Button
                                                     color="error"
+                                                    sx={{ color: "error.dark" }}
                                                     disabled={busy}
                                                     onClick={() => void remove("assignments", assignment)}
                                                   >

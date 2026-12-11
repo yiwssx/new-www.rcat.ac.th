@@ -249,6 +249,7 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
                     <Button
                       startIcon={<DeleteOutlineOutlinedIcon />}
                       color="error"
+                      sx={{ color: "error.dark" }}
                       onClick={() => void handleRemove(row)}
                       disabled={save.isPending || remove.isPending}
                     >

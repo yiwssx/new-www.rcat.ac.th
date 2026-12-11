@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { installAuthenticatedDesignSystemCmsFixture } from "./fixtures/designSystemCmsFixture";
 
@@ -172,6 +173,11 @@ test("single-occupant drag opens transfer dialog and cancel does not write", asy
   await expect(page.getByRole("dialog", { name: "ย้ายบุคลากรข้ามตำแหน่งหรือหน่วยงาน" })).toBeVisible();
   await page.getByRole("dialog").getByRole("button", { name: "ยกเลิก" }).click();
   await expect(page.getByRole("dialog", { name: "ย้ายบุคลากรข้ามตำแหน่งหรือหน่วยงาน" })).toHaveCount(0);
+  const audit = await new AxeBuilder({ page })
+    .include("main")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(audit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
   expect(requests).toHaveLength(0);
 });
 

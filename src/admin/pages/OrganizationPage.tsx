@@ -303,7 +303,7 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
                   {query.isPending && <Typography role="status">กำลังโหลด…</Typography>}
                   {query.isError && (
                     <Stack spacing={0.5} sx={{ alignItems: "flex-start" }}>
-                      <Typography role="alert" color="error">
+                      <Typography role="alert" sx={{ color: "error.dark" }}>
                         โหลดจำนวนไม่สำเร็จ
                       </Typography>
                       <Button onClick={() => void query.refetch()} disabled={query.isFetching} sx={{ minHeight: 44 }}>
@@ -435,6 +435,7 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
                         <Button
                           startIcon={<DeleteOutlineOutlinedIcon />}
                           color="error"
+                          sx={{ color: "error.dark" }}
                           onClick={() => void handleDelete(unit)}
                           disabled={saveMutation.isPending || deleteMutation.isPending}
                         >
