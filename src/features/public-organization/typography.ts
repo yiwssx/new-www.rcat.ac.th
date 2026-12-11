@@ -17,5 +17,9 @@ export const organizationChipSx = {
   height: "auto",
   minHeight: 24,
   maxWidth: "100%",
-  "& .MuiChip-label": { ...organizationTextFlow, whiteSpace: "normal" }
+  "& .MuiChip-label": { ...organizationTextFlow, whiteSpace: "normal", textOverflow: "clip" }
+} as const;
+
+export const organizationSelectSx = {
+  "& .MuiSelect-select.MuiSelect-select": { ...organizationTextFlow, whiteSpace: "normal", textOverflow: "clip" }
 } as const;

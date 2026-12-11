@@ -342,6 +342,15 @@ test("F6-C02 and C03 Admin Charts expose one save revision and separate preview 
     await expect(summary).toHaveAttribute("aria-controls", (await chart.getAttribute("id"))!);
     await expect(revision).toHaveCount(1);
   }
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  const mode = page.getByRole("combobox", { name: "รูปแบบผัง" });
+  await expect(mode).toHaveCSS("white-space", "normal");
+  await expect(mode).toHaveCSS("text-overflow", "clip");
+  expect(await mode.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  await expect(save).toBeEnabled();
   expect(requests).toHaveLength(0);
 });
 

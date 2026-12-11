@@ -992,6 +992,10 @@ for (const width of [360, 1440]) {
     });
     await expect(name).toHaveCSS("font-size", "28px");
     await expect(title).toHaveCSS("font-size", "26px");
+    const scope = page.getByRole("combobox", { name: "ขอบเขตบุคลากร" });
+    await expect(scope).toHaveCSS("white-space", "normal");
+    await expect(scope).toHaveCSS("text-overflow", "clip");
+    expect(await scope.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
     await expect(name).toHaveText(longThaiName);
     await expect(title).toHaveText(longThaiPosition);
     for (const text of [name, title]) {

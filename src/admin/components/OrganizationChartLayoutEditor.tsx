@@ -9,7 +9,12 @@ import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { organizationChipSx, organizationTypography } from "../../features/public-organization/typography";
+import {
+  organizationChipSx,
+  organizationSelectSx,
+  organizationTextFlow,
+  organizationTypography
+} from "../../features/public-organization/typography";
 import {
   chartPlacement,
   parseOrganizationChartLayout,
@@ -211,14 +216,21 @@ export default function OrganizationChartLayoutEditor({
             <TextField
               select
               fullWidth
+              sx={organizationSelectSx}
               label="รูปแบบผัง"
               value={mode}
               disabled={busy || !canManage || awaitingLatestRevision}
               onChange={(event) => setMode(event.target.value as OrganizationChartMode)}
             >
-              <MenuItem value="cards">รูปแบบเดิม — การ์ดรายการ</MenuItem>
-              <MenuItem value="rows">แบบ A — แบ่งตามระดับและแถว</MenuItem>
-              <MenuItem value="tree">แบบ B — สายบังคับบัญชา</MenuItem>
+              <MenuItem sx={{ ...organizationTextFlow, whiteSpace: "normal" }} value="cards">
+                รูปแบบเดิม — การ์ดรายการ
+              </MenuItem>
+              <MenuItem sx={{ ...organizationTextFlow, whiteSpace: "normal" }} value="rows">
+                แบบ A — แบ่งตามระดับและแถว
+              </MenuItem>
+              <MenuItem sx={{ ...organizationTextFlow, whiteSpace: "normal" }} value="tree">
+                แบบ B — สายบังคับบัญชา
+              </MenuItem>
             </TextField>
           </Box>
           {unitContext}

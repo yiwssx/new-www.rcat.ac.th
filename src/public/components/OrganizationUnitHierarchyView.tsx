@@ -9,7 +9,11 @@ import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { PublicOrganizationPosition } from "../../features/public-organization";
-import { organizationTextFlow, organizationTypography } from "../../features/public-organization/typography";
+import {
+  organizationSelectSx,
+  organizationTextFlow,
+  organizationTypography
+} from "../../features/public-organization/typography";
 import type { MediaAsset } from "../../types";
 import type {
   PublicOrganizationHierarchy,
@@ -252,7 +256,7 @@ export default function OrganizationUnitHierarchyView({
                       value={scope}
                       onChange={(event) => setScope(event.target.value as OrganizationPersonnelScope)}
                       inputProps={{ "aria-label": "ขอบเขตบุคลากร" }}
-                      sx={{ "& .MuiSelect-select": { ...organizationTextFlow, whiteSpace: "normal" } }}
+                      sx={organizationSelectSx}
                     >
                       <MenuItem sx={{ ...organizationTextFlow, whiteSpace: "normal" }} value="direct">
                         เฉพาะบุคลากรของฝ่ายโดยตรง
