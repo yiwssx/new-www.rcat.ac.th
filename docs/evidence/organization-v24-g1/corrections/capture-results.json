@@ -1,0 +1,70 @@
+{
+  "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+  "reviewedEvidenceSha": "6e44ed6a4654548a70e5a259060af6f01213ac52",
+  "browser": "Chromium 156.0.8078.79",
+  "variant": "Baseline app assertions precede each isolated capture; React is not modified.",
+  "suites": [
+    {
+      "name": "Dense Public charts 360px",
+      "status": "passed",
+      "durationMs": 10202
+    },
+    {
+      "name": "Public route coverage 360px",
+      "status": "passed",
+      "durationMs": 1888
+    },
+    {
+      "name": "Admin workspace 360px",
+      "status": "passed",
+      "durationMs": 11110
+    },
+    {
+      "name": "Dense Public charts 390px",
+      "status": "passed",
+      "durationMs": 5902
+    },
+    {
+      "name": "Public route coverage 390px",
+      "status": "passed",
+      "durationMs": 12393
+    },
+    {
+      "name": "Admin workspace 390px",
+      "status": "passed",
+      "durationMs": 32378
+    },
+    {
+      "name": "Dense Public charts 1440px",
+      "status": "passed",
+      "durationMs": 11255
+    },
+    {
+      "name": "Public route coverage 1440px",
+      "status": "passed",
+      "durationMs": 12099
+    },
+    {
+      "name": "Admin workspace 1440px",
+      "status": "passed",
+      "durationMs": 29011
+    }
+  ],
+  "adminCardsParityRerun": [
+    {
+      "name": "Admin workspace 360px",
+      "status": "passed",
+      "durationMs": 4773
+    },
+    {
+      "name": "Admin workspace 390px",
+      "status": "passed",
+      "durationMs": 4155
+    },
+    {
+      "name": "Admin workspace 1440px",
+      "status": "passed",
+      "durationMs": 3727
+    }
+  ]
+}

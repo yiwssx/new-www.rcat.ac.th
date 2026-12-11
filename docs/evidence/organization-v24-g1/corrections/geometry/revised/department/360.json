@@ -1,0 +1,99 @@
+{
+  "id": "department",
+  "width": 360,
+  "mode": "cards",
+  "variant": "revised",
+  "checks": {
+    "fixtureNoWrites": true,
+    "assignmentOrderMatchesApp": true,
+    "errors": 0
+  },
+  "axeViolations": null,
+  "viewport": 360,
+  "document": 360,
+  "height": 758.8,
+  "composition": "single",
+  "natural": [312],
+  "available": 328,
+  "canvases": [
+    {
+      "label": "ตำแหน่งของแผนกวิชาเทคโนโลยีการเกษตร เลื่อนแนวนอนได้",
+      "available": 328,
+      "width": 328,
+      "overflow": 0,
+      "zoom": "1"
+    }
+  ],
+  "cards": [
+    {
+      "x": 24,
+      "y": 514.3,
+      "width": 150,
+      "height": 370,
+      "fullyVisible": true
+    },
+    {
+      "x": 186,
+      "y": 514.3,
+      "width": 150,
+      "height": 418,
+      "fullyVisible": true
+    }
+  ],
+  "edges": [],
+  "overlapping": [],
+  "localeSizing": [
+    {
+      "lines": 2,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 3,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 4,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 3,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    }
+  ],
+  "portraits": [
+    {
+      "width": 120,
+      "height": 160
+    },
+    {
+      "width": 120,
+      "height": 160
+    }
+  ],
+  "assignments": ["ดูรายละเอียด บุคลากรสมมติประจำแผนก", "ดูรายละเอียด บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา"],
+  "falseRowsStems": 0,
+  "editorComposition": null,
+  "saveDisabled": null,
+  "editorState": [],
+  "layoutFields": 0,
+  "parentSelectors": 0,
+  "distinctRoots": 0,
+  "vacancyCount": 0,
+  "targets": [],
+  "commands": [],
+  "labeledHandles": []
+}

@@ -1,0 +1,80 @@
+{
+  "id": "academic",
+  "width": 1440,
+  "mode": "cards",
+  "variant": "revised",
+  "checks": {
+    "fixtureNoWrites": true,
+    "assignmentOrderMatchesApp": true,
+    "errors": 0
+  },
+  "axeViolations": null,
+  "viewport": 1440,
+  "document": 1440,
+  "height": 679.8,
+  "composition": "split",
+  "natural": [138, 176],
+  "available": 1184,
+  "canvases": [
+    {
+      "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+      "available": 462,
+      "width": 462,
+      "overflow": 0,
+      "zoom": "1"
+    },
+    {
+      "label": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+      "available": 694,
+      "width": 694,
+      "overflow": 0,
+      "zoom": "1"
+    }
+  ],
+  "cards": [
+    {
+      "x": 877,
+      "y": 479.6,
+      "width": 176,
+      "height": 328,
+      "fullyVisible": true
+    }
+  ],
+  "edges": [],
+  "overlapping": [],
+  "localeSizing": [
+    {
+      "lines": 2,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    }
+  ],
+  "portraits": [
+    {
+      "width": 120,
+      "height": 160
+    }
+  ],
+  "assignments": ["ดูรายละเอียด บุคลากรสมมติฝ่ายวิชาการ"],
+  "falseRowsStems": 0,
+  "editorComposition": null,
+  "saveDisabled": null,
+  "editorState": [],
+  "layoutFields": 0,
+  "parentSelectors": 0,
+  "distinctRoots": 0,
+  "vacancyCount": 0,
+  "targets": [],
+  "commands": [],
+  "labeledHandles": []
+}

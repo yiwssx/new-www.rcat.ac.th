@@ -1,0 +1,136 @@
+{
+  "id": "work",
+  "width": 1440,
+  "mode": "rows",
+  "variant": "revised",
+  "checks": {
+    "fixtureNoWrites": true,
+    "assignmentOrderMatchesApp": true,
+    "errors": 0
+  },
+  "axeViolations": null,
+  "viewport": 1440,
+  "document": 1440,
+  "height": 1068.8,
+  "composition": "single",
+  "natural": [368],
+  "available": 1184,
+  "canvases": [
+    {
+      "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+      "available": 1184,
+      "width": 1184,
+      "overflow": 0,
+      "zoom": "1"
+    }
+  ],
+  "cards": [
+    {
+      "x": 538,
+      "y": 466.6,
+      "width": 176,
+      "height": 352,
+      "fullyVisible": true
+    },
+    {
+      "x": 726,
+      "y": 466.6,
+      "width": 176,
+      "height": 352,
+      "fullyVisible": true
+    },
+    {
+      "x": 536,
+      "y": 842.6,
+      "width": 176,
+      "height": 346,
+      "fullyVisible": true
+    },
+    {
+      "x": 728,
+      "y": 842.6,
+      "width": 176,
+      "height": 346,
+      "fullyVisible": true
+    }
+  ],
+  "edges": [],
+  "overlapping": [],
+  "localeSizing": [
+    {
+      "lines": 1,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 3,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 3,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    }
+  ],
+  "portraits": [
+    {
+      "width": 120,
+      "height": 160
+    },
+    {
+      "width": 120,
+      "height": 160
+    },
+    {
+      "width": 120,
+      "height": 160
+    }
+  ],
+  "assignments": [
+    "ดูรายละเอียด บุคลากรหนึ่งคน",
+    "ดูรายละเอียด บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+    "ดูรายละเอียด บุคลากรหนึ่งคน"
+  ],
+  "falseRowsStems": 0,
+  "editorComposition": null,
+  "saveDisabled": null,
+  "editorState": [],
+  "layoutFields": 0,
+  "parentSelectors": 0,
+  "distinctRoots": 0,
+  "vacancyCount": 1,
+  "targets": [],
+  "commands": [],
+  "labeledHandles": []
+}

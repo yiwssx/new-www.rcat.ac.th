@@ -1,0 +1,143 @@
+{
+  "id": "charts-rows",
+  "width": 390,
+  "mode": "rows",
+  "variant": "revised",
+  "checks": {
+    "fixtureNoWrites": true,
+    "assignmentOrderMatchesApp": true,
+    "errors": 0
+  },
+  "axeViolations": [],
+  "viewport": 390,
+  "document": 390,
+  "height": 2815.3,
+  "composition": null,
+  "natural": null,
+  "available": null,
+  "canvases": [
+    {
+      "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+      "available": 324,
+      "width": 324,
+      "overflow": 0,
+      "zoom": "1"
+    },
+    {
+      "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+      "available": 324,
+      "width": 340,
+      "overflow": 16,
+      "zoom": "1"
+    }
+  ],
+  "cards": [
+    {
+      "x": 33,
+      "y": 814.2,
+      "width": 164,
+      "height": 352,
+      "fullyVisible": true
+    },
+    {
+      "x": 209,
+      "y": 814.2,
+      "width": 164,
+      "height": 352,
+      "fullyVisible": false
+    },
+    {
+      "x": 121,
+      "y": 1190.2,
+      "width": 164,
+      "height": 169,
+      "fullyVisible": true
+    },
+    {
+      "x": 121,
+      "y": 1383.2,
+      "width": 164,
+      "height": 346,
+      "fullyVisible": true
+    }
+  ],
+  "edges": [],
+  "overlapping": [],
+  "localeSizing": [
+    {
+      "lines": 1,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 3,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 3,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    }
+  ],
+  "portraits": [
+    {
+      "width": 120,
+      "height": 160
+    },
+    {
+      "width": 120,
+      "height": 160
+    },
+    {
+      "width": 120,
+      "height": 160
+    }
+  ],
+  "assignments": [
+    "ดูรายละเอียด บุคลากรหนึ่งคน",
+    "ดูรายละเอียด บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+    "ดูรายละเอียด บุคลากรหนึ่งคน"
+  ],
+  "falseRowsStems": 0,
+  "editorComposition": "stacked",
+  "saveDisabled": false,
+  "editorState": ["บันทึกแล้ว: แบบ A", "ฉบับข้อมูล 8", "มีการแก้ไขที่ยังไม่บันทึก", "ข้อมูลตำแหน่งครบ"],
+  "layoutFields": 3,
+  "parentSelectors": 0,
+  "distinctRoots": 0,
+  "vacancyCount": 1,
+  "targets": [],
+  "commands": ["บันทึกโครงสร้างผัง"],
+  "labeledHandles": []
+}

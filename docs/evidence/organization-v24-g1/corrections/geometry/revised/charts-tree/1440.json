@@ -1,0 +1,154 @@
+{
+  "id": "charts-tree",
+  "width": 1440,
+  "mode": "tree",
+  "variant": "revised",
+  "checks": {
+    "fixtureNoWrites": true,
+    "assignmentOrderMatchesApp": true,
+    "errors": 0
+  },
+  "axeViolations": [],
+  "viewport": 1440,
+  "document": 1440,
+  "height": 1689.9,
+  "composition": null,
+  "natural": null,
+  "available": null,
+  "canvases": [
+    {
+      "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+      "available": 1062,
+      "width": 1062,
+      "overflow": 0,
+      "zoom": "1"
+    },
+    {
+      "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+      "available": 618,
+      "width": 618,
+      "overflow": 0,
+      "zoom": "1"
+    }
+  ],
+  "cards": [
+    {
+      "x": 902,
+      "y": 767.2,
+      "width": 176,
+      "height": 327,
+      "fullyVisible": true
+    },
+    {
+      "x": 1086,
+      "y": 767.2,
+      "width": 176,
+      "height": 327,
+      "fullyVisible": true
+    },
+    {
+      "x": 881,
+      "y": 1127.2,
+      "width": 176,
+      "height": 346,
+      "fullyVisible": true
+    },
+    {
+      "x": 1107,
+      "y": 1127.2,
+      "width": 176,
+      "height": 148,
+      "fullyVisible": true
+    }
+  ],
+  "edges": [
+    {
+      "parent": "position-1",
+      "child": "position-3",
+      "parentCenterOffset": 0,
+      "parentSeam": 0,
+      "childCenterOffset": 0,
+      "childSeam": 0,
+      "parentStem": 2,
+      "childStem": 2
+    },
+    {
+      "parent": "position-1",
+      "child": "position-4",
+      "parentCenterOffset": 0,
+      "parentSeam": 0,
+      "childCenterOffset": 0,
+      "childSeam": 0,
+      "parentStem": 2,
+      "childStem": 2
+    }
+  ],
+  "overlapping": [],
+  "localeSizing": [
+    {
+      "lines": 1,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 3,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 3,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    }
+  ],
+  "portraits": [
+    {
+      "width": 120,
+      "height": 160
+    },
+    {
+      "width": 120,
+      "height": 160
+    },
+    {
+      "width": 120,
+      "height": 160
+    }
+  ],
+  "assignments": [
+    "ดูรายละเอียด บุคลากรหนึ่งคน",
+    "ดูรายละเอียด บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+    "ดูรายละเอียด บุคลากรหนึ่งคน"
+  ],
+  "falseRowsStems": 0,
+  "editorComposition": "split",
+  "saveDisabled": true,
+  "editorState": ["บันทึกแล้ว: แบบ B", "ฉบับข้อมูล 8", "ตรงกับข้อมูลที่บันทึก", "ข้อมูลตำแหน่งครบ"],
+  "layoutFields": 3,
+  "parentSelectors": 3,
+  "distinctRoots": 1,
+  "vacancyCount": 1,
+  "targets": [],
+  "commands": ["บันทึกโครงสร้างผัง"],
+  "labeledHandles": []
+}

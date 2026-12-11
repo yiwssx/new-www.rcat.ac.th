@@ -1,0 +1,147 @@
+{
+  "id": "work",
+  "width": 390,
+  "mode": "tree",
+  "variant": "revised",
+  "checks": {
+    "fixtureNoWrites": true,
+    "assignmentOrderMatchesApp": true,
+    "errors": 0
+  },
+  "axeViolations": null,
+  "viewport": 390,
+  "document": 390,
+  "height": 1108.7,
+  "composition": "single",
+  "natural": [444],
+  "available": 358,
+  "canvases": [
+    {
+      "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+      "available": 358,
+      "width": 444,
+      "overflow": 86,
+      "zoom": "1"
+    }
+  ],
+  "cards": [
+    {
+      "x": 27,
+      "y": 576.3,
+      "width": 164,
+      "height": 327,
+      "fullyVisible": true
+    },
+    {
+      "x": 199,
+      "y": 576.3,
+      "width": 164,
+      "height": 327,
+      "fullyVisible": true
+    },
+    {
+      "x": 0,
+      "y": 936.3,
+      "width": 164,
+      "height": 346,
+      "fullyVisible": false
+    },
+    {
+      "x": 226,
+      "y": 936.3,
+      "width": 164,
+      "height": 169,
+      "fullyVisible": false
+    }
+  ],
+  "edges": [
+    {
+      "parent": "position-1",
+      "child": "position-3",
+      "parentCenterOffset": 0,
+      "parentSeam": 0,
+      "childCenterOffset": 0,
+      "childSeam": 0,
+      "parentStem": 2,
+      "childStem": 2
+    },
+    {
+      "parent": "position-1",
+      "child": "position-4",
+      "parentCenterOffset": 0,
+      "parentSeam": 0,
+      "childCenterOffset": 0,
+      "childSeam": 0,
+      "parentStem": 2,
+      "childStem": 2
+    }
+  ],
+  "overlapping": [],
+  "localeSizing": [
+    {
+      "lines": 1,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 3,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 3,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    }
+  ],
+  "portraits": [
+    {
+      "width": 120,
+      "height": 160
+    },
+    {
+      "width": 120,
+      "height": 160
+    },
+    {
+      "width": 120,
+      "height": 160
+    }
+  ],
+  "assignments": [
+    "ดูรายละเอียด บุคลากรหนึ่งคน",
+    "ดูรายละเอียด บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+    "ดูรายละเอียด บุคลากรหนึ่งคน"
+  ],
+  "falseRowsStems": 0,
+  "editorComposition": null,
+  "saveDisabled": null,
+  "editorState": [],
+  "layoutFields": 0,
+  "parentSelectors": 0,
+  "distinctRoots": 1,
+  "vacancyCount": 1,
+  "targets": [],
+  "commands": [],
+  "labeledHandles": []
+}

@@ -4,6 +4,23 @@
 
 Every Before image uses [the exact baseline](https://github.com/yiwssx/new-www.rcat.ac.th/commit/8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885) `8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885`. Proposed After images show the review-only prototype on the same Git tree using the same synthetic fixtures. All 52 PNGs match the original G1 bundle byte for byte.
 
+## G1 targeted design corrections
+
+**G1_CORRECTIONS_COMPLETE — READY_FOR_FINAL_DESIGN_REVIEW**
+
+- [Revised screenshot index and matched comparisons](corrections/README.md)
+- [Correction report and verification](corrections/correction-report.md)
+- [Revised design specification](corrections/design-specification.md)
+- [Targeted acceptance matrix](corrections/acceptance-matrix.md)
+- [Capture results](corrections/capture-results.json) and [geometry](corrections/geometry/)
+- [Manifest](manifest.json) and [SHA-256 checksums](SHA256SUMS.txt)
+
+Independent review and Owner G1 approval are pending.
+
+## Original G1 evidence
+
+The original review gallery is preserved below.
+
 ## Review contents
 
 - [Design specification](design-specification.md)

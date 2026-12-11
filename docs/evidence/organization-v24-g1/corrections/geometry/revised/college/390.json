@@ -1,0 +1,44 @@
+{
+  "id": "college",
+  "width": 390,
+  "mode": "cards",
+  "variant": "revised",
+  "checks": {
+    "fixtureNoWrites": true,
+    "assignmentOrderMatchesApp": true,
+    "errors": 0
+  },
+  "axeViolations": null,
+  "viewport": 390,
+  "document": 390,
+  "height": 469.6,
+  "composition": "single",
+  "natural": [230],
+  "available": 358,
+  "canvases": [
+    {
+      "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+      "available": 358,
+      "width": 358,
+      "overflow": 0,
+      "zoom": "1"
+    }
+  ],
+  "cards": [],
+  "edges": [],
+  "overlapping": [],
+  "localeSizing": [],
+  "portraits": [],
+  "assignments": [],
+  "falseRowsStems": 0,
+  "editorComposition": null,
+  "saveDisabled": null,
+  "editorState": [],
+  "layoutFields": 0,
+  "parentSelectors": 0,
+  "distinctRoots": 0,
+  "vacancyCount": 0,
+  "targets": [],
+  "commands": [],
+  "labeledHandles": []
+}

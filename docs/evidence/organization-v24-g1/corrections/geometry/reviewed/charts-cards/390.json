@@ -1,0 +1,136 @@
+{
+  "id": "charts-cards",
+  "width": 390,
+  "mode": "cards",
+  "variant": "reviewed",
+  "checks": {
+    "fixtureNoWrites": true,
+    "assignmentOrderMatchesApp": true,
+    "errors": 0
+  },
+  "axeViolations": null,
+  "viewport": 390,
+  "document": 390,
+  "height": 1695.1,
+  "composition": null,
+  "natural": null,
+  "available": null,
+  "canvases": [
+    {
+      "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+      "available": 358,
+      "width": 358,
+      "overflow": 0,
+      "zoom": "1"
+    },
+    {
+      "label": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+      "available": 324,
+      "width": 764,
+      "overflow": 440,
+      "zoom": "1"
+    }
+  ],
+  "cards": [
+    {
+      "x": 33,
+      "y": 1100.6,
+      "width": 164,
+      "height": 304,
+      "fullyVisible": true
+    },
+    {
+      "x": 209,
+      "y": 1100.6,
+      "width": 164,
+      "height": 352,
+      "fullyVisible": false
+    },
+    {
+      "x": 385,
+      "y": 1100.6,
+      "width": 164,
+      "height": 346,
+      "fullyVisible": false
+    }
+  ],
+  "edges": [],
+  "overlapping": [],
+  "localeSizing": [
+    {
+      "lines": 1,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 3,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 16,
+      "fits": true
+    },
+    {
+      "lines": 3,
+      "font": 14,
+      "fits": true
+    },
+    {
+      "lines": 1,
+      "font": 14,
+      "fits": true
+    }
+  ],
+  "portraits": [
+    {
+      "width": 120,
+      "height": 160
+    },
+    {
+      "width": 120,
+      "height": 160
+    },
+    {
+      "width": 120,
+      "height": 160
+    }
+  ],
+  "assignments": [
+    "ดูรายละเอียด บุคลากรหนึ่งคน",
+    "ดูรายละเอียด บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+    "ดูรายละเอียด บุคลากรหนึ่งคน"
+  ],
+  "falseRowsStems": 0,
+  "editorComposition": "stacked",
+  "saveDisabled": true,
+  "editorState": [],
+  "layoutFields": 0,
+  "parentSelectors": 0,
+  "distinctRoots": 0,
+  "vacancyCount": 0,
+  "targets": [],
+  "commands": ["บันทึกโครงสร้างผัง"],
+  "labeledHandles": []
+}
