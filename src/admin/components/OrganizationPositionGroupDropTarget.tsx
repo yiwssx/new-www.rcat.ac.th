@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useDragOperation, useDroppable } from "@dnd-kit/react";
 import { OrganizationDropBand } from "./OrganizationDropBand";
 
@@ -7,17 +8,30 @@ import { OrganizationDropBand } from "./OrganizationDropBand";
 export default function OrganizationPositionGroupDropTarget({
   id,
   groupLabel,
+  positions,
   disabled,
   groupOrder = false
 }: {
   id: string;
   groupLabel: string;
+  positions?: readonly { id: string }[];
   disabled: boolean;
   groupOrder?: boolean;
 }) {
-  const { ref, isDropTarget } = useDroppable({ id, disabled });
+  // Only accept cross-group position drops here. A same-group band can otherwise
+  // win collision detection after dnd-kit has already reordered the rows.
+  const accept = useCallback(
+    (source: { id: string | number; type?: string | number | symbol }) =>
+      groupOrder
+        ? String(source.id).startsWith("position-layout-group:")
+        : typeof source.type === "string" &&
+          source.type.startsWith("position-layout-items:") &&
+          !positions?.some(({ id }) => id === source.id),
+    [groupOrder, positions]
+  );
+  const { ref, isDropTarget } = useDroppable({ id, disabled, accept });
   const { source } = useDragOperation();
-  const active = !disabled && Boolean(source) && String(source?.id).startsWith("position-layout-group:") === groupOrder;
+  const active = !disabled && Boolean(source && accept(source));
   return (
     <OrganizationDropBand
       targetRef={ref}

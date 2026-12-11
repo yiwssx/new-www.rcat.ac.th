@@ -21,7 +21,8 @@ export function OrganizationSortableRow({
   label: string;
   children: (handle: ReactNode) => ReactNode;
 }) {
-  const { ref, handleRef, isDragging } = useSortable({ id, index, group, disabled });
+  // Cross-group moves go through the explicit review target, keeping rows in their group during the drag.
+  const { ref, handleRef, isDragging } = useSortable({ id, index, group, type: group, accept: group, disabled });
   return (
     <Box ref={ref} sx={{ opacity: isDragging ? 0.55 : 1, minWidth: 0, position: "relative" }}>
       {children(

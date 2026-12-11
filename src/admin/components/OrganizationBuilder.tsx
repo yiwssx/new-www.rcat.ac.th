@@ -831,17 +831,19 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                           return;
                         }
                         if (!isSortable(source)) return;
-                        if (targetId.startsWith("position-group-target:")) {
-                          const targetIndex = Number(targetId.slice("position-group-target:".length));
-                          const destination = positionGroups[targetIndex];
-                          if (destination) openPositionGroupTransfer(sourceId, destination.label);
-                          return;
-                        }
-                        if (source.initialGroup !== source.group) return;
                         const sourceGroup = positionGroups.find((group) =>
                           group.positions.some((position) => position.id === sourceId)
                         );
                         if (!sourceGroup) return;
+                        if (targetId.startsWith("position-group-target:")) {
+                          const targetIndex = Number(targetId.slice("position-group-target:".length));
+                          const destination = positionGroups[targetIndex];
+                          if (destination && destination !== sourceGroup) {
+                            openPositionGroupTransfer(sourceId, destination.label);
+                            return;
+                          }
+                        }
+                        if (source.initialGroup !== source.group) return;
                         const from = sourceGroup.positions.findIndex((position) => position.id === sourceId);
                         const to =
                           source.index === source.initialIndex
@@ -1151,6 +1153,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                               <OrganizationPositionGroupDropTarget
                                 id={"position-group-target:" + groupIndex}
                                 groupLabel={group.label}
+                                positions={group.positions}
                                 disabled={!canSortPositionLayout}
                               />
                             )}
