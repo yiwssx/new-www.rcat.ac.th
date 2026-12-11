@@ -112,30 +112,10 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
   });
   const rows = useMemo(() => units.data?.pages.flatMap((page) => page.items) ?? [], [units.data]);
   const collections = [
-    {
-      label: "หน่วยงาน",
-      count: unitsSummary.data?.total ?? rows.length,
-      isPending: unitsSummary.isPending,
-      isError: unitsSummary.isError
-    },
-    {
-      label: "บุคลากร",
-      count: personnel.data?.total ?? personnel.data?.items.length ?? 0,
-      isPending: personnel.isPending,
-      isError: personnel.isError
-    },
-    {
-      label: "ตำแหน่ง",
-      count: positions.data?.total ?? positions.data?.items.length ?? 0,
-      isPending: positions.isPending,
-      isError: positions.isError
-    },
-    {
-      label: "การมอบหมายหน้าที่",
-      count: assignments.data?.total ?? assignments.data?.items.length ?? 0,
-      isPending: assignments.isPending,
-      isError: assignments.isError
-    }
+    { label: "หน่วยงาน", query: unitsSummary },
+    { label: "บุคลากร", query: personnel },
+    { label: "ตำแหน่ง", query: positions },
+    { label: "การมอบหมายหน้าที่", query: assignments }
   ];
 
   const [search, setSearch] = useState("");
@@ -155,6 +135,7 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
   const serverSearching = view === "units" && search.trim().length > 0;
   const searchReady = search.trim() === debouncedSearch;
   const searchPending = serverSearching && (!searchReady || searchedUnits.isPending);
+  const activeUnitList = serverSearching ? searchedUnits : units;
   const [editing, setEditing] = useState<OrganizationUnitListRow | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [error, setError] = useState("");
@@ -312,28 +293,34 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
       )}
       {showOverview && (
         <Grid container spacing={2}>
-          {collections.map(({ label, count, isPending, isError }) => (
+          {collections.map(({ label, query }) => (
             <Grid key={label} size={{ xs: 12, sm: 6, lg: 3 }}>
               <Card variant="outlined" sx={{ height: "100%" }}>
                 <CardContent>
                   <Typography color="text.secondary" variant="body2">
                     {label}
                   </Typography>
-                  <Typography variant="h3" sx={{ mt: 1, fontWeight: 700 }}>
-                    {isPending ? "…" : isError ? "—" : count}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    {(label === "หน่วยงาน"
-                      ? unitsSummary.data
-                      : label === "บุคลากร"
-                        ? personnel.data
-                        : label === "ตำแหน่ง"
-                          ? positions.data
-                          : assignments.data
-                    )?.total !== undefined
-                      ? "จำนวนทั้งหมดในระบบ"
-                      : "จำนวนตัวอย่างที่โหลด"}
-                  </Typography>
+                  {query.isPending && <Typography role="status">กำลังโหลด…</Typography>}
+                  {query.isError && (
+                    <Stack spacing={0.5} sx={{ alignItems: "flex-start" }}>
+                      <Typography role="alert" color="error">
+                        โหลดจำนวนไม่สำเร็จ
+                      </Typography>
+                      <Button onClick={() => void query.refetch()} disabled={query.isFetching} sx={{ minHeight: 44 }}>
+                        ลองโหลด{label}อีกครั้ง
+                      </Button>
+                    </Stack>
+                  )}
+                  {query.isSuccess && (
+                    <>
+                      <Typography variant="h3" component="p" sx={{ mt: 1, fontWeight: 700 }}>
+                        {query.data.total ?? query.data.items.length}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {query.data.total === undefined ? "จำนวนรายการที่โหลด" : "จำนวนทั้งหมดในระบบ"}
+                      </Typography>
+                    </>
+                  )}
                 </CardContent>
               </Card>
             </Grid>
@@ -355,8 +342,8 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
                 <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap" }}>
                   <Button
                     startIcon={<RefreshOutlinedIcon />}
-                    onClick={() => void units.refetch()}
-                    disabled={units.isFetching}
+                    onClick={() => void activeUnitList.refetch()}
+                    disabled={activeUnitList.isFetching || (serverSearching && !searchReady)}
                   >
                     รีเฟรช
                   </Button>
@@ -383,16 +370,18 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
                 <Alert severity="info">สามารถเพิ่มหน่วยงานได้ทันที ระบบจัดลำดับอัตโนมัติจากข้อมูลจริงบนเซิร์ฟเวอร์</Alert>
               )}
               {serverSearching && searchPending && <Typography role="status">กำลังค้นหาหน่วยงาน…</Typography>}
-              {serverSearching && searchReady && searchedUnits.isError && (
+              {serverSearching && searchReady && searchedUnits.isLoadingError && (
                 <Alert severity="error">ค้นหาหน่วยงานไม่สำเร็จ กรุณาลองอีกครั้ง</Alert>
               )}
               {!serverSearching && units.isPending && <Typography role="status">กำลังโหลดหน่วยงาน…</Typography>}
-              {!serverSearching && units.isError && <Alert severity="error">โหลดรายการหน่วยงานไม่สำเร็จ กรุณาลองใหม่</Alert>}
+              {!serverSearching && units.isLoadingError && (
+                <Alert severity="error">โหลดรายการหน่วยงานไม่สำเร็จ กรุณาลองใหม่</Alert>
+              )}
               {!serverSearching && rows.length === 0 && !units.isPending && !units.isError && (
                 <Alert severity="info">ยังไม่มีข้อมูลหน่วยงาน</Alert>
               )}
               {!searchPending &&
-                !searchedUnits.isError &&
+                !activeUnitList.isLoadingError &&
                 (rows.length > 0 || serverSearching) &&
                 filtered.length === 0 && <Typography color="text.secondary">ไม่พบหน่วยงานที่ตรงกับคำค้น</Typography>}
               {serverSearching && searchReady && searchedUnits.data?.pages[0]?.total !== undefined && (
@@ -490,14 +479,35 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
           {units.isFetchingNextPage ? "กำลังโหลดหน่วยงาน…" : "โหลดหน่วยงานเพิ่มเติม"}
         </Button>
       )}
+      {showBuilder && !showUnits && units.isPending && <Typography role="status">กำลังโหลดหน่วยงาน…</Typography>}
+      {showBuilder && !showUnits && units.isLoadingError && (
+        <Alert
+          severity="error"
+          action={
+            <Button color="inherit" onClick={() => void units.refetch()} disabled={units.isFetching}>
+              ลองอีกครั้ง
+            </Button>
+          }
+        >
+          โหลดรายการหน่วยงานไม่สำเร็จ
+        </Alert>
+      )}
+      {showBuilder && !showUnits && units.isFetchNextPageError && (
+        <Alert severity="error">โหลดหน่วยงานหน้าถัดไปไม่สำเร็จ</Alert>
+      )}
+      {showBuilder && !showUnits && units.isSuccess && rows.length === 0 && (
+        <Alert severity="info">ยังไม่มีข้อมูลหน่วยงาน</Alert>
+      )}
       {showBuilder && (
-        <OrganizationBuilder
-          units={rows}
-          allUnitsLoaded={!units.hasNextPage && !units.isPending && !units.isError}
-          canManage={canManage}
-          onEditUnit={startEdit}
-          view={view === "positions" || view === "assignments" || view === "charts" ? view : "legacy"}
-        />
+        <Box hidden={!showUnits && rows.length === 0} sx={{ minWidth: 0 }}>
+          <OrganizationBuilder
+            units={rows}
+            allUnitsLoaded={!units.hasNextPage && units.isSuccess}
+            canManage={canManage}
+            onEditUnit={startEdit}
+            view={view === "positions" || view === "assignments" || view === "charts" ? view : "legacy"}
+          />
+        </Box>
       )}
       {canManage && needUnits && editorOpen && (
         <OrganizationUnitEditorDialog

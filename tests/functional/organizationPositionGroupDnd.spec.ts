@@ -163,7 +163,8 @@ test("explicit cross-group move saves complete source and target layout atomical
 
 test("group order can be changed by keyboard-accessible controls", async ({ page }) => {
   const writes = await installGroupedPositionFixture(page);
-  await page.getByRole("button", { name: "เลื่อนกลุ่มลง", exact: true }).first().click();
+  await page.getByRole("button", { name: "เลื่อนกลุ่มลง", exact: true }).first().focus();
+  await page.keyboard.press("Enter");
   await expect.poll(() => writes.length).toBe(1);
   expect(writes[0]).toMatchObject({
     collection: "position-layout",

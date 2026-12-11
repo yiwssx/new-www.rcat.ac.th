@@ -267,6 +267,7 @@ export default function CmsShell() {
                       <ListItemButton
                         key={child.to}
                         selected={pathname === child.to}
+                        aria-current={pathname === child.to ? "page" : undefined}
                         onClick={() => handleNavigate(child.to)}
                         sx={{ pl: 6, minHeight: 44, mb: 0.25, borderRadius: designTokens.radius.medium }}
                       >

@@ -21,6 +21,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { RichTreeView } from "@mui/x-tree-view/RichTreeView";
 import { isAdminStaleRevisionError } from "../../features/admin-write/errors";
+import { CmsAuthError } from "../../features/cms-auth/errors";
 import {
   createOrganizationRecord,
   deleteOrganizationRecord,
@@ -438,14 +439,21 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
     if (!canManage || busy || !assignment || assignment.position_id === position.id) return;
     setBusy(true);
     setError("");
+    setNotice("");
     showBlockingLoading("กำลังย้ายบุคลากร");
     try {
       await transferOrganizationAssignment(assignment.id, assignment.revision, position.id);
     } catch (cause) {
       await appSwal.close();
-      const message = isAdminStaleRevisionError(cause)
-        ? "การมอบหมายถูกแก้ไขโดยผู้ดูแลอื่น กรุณาโหลดรายการล่าสุด"
-        : asMessage(cause);
+      const stale =
+        isAdminStaleRevisionError(cause) ||
+        (cause instanceof Error &&
+          cause.message === "assignment changed or recipient already assigned; refresh and retry");
+      const missingRevision = cause instanceof CmsAuthError && cause.status === 428 && !cause.assurance;
+      if (stale || missingRevision) setMovingAssignment(null);
+      let message = asMessage(cause);
+      if (stale) message = "การมอบหมายถูกแก้ไขแล้วหรือมีผู้รับหน้าที่นี้อยู่ กรุณาตรวจสอบรายการล่าสุด";
+      if (missingRevision) message = "ระบบไม่สามารถตรวจสอบ Revision ได้ กรุณาโหลดรายการล่าสุดก่อนย้าย";
       setError(message);
       await refresh().catch(() => {});
       setBusy(false);
@@ -646,7 +654,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                           size="small"
                           fullWidth
                           variant={selectedUnitId === unit.content_id ? "contained" : "text"}
-                          sx={{ justifyContent: "flex-start", textAlign: "left" }}
+                          sx={{ justifyContent: "flex-start", textAlign: "left", minHeight: 44 }}
                           onClick={() => {
                             setSelectedUnitId(unit.content_id);
                             setSelectedUnitSnapshot(unit);
@@ -708,7 +716,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                       ? "ตำแหน่งใน " + selectedUnit.title
                       : view === "charts"
                         ? "ค้นหาหรือเปิดรายการหน่วยงานเพื่อจัดผัง"
-                        : "เลือกหน่วยงานจากรายการด้านซ้าย"}
+                        : "เลือกหน่วยงานจากรายการลำดับชั้น"}
                   </Typography>
                   {selectedUnit && canManage && view !== "charts" && (
                     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
@@ -997,6 +1005,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                                                   variant="outlined"
                                                   disabled={busy || Boolean(assignmentsQuery.hasNextPage)}
                                                   onClick={() => openTransfer(assignment)}
+                                                  sx={{ minHeight: 44 }}
                                                 >
                                                   ย้ายตำแหน่งหรือหน่วยงาน
                                                 </Button>
