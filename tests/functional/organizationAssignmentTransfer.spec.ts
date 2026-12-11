@@ -220,8 +220,10 @@ test("assignment transfer chooser selects another work unit, requires confirmati
     });
   });
 
-  await expect(page.getByText("ย้ายการมอบหมายสำเร็จ", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "ตกลง", exact: true }).click();
+  const result = page.getByRole("dialog", { name: "ย้ายการมอบหมายสำเร็จ" });
+  await expect(result).toBeVisible();
+  await result.getByRole("button", { name: "ตกลง", exact: true }).click();
+  await expect(page.getByRole("main")).toBeVisible();
   await page.reload();
   await page.getByRole("treeitem", { name: "งานการเงิน" }).click();
   await expect(page.getByText("บุคลากรหนึ่งคน", { exact: true })).toHaveCount(1);
@@ -245,8 +247,10 @@ for (const status of [409, 428] as const) {
     await dialog.getByRole("button", { name: "ตรวจสอบและยืนยันการย้าย" }).click();
     await dialog.getByRole("button", { name: "ยืนยันย้าย", exact: true }).click();
 
-    await expect(page.getByText("ย้ายการมอบหมายไม่สำเร็จ", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "ตกลง", exact: true }).click();
+    const result = page.getByRole("dialog", { name: "ย้ายการมอบหมายไม่สำเร็จ" });
+    await expect(result).toBeVisible();
+    await result.getByRole("button", { name: "ตกลง", exact: true }).click();
+    await expect(page.getByRole("main")).toBeVisible();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByText("บุคลากรหนึ่งคน", { exact: true })).toHaveCount(1);
     await expect(

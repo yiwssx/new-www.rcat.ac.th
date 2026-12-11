@@ -23,6 +23,7 @@ interface Props {
   sourceUnit: OrganizationUnitListRow | null;
   units: readonly OrganizationUnitListRow[];
   busy: boolean;
+  error: string;
   onClose: () => void;
   onTransfer: (position: OrganizationPositionRow, unit: OrganizationUnitListRow) => Promise<void>;
 }
@@ -33,6 +34,7 @@ export default function OrganizationAssignmentTransferDialog({
   sourceUnit,
   units,
   busy,
+  error,
   onClose,
   onTransfer
 }: Props) {
@@ -76,6 +78,8 @@ export default function OrganizationAssignmentTransferDialog({
       <DialogTitle id="organization-transfer-title">ย้ายบุคลากรข้ามตำแหน่งหรือหน่วยงาน</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ mt: 1 }}>
+          {busy && <Typography role="status">กำลังย้ายบุคลากร…</Typography>}
+          {!busy && error && <Alert severity="error">{error}</Alert>}
           <Alert severity="info">การย้ายเปลี่ยนเฉพาะการมอบหมายนี้ ไม่ลบบุคลากรหรือการมอบหมายรายการอื่น</Alert>
           <Typography variant="body2">
             ต้นทาง: {sourceUnit?.title ?? "หน่วยงานปัจจุบัน"} / {sourcePosition?.title ?? assignment.position_id}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { flushSync } from "react-dom";
 import { DragDropProvider } from "@dnd-kit/react";
 import { arrayMove } from "@dnd-kit/helpers";
 import { isSortable } from "@dnd-kit/react/sortable";
@@ -440,31 +441,32 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
     setBusy(true);
     setError("");
     setNotice("");
-    showBlockingLoading("กำลังย้ายบุคลากร");
     try {
       await transferOrganizationAssignment(assignment.id, assignment.revision, position.id);
     } catch (cause) {
-      await appSwal.close();
       const stale =
         isAdminStaleRevisionError(cause) ||
         (cause instanceof Error &&
           cause.message === "assignment changed or recipient already assigned; refresh and retry");
       const missingRevision = cause instanceof CmsAuthError && cause.status === 428 && !cause.assurance;
-      if (stale || missingRevision) setMovingAssignment(null);
+      const mustReload = stale || missingRevision;
       let message = asMessage(cause);
       if (stale) message = "การมอบหมายถูกแก้ไขแล้วหรือมีผู้รับหน้าที่นี้อยู่ กรุณาตรวจสอบรายการล่าสุด";
       if (missingRevision) message = "ระบบไม่สามารถตรวจสอบ Revision ได้ กรุณาโหลดรายการล่าสุดก่อนย้าย";
       setError(message);
+      if (mustReload) {
+        // Release the MUI modal’s accessibility state before SweetAlert reads the page.
+        flushSync(() => setMovingAssignment(null));
+      }
       await refresh().catch(() => {});
       setBusy(false);
-      await showErrorResult("ย้ายการมอบหมายไม่สำเร็จ", new Error(message), "ตรวจสอบความจุหรือข้อมูลซ้ำแล้วลองใหม่");
+      if (mustReload) await showErrorResult("ย้ายการมอบหมายไม่สำเร็จ", new Error(message), "กรุณาลองอีกครั้ง");
       return;
     }
-    setMovingAssignment(null);
+    flushSync(() => setMovingAssignment(null));
     await refresh().catch(() => setError("ย้ายแล้ว แต่โหลดรายการล่าสุดไม่สำเร็จ กรุณารีเฟรช"));
     setNotice("ย้ายการมอบหมายและบันทึกประวัติแล้ว");
     setBusy(false);
-    await appSwal.close();
     await showSuccessResult("ย้ายการมอบหมายสำเร็จ");
   }
 
@@ -1424,6 +1426,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
               sourceUnit={selectedUnit}
               units={units}
               busy={busy}
+              error={error}
               onClose={() => !busy && setMovingAssignment(null)}
               onTransfer={confirmTransfer}
             />
