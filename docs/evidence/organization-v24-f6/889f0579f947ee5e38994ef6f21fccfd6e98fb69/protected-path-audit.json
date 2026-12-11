@@ -1,0 +1,60 @@
+{
+  "baseline": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+  "precedingCandidate": "e626e85ea984940668cacdeeb217dab113d64ac3",
+  "finalCandidate": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+  "protectedDiff": [],
+  "status": "PASS",
+  "changedFiles": [
+    {
+      "path": "src/admin/components/OrganizationBuilder.tsx",
+      "addedLines": 8,
+      "deletedLines": 6
+    },
+    {
+      "path": "src/admin/components/OrganizationChartLayoutEditor.tsx",
+      "addedLines": 2,
+      "deletedLines": 0
+    },
+    {
+      "path": "src/admin/components/OrganizationUnitContextPreview.tsx",
+      "addedLines": 10,
+      "deletedLines": 2
+    },
+    {
+      "path": "src/public/components/OrganizationChartView.tsx",
+      "addedLines": 11,
+      "deletedLines": 1
+    },
+    {
+      "path": "src/public/components/OrganizationChartViewport.tsx",
+      "addedLines": 12,
+      "deletedLines": 1
+    },
+    {
+      "path": "src/public/components/OrganizationPersonCard.tsx",
+      "addedLines": 4,
+      "deletedLines": 1
+    },
+    {
+      "path": "src/public/components/OrganizationUnitHierarchyView.tsx",
+      "addedLines": 1,
+      "deletedLines": 0
+    },
+    {
+      "path": "src/public/components/OrganizationUnitPositionContent.tsx",
+      "addedLines": 10,
+      "deletedLines": 1
+    },
+    {
+      "path": "tests/functional/organizationAccessibility.spec.ts",
+      "addedLines": 84,
+      "deletedLines": 1
+    },
+    {
+      "path": "tests/functional/organizationAssignmentTransfer.spec.ts",
+      "addedLines": 35,
+      "deletedLines": 0
+    }
+  ],
+  "scope": "Organization UI and Chromium fixture spec assertions"
+}

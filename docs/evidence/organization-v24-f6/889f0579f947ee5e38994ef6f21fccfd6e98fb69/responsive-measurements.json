@@ -1,0 +1,3631 @@
+{
+  "sourceSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+  "measurements": [
+    {
+      "scope": "admin",
+      "surface": "charts-cards",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 1280,
+      "mode": "cards",
+      "id": "charts-cards",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 5715,
+      "errors": 0,
+      "document": 1280,
+      "mainHeight": 1428,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 910,
+          "scrollWidth": 910,
+          "intrinsic": 292
+        },
+        {
+          "label": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "visible": 910,
+          "scrollWidth": 910,
+          "intrinsic": 740
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [
+        {
+          "height": 177,
+          "width": 174,
+          "top": 852,
+          "textFits": true
+        }
+      ],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [],
+      "nav": {
+        "responseMs": 55,
+        "domInteractiveMs": 101
+      },
+      "previewCount": 1,
+      "selectedFields": 0
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-cards",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 1440,
+      "mode": "cards",
+      "id": "charts-cards",
+      "a11y": [],
+      "organizationGetCount": 4,
+      "readyMs": 3355,
+      "errors": 0,
+      "document": 1440,
+      "mainHeight": 1428,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 1070,
+          "scrollWidth": 1070,
+          "intrinsic": 292
+        },
+        {
+          "label": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "visible": 1070,
+          "scrollWidth": 1070,
+          "intrinsic": 740
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [
+        {
+          "height": 177,
+          "width": 174,
+          "top": 852,
+          "textFits": true
+        }
+      ],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [],
+      "nav": {
+        "responseMs": 63,
+        "domInteractiveMs": 98
+      },
+      "previewCount": 1,
+      "selectedFields": 0
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-cards",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 360,
+      "mode": "cards",
+      "id": "charts-cards",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 6463,
+      "errors": 0,
+      "document": 360,
+      "mainHeight": 1701,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 302,
+          "scrollWidth": 302,
+          "intrinsic": 236
+        },
+        {
+          "label": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "visible": 302,
+          "scrollWidth": 636,
+          "intrinsic": 636
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 373,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 373,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 373,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [
+        {
+          "height": 177,
+          "width": 148,
+          "top": 1015,
+          "textFits": true
+        }
+      ],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [],
+      "nav": {
+        "responseMs": 81,
+        "domInteractiveMs": 117
+      },
+      "previewCount": 1,
+      "selectedFields": 0
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-cards",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 390,
+      "mode": "cards",
+      "id": "charts-cards",
+      "a11y": [],
+      "organizationGetCount": 4,
+      "readyMs": 4464,
+      "errors": 0,
+      "document": 390,
+      "mainHeight": 1643,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 332,
+          "scrollWidth": 332,
+          "intrinsic": 236
+        },
+        {
+          "label": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "visible": 332,
+          "scrollWidth": 692,
+          "intrinsic": 692
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 349,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 349,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 349,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [
+        {
+          "height": 177,
+          "width": 162,
+          "top": 981,
+          "textFits": true
+        }
+      ],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [],
+      "nav": {
+        "responseMs": 47,
+        "domInteractiveMs": 80
+      },
+      "previewCount": 1,
+      "selectedFields": 0
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-cards",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 430,
+      "mode": "cards",
+      "id": "charts-cards",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 3320,
+      "errors": 0,
+      "document": 430,
+      "mainHeight": 1636,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 372,
+          "scrollWidth": 372,
+          "intrinsic": 236
+        },
+        {
+          "label": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "visible": 372,
+          "scrollWidth": 692,
+          "intrinsic": 692
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 349,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 349,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 349,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [
+        {
+          "height": 177,
+          "width": 162,
+          "top": 981,
+          "textFits": true
+        }
+      ],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [],
+      "nav": {
+        "responseMs": 50,
+        "domInteractiveMs": 75
+      },
+      "previewCount": 1,
+      "selectedFields": 0
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-cards",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 630,
+      "mode": "cards",
+      "id": "charts-cards",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 3449,
+      "errors": 0,
+      "document": 630,
+      "mainHeight": 1550,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 556,
+          "scrollWidth": 556,
+          "intrinsic": 292
+        },
+        {
+          "label": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "visible": 556,
+          "scrollWidth": 740,
+          "intrinsic": 740
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [
+        {
+          "height": 177,
+          "width": 174,
+          "top": 940,
+          "textFits": true
+        }
+      ],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [],
+      "nav": {
+        "responseMs": 18,
+        "domInteractiveMs": 45
+      },
+      "previewCount": 1,
+      "selectedFields": 0
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-cards",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 768,
+      "mode": "cards",
+      "id": "charts-cards",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 3155,
+      "errors": 0,
+      "document": 768,
+      "mainHeight": 1516,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 694,
+          "scrollWidth": 694,
+          "intrinsic": 292
+        },
+        {
+          "label": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "visible": 694,
+          "scrollWidth": 740,
+          "intrinsic": 740
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [
+        {
+          "height": 177,
+          "width": 174,
+          "top": 940,
+          "textFits": true
+        }
+      ],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [],
+      "nav": {
+        "responseMs": 14,
+        "domInteractiveMs": 40
+      },
+      "previewCount": 1,
+      "selectedFields": 0
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-rows",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 1280,
+      "mode": "rows",
+      "id": "charts-rows",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 4309,
+      "errors": 0,
+      "document": 1280,
+      "mainHeight": 2028,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 910,
+          "scrollWidth": 910,
+          "intrinsic": 292
+        },
+        {
+          "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "visible": 466,
+          "scrollWidth": 466,
+          "intrinsic": 364
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 344,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [],
+      "nav": {
+        "responseMs": 24,
+        "domInteractiveMs": 69
+      },
+      "previewCount": 1,
+      "selectedFields": 3
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-rows",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 1440,
+      "mode": "rows",
+      "id": "charts-rows",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 3046,
+      "errors": 0,
+      "document": 1440,
+      "mainHeight": 2010,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 1070,
+          "scrollWidth": 1070,
+          "intrinsic": 292
+        },
+        {
+          "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "visible": 626,
+          "scrollWidth": 626,
+          "intrinsic": 364
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 344,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [],
+      "nav": {
+        "responseMs": 22,
+        "domInteractiveMs": 44
+      },
+      "previewCount": 1,
+      "selectedFields": 3
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-rows",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 360,
+      "mode": "rows",
+      "id": "charts-rows",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 4667,
+      "errors": 0,
+      "document": 360,
+      "mainHeight": 2956,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 302,
+          "scrollWidth": 302,
+          "intrinsic": 236
+        },
+        {
+          "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "visible": 302,
+          "scrollWidth": 312,
+          "intrinsic": 312
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 373,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 373,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 366,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [],
+      "nav": {
+        "responseMs": 55,
+        "domInteractiveMs": 90
+      },
+      "previewCount": 1,
+      "selectedFields": 3
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-rows",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 390,
+      "mode": "rows",
+      "id": "charts-rows",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 4851,
+      "errors": 0,
+      "document": 390,
+      "mainHeight": 2876,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 332,
+          "scrollWidth": 332,
+          "intrinsic": 236
+        },
+        {
+          "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "visible": 332,
+          "scrollWidth": 340,
+          "intrinsic": 340
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 349,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 349,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 344,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [],
+      "nav": {
+        "responseMs": 24,
+        "domInteractiveMs": 100
+      },
+      "previewCount": 1,
+      "selectedFields": 3
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-rows",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 430,
+      "mode": "rows",
+      "id": "charts-rows",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 3641,
+      "errors": 0,
+      "document": 430,
+      "mainHeight": 2840,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 372,
+          "scrollWidth": 372,
+          "intrinsic": 236
+        },
+        {
+          "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "visible": 372,
+          "scrollWidth": 372,
+          "intrinsic": 340
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 349,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 349,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 344,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [],
+      "nav": {
+        "responseMs": 15,
+        "domInteractiveMs": 40
+      },
+      "previewCount": 1,
+      "selectedFields": 3
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-rows",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 630,
+      "mode": "rows",
+      "id": "charts-rows",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 4147,
+      "errors": 0,
+      "document": 630,
+      "mainHeight": 2586,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 556,
+          "scrollWidth": 556,
+          "intrinsic": 292
+        },
+        {
+          "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "visible": 556,
+          "scrollWidth": 556,
+          "intrinsic": 364
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 344,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [],
+      "nav": {
+        "responseMs": 31,
+        "domInteractiveMs": 95
+      },
+      "previewCount": 1,
+      "selectedFields": 3
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-rows",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 768,
+      "mode": "rows",
+      "id": "charts-rows",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 4011,
+      "errors": 0,
+      "document": 768,
+      "mainHeight": 2552,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 694,
+          "scrollWidth": 694,
+          "intrinsic": 292
+        },
+        {
+          "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "visible": 694,
+          "scrollWidth": 694,
+          "intrinsic": 364
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 349,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 344,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [],
+      "nav": {
+        "responseMs": 43,
+        "domInteractiveMs": 78
+      },
+      "previewCount": 1,
+      "selectedFields": 3
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-tree",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 1280,
+      "mode": "tree",
+      "id": "charts-tree",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 5470,
+      "errors": 0,
+      "document": 1280,
+      "mainHeight": 1838,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 910,
+          "scrollWidth": 910,
+          "intrinsic": 292
+        },
+        {
+          "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "visible": 466,
+          "scrollWidth": 466,
+          "intrinsic": 378
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 344,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [
+        {
+          "parent": "position-1",
+          "child": "position-4",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "position-1",
+          "child": "position-3",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        }
+      ],
+      "nav": {
+        "responseMs": 29,
+        "domInteractiveMs": 97
+      },
+      "previewCount": 1,
+      "selectedFields": 3
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-tree",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 1440,
+      "mode": "tree",
+      "id": "charts-tree",
+      "a11y": [],
+      "organizationGetCount": 4,
+      "readyMs": 3666,
+      "errors": 0,
+      "document": 1440,
+      "mainHeight": 1820,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 1070,
+          "scrollWidth": 1070,
+          "intrinsic": 292
+        },
+        {
+          "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "visible": 626,
+          "scrollWidth": 626,
+          "intrinsic": 378
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 344,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [
+        {
+          "parent": "position-1",
+          "child": "position-4",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "position-1",
+          "child": "position-3",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        }
+      ],
+      "nav": {
+        "responseMs": 14,
+        "domInteractiveMs": 42
+      },
+      "previewCount": 1,
+      "selectedFields": 3
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-tree",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 360,
+      "mode": "tree",
+      "id": "charts-tree",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 4199,
+      "errors": 0,
+      "document": 360,
+      "mainHeight": 2908,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 302,
+          "scrollWidth": 302,
+          "intrinsic": 236
+        },
+        {
+          "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "visible": 302,
+          "scrollWidth": 327,
+          "intrinsic": 322
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 348,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 348,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 366,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [
+        {
+          "parent": "position-1",
+          "child": "position-4",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "position-1",
+          "child": "position-3",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        }
+      ],
+      "nav": {
+        "responseMs": 13,
+        "domInteractiveMs": 57
+      },
+      "previewCount": 1,
+      "selectedFields": 3
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-tree",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 390,
+      "mode": "tree",
+      "id": "charts-tree",
+      "a11y": [],
+      "organizationGetCount": 4,
+      "readyMs": 3450,
+      "errors": 0,
+      "document": 390,
+      "mainHeight": 2829,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 332,
+          "scrollWidth": 332,
+          "intrinsic": 236
+        },
+        {
+          "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "visible": 332,
+          "scrollWidth": 355,
+          "intrinsic": 350
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 324,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 324,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 344,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [
+        {
+          "parent": "position-1",
+          "child": "position-4",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "position-1",
+          "child": "position-3",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        }
+      ],
+      "nav": {
+        "responseMs": 25,
+        "domInteractiveMs": 67
+      },
+      "previewCount": 1,
+      "selectedFields": 3
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-tree",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 430,
+      "mode": "tree",
+      "id": "charts-tree",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 4558,
+      "errors": 0,
+      "document": 430,
+      "mainHeight": 2793,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 372,
+          "scrollWidth": 372,
+          "intrinsic": 236
+        },
+        {
+          "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "visible": 372,
+          "scrollWidth": 372,
+          "intrinsic": 350
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 324,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 324,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 344,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [
+        {
+          "parent": "position-1",
+          "child": "position-4",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "position-1",
+          "child": "position-3",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        }
+      ],
+      "nav": {
+        "responseMs": 28,
+        "domInteractiveMs": 58
+      },
+      "previewCount": 1,
+      "selectedFields": 3
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-tree",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 630,
+      "mode": "tree",
+      "id": "charts-tree",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 4080,
+      "errors": 0,
+      "document": 630,
+      "mainHeight": 2542,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 556,
+          "scrollWidth": 556,
+          "intrinsic": 292
+        },
+        {
+          "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "visible": 556,
+          "scrollWidth": 556,
+          "intrinsic": 378
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 344,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [
+        {
+          "parent": "position-1",
+          "child": "position-4",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "position-1",
+          "child": "position-3",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        }
+      ],
+      "nav": {
+        "responseMs": 67,
+        "domInteractiveMs": 118
+      },
+      "previewCount": 1,
+      "selectedFields": 3
+    },
+    {
+      "scope": "admin",
+      "surface": "charts-tree",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 768,
+      "mode": "tree",
+      "id": "charts-tree",
+      "a11y": null,
+      "organizationGetCount": 4,
+      "readyMs": 5251,
+      "errors": 0,
+      "document": 768,
+      "mainHeight": 2508,
+      "composition": null,
+      "charts": [
+        {
+          "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "visible": 694,
+          "scrollWidth": 694,
+          "intrinsic": 292
+        },
+        {
+          "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "visible": 694,
+          "scrollWidth": 694,
+          "intrinsic": 378
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 344,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "samePanel": true
+        }
+      ],
+      "revisions": ["ฉบับข้อมูล: 8"],
+      "edges": [
+        {
+          "parent": "position-1",
+          "child": "position-4",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "position-1",
+          "child": "position-3",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        }
+      ],
+      "nav": {
+        "responseMs": 14,
+        "domInteractiveMs": 28
+      },
+      "previewCount": 1,
+      "selectedFields": 3
+    },
+    {
+      "scope": "public",
+      "surface": "dense-cards",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 1280,
+      "mode": "cards",
+      "id": "dense-cards",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 3151,
+      "errors": 0,
+      "document": 1280,
+      "mainHeight": 1124,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 1216,
+          "scrollWidth": 1578,
+          "intrinsic": 1572
+        },
+        {
+          "label": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "visible": 1216,
+          "scrollWidth": 1216,
+          "intrinsic": 1116
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [
+        {
+          "height": 155,
+          "width": 174,
+          "top": 854,
+          "textFits": true
+        },
+        {
+          "height": 155,
+          "width": 174,
+          "top": 854,
+          "textFits": true
+        },
+        {
+          "height": 155,
+          "width": 174,
+          "top": 854,
+          "textFits": true
+        }
+      ],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 22,
+        "domInteractiveMs": 76
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-cards",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 1440,
+      "mode": "cards",
+      "id": "dense-cards",
+      "a11y": [],
+      "organizationGetCount": 2,
+      "readyMs": 3426,
+      "errors": 0,
+      "document": 1440,
+      "mainHeight": 1124,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 1376,
+          "scrollWidth": 1578,
+          "intrinsic": 1572
+        },
+        {
+          "label": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "visible": 1376,
+          "scrollWidth": 1376,
+          "intrinsic": 1116
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [
+        {
+          "height": 155,
+          "width": 174,
+          "top": 854,
+          "textFits": true
+        },
+        {
+          "height": 155,
+          "width": 174,
+          "top": 854,
+          "textFits": true
+        },
+        {
+          "height": 155,
+          "width": 174,
+          "top": 854,
+          "textFits": true
+        }
+      ],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 74,
+        "domInteractiveMs": 143
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-cards",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 360,
+      "mode": "cards",
+      "id": "dense-cards",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 5233,
+      "errors": 0,
+      "document": 360,
+      "mainHeight": 1223,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 328,
+          "scrollWidth": 1292,
+          "intrinsic": 1286
+        },
+        {
+          "label": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "visible": 328,
+          "scrollWidth": 960,
+          "intrinsic": 960
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 438,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 438,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 438,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [
+        {
+          "height": 155,
+          "width": 148,
+          "top": 952,
+          "textFits": true
+        },
+        {
+          "height": 155,
+          "width": 148,
+          "top": 952,
+          "textFits": true
+        },
+        {
+          "height": 155,
+          "width": 148,
+          "top": 952,
+          "textFits": true
+        }
+      ],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 41,
+        "domInteractiveMs": 122
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-cards",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 390,
+      "mode": "cards",
+      "id": "dense-cards",
+      "a11y": [],
+      "organizationGetCount": 2,
+      "readyMs": 2760,
+      "errors": 0,
+      "document": 390,
+      "mainHeight": 1138,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 358,
+          "scrollWidth": 1292,
+          "intrinsic": 1286
+        },
+        {
+          "label": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "visible": 358,
+          "scrollWidth": 1044,
+          "intrinsic": 1044
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 392,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 392,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 392,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [
+        {
+          "height": 155,
+          "width": 162,
+          "top": 913,
+          "textFits": true
+        },
+        {
+          "height": 155,
+          "width": 162,
+          "top": 913,
+          "textFits": true
+        },
+        {
+          "height": 155,
+          "width": 162,
+          "top": 913,
+          "textFits": true
+        }
+      ],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 44,
+        "domInteractiveMs": 89
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-cards",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 430,
+      "mode": "cards",
+      "id": "dense-cards",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 2978,
+      "errors": 0,
+      "document": 430,
+      "mainHeight": 1138,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 398,
+          "scrollWidth": 1292,
+          "intrinsic": 1286
+        },
+        {
+          "label": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "visible": 398,
+          "scrollWidth": 1044,
+          "intrinsic": 1044
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 392,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 392,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 392,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [
+        {
+          "height": 155,
+          "width": 162,
+          "top": 913,
+          "textFits": true
+        },
+        {
+          "height": 155,
+          "width": 162,
+          "top": 913,
+          "textFits": true
+        },
+        {
+          "height": 155,
+          "width": 162,
+          "top": 913,
+          "textFits": true
+        }
+      ],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 34,
+        "domInteractiveMs": 51
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-cards",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 630,
+      "mode": "cards",
+      "id": "dense-cards",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 2450,
+      "errors": 0,
+      "document": 630,
+      "mainHeight": 1118,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 598,
+          "scrollWidth": 1578,
+          "intrinsic": 1572
+        },
+        {
+          "label": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "visible": 598,
+          "scrollWidth": 1116,
+          "intrinsic": 1116
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [
+        {
+          "height": 155,
+          "width": 174,
+          "top": 849,
+          "textFits": true
+        },
+        {
+          "height": 155,
+          "width": 174,
+          "top": 849,
+          "textFits": true
+        },
+        {
+          "height": 155,
+          "width": 174,
+          "top": 849,
+          "textFits": true
+        }
+      ],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 19,
+        "domInteractiveMs": 83
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-cards",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 768,
+      "mode": "cards",
+      "id": "dense-cards",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 2779,
+      "errors": 0,
+      "document": 768,
+      "mainHeight": 1118,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 720,
+          "scrollWidth": 1578,
+          "intrinsic": 1572
+        },
+        {
+          "label": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "visible": 720,
+          "scrollWidth": 1116,
+          "intrinsic": 1116
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [
+        {
+          "height": 155,
+          "width": 174,
+          "top": 849,
+          "textFits": true
+        },
+        {
+          "height": 155,
+          "width": 174,
+          "top": 849,
+          "textFits": true
+        },
+        {
+          "height": 155,
+          "width": 174,
+          "top": 849,
+          "textFits": true
+        }
+      ],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 41,
+        "domInteractiveMs": 101
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-rows",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 1280,
+      "mode": "rows",
+      "id": "dense-rows",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 2457,
+      "errors": 0,
+      "document": 1280,
+      "mainHeight": 1460,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 1216,
+          "scrollWidth": 1578,
+          "intrinsic": 1572
+        },
+        {
+          "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "visible": 1216,
+          "scrollWidth": 1216,
+          "intrinsic": 552
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 301,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 26,
+        "domInteractiveMs": 59
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-rows",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 1440,
+      "mode": "rows",
+      "id": "dense-rows",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 2644,
+      "errors": 0,
+      "document": 1440,
+      "mainHeight": 1460,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 1376,
+          "scrollWidth": 1578,
+          "intrinsic": 1572
+        },
+        {
+          "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "visible": 1376,
+          "scrollWidth": 1376,
+          "intrinsic": 552
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 301,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 25,
+        "domInteractiveMs": 66
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-rows",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 360,
+      "mode": "rows",
+      "id": "dense-rows",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 3855,
+      "errors": 0,
+      "document": 360,
+      "mainHeight": 1558,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 328,
+          "scrollWidth": 1292,
+          "intrinsic": 1286
+        },
+        {
+          "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "visible": 328,
+          "scrollWidth": 474,
+          "intrinsic": 474
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 438,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 438,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 301,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 34,
+        "domInteractiveMs": 57
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-rows",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 390,
+      "mode": "rows",
+      "id": "dense-rows",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 2901,
+      "errors": 0,
+      "document": 390,
+      "mainHeight": 1474,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 358,
+          "scrollWidth": 1292,
+          "intrinsic": 1286
+        },
+        {
+          "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "visible": 358,
+          "scrollWidth": 516,
+          "intrinsic": 516
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 392,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 392,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 301,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 28,
+        "domInteractiveMs": 74
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-rows",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 430,
+      "mode": "rows",
+      "id": "dense-rows",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 2280,
+      "errors": 0,
+      "document": 430,
+      "mainHeight": 1474,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 398,
+          "scrollWidth": 1292,
+          "intrinsic": 1286
+        },
+        {
+          "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "visible": 398,
+          "scrollWidth": 516,
+          "intrinsic": 516
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 392,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 392,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 301,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 11,
+        "domInteractiveMs": 52
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-rows",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 630,
+      "mode": "rows",
+      "id": "dense-rows",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 2285,
+      "errors": 0,
+      "document": 630,
+      "mainHeight": 1424,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 598,
+          "scrollWidth": 1578,
+          "intrinsic": 1572
+        },
+        {
+          "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "visible": 598,
+          "scrollWidth": 598,
+          "intrinsic": 552
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 301,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 17,
+        "domInteractiveMs": 54
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-rows",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 768,
+      "mode": "rows",
+      "id": "dense-rows",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 2435,
+      "errors": 0,
+      "document": 768,
+      "mainHeight": 1424,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 720,
+          "scrollWidth": 1578,
+          "intrinsic": 1572
+        },
+        {
+          "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "visible": 720,
+          "scrollWidth": 720,
+          "intrinsic": 552
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 392,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 301,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 25,
+        "domInteractiveMs": 75
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-tree",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 1280,
+      "mode": "tree",
+      "id": "dense-tree",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 4182,
+      "errors": 0,
+      "document": 1280,
+      "mainHeight": 1449,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 1216,
+          "scrollWidth": 1578,
+          "intrinsic": 1572
+        },
+        {
+          "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "visible": 1216,
+          "scrollWidth": 1216,
+          "intrinsic": 570
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 301,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [
+        {
+          "parent": "position-1",
+          "child": "position-2",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "position-1",
+          "child": "vacant-1",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "vacant-2",
+          "child": "vacant-3",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        }
+      ],
+      "nav": {
+        "responseMs": 14,
+        "domInteractiveMs": 48
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-tree",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 1440,
+      "mode": "tree",
+      "id": "dense-tree",
+      "a11y": [],
+      "organizationGetCount": 2,
+      "readyMs": 3653,
+      "errors": 0,
+      "document": 1440,
+      "mainHeight": 1449,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 1376,
+          "scrollWidth": 1578,
+          "intrinsic": 1572
+        },
+        {
+          "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "visible": 1376,
+          "scrollWidth": 1376,
+          "intrinsic": 570
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 301,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [
+        {
+          "parent": "position-1",
+          "child": "position-2",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "position-1",
+          "child": "vacant-1",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "vacant-2",
+          "child": "vacant-3",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        }
+      ],
+      "nav": {
+        "responseMs": 48,
+        "domInteractiveMs": 435
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-tree",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 360,
+      "mode": "tree",
+      "id": "dense-tree",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 3300,
+      "errors": 0,
+      "document": 360,
+      "mainHeight": 1522,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 328,
+          "scrollWidth": 1292,
+          "intrinsic": 1286
+        },
+        {
+          "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "visible": 328,
+          "scrollWidth": 498,
+          "intrinsic": 490
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 348,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 348,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 301,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [
+        {
+          "parent": "position-1",
+          "child": "position-2",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "position-1",
+          "child": "vacant-1",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "vacant-2",
+          "child": "vacant-3",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        }
+      ],
+      "nav": {
+        "responseMs": 24,
+        "domInteractiveMs": 77
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-tree",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 390,
+      "mode": "tree",
+      "id": "dense-tree",
+      "a11y": [],
+      "organizationGetCount": 2,
+      "readyMs": 3386,
+      "errors": 0,
+      "document": 390,
+      "mainHeight": 1459,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 358,
+          "scrollWidth": 1292,
+          "intrinsic": 1286
+        },
+        {
+          "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "visible": 358,
+          "scrollWidth": 538,
+          "intrinsic": 530
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 324,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 324,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 301,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [
+        {
+          "parent": "position-1",
+          "child": "position-2",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "position-1",
+          "child": "vacant-1",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "vacant-2",
+          "child": "vacant-3",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        }
+      ],
+      "nav": {
+        "responseMs": 19,
+        "domInteractiveMs": 74
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-tree",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 430,
+      "mode": "tree",
+      "id": "dense-tree",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 2344,
+      "errors": 0,
+      "document": 430,
+      "mainHeight": 1459,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 398,
+          "scrollWidth": 1292,
+          "intrinsic": 1286
+        },
+        {
+          "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "visible": 398,
+          "scrollWidth": 538,
+          "intrinsic": 530
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 324,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 324,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 301,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [
+        {
+          "parent": "position-1",
+          "child": "position-2",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "position-1",
+          "child": "vacant-1",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "vacant-2",
+          "child": "vacant-3",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        }
+      ],
+      "nav": {
+        "responseMs": 34,
+        "domInteractiveMs": 68
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-tree",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 630,
+      "mode": "tree",
+      "id": "dense-tree",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 2990,
+      "errors": 0,
+      "document": 630,
+      "mainHeight": 1414,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 598,
+          "scrollWidth": 1578,
+          "intrinsic": 1572
+        },
+        {
+          "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "visible": 598,
+          "scrollWidth": 598,
+          "intrinsic": 570
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 301,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [
+        {
+          "parent": "position-1",
+          "child": "position-2",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "position-1",
+          "child": "vacant-1",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "vacant-2",
+          "child": "vacant-3",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        }
+      ],
+      "nav": {
+        "responseMs": 20,
+        "domInteractiveMs": 45
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    {
+      "scope": "public",
+      "surface": "dense-tree",
+      "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "width": 768,
+      "mode": "tree",
+      "id": "dense-tree",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 2693,
+      "errors": 0,
+      "document": 768,
+      "mainHeight": 1414,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 720,
+          "scrollWidth": 1578,
+          "intrinsic": 1572
+        },
+        {
+          "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "visible": 720,
+          "scrollWidth": 720,
+          "intrinsic": 570
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 324,
+          "assignment": "assignment-3",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 301,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "vacancy": [],
+      "controls": [
+        {
+          "name": "มุมมองผัง: ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "samePanel": true
+        },
+        {
+          "name": "มุมมองผัง: ผังบุคลากร ฝ่ายวิชาการ",
+          "visibleLabel": "มุมมองผัง",
+          "region": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+          "samePanel": true
+        }
+      ],
+      "revisions": [],
+      "edges": [
+        {
+          "parent": "position-1",
+          "child": "position-2",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "position-1",
+          "child": "vacant-1",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        },
+        {
+          "parent": "vacant-2",
+          "child": "vacant-3",
+          "parentOffset": 0,
+          "childOffset": 0,
+          "parentSeam": 0,
+          "childSeam": 0
+        }
+      ],
+      "nav": {
+        "responseMs": 30,
+        "domInteractiveMs": 66
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    }
+  ]
+}

@@ -1,0 +1,527 @@
+{
+  "candidateSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+  "status": "PASS",
+  "counts": {
+    "organizationAccessibility.spec.ts": 61,
+    "organizationAssignmentTransfer.spec.ts": 9,
+    "organizationPositionGroupDnd.spec.ts": 5
+  },
+  "organizationRegression": {
+    "startTime": "2026-12-11T11:45:20.759Z",
+    "duration": 175564.669,
+    "expected": 75,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "allTests": [
+    {
+      "name": "wide unit hierarchy opens at its root and supports local pan and reset on mobile",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "organization route has no React 418 hydration error or phantom shell skeleton",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "unit chart zoom and fullscreen retain focus, hierarchy and request scope",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "fullscreen personnel details remain visible and accessible in Public rows",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "fullscreen personnel details remain visible and accessible in Public tree",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "fullscreen personnel details remain visible and accessible in Public cards",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "keeps the dense organization reachable at 360px without changing its composition on zoom",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "keeps the dense organization reachable at 390px without changing its composition on zoom",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "keeps the dense organization reachable at 430px without changing its composition on zoom",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "keeps the dense organization reachable at 630px without changing its composition on zoom",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "keeps the dense organization reachable at 768px without changing its composition on zoom",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "keeps the dense organization reachable at 1280px without changing its composition on zoom",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "keeps the dense organization reachable at 1440px without changing its composition on zoom",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C03 Public chart disclosures identify their own chart and restore keyboard focus",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C01 Cards keep the vacant position compact at 360px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C01 Cards keep the vacant position compact at 390px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C01 Cards keep the vacant position compact at 430px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C01 Cards keep the vacant position compact at 630px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C01 Cards keep the vacant position compact at 768px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C01 Cards keep the vacant position compact at 1280px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C01 Cards keep the vacant position compact at 1440px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "published Thai organization at 390px is accessible and does not overflow",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "published Thai organization at 768px is accessible and does not overflow",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "published Thai organization at 1280px is accessible and does not overflow",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "published Thai organization at 1440px is accessible and does not overflow",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "chart rows at 390px keeps text accessible within a scrollable chart region",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "chart rows at 768px keeps text accessible within a scrollable chart region",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "chart rows at 1280px keeps text accessible within a scrollable chart region",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "chart rows at 1440px keeps text accessible within a scrollable chart region",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "chart tree at 390px keeps text accessible within a scrollable chart region",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "chart tree at 768px keeps text accessible within a scrollable chart region",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "chart tree at 1280px keeps text accessible within a scrollable chart region",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "chart tree at 1440px keeps text accessible within a scrollable chart region",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "an unpublished organization permalink returns a user-safe missing state",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "sibling branches remain horizontal and page-bounded at 390px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "sibling branches remain horizontal and page-bounded at 768px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "sibling branches remain horizontal and page-bounded at 1280px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "sibling branches remain horizontal and page-bounded at 1440px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "shows rows/tree/cards inside corresponding units without duplicate assignments at 390px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "shows rows/tree/cards inside corresponding units without duplicate assignments at 768px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "shows rows/tree/cards inside corresponding units without duplicate assignments at 1280px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "shows rows/tree/cards inside corresponding units without duplicate assignments at 1440px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "mixed A/B/Cards chart, connectors, WCAG and keyboard at 390px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "mixed A/B/Cards chart, connectors, WCAG and keyboard at 768px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "mixed A/B/Cards chart, connectors, WCAG and keyboard at 1280px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "mixed A/B/Cards chart, connectors, WCAG and keyboard at 1440px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "more than 100 siblings remain in the diagram rather than expanding the document at 390px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "more than 100 siblings remain in the diagram rather than expanding the document at 1440px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "shows two Cards-mode positions beside each other at 390px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "shows two Cards-mode positions beside each other at 1440px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "renders rows root over deputy, not level-columns, at 390px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "renders tree root over deputy, not level-columns, at 390px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "renders rows root over deputy, not level-columns, at 630px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "renders tree root over deputy, not level-columns, at 630px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "renders rows root over deputy, not level-columns, at 1440px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "renders tree root over deputy, not level-columns, at 1440px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "keeps all occupants side-by-side in the same rows position at 390px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "keeps all occupants side-by-side in the same tree position at 390px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "keeps all occupants side-by-side in the same rows position at 1440px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "keeps all occupants side-by-side in the same tree position at 1440px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "a touch pan scrolls the hierarchy without widening the page",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "single-occupant drag opens transfer dialog and cancel does not write",
+      "file": "organizationAssignmentTransfer.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "assignment transfer chooser selects another work unit, requires confirmation and keeps revision",
+      "file": "organizationAssignmentTransfer.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "assignment transfer closes rejected revision 409 without replay or moving the person",
+      "file": "organizationAssignmentTransfer.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "assignment transfer closes rejected revision 428 without replay or moving the person",
+      "file": "organizationAssignmentTransfer.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "fullscreen personnel details remain visible and accessible in Admin Chart Preview",
+      "file": "organizationAssignmentTransfer.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C02 and C03 Admin Charts expose one save revision and separate preview controls",
+      "file": "organizationAssignmentTransfer.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "keyboard drag reaches the assignment transfer band without writing on cancel",
+      "file": "organizationAssignmentTransfer.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "opens and cancels the cross-unit chooser without a drag or write",
+      "file": "organizationAssignmentTransfer.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "expands the target and opens a transfer review without writing",
+      "file": "organizationAssignmentTransfer.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "a single-position group can be dragged to another group, reviewed and canceled without writes",
+      "file": "organizationPositionGroupDnd.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "explicit cross-group move saves complete source and target layout atomically",
+      "file": "organizationPositionGroupDnd.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "group order can be changed by keyboard-accessible controls",
+      "file": "organizationPositionGroupDnd.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "dragging a group heading changes group order without moving personnel",
+      "file": "organizationPositionGroupDnd.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "dragging within one position group only reorders the group's positions",
+      "file": "organizationPositionGroupDnd.spec.ts",
+      "status": "passed"
+    }
+  ],
+  "targetedTests": [
+    {
+      "name": "F6-C03 Public chart disclosures identify their own chart and restore keyboard focus",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C01 Cards keep the vacant position compact at 360px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C01 Cards keep the vacant position compact at 390px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C01 Cards keep the vacant position compact at 430px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C01 Cards keep the vacant position compact at 630px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C01 Cards keep the vacant position compact at 768px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C01 Cards keep the vacant position compact at 1280px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C01 Cards keep the vacant position compact at 1440px",
+      "file": "organizationAccessibility.spec.ts",
+      "status": "passed"
+    },
+    {
+      "name": "F6-C02 and C03 Admin Charts expose one save revision and separate preview controls",
+      "file": "organizationAssignmentTransfer.spec.ts",
+      "status": "passed"
+    }
+  ],
+  "responsiveCaptureSuites": {
+    "startTime": "2026-12-11T11:43:06.515Z",
+    "duration": 103851.32500000001,
+    "expected": 14,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "parity": {
+    "stats": {
+      "startTime": "2026-12-11T11:44:54.315Z",
+      "duration": 23024.774,
+      "expected": 6,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "measurements": [
+      {
+        "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+        "width": 1440,
+        "mode": "cards",
+        "assignmentCount": 3,
+        "portraitPx": [120, 160],
+        "treeEdges": [],
+        "matchedAssignmentOrder": true,
+        "matchedAccessibleNames": true
+      },
+      {
+        "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+        "width": 1440,
+        "mode": "rows",
+        "assignmentCount": 3,
+        "portraitPx": [120, 160],
+        "treeEdges": [],
+        "matchedAssignmentOrder": true,
+        "matchedAccessibleNames": true
+      },
+      {
+        "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+        "width": 1440,
+        "mode": "tree",
+        "assignmentCount": 3,
+        "portraitPx": [120, 160],
+        "treeEdges": [
+          ["position-1", "position-3"],
+          ["position-1", "position-4"]
+        ],
+        "matchedAssignmentOrder": true,
+        "matchedAccessibleNames": true
+      },
+      {
+        "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+        "width": 390,
+        "mode": "cards",
+        "assignmentCount": 3,
+        "portraitPx": [120, 160],
+        "treeEdges": [],
+        "matchedAssignmentOrder": true,
+        "matchedAccessibleNames": true
+      },
+      {
+        "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+        "width": 390,
+        "mode": "rows",
+        "assignmentCount": 3,
+        "portraitPx": [120, 160],
+        "treeEdges": [],
+        "matchedAssignmentOrder": true,
+        "matchedAccessibleNames": true
+      },
+      {
+        "exactSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+        "width": 390,
+        "mode": "tree",
+        "assignmentCount": 3,
+        "portraitPx": [120, 160],
+        "treeEdges": [
+          ["position-1", "position-3"],
+          ["position-1", "position-4"]
+        ],
+        "matchedAssignmentOrder": true,
+        "matchedAccessibleNames": true
+      }
+    ]
+  }
+}

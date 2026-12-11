@@ -1,0 +1,146 @@
+{
+  "sourceSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+  "previousCandidate": "e626e85ea984940668cacdeeb217dab113d64ac3",
+  "previousEvidence": "d40958cbe62513fd2259cf71c03debb0d6f53832",
+  "baselineSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+  "approvedDesignSha": "646f957563b17fa3646dc8ed4d3c3ff7c665c6fb",
+  "screenshots": [
+    {
+      "path": "images/admin/charts-cards/1440/viewport.png",
+      "sourceSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "imagePx": {
+        "width": 1440,
+        "height": 1428
+      },
+      "sha256": "4bcc88f90c77cda38b320071f4692f495200e09b0f3a94c449e98728db07ec67",
+      "scope": "admin",
+      "surface": "charts-cards",
+      "viewportWidth": 1440,
+      "baselineScreenshot": null
+    },
+    {
+      "path": "images/admin/charts-cards/390/viewport.png",
+      "sourceSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "imagePx": {
+        "width": 390,
+        "height": 1643
+      },
+      "sha256": "31e92c68c8f83f3eb08edc180ba9f42bc0aba486c37905f2e4032fe65f32f686",
+      "scope": "admin",
+      "surface": "charts-cards",
+      "viewportWidth": 390,
+      "baselineScreenshot": null
+    },
+    {
+      "path": "images/admin/charts-rows/1440/viewport.png",
+      "sourceSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "imagePx": {
+        "width": 1440,
+        "height": 2010
+      },
+      "sha256": "37d32a582e5bbf932b348ac672304f907be33c561d46ada6e5dbc27372750313",
+      "scope": "admin",
+      "surface": "charts-rows",
+      "viewportWidth": 1440,
+      "baselineScreenshot": null
+    },
+    {
+      "path": "images/admin/charts-rows/390/viewport.png",
+      "sourceSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "imagePx": {
+        "width": 390,
+        "height": 2876
+      },
+      "sha256": "687504a4cd04286abe2a688e95f8d5429ac275fc21be3ae259a8321118b76603",
+      "scope": "admin",
+      "surface": "charts-rows",
+      "viewportWidth": 390,
+      "baselineScreenshot": null
+    },
+    {
+      "path": "images/admin/charts-tree/1440/viewport.png",
+      "sourceSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "imagePx": {
+        "width": 1440,
+        "height": 1820
+      },
+      "sha256": "02eb8a0b174ba54c19f79d6c591503e49d21d06e4a8b34c9e8738c14ffed0bbf",
+      "scope": "admin",
+      "surface": "charts-tree",
+      "viewportWidth": 1440,
+      "baselineScreenshot": null
+    },
+    {
+      "path": "images/admin/charts-tree/390/viewport.png",
+      "sourceSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "imagePx": {
+        "width": 390,
+        "height": 2829
+      },
+      "sha256": "86aba868004bad959e6327254fd42f13f07cc2ec4e93f44765d4f287b3b9b006",
+      "scope": "admin",
+      "surface": "charts-tree",
+      "viewportWidth": 390,
+      "baselineScreenshot": null
+    },
+    {
+      "path": "images/public/dense-cards/1440/viewport.png",
+      "sourceSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "imagePx": {
+        "width": 1440,
+        "height": 1500
+      },
+      "sha256": "b655d5283386d23681ab16b12731060cb3dfe248e07165d788f1c4e37447b00e",
+      "scope": "public",
+      "surface": "dense-cards",
+      "viewportWidth": 1440,
+      "baselineScreenshot": {
+        "path": "before/public/dense-cards/1440/viewport.png",
+        "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+        "imagePx": {
+          "width": 1440,
+          "height": 1500
+        },
+        "sha256": "bf0c1d4b3429afa4337092cd660accc9e1451af9de33998ba7d9aa045def9f44",
+        "origin": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/d40958cbe62513fd2259cf71c03debb0d6f53832/docs/evidence/organization-v24-f6/e626e85ea984/images/public/dense-cards/1440/viewport.png"
+      }
+    },
+    {
+      "path": "images/public/dense-cards/390/viewport.png",
+      "sourceSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "imagePx": {
+        "width": 390,
+        "height": 1619
+      },
+      "sha256": "cec08e2eca39473fb212335a8a796decb5d0457f85d9caa3c90e010ac66f5b99",
+      "scope": "public",
+      "surface": "dense-cards",
+      "viewportWidth": 390,
+      "baselineScreenshot": {
+        "path": "before/public/dense-cards/390/viewport.png",
+        "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+        "imagePx": {
+          "width": 390,
+          "height": 1619
+        },
+        "sha256": "cec08e2eca39473fb212335a8a796decb5d0457f85d9caa3c90e010ac66f5b99",
+        "origin": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/d40958cbe62513fd2259cf71c03debb0d6f53832/docs/evidence/organization-v24-f6/e626e85ea984/images/public/dense-cards/390/viewport.png"
+      }
+    },
+    {
+      "path": "images/public/dense-cards/390/scroll-end.png",
+      "sourceSha": "889f0579f947ee5e38994ef6f21fccfd6e98fb69",
+      "imagePx": {
+        "width": 390,
+        "height": 1619
+      },
+      "sha256": "1f3fd545668b4374453b92fe206fe27472ddfce9655c2bb83315473449e49409",
+      "scope": "public",
+      "surface": "dense-cards at end of local scroll",
+      "viewportWidth": 390,
+      "baselineScreenshot": null
+    }
+  ],
+  "fixtureOnly": true,
+  "captureMode": "Chromium against the exact application in Vite test mode, with sanitized intercepted data"
+}
