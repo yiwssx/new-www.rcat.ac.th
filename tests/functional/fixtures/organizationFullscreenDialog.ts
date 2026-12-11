@@ -7,6 +7,7 @@ export async function verifyOrganizationFullscreenDialog(page: Page, chart: Loca
   const dialog = page.getByRole("dialog", { name, exact: true });
   const close = dialog.getByRole("button", { name: "ปิด", exact: true });
 
+  await chart.locator("..").getByText("มุมมองผัง", { exact: true }).click();
   await fullscreen.click();
   await expect(fullscreen).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => chart.evaluate((node) => document.fullscreenElement?.contains(node))).toBe(true);

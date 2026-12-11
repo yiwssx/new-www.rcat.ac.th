@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
+import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import { useDraggable } from "@dnd-kit/react";
 import { useSortable } from "@dnd-kit/react/sortable";
 
@@ -18,23 +19,23 @@ export function OrganizationSortableRow({
   group: string;
   disabled: boolean;
   label: string;
-  children: ReactNode;
+  children: (handle: ReactNode) => ReactNode;
 }) {
   const { ref, handleRef, isDragging } = useSortable({ id, index, group, disabled });
   return (
     <Box ref={ref} sx={{ opacity: isDragging ? 0.55 : 1, minWidth: 0, position: "relative" }}>
-      {!disabled && (
-        <Button
-          ref={handleRef}
-          size="small"
-          variant="outlined"
-          aria-label={`ลากจัดลำดับ ${label}`}
-          sx={{ mb: 0.5, minHeight: 44, touchAction: "none", cursor: "grab" }}
-        >
-          ลากจัดลำดับ
-        </Button>
+      {children(
+        !disabled && (
+          <IconButton
+            ref={handleRef}
+            aria-label={`ลากจัดลำดับ ${label}`}
+            title={`ลากจัดลำดับ ${label}`}
+            sx={{ width: 44, height: 44, flexShrink: 0, touchAction: "none", cursor: "grab" }}
+          >
+            <DragIndicatorIcon />
+          </IconButton>
+        )
       )}
-      {children}
     </Box>
   );
 }
@@ -53,23 +54,23 @@ export function OrganizationDraggableGroupHeading({
   id: string;
   disabled: boolean;
   label: string;
-  children: ReactNode;
+  children: (handle: ReactNode) => ReactNode;
 }) {
   const { ref, handleRef, isDragging } = useDraggable({ id, disabled });
   return (
     <Box ref={ref} sx={{ opacity: isDragging ? 0.55 : 1, minWidth: 0, position: "relative" }}>
-      {!disabled && (
-        <Button
-          ref={handleRef}
-          size="small"
-          variant="outlined"
-          aria-label={`ลากจัดลำดับ ${label}`}
-          sx={{ mb: 0.5, minHeight: 44, touchAction: "none", cursor: "grab" }}
-        >
-          ลากจัดลำดับ
-        </Button>
+      {children(
+        !disabled && (
+          <IconButton
+            ref={handleRef}
+            aria-label={`ลากจัดลำดับ ${label}`}
+            title={`ลากจัดลำดับ ${label}`}
+            sx={{ width: 44, height: 44, flexShrink: 0, touchAction: "none", cursor: "grab" }}
+          >
+            <DragIndicatorIcon />
+          </IconButton>
+        )
       )}
-      {children}
     </Box>
   );
 }

@@ -1,3 +1,4 @@
+import { personnelTypeLabel } from "../../features/public-organization/personnelDisplay";
 import { useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Alert from "@mui/material/Alert";
@@ -146,23 +147,24 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
   }
 
   return (
-    <Card variant="outlined">
-      <CardContent>
-        <Stack spacing={2}>
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={2}
-            sx={{ justifyContent: "space-between", alignItems: { sm: "center" } }}
-          >
-            <Box>
-              <Typography variant="h2" sx={{ fontSize: "1.25rem" }}>
-                ทะเบียนบุคลากรกลาง
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                บุคคลหนึ่งคนใช้ประวัติเดียวกันได้ในหลายฝ่าย งาน และแผนกวิชา
-              </Typography>
-            </Box>
-            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
+    <Card variant="outlined" sx={{ border: 0, bgcolor: "transparent" }}>
+      <CardContent sx={{ p: 0, "&:last-child": { pb: 0 } }}>
+        <Stack spacing={0.5}>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25} sx={{ pb: 1, alignItems: { sm: "center" } }}>
+            <TextField
+              label="ค้นหาบุคลากรทั้งหมด"
+              placeholder="ชื่อ ประเภทบุคลากร หรือตำแหน่ง"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              fullWidth
+              slotProps={{ htmlInput: { maxLength: 160 } }}
+            />
+            <Stack
+              direction="row"
+              spacing={1}
+              useFlexGap
+              sx={{ flexWrap: "wrap", justifyContent: "flex-end", flexShrink: 0 }}
+            >
               <Button
                 startIcon={<RefreshOutlinedIcon />}
                 disabled={list.isFetching}
@@ -187,14 +189,6 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
               {notice}
             </Alert>
           )}
-          <TextField
-            label="ค้นหาบุคลากรทั้งหมด"
-            placeholder="ชื่อ ประเภทบุคลากร หรือตำแหน่ง"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            fullWidth
-            slotProps={{ htmlInput: { maxLength: 160 } }}
-          />
           {typeof total === "number" && (
             <Typography variant="body2" color="text.secondary">
               พบ {total} รายการ
@@ -206,7 +200,10 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
             <Alert severity="info">{query ? "ไม่พบบุคลากรที่ตรงกับคำค้น" : "ยังไม่มีบุคลากรในทะเบียนกลาง"}</Alert>
           )}
           {rows.map((row) => (
-            <Box key={row.id} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2, p: 2, minWidth: 0 }}>
+            <Box
+              key={row.id}
+              sx={{ borderTop: 1, borderColor: "divider", bgcolor: "background.paper", px: 1.5, py: 1.25, minWidth: 0 }}
+            >
               <Stack
                 direction={{ xs: "column", sm: "row" }}
                 spacing={1.5}
@@ -223,7 +220,7 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
                       variant="body2"
                       sx={{ lineHeight: 1.55, overflowWrap: "break-word" }}
                     >
-                      {[row.personnel_type, row.employment_position].filter(Boolean).join(" · ") ||
+                      {[personnelTypeLabel(row.personnel_type), row.employment_position].filter(Boolean).join(" · ") ||
                         "ยังไม่ระบุประเภทและตำแหน่ง"}
                     </Typography>
                     <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap", mt: 0.5 }}>

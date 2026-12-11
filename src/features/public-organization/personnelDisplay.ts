@@ -8,3 +8,16 @@ export function distinctEmploymentTitle(positionTitle: string, employmentPositio
   const job = normalizeLabel(employmentPosition);
   return job && role !== job ? employmentPosition.trim() : "";
 }
+
+/** Stored values can also contain institution-specific labels. */
+export function personnelTypeLabel(value: string | null | undefined) {
+  if (!value) return "";
+  switch (normalizeLabel(value)) {
+    case "teacher":
+      return "ครูผู้สอน";
+    case "staff":
+      return "บุคลากร";
+    default:
+      return value;
+  }
+}

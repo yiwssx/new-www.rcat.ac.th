@@ -35,16 +35,19 @@ function ContextNode({
   onSelect: (unit: OrganizationUnitListRow) => void;
 }) {
   return (
-    <Box component="li" sx={{ listStyle: "none", flex: "0 0 208px", minWidth: 0, position: "relative" }}>
+    <Box
+      component="li"
+      sx={{ listStyle: "none", flex: { xs: "0 0 104px", sm: "0 0 132px" }, minWidth: 0, position: "relative" }}
+    >
       <Button
         fullWidth
         variant={selected ? "contained" : "outlined"}
         onClick={() => onSelect(unit)}
         aria-current={selected ? "true" : undefined}
         sx={{
-          py: 1.5,
-          px: 1.25,
-          minHeight: 94,
+          py: 0.5,
+          px: 0.75,
+          minHeight: 48,
           flexDirection: "column",
           justifyContent: "center",
           textAlign: "center",
@@ -81,13 +84,6 @@ export default function OrganizationUnitContextPreview({ selected, units, allUni
 
   return (
     <Stack component="section" aria-label="ตัวอย่างลำดับชั้นหน่วยงาน" spacing={1.5} sx={{ minWidth: 0 }}>
-      <Typography variant="h3" sx={{ fontSize: "1.1rem", fontWeight: 700 }}>
-        1. ผังหน่วยงาน — ความสัมพันธ์ระหว่างฝ่าย งาน และแผนก
-      </Typography>
-      <Typography variant="body2" color="text.secondary">
-        ผังหน่วยงานแสดงหน่วยงานแม่ไว้ด้านบน และหน่วยงานระดับเดียวกันเรียงแนวนอนด้านล่าง ส่วนรูปแบบ A/B
-        ใช้จัดตำแหน่งบุคลากรภายในหน่วยงานที่เลือก
-      </Typography>
       {(!allUnitsLoaded || context.missingParent) && (
         <Alert severity="info" role="status">
           แสดงเฉพาะหน่วยงานที่โหลดแล้ว{context.missingParent ? " (ยังไม่โหลดหน่วยงานแม่)" : ""} — ค้นหาและเลือกหน่วยงานอื่นได้ทันที
@@ -96,11 +92,16 @@ export default function OrganizationUnitContextPreview({ selected, units, allUni
       )}
       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
         <Chip size="small" label={"สถานะ: " + statusLabel[selected.status]} variant="outlined" />
-        <Chip size="small" label={"Revision: " + selected.unit_revision} variant="outlined" />
+        <Chip size="small" label={"ฉบับข้อมูล: " + selected.unit_revision} variant="outlined" />
         <Chip size="small" label={"หน่วยงานระดับเดียวกันที่โหลด: " + context.peers.length} variant="outlined" />
       </Stack>
       <OrganizationChartViewport
         kind="unit"
+        heading={
+          <Typography variant="h3" sx={{ fontSize: "1.125rem", fontWeight: 700 }}>
+            ลำดับหน่วยงาน
+          </Typography>
+        }
         label="ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน"
         anchorSelector='[aria-current="true"]'
         resetKey={selected.content_id}

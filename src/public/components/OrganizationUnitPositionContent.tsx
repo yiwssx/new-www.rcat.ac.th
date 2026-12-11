@@ -36,7 +36,7 @@ export default function OrganizationUnitPositionContent({ unit, positions, media
           label={"ตำแหน่งของ" + unit.title + " เลื่อนแนวนอนได้"}
           resetKey={unit.contentId}
         >
-          <Stack direction="row" spacing={1.5} sx={{ width: "max-content", minWidth: "100%", alignItems: "stretch" }}>
+          <Stack direction="row" useFlexGap spacing={1.5} sx={{ alignItems: "stretch" }}>
             {positions.flatMap((position) => {
               const assignments = position.assignments.length ? position.assignments : [null];
               return assignments.map((assignment, index) => (

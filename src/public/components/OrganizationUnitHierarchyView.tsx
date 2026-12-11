@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -17,6 +16,7 @@ import type {
 } from "../../features/public-organization/hierarchy";
 import OrganizationUnitPositionContent from "./OrganizationUnitPositionContent";
 import OrganizationChartViewport from "./OrganizationChartViewport";
+import { useOrganizationChartFit } from "./useOrganizationChartFit";
 import { organizationBranchConnectors } from "./organizationBranchConnectors";
 import {
   defaultOrganizationPersonnelScope,
@@ -49,15 +49,15 @@ function UnitBranch({ branch }: { branch: PublicOrganizationUnitBranch }) {
         alignItems: "center",
         flex: "0 0 auto",
         width: "max-content",
-        minWidth: branch.level === 0 ? 204 : 192
+        minWidth: { xs: 106, sm: 132 }
       }}
     >
       <Card
         variant="outlined"
         data-org-unit-navigation-card="true"
         sx={{
-          width: branch.level === 0 ? 204 : 192,
-          minHeight: branch.level === 0 ? 80 : 76,
+          width: { xs: 106, sm: 132 },
+          minHeight: 48,
           borderRadius: 2,
           bgcolor: branch.level === 0 ? "action.hover" : "background.paper",
           borderColor: branch.level === 0 ? "primary.main" : "divider"
@@ -72,12 +72,14 @@ function UnitBranch({ branch }: { branch: PublicOrganizationUnitBranch }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            minHeight: branch.level === 0 ? 78 : 74,
-            p: 1.25,
+            minHeight: 46,
+            px: 0.75,
+            py: 0.625,
             textAlign: "center",
             fontWeight: 700,
-            lineHeight: 1.55,
-            overflowWrap: "break-word",
+            fontSize: "0.875rem",
+            lineHeight: 1.45,
+            overflowWrap: "anywhere",
             "&:hover": { bgcolor: "action.hover" },
             outlineOffset: -3
           }}
@@ -140,21 +142,30 @@ export default function OrganizationUnitHierarchyView({
         scope
       )
     : new Set<string>();
-  const positionedUnits = visibleBranches.filter(({ unit }) => scopedIds.has(unit.contentId));
+  const positionedUnits = visibleBranches.filter(
+    ({ unit }) => scopedIds.has(unit.contentId) && (positionsByUnit.get(unit.contentId)?.length ?? 0) > 0
+  );
   const usedDepartmentIds = new Set(visibleBranches.map(({ unit }) => unit.contentId));
   const otherDepartments = departmentLinks.filter((unit) => !usedDepartmentIds.has(unit.contentId));
   // A leaf page already names the selected unit above its personnel chart.
   const hasChildUnits = Boolean(hierarchy.root?.children.length);
 
+  const hasScope = selectedUnit?.unitKind === "division" && visibleBranches.length > 1;
+  const layoutRef = useRef<HTMLDivElement>(null);
+  const layout = useOrganizationChartFit(layoutRef, {
+    primaryMinimum: 330,
+    secondaryMinimum: 440,
+    gap: 28,
+    preferredWidth: 1184,
+    maxHeightDifference: 240
+  });
+  const surface = { minWidth: 0, pt: 1.25, borderTop: 2, borderColor: "primary.main" };
+  const title = { fontSize: "1.25rem", fontWeight: 700 };
+
   return (
-    <Stack component="section" spacing={2} aria-label="ผังโครงสร้างหน่วยงาน" sx={{ minWidth: 0, maxWidth: "100%" }}>
-      {renderable && hasChildUnits && (
-        <Typography variant="h2" sx={{ fontSize: "1.4rem", fontWeight: 700 }}>
-          ผังโครงสร้างหน่วยงาน
-        </Typography>
-      )}
+    <Box component="section" aria-label="ผังโครงสร้างหน่วยงาน" ref={layoutRef} sx={{ minWidth: 0 }}>
       {hierarchy.excludedUnitCount > 0 && (
-        <Typography variant="body2" color="text.secondary" role="status">
+        <Typography variant="body2" color="text.secondary" role="status" sx={{ mb: 1.5 }}>
           มีหน่วยงานบางส่วนที่ไม่สามารถจัดเข้าลำดับชั้นที่เลือกได้
         </Typography>
       )}
@@ -163,89 +174,125 @@ export default function OrganizationUnitHierarchyView({
           ไม่สามารถแสดงแผนผังได้เนื่องจากข้อมูลลำดับหน่วยงานไม่ครบถ้วนหรือมีจำนวนเกินขอบเขตการแสดงผล กรุณาเปิดหน้าหน่วยงานย่อยแยกต่างหาก
         </Typography>
       ) : (
-        <>
-          {hasChildUnits && (
-            <>
-              <OrganizationChartViewport
-                kind="unit"
-                label="ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้"
-                anchorSelector="[data-org-unit-navigation-card]"
-                resetKey={hierarchy.root!.unit.contentId}
-              >
-                <Box sx={{ display: "flex", justifyContent: "center", width: "max-content", minWidth: "100%" }}>
+        <Box
+          data-org-chart-layout
+          data-org-composition={layout.primary === null ? "stacked" : "split"}
+          sx={{
+            display: "grid",
+            mx: "auto",
+            maxWidth: layout.expand ? "none" : 1184,
+            gap: layout.primary === null ? 2.25 : 3.5,
+            gridTemplateColumns: layout.primary === null ? "minmax(0,1fr)" : `${layout.primary}px minmax(0,1fr)`,
+            alignItems: "start"
+          }}
+        >
+          {(hasChildUnits || otherDepartments.length > 0) && (
+            <Stack data-org-chart-pane spacing={1.5} sx={surface}>
+              {hasChildUnits && (
+                <OrganizationChartViewport
+                  kind="unit"
+                  label="ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้"
+                  anchorSelector="[data-org-unit-navigation-card]"
+                  resetKey={hierarchy.root!.unit.contentId}
+                  heading={
+                    <Typography variant="h2" sx={title}>
+                      ผังโครงสร้างหน่วยงาน
+                    </Typography>
+                  }
+                >
                   <Box component="ul" sx={{ listStyle: "none", display: "flex", p: 0, m: 0 }}>
                     <UnitBranch branch={hierarchy.root!} />
                   </Box>
+                </OrganizationChartViewport>
+              )}
+              {otherDepartments.length > 0 && (
+                <Box component="nav" aria-label="แผนกวิชาในฝ่ายวิชาการ">
+                  <Typography variant="h2" sx={{ fontSize: "1.125rem", fontWeight: 700, mb: 1 }}>
+                    แผนกวิชา
+                  </Typography>
+                  <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: "wrap" }}>
+                    {otherDepartments.map((unit) => (
+                      <Card key={unit.contentId} variant="outlined" sx={{ maxWidth: "100%" }}>
+                        <Link
+                          href={"/organization/" + encodeURIComponent(unit.slug)}
+                          underline="hover"
+                          sx={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            minHeight: 44,
+                            px: 1.5,
+                            overflowWrap: "anywhere"
+                          }}
+                        >
+                          {unit.title}
+                        </Link>
+                      </Card>
+                    ))}
+                  </Stack>
                 </Box>
-              </OrganizationChartViewport>
-            </>
-          )}
-          {otherDepartments.length > 0 && (
-            <Box component="nav" aria-label="แผนกวิชาในฝ่ายวิชาการ" sx={{ minWidth: 0 }}>
-              <Typography variant="h2" sx={{ fontSize: "1.3rem", fontWeight: 700, mb: 1.5 }}>
-                แผนกวิชา
-              </Typography>
-              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
-                {otherDepartments.map((unit) => (
-                  <Card key={unit.contentId} variant="outlined" sx={{ minWidth: 190, maxWidth: 280 }}>
-                    <CardContent sx={{ "&:last-child": { pb: 2 } }}>
-                      <Link href={"/organization/" + encodeURIComponent(unit.slug)} underline="hover">
-                        {unit.title}
-                      </Link>
-                    </CardContent>
-                  </Card>
-                ))}
-              </Box>
-            </Box>
-          )}
-          {selectedUnit?.unitKind === "division" && visibleBranches.length > 1 && (
-            <FormControl size="small" sx={{ minWidth: 240, maxWidth: "100%" }}>
-              <InputLabel id="org-personnel-scope-label">ขอบเขตบุคลากร</InputLabel>
-              <Select
-                labelId="org-personnel-scope-label"
-                label="ขอบเขตบุคลากร"
-                value={scope}
-                onChange={(event) => setScope(event.target.value as OrganizationPersonnelScope)}
-                inputProps={{ "aria-label": "ขอบเขตบุคลากร" }}
-              >
-                <MenuItem value="direct">เฉพาะบุคลากรของฝ่ายโดยตรง</MenuItem>
-                <MenuItem value="all">ทั้งหมดในฝ่ายและหน่วยงานย่อย</MenuItem>
-                {visibleBranches.slice(1).map(({ unit }) => (
-                  <MenuItem key={unit.contentId} value={"unit:" + unit.contentId}>
-                    เฉพาะ{unit.title}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          )}
-          {positionedUnits.some(({ unit }) => (positionsByUnit.get(unit.contentId)?.length ?? 0) > 0) && (
-            <Stack component="section" spacing={3} aria-label="ผังบุคลากรตามหน่วยงาน" sx={{ minWidth: 0, width: "100%" }}>
-              {positionedUnits
-                .filter(({ unit }) => (positionsByUnit.get(unit.contentId)?.length ?? 0) > 0)
-                .map(({ unit }) => (
-                  <Box
-                    component="section"
-                    key={unit.contentId}
-                    data-org-personnel-unit={unit.contentId}
-                    aria-label={"ผังบุคลากร " + unit.title}
-                    sx={{ width: "100%", minWidth: 0 }}
-                  >
-                    {unit.contentId !== hierarchy.root!.unit.contentId && (
-                      <Typography variant="h3" sx={{ fontSize: "1.15rem", fontWeight: 700, mb: 2 }}>
-                        {unit.title}
-                      </Typography>
-                    )}
-                    <OrganizationUnitPositionContent
-                      unit={unit}
-                      positions={positionsByUnit.get(unit.contentId) ?? []}
-                      media={media}
-                    />
-                  </Box>
-                ))}
+              )}
             </Stack>
           )}
-        </>
+          {(hasScope || positionedUnits.length > 0) && (
+            <Stack data-org-chart-pane spacing={1.5} sx={surface}>
+              <Stack
+                direction="row"
+                useFlexGap
+                spacing={1.5}
+                sx={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap" }}
+              >
+                <Typography variant="h2" sx={title}>
+                  บุคลากร
+                </Typography>
+                {hasScope && (
+                  <FormControl size="small" sx={{ minWidth: "min(255px, 100%)", maxWidth: "100%" }}>
+                    <InputLabel id="org-personnel-scope-label">ขอบเขตบุคลากร</InputLabel>
+                    <Select
+                      labelId="org-personnel-scope-label"
+                      label="ขอบเขตบุคลากร"
+                      value={scope}
+                      onChange={(event) => setScope(event.target.value as OrganizationPersonnelScope)}
+                      inputProps={{ "aria-label": "ขอบเขตบุคลากร" }}
+                    >
+                      <MenuItem value="direct">เฉพาะบุคลากรของฝ่ายโดยตรง</MenuItem>
+                      <MenuItem value="all">ทั้งหมดในฝ่ายและหน่วยงานย่อย</MenuItem>
+                      {visibleBranches.slice(1).map(({ unit }) => (
+                        <MenuItem key={unit.contentId} value={"unit:" + unit.contentId}>
+                          เฉพาะ{unit.title}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                )}
+              </Stack>
+              {positionedUnits.length > 0 && (
+                <Stack component="section" spacing={2.5} aria-label="ผังบุคลากรตามหน่วยงาน" sx={{ minWidth: 0 }}>
+                  {positionedUnits.map(({ unit }) => (
+                    <Box
+                      component="section"
+                      key={unit.contentId}
+                      data-org-personnel-unit={unit.contentId}
+                      aria-label={"ผังบุคลากร " + unit.title}
+                      sx={{ minWidth: 0 }}
+                    >
+                      {unit.contentId !== hierarchy.root!.unit.contentId && (
+                        <Typography variant="h3" sx={{ fontSize: "1.125rem", fontWeight: 700, mb: 1 }}>
+                          {unit.title}
+                        </Typography>
+                      )}
+                      <OrganizationUnitPositionContent
+                        unit={unit}
+                        positions={positionsByUnit.get(unit.contentId) ?? []}
+                        media={media}
+                      />
+                    </Box>
+                  ))}
+                </Stack>
+              )}
+            </Stack>
+          )}
+        </Box>
       )}
-    </Stack>
+    </Box>
   );
 }

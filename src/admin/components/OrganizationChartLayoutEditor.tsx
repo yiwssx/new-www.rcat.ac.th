@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -27,6 +27,8 @@ import { appSwal, showBlockingLoading, showErrorResult, showSuccessResult } from
 import OrganizationChartView from "../../public/components/OrganizationChartView";
 import OrganizationUnitPositionContent from "../../public/components/OrganizationUnitPositionContent";
 import { isAdminStaleRevisionError } from "../../features/admin-write/errors";
+import { semanticStatusTokens } from "../../design-system/tokens";
+import { useOrganizationChartFit } from "../../public/components/useOrganizationChartFit";
 
 interface Props {
   unit: OrganizationUnitListRow;
@@ -36,6 +38,8 @@ interface Props {
   canManage: boolean;
   allPositionsLoaded: boolean;
   showCardsPreview?: boolean;
+  unitPicker?: ReactNode;
+  unitContext?: ReactNode;
   onSaved: () => Promise<void>;
 }
 
@@ -55,6 +59,8 @@ export default function OrganizationChartLayoutEditor({
   canManage,
   allPositionsLoaded,
   showCardsPreview = true,
+  unitPicker,
+  unitContext,
   onSaved
 }: Props) {
   const [mode, setMode] = useState<OrganizationChartMode>(unit.chart_mode ?? "cards");
@@ -82,6 +88,8 @@ export default function OrganizationChartLayoutEditor({
   const [savedMode, setSavedMode] = useState(unit.chart_mode ?? "cards");
   const [savedLayout, setSavedLayout] = useState<OrganizationChartLayout>(layout);
   const isChanged = savedMode !== mode || JSON.stringify(savedLayout) !== JSON.stringify(layout);
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const workspace = useOrganizationChartFit(workspaceRef, { primaryMinimum: 330, secondaryMinimum: 420, gap: 24 });
   const staleRevision = unit.content_revision !== unit.unit_revision;
   const byPerson = useMemo(() => new Map(personnel.map((item) => [item.id, item])), [personnel]);
 
@@ -184,47 +192,35 @@ export default function OrganizationChartLayoutEditor({
   }
 
   return (
-    <Card variant="outlined" sx={{ mt: 2 }}>
-      <CardContent>
-        <Stack spacing={2}>
-          <Typography variant="h3" sx={{ fontSize: "1.2rem", fontWeight: 700 }}>
-            จัดระดับและผังบุคลากร
+    <Card variant="outlined" sx={{ mt: 1, minWidth: 0, borderRadius: 1 }}>
+      <CardContent sx={{ px: 1.5, py: 1.5, "&:last-child": { pb: 1.5 } }}>
+        <Stack spacing={1.5}>
+          <Typography variant="h3" sx={{ fontSize: "1rem", fontWeight: 700, overflowWrap: "anywhere" }}>
+            {unitPicker ? "ตำแหน่งใน " + unit.title : "จัดระดับและผังบุคลากร"}
           </Typography>
-          <Typography variant="body2" color="text.secondary">
-            2. ผังบุคลากรในหน่วยงานนี้ — เลือก A/B หรือ Cards โดยไม่เปลี่ยนลำดับชั้นหน่วยงานแม่–ลูก
-          </Typography>
-          <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
-            <Chip
-              size="small"
-              variant="outlined"
-              label={"บันทึกแล้ว: " + (savedMode === "rows" ? "แบบ A" : savedMode === "tree" ? "แบบ B" : "Cards")}
-            />
-            <Chip size="small" variant="outlined" label={"Unit Revision: " + unit.unit_revision} />
-            <Chip
-              size="small"
-              color={isChanged ? "warning" : "default"}
-              label={isChanged ? "มีการแก้ไขที่ยังไม่บันทึก" : "ตรงกับข้อมูลที่บันทึก"}
-            />
-          </Stack>
-          <TextField
-            select
-            fullWidth
-            label="รูปแบบผัง"
-            value={mode}
-            disabled={busy || !canManage || awaitingLatestRevision}
-            onChange={(event) => setMode(event.target.value as OrganizationChartMode)}
+          <Box
+            sx={{
+              display: "grid",
+              gap: 1.5,
+              alignItems: "end",
+              gridTemplateColumns: unitPicker ? { xs: "minmax(0,1fr)", md: "repeat(2,minmax(0,1fr))" } : "minmax(0,1fr)"
+            }}
           >
-            <MenuItem value="cards">รูปแบบเดิม — การ์ดรายการ</MenuItem>
-            <MenuItem value="rows">แบบ A — แบ่งตามระดับและแถว</MenuItem>
-            <MenuItem value="tree">แบบ B — สายบังคับบัญชา</MenuItem>
-          </TextField>
-          <Typography variant="body2" color="text.secondary" role="status">
-            {mode === "rows"
-              ? "แบบ A: จัดตำแหน่งตามระดับจากบนลงล่าง และเรียงตำแหน่งระดับเดียวกันจากซ้ายไปขวา"
-              : mode === "tree"
-                ? "แบบ B: เชื่อมผู้บังคับบัญชากับตำแหน่งที่ขึ้นตรง โดยยังคงจัดผู้บังคับบัญชาไว้ด้านบน"
-                : "Cards: แสดงการ์ดตำแหน่งตามลำดับ โดยไม่สร้างเส้นสายบังคับบัญชา"}
-          </Typography>
+            {unitPicker}
+            <TextField
+              select
+              fullWidth
+              label="รูปแบบผัง"
+              value={mode}
+              disabled={busy || !canManage || awaitingLatestRevision}
+              onChange={(event) => setMode(event.target.value as OrganizationChartMode)}
+            >
+              <MenuItem value="cards">รูปแบบเดิม — การ์ดรายการ</MenuItem>
+              <MenuItem value="rows">แบบ A — แบ่งตามระดับและแถว</MenuItem>
+              <MenuItem value="tree">แบบ B — สายบังคับบัญชา</MenuItem>
+            </TextField>
+          </Box>
+          {unitContext}
           {staleRevision && (
             <Alert severity="warning" role="alert">
               Revision ของหน่วยงานไม่ตรงกัน กรุณาโหลดหน่วยงานล่าสุดก่อนบันทึกผัง
@@ -241,221 +237,287 @@ export default function OrganizationChartLayoutEditor({
               บันทึกผังแล้ว กำลังโหลด Revision ล่าสุดก่อนอนุญาตให้แก้ไขอีกครั้ง
             </Alert>
           )}
-          <Box
-            component="section"
-            role="region"
-            aria-label="ตัวอย่างผังสายบังคับบัญชาก่อนบันทึก"
-            data-organization-preview="hierarchy"
-            sx={{
-              width: "100%",
-              minWidth: 0,
-              border: "1px solid",
-              borderColor: "divider",
-              borderRadius: 2,
-              p: { xs: 1, sm: 2 }
-            }}
-          >
-            <Stack spacing={1.5}>
-              <Typography variant="h4" sx={{ fontSize: "1.05rem", fontWeight: 700 }}>
-                ตัวอย่างผังสายบังคับบัญชา — {unit.title}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                ผู้บังคับบัญชาอยู่ด้านบน ผู้ใต้บังคับบัญชาอยู่ด้านล่าง และตำแหน่งระดับเดียวกันเรียงแนวนอน
-                ปรับระดับหรือผู้บังคับบัญชาในฟอร์มด้านล่างแล้วดูผลที่นี่ก่อนบันทึก
-              </Typography>
-              {previewPositions.length === 0 ? (
-                <Alert severity="info">ยังไม่มีตำแหน่งในหน่วยงานนี้</Alert>
-              ) : mode === "cards" ? (
-                showCardsPreview ? (
-                  <OrganizationUnitPositionContent
-                    unit={{
-                      contentId: unit.content_id,
-                      parentContentId: unit.parent_content_id,
-                      slug: unit.slug,
-                      title: unit.title,
-                      summary: unit.summary,
-                      unitKind: unit.unit_kind,
-                      sortOrder: unit.sort_order,
-                      depth: 0,
-                      chartMode: "cards"
-                    }}
-                    positions={previewPositions}
-                    media={new Map()}
-                  />
-                ) : (
-                  <Typography variant="body2" color="text.secondary">
-                    รูปแบบ Cards ไม่มีสายบังคับบัญชา
+          <Box ref={workspaceRef} sx={{ minWidth: 0 }}>
+            <Box
+              data-org-chart-layout
+              data-org-editor-composition={workspace.primary === null ? "stacked" : "split"}
+              sx={{
+                display: "grid",
+                gap: workspace.primary === null ? 1.75 : 3,
+                alignItems: "start",
+                gridTemplateAreas:
+                  workspace.primary === null
+                    ? mode === "cards"
+                      ? '"preview"'
+                      : '"preview" "fields"'
+                    : '"fields preview"',
+                gridTemplateColumns: workspace.primary === null ? "minmax(0,1fr)" : "420px minmax(0,1fr)"
+              }}
+            >
+              <Box
+                component="section"
+                role="region"
+                aria-label="ตัวอย่างผังสายบังคับบัญชาก่อนบันทึก"
+                data-organization-preview="hierarchy"
+                data-org-chart-pane
+                sx={{
+                  width: "100%",
+                  minWidth: 0,
+                  gridArea: "preview",
+                  borderTop: 1,
+                  borderColor: "divider",
+                  pt: 1.25
+                }}
+              >
+                <Stack spacing={1.5}>
+                  <Typography variant="h4" sx={{ fontSize: "1.05rem", fontWeight: 700 }}>
+                    ตัวอย่างผัง
                   </Typography>
-                )
-              ) : (
-                <OrganizationChartView
-                  mode={mode}
-                  positions={previewPositions}
-                  layout={layout}
-                  media={new Map()}
-                  showEducationQualifications={unit.unit_kind === "department"}
-                />
-              )}
-              <Typography variant="caption" color="text.secondary">
-                ตัวอย่างใช้ข้อมูลที่โหลดแล้วเท่านั้น หน้าสาธารณะจะแสดงรูปภาพจาก Media Library เมื่อเผยแพร่
-              </Typography>
-            </Stack>
-          </Box>
-          {(mode === "rows" || mode === "tree") && (
-            <>
-              {positions.length > 3 && (
-                <Button
-                  variant="outlined"
-                  aria-expanded={showPositionControls}
-                  aria-controls={showPositionControls ? "organization-position-layout-fields" : undefined}
-                  onClick={() => setShowPositionControls((current) => !current)}
-                >
-                  {showPositionControls
-                    ? `ซ่อนตัวเลือกจัดตำแหน่ง (${positions.length} ตำแหน่ง)`
-                    : `แสดงตัวเลือกจัดตำแหน่ง (${positions.length} ตำแหน่ง)`}
-                </Button>
-              )}
-              {showPositionControls && (
-                <Stack id="organization-position-layout-fields" spacing={1}>
-                  {positions.map((position) => {
-                    const placement =
-                      layout[position.id] ??
-                      chartPlacement(undefined, {
-                        id: position.id,
-                        groupSortOrder: position.group_sort_order,
-                        sortOrder: position.sort_order
-                      });
-                    return (
-                      <Box
-                        key={position.id}
-                        sx={{ border: "1px solid", borderColor: "divider", p: 1.5, borderRadius: 2 }}
-                      >
-                        <Typography sx={{ fontWeight: 600, mb: 1 }}>{position.title}</Typography>
-                        <Stack
-                          direction="row"
-                          spacing={1}
-                          useFlexGap
-                          data-testid={`organization-position-layout-controls-${position.id}`}
-                          sx={{ flexWrap: "wrap", alignItems: "flex-start", minWidth: 0 }}
-                        >
-                          <TextField
-                            size="small"
-                            sx={{ width: { xs: "100%", sm: 160 }, maxWidth: "100%" }}
-                            label="ระดับชั้น"
-                            type="number"
-                            value={placement.level}
-                            disabled={busy || !canManage || awaitingLatestRevision}
-                            slotProps={{ htmlInput: { min: 1, max: 100, step: 1 } }}
-                            onChange={(event) => patch(position.id, "level", Number(event.target.value))}
-                          />
-                          <TextField
-                            size="small"
-                            sx={{ width: { xs: "100%", sm: 145 }, maxWidth: "100%" }}
-                            label="แถว"
-                            type="number"
-                            value={placement.row}
-                            disabled={busy || !canManage || awaitingLatestRevision}
-                            slotProps={{ htmlInput: { min: 1, max: 100, step: 1 } }}
-                            onChange={(event) => patch(position.id, "row", Number(event.target.value))}
-                          />
-                          <TextField
-                            size="small"
-                            sx={{ width: { xs: "100%", sm: 180 }, maxWidth: "100%" }}
-                            label="ลำดับซ้ายไปขวา"
-                            type="number"
-                            value={placement.order}
-                            disabled={busy || !canManage || awaitingLatestRevision}
-                            slotProps={{ htmlInput: { min: 0, max: 1000000, step: 1 } }}
-                            onChange={(event) => patch(position.id, "order", Number(event.target.value))}
-                          />
-                          <Stack
-                            direction="row"
-                            spacing={0.5}
-                            useFlexGap
-                            sx={{ flexWrap: "wrap", flex: "1 1 100%", minWidth: 0 }}
-                          >
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              disabled={busy || !canManage || awaitingLatestRevision || placement.level <= 1}
-                              onClick={() => adjustPlacement(position.id, "level", -1, placement.level)}
+                  {previewPositions.length === 0 ? (
+                    <Alert severity="info">ยังไม่มีตำแหน่งในหน่วยงานนี้</Alert>
+                  ) : mode === "cards" ? (
+                    showCardsPreview ? (
+                      <OrganizationUnitPositionContent
+                        unit={{
+                          contentId: unit.content_id,
+                          parentContentId: unit.parent_content_id,
+                          slug: unit.slug,
+                          title: unit.title,
+                          summary: unit.summary,
+                          unitKind: unit.unit_kind,
+                          sortOrder: unit.sort_order,
+                          depth: 0,
+                          chartMode: "cards"
+                        }}
+                        positions={previewPositions}
+                        media={new Map()}
+                      />
+                    ) : (
+                      <Typography variant="body2" color="text.secondary">
+                        รูปแบบ Cards ไม่มีสายบังคับบัญชา
+                      </Typography>
+                    )
+                  ) : (
+                    <OrganizationChartView
+                      mode={mode}
+                      positions={previewPositions}
+                      layout={layout}
+                      media={new Map()}
+                      showEducationQualifications={unit.unit_kind === "department"}
+                    />
+                  )}
+                  <Typography variant="caption" color="text.secondary">
+                    ตัวอย่างใช้ข้อมูลที่โหลดแล้วเท่านั้น หน้าสาธารณะจะแสดงรูปภาพจาก Media Library เมื่อเผยแพร่
+                  </Typography>
+                </Stack>
+              </Box>
+              {(mode === "rows" || mode === "tree") && (
+                <Stack data-org-chart-pane spacing={1} sx={{ gridArea: "fields", minWidth: 0 }}>
+                  <Typography variant="h4" sx={{ fontSize: "1.125rem", fontWeight: 700 }}>
+                    จัดตำแหน่งในผัง
+                  </Typography>
+                  {positions.length > 3 && (
+                    <Button
+                      variant="outlined"
+                      aria-expanded={showPositionControls}
+                      aria-controls={showPositionControls ? "organization-position-layout-fields" : undefined}
+                      onClick={() => setShowPositionControls((current) => !current)}
+                    >
+                      {showPositionControls
+                        ? `ซ่อนตัวเลือกจัดตำแหน่ง (${positions.length} ตำแหน่ง)`
+                        : `แสดงตัวเลือกจัดตำแหน่ง (${positions.length} ตำแหน่ง)`}
+                    </Button>
+                  )}
+                  {showPositionControls && (
+                    <Stack id="organization-position-layout-fields" spacing={1}>
+                      {positions.map((position) => {
+                        const placement =
+                          layout[position.id] ??
+                          chartPlacement(undefined, {
+                            id: position.id,
+                            groupSortOrder: position.group_sort_order,
+                            sortOrder: position.sort_order
+                          });
+                        return (
+                          <Box key={position.id} sx={{ borderTop: 1, borderColor: "divider", py: 1 }}>
+                            <Typography sx={{ fontWeight: 600, mb: 1 }}>{position.title}</Typography>
+                            <Stack
+                              data-testid={`organization-position-layout-controls-${position.id}`}
+                              sx={{
+                                display: "grid",
+                                gridTemplateColumns: "repeat(3,minmax(0,1fr))",
+                                gap: 1,
+                                alignItems: "start",
+                                minWidth: 0
+                              }}
                             >
-                              ย้ายขึ้น
-                            </Button>
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              disabled={busy || !canManage || awaitingLatestRevision || placement.level >= 100}
-                              onClick={() => adjustPlacement(position.id, "level", 1, placement.level)}
-                            >
-                              ย้ายลง
-                            </Button>
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              disabled={busy || !canManage || awaitingLatestRevision || placement.row >= 100}
-                              onClick={() => adjustPlacement(position.id, "row", 1, placement.row)}
-                            >
-                              เพิ่มแถว
-                            </Button>
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              disabled={busy || !canManage || awaitingLatestRevision || placement.order <= 0}
-                              onClick={() => adjustPlacement(position.id, "order", -1, placement.order)}
-                            >
-                              เลื่อนซ้าย
-                            </Button>
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              disabled={busy || !canManage || awaitingLatestRevision || placement.order >= 1000000}
-                              onClick={() => adjustPlacement(position.id, "order", 1, placement.order)}
-                            >
-                              เลื่อนขวา
-                            </Button>
-                          </Stack>
-                          {mode === "tree" && (
-                            <TextField
-                              size="small"
-                              select
-                              label="ขึ้นตรงต่อตำแหน่ง"
-                              value={placement.parentPositionId ?? ""}
-                              disabled={busy || !canManage || awaitingLatestRevision}
-                              sx={{ width: { xs: "100%", sm: 260 }, maxWidth: "100%", minWidth: 0 }}
-                              onChange={(event) => patch(position.id, "parentPositionId", event.target.value || null)}
-                            >
-                              <MenuItem value="">ไม่มี — ตำแหน่งหลัก</MenuItem>
-                              {positions
-                                .filter(
-                                  (parent) =>
-                                    parent.id !== position.id && (layout[parent.id]?.level ?? 1) < placement.level
-                                )
-                                .map((parent) => (
-                                  <MenuItem key={parent.id} value={parent.id}>
-                                    {parent.title}
-                                  </MenuItem>
-                                ))}
-                            </TextField>
-                          )}
-                        </Stack>
-                      </Box>
-                    );
-                  })}
+                              <TextField
+                                size="small"
+                                sx={{ minWidth: 0, "& .MuiInputBase-input": { px: 1 } }}
+                                label="ระดับชั้น"
+                                type="number"
+                                value={placement.level}
+                                disabled={busy || !canManage || awaitingLatestRevision}
+                                slotProps={{ htmlInput: { min: 1, max: 100, step: 1 } }}
+                                onChange={(event) => patch(position.id, "level", Number(event.target.value))}
+                              />
+                              <TextField
+                                size="small"
+                                sx={{ minWidth: 0, "& .MuiInputBase-input": { px: 1 } }}
+                                label="แถว"
+                                type="number"
+                                value={placement.row}
+                                disabled={busy || !canManage || awaitingLatestRevision}
+                                slotProps={{ htmlInput: { min: 1, max: 100, step: 1 } }}
+                                onChange={(event) => patch(position.id, "row", Number(event.target.value))}
+                              />
+                              <TextField
+                                size="small"
+                                sx={{ minWidth: 0, "& .MuiInputBase-input": { px: 1 } }}
+                                label="ลำดับ"
+                                type="number"
+                                value={placement.order}
+                                disabled={busy || !canManage || awaitingLatestRevision}
+                                slotProps={{ htmlInput: { min: 0, max: 1000000, step: 1 } }}
+                                onChange={(event) => patch(position.id, "order", Number(event.target.value))}
+                              />
+                              <Stack
+                                direction="row"
+                                spacing={0.5}
+                                useFlexGap
+                                sx={{
+                                  flexWrap: "wrap",
+                                  gridColumn: "1 / -1",
+                                  minWidth: 0,
+                                  "& .MuiButton-root": { minHeight: 44 }
+                                }}
+                              >
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  disabled={busy || !canManage || awaitingLatestRevision || placement.level <= 1}
+                                  onClick={() => adjustPlacement(position.id, "level", -1, placement.level)}
+                                >
+                                  ย้ายขึ้น
+                                </Button>
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  disabled={busy || !canManage || awaitingLatestRevision || placement.level >= 100}
+                                  onClick={() => adjustPlacement(position.id, "level", 1, placement.level)}
+                                >
+                                  ย้ายลง
+                                </Button>
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  disabled={busy || !canManage || awaitingLatestRevision || placement.row >= 100}
+                                  onClick={() => adjustPlacement(position.id, "row", 1, placement.row)}
+                                >
+                                  เพิ่มแถว
+                                </Button>
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  disabled={busy || !canManage || awaitingLatestRevision || placement.order <= 0}
+                                  onClick={() => adjustPlacement(position.id, "order", -1, placement.order)}
+                                >
+                                  เลื่อนซ้าย
+                                </Button>
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  disabled={busy || !canManage || awaitingLatestRevision || placement.order >= 1000000}
+                                  onClick={() => adjustPlacement(position.id, "order", 1, placement.order)}
+                                >
+                                  เลื่อนขวา
+                                </Button>
+                              </Stack>
+                              {mode === "tree" && (
+                                <TextField
+                                  size="small"
+                                  select
+                                  label="ขึ้นตรงต่อตำแหน่ง"
+                                  value={placement.parentPositionId ?? ""}
+                                  disabled={busy || !canManage || awaitingLatestRevision}
+                                  sx={{ gridColumn: "1 / -1", minWidth: 0 }}
+                                  onChange={(event) =>
+                                    patch(position.id, "parentPositionId", event.target.value || null)
+                                  }
+                                >
+                                  <MenuItem value="">ไม่มี — ตำแหน่งหลัก</MenuItem>
+                                  {positions
+                                    .filter(
+                                      (parent) =>
+                                        parent.id !== position.id && (layout[parent.id]?.level ?? 1) < placement.level
+                                    )
+                                    .map((parent) => (
+                                      <MenuItem key={parent.id} value={parent.id}>
+                                        {parent.title}
+                                      </MenuItem>
+                                    ))}
+                                </TextField>
+                              )}
+                            </Stack>
+                          </Box>
+                        );
+                      })}
+                    </Stack>
+                  )}
                 </Stack>
               )}
-            </>
-          )}
-          <Button
-            variant="contained"
-            disabled={
-              !canManage || busy || !isChanged || !allPositionsLoaded || awaitingLatestRevision || staleRevision
-            }
-            onClick={() => void save()}
+            </Box>
+          </Box>
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            useFlexGap
+            spacing={1}
+            sx={{
+              pt: 1.5,
+              borderTop: 1,
+              borderColor: "divider",
+              justifyContent: "space-between",
+              alignItems: { sm: "center" },
+              flexWrap: "wrap"
+            }}
           >
-            {busy ? "กำลังบันทึก..." : "บันทึกโครงสร้างผัง"}
-          </Button>
-          {isChanged && <Typography variant="caption">มีการเปลี่ยนแปลงผังที่ยังไม่ได้บันทึก</Typography>}
+            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
+              <Chip
+                size="small"
+                variant="outlined"
+                label={"บันทึกแล้ว: " + (savedMode === "rows" ? "แบบ A" : savedMode === "tree" ? "แบบ B" : "Cards")}
+              />
+              <Chip size="small" variant="outlined" label={"ฉบับข้อมูล: " + unit.unit_revision} />
+              <Chip
+                size="small"
+                variant="outlined"
+                sx={
+                  isChanged
+                    ? {
+                        color: semanticStatusTokens.warning.text,
+                        bgcolor: semanticStatusTokens.warning.background,
+                        borderColor: semanticStatusTokens.warning.border
+                      }
+                    : undefined
+                }
+                label={isChanged ? "มีการแก้ไขที่ยังไม่บันทึก" : "ตรงกับข้อมูลที่บันทึก"}
+              />
+              {allPositionsLoaded && (
+                <Typography variant="caption" color="text.secondary">
+                  ข้อมูลตำแหน่งครบ
+                </Typography>
+              )}
+            </Stack>
+            <Button
+              variant="contained"
+              disabled={
+                !canManage || busy || !isChanged || !allPositionsLoaded || awaitingLatestRevision || staleRevision
+              }
+              onClick={() => void save()}
+            >
+              {busy ? "กำลังบันทึก..." : "บันทึกโครงสร้างผัง"}
+            </Button>
+          </Stack>
         </Stack>
       </CardContent>
     </Card>

@@ -11,7 +11,7 @@ export function organizationBranchConnectors(theme: Theme, gap: number) {
     width: `calc(50% + ${halfGap})`,
     height: halfHeight,
     borderTop: "2px solid",
-    borderColor: "divider",
+    borderColor: "var(--rcat-color-border-strong)",
     boxSizing: "border-box",
     pointerEvents: "none"
   } as const;
@@ -24,7 +24,7 @@ export function organizationBranchConnectors(theme: Theme, gap: number) {
       left: "50%",
       height: halfHeight,
       borderLeft: "2px solid",
-      borderColor: "divider",
+      borderColor: "var(--rcat-color-border-strong)",
       pointerEvents: "none"
     },
     "& > li::before": {
