@@ -1,0 +1,43 @@
+{
+  "exactSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+  "width": 1440,
+  "mode": "cards",
+  "id": "academic",
+  "a11y": null,
+  "organizationGetCount": 2,
+  "readyMs": 2007,
+  "errors": 0,
+  "document": 1440,
+  "mainHeight": 687,
+  "composition": "split",
+  "charts": [
+    {
+      "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+      "visible": 462,
+      "scrollWidth": 462,
+      "intrinsic": 132
+    },
+    {
+      "label": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+      "visible": 694,
+      "scrollWidth": 694,
+      "intrinsic": 176
+    }
+  ],
+  "cards": [
+    {
+      "portrait": [120, 160],
+      "width": 174,
+      "height": 325,
+      "assignment": "assignment-academic-lead",
+      "textFits": true
+    }
+  ],
+  "edges": [],
+  "nav": {
+    "responseMs": 42,
+    "domInteractiveMs": 80
+  },
+  "previewCount": 0,
+  "selectedFields": 0
+}

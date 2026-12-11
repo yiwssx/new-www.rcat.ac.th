@@ -1,0 +1,74 @@
+{
+  "exactSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+  "width": 430,
+  "mode": "tree",
+  "id": "charts-tree",
+  "a11y": null,
+  "organizationGetCount": 4,
+  "readyMs": 3809,
+  "errors": 0,
+  "document": 430,
+  "mainHeight": 2827,
+  "composition": null,
+  "charts": [
+    {
+      "label": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+      "visible": 372,
+      "scrollWidth": 372,
+      "intrinsic": 236
+    },
+    {
+      "label": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+      "visible": 372,
+      "scrollWidth": 372,
+      "intrinsic": 350
+    }
+  ],
+  "cards": [
+    {
+      "portrait": [120, 160],
+      "width": 162,
+      "height": 324,
+      "assignment": "assignment-1",
+      "textFits": true
+    },
+    {
+      "portrait": [120, 160],
+      "width": 162,
+      "height": 324,
+      "assignment": "assignment-second",
+      "textFits": true
+    },
+    {
+      "portrait": [120, 160],
+      "width": 162,
+      "height": 344,
+      "assignment": "assignment-dual",
+      "textFits": true
+    }
+  ],
+  "edges": [
+    {
+      "parent": "position-1",
+      "child": "position-4",
+      "parentOffset": 0,
+      "childOffset": 0,
+      "parentSeam": 0,
+      "childSeam": 0
+    },
+    {
+      "parent": "position-1",
+      "child": "position-3",
+      "parentOffset": 0,
+      "childOffset": 0,
+      "parentSeam": 0,
+      "childSeam": 0
+    }
+  ],
+  "nav": {
+    "responseMs": 25,
+    "domInteractiveMs": 40
+  },
+  "previewCount": 1,
+  "selectedFields": 3
+}

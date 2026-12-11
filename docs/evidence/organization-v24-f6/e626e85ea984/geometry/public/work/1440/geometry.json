@@ -1,0 +1,51 @@
+{
+  "exactSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+  "width": 1440,
+  "mode": "cards",
+  "id": "work",
+  "a11y": null,
+  "organizationGetCount": 1,
+  "readyMs": 2356,
+  "errors": 0,
+  "document": 1440,
+  "mainHeight": 697,
+  "composition": "stacked",
+  "charts": [
+    {
+      "label": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+      "visible": 1184,
+      "scrollWidth": 1184,
+      "intrinsic": 740
+    }
+  ],
+  "cards": [
+    {
+      "portrait": [120, 160],
+      "width": 174,
+      "height": 349,
+      "assignment": "assignment-1",
+      "textFits": true
+    },
+    {
+      "portrait": [120, 160],
+      "width": 174,
+      "height": 349,
+      "assignment": "assignment-second",
+      "textFits": true
+    },
+    {
+      "portrait": [120, 160],
+      "width": 174,
+      "height": 349,
+      "assignment": "assignment-dual",
+      "textFits": true
+    }
+  ],
+  "edges": [],
+  "nav": {
+    "responseMs": 23,
+    "domInteractiveMs": 47
+  },
+  "previewCount": 0,
+  "selectedFields": 0
+}

@@ -1,0 +1,295 @@
+{
+  "baselineSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+  "candidateSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+  "matchedFixtureRoutes": {
+    "admin/assignments/1440": {
+      "baselineRequests": 4,
+      "candidateRequests": 4,
+      "baselineDomInteractiveMs": 35,
+      "candidateDomInteractiveMs": 87,
+      "baselineMainHeight": 2082,
+      "candidateMainHeight": 1265
+    },
+    "admin/assignments/390": {
+      "baselineRequests": 4,
+      "candidateRequests": 4,
+      "baselineDomInteractiveMs": 136,
+      "candidateDomInteractiveMs": 64,
+      "baselineMainHeight": 2769,
+      "candidateMainHeight": 1694
+    },
+    "admin/charts-cards/1440": {
+      "baselineRequests": 4,
+      "candidateRequests": 4,
+      "baselineDomInteractiveMs": 37,
+      "candidateDomInteractiveMs": 52,
+      "baselineMainHeight": 2005,
+      "candidateMainHeight": 1428
+    },
+    "admin/charts-cards/390": {
+      "baselineRequests": 4,
+      "candidateRequests": 4,
+      "baselineDomInteractiveMs": 108,
+      "candidateDomInteractiveMs": 97,
+      "baselineMainHeight": 2437,
+      "candidateMainHeight": 1677
+    },
+    "admin/charts-rows/1440": {
+      "baselineRequests": 4,
+      "candidateRequests": 4,
+      "baselineDomInteractiveMs": 65,
+      "candidateDomInteractiveMs": 52,
+      "baselineMainHeight": 3142,
+      "candidateMainHeight": 2010
+    },
+    "admin/charts-rows/390": {
+      "baselineRequests": 4,
+      "candidateRequests": 4,
+      "baselineDomInteractiveMs": 105,
+      "candidateDomInteractiveMs": 50,
+      "baselineMainHeight": 4019,
+      "candidateMainHeight": 2910
+    },
+    "admin/charts-tree/1440": {
+      "baselineRequests": 4,
+      "candidateRequests": 4,
+      "baselineDomInteractiveMs": 34,
+      "candidateDomInteractiveMs": 29,
+      "baselineMainHeight": 3050,
+      "candidateMainHeight": 1820
+    },
+    "admin/charts-tree/390": {
+      "baselineRequests": 4,
+      "candidateRequests": 4,
+      "baselineDomInteractiveMs": 94,
+      "candidateDomInteractiveMs": 45,
+      "baselineMainHeight": 3927,
+      "candidateMainHeight": 2863
+    },
+    "admin/overview/1440": {
+      "baselineRequests": 4,
+      "candidateRequests": 4,
+      "baselineDomInteractiveMs": 72,
+      "candidateDomInteractiveMs": 79,
+      "baselineMainHeight": 900,
+      "candidateMainHeight": 900
+    },
+    "admin/overview/390": {
+      "baselineRequests": 4,
+      "candidateRequests": 4,
+      "baselineDomInteractiveMs": 457,
+      "candidateDomInteractiveMs": 113,
+      "baselineMainHeight": 900,
+      "candidateMainHeight": 900
+    },
+    "admin/personnel/1440": {
+      "baselineRequests": 1,
+      "candidateRequests": 1,
+      "baselineDomInteractiveMs": 52,
+      "candidateDomInteractiveMs": 43,
+      "baselineMainHeight": 900,
+      "candidateMainHeight": 900
+    },
+    "admin/personnel/390": {
+      "baselineRequests": 1,
+      "candidateRequests": 1,
+      "baselineDomInteractiveMs": 61,
+      "candidateDomInteractiveMs": 88,
+      "baselineMainHeight": 900,
+      "candidateMainHeight": 900
+    },
+    "admin/positions/1440": {
+      "baselineRequests": 2,
+      "candidateRequests": 2,
+      "baselineDomInteractiveMs": 71,
+      "candidateDomInteractiveMs": 58,
+      "baselineMainHeight": 1454,
+      "candidateMainHeight": 900
+    },
+    "admin/positions/390": {
+      "baselineRequests": 2,
+      "candidateRequests": 2,
+      "baselineDomInteractiveMs": 58,
+      "candidateDomInteractiveMs": 74,
+      "baselineMainHeight": 2145,
+      "candidateMainHeight": 1251
+    },
+    "admin/units/1440": {
+      "baselineRequests": 1,
+      "candidateRequests": 1,
+      "baselineDomInteractiveMs": 44,
+      "candidateDomInteractiveMs": 49,
+      "baselineMainHeight": 900,
+      "candidateMainHeight": 900
+    },
+    "admin/units/390": {
+      "baselineRequests": 1,
+      "candidateRequests": 1,
+      "baselineDomInteractiveMs": 86,
+      "candidateDomInteractiveMs": 92,
+      "baselineMainHeight": 913,
+      "candidateMainHeight": 900
+    },
+    "public/academic/1440": {
+      "baselineRequests": 2,
+      "candidateRequests": 2,
+      "baselineDomInteractiveMs": 62,
+      "candidateDomInteractiveMs": 80,
+      "baselineMainHeight": 1143,
+      "candidateMainHeight": 687
+    },
+    "public/academic/390": {
+      "baselineRequests": 2,
+      "candidateRequests": 2,
+      "baselineDomInteractiveMs": 58,
+      "candidateDomInteractiveMs": 103,
+      "baselineMainHeight": 1132,
+      "candidateMainHeight": 974
+    },
+    "public/college/1440": {
+      "baselineRequests": 1,
+      "candidateRequests": 1,
+      "baselineDomInteractiveMs": 43,
+      "candidateDomInteractiveMs": 55,
+      "baselineMainHeight": 633,
+      "candidateMainHeight": 508
+    },
+    "public/college/390": {
+      "baselineRequests": 1,
+      "candidateRequests": 1,
+      "baselineDomInteractiveMs": 135,
+      "candidateDomInteractiveMs": 53,
+      "baselineMainHeight": 649,
+      "candidateMainHeight": 473
+    },
+    "public/dense-cards/1440": {
+      "baselineRequests": 2,
+      "candidateRequests": 2,
+      "baselineDomInteractiveMs": 46,
+      "candidateDomInteractiveMs": 37,
+      "baselineMainHeight": 1312,
+      "candidateMainHeight": 1124
+    },
+    "public/dense-cards/390": {
+      "baselineRequests": 2,
+      "candidateRequests": 2,
+      "baselineDomInteractiveMs": 87,
+      "candidateDomInteractiveMs": 69,
+      "baselineMainHeight": 1277,
+      "candidateMainHeight": 1138
+    },
+    "public/dense-rows/1440": {
+      "baselineRequests": 2,
+      "candidateRequests": 2,
+      "baselineDomInteractiveMs": 36,
+      "candidateDomInteractiveMs": 110,
+      "baselineMainHeight": 1656,
+      "candidateMainHeight": 1460
+    },
+    "public/dense-rows/390": {
+      "baselineRequests": 2,
+      "candidateRequests": 2,
+      "baselineDomInteractiveMs": 90,
+      "candidateDomInteractiveMs": 44,
+      "baselineMainHeight": 1672,
+      "candidateMainHeight": 1474
+    },
+    "public/dense-tree/1440": {
+      "baselineRequests": 2,
+      "candidateRequests": 2,
+      "baselineDomInteractiveMs": 63,
+      "candidateDomInteractiveMs": 102,
+      "baselineMainHeight": 1632,
+      "candidateMainHeight": 1449
+    },
+    "public/dense-tree/390": {
+      "baselineRequests": 2,
+      "candidateRequests": 2,
+      "baselineDomInteractiveMs": 69,
+      "candidateDomInteractiveMs": 49,
+      "baselineMainHeight": 1648,
+      "candidateMainHeight": 1459
+    },
+    "public/department/1440": {
+      "baselineRequests": 1,
+      "candidateRequests": 1,
+      "baselineDomInteractiveMs": 74,
+      "candidateDomInteractiveMs": 37,
+      "baselineMainHeight": 701,
+      "candidateMainHeight": 718
+    },
+    "public/department/390": {
+      "baselineRequests": 1,
+      "candidateRequests": 1,
+      "baselineDomInteractiveMs": 116,
+      "candidateDomInteractiveMs": 87,
+      "baselineMainHeight": 753,
+      "candidateMainHeight": 683
+    },
+    "public/details/1440": {
+      "baselineRequests": 2,
+      "candidateRequests": 2,
+      "baselineDomInteractiveMs": 67,
+      "candidateDomInteractiveMs": 75,
+      "baselineMainHeight": 1161,
+      "candidateMainHeight": 695
+    },
+    "public/details/390": {
+      "baselineRequests": 2,
+      "candidateRequests": 2,
+      "baselineDomInteractiveMs": 101,
+      "candidateDomInteractiveMs": 56,
+      "baselineMainHeight": 1230,
+      "candidateMainHeight": 989
+    },
+    "public/operations/1440": {
+      "baselineRequests": 1,
+      "candidateRequests": 1,
+      "baselineDomInteractiveMs": 59,
+      "candidateDomInteractiveMs": 39,
+      "baselineMainHeight": 1543,
+      "candidateMainHeight": 1402
+    },
+    "public/operations/390": {
+      "baselineRequests": 1,
+      "candidateRequests": 1,
+      "baselineDomInteractiveMs": 96,
+      "candidateDomInteractiveMs": 93,
+      "baselineMainHeight": 1584,
+      "candidateMainHeight": 1420
+    },
+    "public/ordinary-cards/1440": {
+      "baselineRequests": 2,
+      "candidateRequests": 2,
+      "baselineDomInteractiveMs": 50,
+      "candidateDomInteractiveMs": 49,
+      "baselineMainHeight": 1161,
+      "candidateMainHeight": 695
+    },
+    "public/ordinary-cards/390": {
+      "baselineRequests": 2,
+      "candidateRequests": 2,
+      "baselineDomInteractiveMs": 123,
+      "candidateDomInteractiveMs": 76,
+      "baselineMainHeight": 1230,
+      "candidateMainHeight": 989
+    },
+    "public/work/1440": {
+      "baselineRequests": 1,
+      "candidateRequests": 1,
+      "baselineDomInteractiveMs": 69,
+      "candidateDomInteractiveMs": 47,
+      "baselineMainHeight": 679,
+      "candidateMainHeight": 697
+    },
+    "public/work/390": {
+      "baselineRequests": 1,
+      "candidateRequests": 1,
+      "baselineDomInteractiveMs": 74,
+      "candidateDomInteractiveMs": 112,
+      "baselineMainHeight": 720,
+      "candidateMainHeight": 714
+    }
+  },
+  "measurementScope": "Chromium localhost fixtures. Browser navigation timings are observations, not production latency. Sample populations may see different load."
+}

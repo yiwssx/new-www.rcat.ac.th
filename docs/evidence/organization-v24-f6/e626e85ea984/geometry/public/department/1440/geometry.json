@@ -1,0 +1,44 @@
+{
+  "exactSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+  "width": 1440,
+  "mode": "cards",
+  "id": "department",
+  "a11y": null,
+  "organizationGetCount": 1,
+  "readyMs": 2491,
+  "errors": 0,
+  "document": 1440,
+  "mainHeight": 718,
+  "composition": "stacked",
+  "charts": [
+    {
+      "label": "ตำแหน่งของแผนกวิชาเทคโนโลยีการเกษตร เลื่อนแนวนอนได้",
+      "visible": 1184,
+      "scrollWidth": 1184,
+      "intrinsic": 364
+    }
+  ],
+  "cards": [
+    {
+      "portrait": [120, 160],
+      "width": 174,
+      "height": 371,
+      "assignment": "assignment-dep-first",
+      "textFits": true
+    },
+    {
+      "portrait": [120, 160],
+      "width": 174,
+      "height": 371,
+      "assignment": "assignment-dep-second",
+      "textFits": true
+    }
+  ],
+  "edges": [],
+  "nav": {
+    "responseMs": 13,
+    "domInteractiveMs": 37
+  },
+  "previewCount": 0,
+  "selectedFields": 0
+}

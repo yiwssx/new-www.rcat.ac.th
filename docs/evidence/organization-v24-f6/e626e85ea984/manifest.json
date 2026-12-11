@@ -1,0 +1,1140 @@
+{
+  "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+  "baselineSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+  "designEvidenceSha": "646f957563b17fa3646dc8ed4d3c3ff7c665c6fb",
+  "fixtureOnly": true,
+  "capture": "Real running application through Chromium Playwright, no prototype overlays.",
+  "screenshots": [
+    {
+      "path": "images/admin/assignments/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "assignments",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 1265
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/assignments/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/assignments/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 2082
+        },
+        "sha256": "81dd2369b0bae99f91229774431e8b259637e2f758ad58598ae0d9f346f16902"
+      },
+      "measurements": "geometry/admin/assignments/1440/geometry.json",
+      "sha256": "9c3315596f48b95323ef734cead8d1103fa4fa8ab3a92fda811e698b080191b3"
+    },
+    {
+      "path": "images/admin/assignments/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "assignments",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 1694
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/assignments/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/assignments/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 2769
+        },
+        "sha256": "b3c61144444b2f966a5a07f4705eeabeeffc12a55a971ccd7b86d4ba322632a2"
+      },
+      "measurements": "geometry/admin/assignments/390/geometry.json",
+      "sha256": "4c57ca835b8cc68560fa1c01426e833584079be066afaa2d88bed8c0a48fd49e"
+    },
+    {
+      "path": "images/admin/charts-cards/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "charts-cards",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 1428
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/charts-cards/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/charts-cards/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 2005
+        },
+        "sha256": "b10ea3a25ff2d3805299224bae970a29f0da2f25d6e186f01c087cc0bafea2a0"
+      },
+      "measurements": "geometry/admin/charts-cards/1440/geometry.json",
+      "sha256": "51f42083ac4f1a21c586d6800179458304dfa24ae6f459ca60dcd91eb0823146"
+    },
+    {
+      "path": "images/admin/charts-cards/360/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "charts-cards",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 360,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 360,
+        "height": 1701
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/charts-cards/360.png",
+      "baselineScreenshot": null,
+      "measurements": "geometry/admin/charts-cards/360/geometry.json",
+      "sha256": "ac01094bd9cfb947729b59cc2e8d2eb94a6947610704ea57f6ed610be9712005"
+    },
+    {
+      "path": "images/admin/charts-cards/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "charts-cards",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 1677
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/charts-cards/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/charts-cards/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 2437
+        },
+        "sha256": "cd5f1d4203106286db65bf07d992b6a39168f0dbba4ecf7a7da2fff2b8541026"
+      },
+      "measurements": "geometry/admin/charts-cards/390/geometry.json",
+      "sha256": "c94ef8f85df6d08e4b2d424fef202a48aaedea149f5e3857801c3a8b2cab9683"
+    },
+    {
+      "path": "images/admin/charts-rows/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "charts-rows",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 2010
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/charts-rows/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/charts-rows/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 3142
+        },
+        "sha256": "3123d9e0e8a56d5078652cfd6763a6860bef24db4a9dc67be5628b5bb5de2ace"
+      },
+      "measurements": "geometry/admin/charts-rows/1440/geometry.json",
+      "sha256": "007abe1a3bb4aaaeb59d971eacbc74a0a2c1369d56fa4093bc127a67b70cb609"
+    },
+    {
+      "path": "images/admin/charts-rows/360/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "charts-rows",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 360,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 360,
+        "height": 2956
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/charts-rows/360.png",
+      "baselineScreenshot": null,
+      "measurements": "geometry/admin/charts-rows/360/geometry.json",
+      "sha256": "b3d86d26a9b018aaa378a851ac9206b75b8428097929346809b6275e49574358"
+    },
+    {
+      "path": "images/admin/charts-rows/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "charts-rows",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 2910
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/charts-rows/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/charts-rows/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 4019
+        },
+        "sha256": "fd4332b1ad0b3b050f3b34795c5401be92797bbf0734e6b547c6e85c0e484dd3"
+      },
+      "measurements": "geometry/admin/charts-rows/390/geometry.json",
+      "sha256": "ee12aea525e077b2b654445d502c0cd499a42fb6dada8d4637963a0af0d768fd"
+    },
+    {
+      "path": "images/admin/charts-tree/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "charts-tree",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 1820
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/charts-tree/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/charts-tree/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 3050
+        },
+        "sha256": "125208999366aab0fbc6b86bd08f32d4218bd69d5134d1078b00dee06b8183ec"
+      },
+      "measurements": "geometry/admin/charts-tree/1440/geometry.json",
+      "sha256": "8008ac7edab4d027275b167aeeaa258b424a6fd975c66f4ca76799a6508253d0"
+    },
+    {
+      "path": "images/admin/charts-tree/360/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "charts-tree",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 360,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 360,
+        "height": 2908
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/charts-tree/360.png",
+      "baselineScreenshot": null,
+      "measurements": "geometry/admin/charts-tree/360/geometry.json",
+      "sha256": "4bf93c52d0e714fb272f0259946a206dfd9a72b922110e5efcde5e53b9d1be7f"
+    },
+    {
+      "path": "images/admin/charts-tree/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "charts-tree",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 2863
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/charts-tree/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/charts-tree/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 3927
+        },
+        "sha256": "a145e0d2d6f0cfb029d20b4f99796f96102ee9cf24620435e2b8f1f2790800bb"
+      },
+      "measurements": "geometry/admin/charts-tree/390/geometry.json",
+      "sha256": "5dfcec0824b5b15608b3625440ec736ecec7979d8c6af06a55183ca7c3b28c80"
+    },
+    {
+      "path": "images/admin/overview/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "overview",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 900
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/proposed/overview/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/overview/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 900
+        },
+        "sha256": "02917a56eae1b1d9f72e269c7d0aba2a373d5b1f33f01beb0f95b3306a77fd6e"
+      },
+      "measurements": "geometry/admin/overview/1440/geometry.json",
+      "sha256": "5884be1263c6cfe2c7e6c68ec594c21df523a0c18a036b0c1b74de62640cc4bd"
+    },
+    {
+      "path": "images/admin/overview/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "overview",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 900
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/overview/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/overview/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 900
+        },
+        "sha256": "c50899a859fce95d895cbab4587bc4bcbf1751ec0f298f3f66573f2b49242829"
+      },
+      "measurements": "geometry/admin/overview/390/geometry.json",
+      "sha256": "4e49a7d7bf06bac33c4969e4b841928ab6b324b2e7d2eaac7687a302e1d377fb"
+    },
+    {
+      "path": "images/admin/personnel/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "personnel",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 900
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/proposed/personnel/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/personnel/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 900
+        },
+        "sha256": "a9c1e659b3bc746dcb1da755b482c0adc024c855f69947aacefad662a20617f3"
+      },
+      "measurements": "geometry/admin/personnel/1440/geometry.json",
+      "sha256": "715e473658fed4382d2f62d38b048fe3040bbee3a84d3664321354ed4c25a4c4"
+    },
+    {
+      "path": "images/admin/personnel/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "personnel",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 900
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/personnel/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/personnel/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 900
+        },
+        "sha256": "adfedb60d4d63ae0db589447c7c6fc6e89f7ae8a424adac6f33cd5b4430ff2eb"
+      },
+      "measurements": "geometry/admin/personnel/390/geometry.json",
+      "sha256": "9a96e73123a1eccbbe985b1419cc17a1d59273a29adc5ff19380d49705338d56"
+    },
+    {
+      "path": "images/admin/positions/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "positions",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 900
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/positions/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/positions/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 1454
+        },
+        "sha256": "69762320ae265818a7eb71d7633d41a5fdad215fe0b269bea2e96e484eab44a2"
+      },
+      "measurements": "geometry/admin/positions/1440/geometry.json",
+      "sha256": "bad9d6ab34a347155c7856276817f4b03fd2cf98f9e6b9294b9b67da59dd3e57"
+    },
+    {
+      "path": "images/admin/positions/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "positions",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 1251
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/positions/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/positions/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 2145
+        },
+        "sha256": "967b0c116142e520afbccc371f33c154e4b33885a95fcaecac64e6c435419df4"
+      },
+      "measurements": "geometry/admin/positions/390/geometry.json",
+      "sha256": "2dc4aa7ed9c4760b39903f4fcb94384fec3379bc0067629324c4689bf37b5c1e"
+    },
+    {
+      "path": "images/admin/units/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "units",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 900
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/proposed/units/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/units/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 900
+        },
+        "sha256": "77e73cc2dffefcbce38465b09a24a2da913d808af18e60a8ce0731bcddd58964"
+      },
+      "measurements": "geometry/admin/units/1440/geometry.json",
+      "sha256": "b232e2fc7757704d6aee92ca76535e63153f89e44dfd915803f859de7f6122e6"
+    },
+    {
+      "path": "images/admin/units/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "units",
+      "audience": "admin",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 900
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/units/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/admin/units/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 913
+        },
+        "sha256": "6dc1d7dcc41aa28d24e6b8eafe5306406ce62e1aa3e59d5d66914d421a34b2f5"
+      },
+      "measurements": "geometry/admin/units/390/geometry.json",
+      "sha256": "437db47c1864fa919ef88fe4686cf6a0adcc4cc9b158dc4f9b3b90d91976d26a"
+    },
+    {
+      "path": "images/public/academic/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "academic",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 1063
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/academic/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/academic/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 1519
+        },
+        "sha256": "be1f4e8de50f145e473496a2baa8fae839b357c6a99d322c6ea8b383dde22faa"
+      },
+      "measurements": "geometry/public/academic/1440/geometry.json",
+      "sha256": "678bba130f3b7ee49f49f81f31fb4bb0fc6b6e2be28652d7706e95a7485922cc"
+    },
+    {
+      "path": "images/public/academic/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "academic",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 1455
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/academic/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/academic/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 1612
+        },
+        "sha256": "ad680e31e948291bf859baffb529bf9c0ade5637f5596f26e45809aa3d1c76f9"
+      },
+      "measurements": "geometry/public/academic/390/geometry.json",
+      "sha256": "cdcb2349044563a58e900282d2af40271569b6727d82639364e5ea690a84c9a2"
+    },
+    {
+      "path": "images/public/college/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "college",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 900
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/college/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/college/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 1009
+        },
+        "sha256": "71c641a4dd2a43bca2d9644cd69c46683c53d28c452718dda5bb55f0b3bdb923"
+      },
+      "measurements": "geometry/public/college/1440/geometry.json",
+      "sha256": "df25344cb2438f534771e854d714d29f9e416777e39fef9f768534b1fc7f0ea5"
+    },
+    {
+      "path": "images/public/college/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "college",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 953
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/college/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/college/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 1130
+        },
+        "sha256": "4bb4a2ecd59a9120b6229c7f9ac2d228f59e0d86efdfc528e460065bc32e0073"
+      },
+      "measurements": "geometry/public/college/390/geometry.json",
+      "sha256": "ee2c08bcf4b83b2806b7b6a54c17e1bea89422cc1e0497570fb711975e68b142"
+    },
+    {
+      "path": "images/public/dense-cards/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "dense-cards",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 1500
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/dense-cards/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/dense-cards/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 1688
+        },
+        "sha256": "8ebdda03c409ac89d74621f398e4abfe8b2dfce1a233860b64e5898c7a8dde99"
+      },
+      "measurements": "geometry/public/dense-cards/1440/geometry.json",
+      "sha256": "bf0c1d4b3429afa4337092cd660accc9e1451af9de33998ba7d9aa045def9f44"
+    },
+    {
+      "path": "images/public/dense-cards/360/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "dense-cards",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 360,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 360,
+        "height": 1716
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/dense-cards/360.png",
+      "baselineScreenshot": null,
+      "measurements": "geometry/public/dense-cards/360/geometry.json",
+      "sha256": "6d5e7b1cede1e5630a86f51dcca3c46e6970094f3a64b50153886e9e750f3a39"
+    },
+    {
+      "path": "images/public/dense-cards/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "dense-cards",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 1619
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/dense-cards/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/dense-cards/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 1758
+        },
+        "sha256": "848622d06c9a2ebd0b1e5d98c89dbec2f00bf3cb6ffccdf12d3d97e89f0e7cfd"
+      },
+      "measurements": "geometry/public/dense-cards/390/geometry.json",
+      "sha256": "cec08e2eca39473fb212335a8a796decb5d0457f85d9caa3c90e010ac66f5b99"
+    },
+    {
+      "path": "images/public/dense-rows/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "dense-rows",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 1835
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/dense-rows/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/dense-rows/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 2032
+        },
+        "sha256": "ff5502976299f42c820e5d2478cc2559a5247795b7dbe349bf6e81e3cd4f0f7b"
+      },
+      "measurements": "geometry/public/dense-rows/1440/geometry.json",
+      "sha256": "b81a73e8ac610e1d0ac8520199e2b6f456b2ec6b0c024d8c9a29470d2fe20bcb"
+    },
+    {
+      "path": "images/public/dense-rows/360/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "dense-rows",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 360,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 360,
+        "height": 2051
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/dense-rows/360.png",
+      "baselineScreenshot": null,
+      "measurements": "geometry/public/dense-rows/360/geometry.json",
+      "sha256": "34d98fad333185626c678e2c24ad2550f9e928e1ff642b8bf338cfb3fc6081d1"
+    },
+    {
+      "path": "images/public/dense-rows/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "dense-rows",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 1954
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/dense-rows/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/dense-rows/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 2153
+        },
+        "sha256": "8710a74f6df23dd3f5483a89beee4219725121f84e3ef04fdba14cdc123a3024"
+      },
+      "measurements": "geometry/public/dense-rows/390/geometry.json",
+      "sha256": "b8cdcad80d933208b537ccd21edeeba3101a37965c326d5466d7ece0bfff50e0"
+    },
+    {
+      "path": "images/public/dense-tree/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "dense-tree",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 1825
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/dense-tree/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/dense-tree/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 2008
+        },
+        "sha256": "24a952df6faa283f5f0da351fdefa30cc621bbb2853cd088874524e657ac5858"
+      },
+      "measurements": "geometry/public/dense-tree/1440/geometry.json",
+      "sha256": "aadc16aea7509a694462e6f4d9b26e2991ac65e90cbd6fe4b961023967ca0ad6"
+    },
+    {
+      "path": "images/public/dense-tree/360/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "dense-tree",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 360,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 360,
+        "height": 2016
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/dense-tree/360.png",
+      "baselineScreenshot": null,
+      "measurements": "geometry/public/dense-tree/360/geometry.json",
+      "sha256": "03a5ee1f8d0aee46f4f74903e87cab5a653b5128eee2747eeaa5f3dfc7088cba"
+    },
+    {
+      "path": "images/public/dense-tree/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "dense-tree",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 1940
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/dense-tree/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/dense-tree/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 2129
+        },
+        "sha256": "50442e8d674fdb34a46fc4a6081cd6ffcca15d24bb6629d62ee033733cf54f4e"
+      },
+      "measurements": "geometry/public/dense-tree/390/geometry.json",
+      "sha256": "aa2666fb3ddf625cd3ecc2c30ecbf7406d222b3bf39131b2fdfbe5f9f5c57ebd"
+    },
+    {
+      "path": "images/public/department/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "department",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 1094
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/department/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/department/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 1077
+        },
+        "sha256": "ea2076fc2585d78495fdd62032f03e2835bc197204c17e2d537cd5daab3f1191"
+      },
+      "measurements": "geometry/public/department/1440/geometry.json",
+      "sha256": "b30315baaaafeac3cf00416977c02641f1db20e7ed0d6be0f8e0ee6c682fd8af"
+    },
+    {
+      "path": "images/public/department/360/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "department",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 360,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 360,
+        "height": 1258
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/department/360.png",
+      "baselineScreenshot": null,
+      "measurements": "geometry/public/department/360/geometry.json",
+      "sha256": "1cd6c26c7f8b028d670859e0a5d51a2072cae911e586670c87e817a202f04229"
+    },
+    {
+      "path": "images/public/department/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "department",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 1164
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/department/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/department/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 1234
+        },
+        "sha256": "4a17da342a0bf27475355f312548c77f19cbe2540668353a99a29cdea92d8d0c"
+      },
+      "measurements": "geometry/public/department/390/geometry.json",
+      "sha256": "ab7e8b091323272a38908d303f8c8cb77db36c6066e829d6e3c788f7f33cdfd1"
+    },
+    {
+      "path": "images/public/details/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "details",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 900
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/proposed/details/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/details/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 900
+        },
+        "sha256": "b516987fcc0ed22cf5e994f9e819963ba38262991ea4d4f12bfdfdb5dca7eb8b"
+      },
+      "measurements": "geometry/public/details/1440/geometry.json",
+      "sha256": "e9e207135ec07f04dbf6f30c2a30368416546d4294d707cea0b767b32a641799"
+    },
+    {
+      "path": "images/public/details/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "details",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 900
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/proposed/details/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/details/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 900
+        },
+        "sha256": "ce58e1d4bed832ef6284502a90559cab2f3c72228a1ba1ffdb9d00a9f665b898"
+      },
+      "measurements": "geometry/public/details/390/geometry.json",
+      "sha256": "2685b8cec97c88bc730339b57582039cbd62c693d96439a318f4bacbca308216"
+    },
+    {
+      "path": "images/public/operations/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "operations",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 1778
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/operations/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/operations/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 1919
+        },
+        "sha256": "ff4676290505dddaec9e8f7281a445cf645a29a121a356adee97e8bc603c057c"
+      },
+      "measurements": "geometry/public/operations/1440/geometry.json",
+      "sha256": "59235706775acb69e7fe25e5f9a30c34e48c36c90e440f0a7070adeec5f2ad56"
+    },
+    {
+      "path": "images/public/operations/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "operations",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 1900
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/operations/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/operations/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 2064
+        },
+        "sha256": "18915aeac8e243bfa687bfe72d8973a700104644fee10c18bc6ff51cff35da28"
+      },
+      "measurements": "geometry/public/operations/390/geometry.json",
+      "sha256": "ab44984b487bd1d8eaa88f1859fae95b158de5666f5a3dc257a096a77f1daadd"
+    },
+    {
+      "path": "images/public/ordinary-cards/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "ordinary-cards",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 1071
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/ordinary-cards/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/ordinary-cards/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 1537
+        },
+        "sha256": "b53fbd5b78f621672acc316259abf3171f69fa993e4a1db456e21c99e76fc851"
+      },
+      "measurements": "geometry/public/ordinary-cards/1440/geometry.json",
+      "sha256": "d5aceab3206f37a61ca9d00c7e567e97231fdcc7abbea9ee323b849d7761add0"
+    },
+    {
+      "path": "images/public/ordinary-cards/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "ordinary-cards",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 1470
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/proposed/public-cards/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/ordinary-cards/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 1710
+        },
+        "sha256": "0b1ce9597826e0ba4e0a876dbf293c1e861444ebd496425d777625f0d50d2616"
+      },
+      "measurements": "geometry/public/ordinary-cards/390/geometry.json",
+      "sha256": "88471c49a65a0070a091932a56c77c0b073c6a9eb5b82494a4175e0de65d54e1"
+    },
+    {
+      "path": "images/public/work/1440/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "work",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 1440,
+        "height": 1073
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/work/1440.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/work/1440/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 1440,
+          "height": 1055
+        },
+        "sha256": "d4440c77f05322688dd93bb9399cb5e9957f719eef79f1a5bc2de0d5d2edfffe"
+      },
+      "measurements": "geometry/public/work/1440/geometry.json",
+      "sha256": "b99821d0738d33861ce81636d94c54cc0c81aaba9330e42bb55b0522e908afc1"
+    },
+    {
+      "path": "images/public/work/390/viewport.png",
+      "sourceSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+      "surface": "work",
+      "audience": "public",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 900
+      },
+      "imagePx": {
+        "width": 390,
+        "height": 1195
+      },
+      "approvedDesign": "https://github.com/yiwssx/new-www.rcat.ac.th/blob/646f957563b17fa3646dc8ed4d3c3ff7c665c6fb/docs/evidence/organization-v24-g1/corrections/revised/work/390.png",
+      "baselineScreenshot": {
+        "path": "baseline-images/public/work/390/viewport.png",
+        "sourceSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+        "imagePx": {
+          "width": 390,
+          "height": 1200
+        },
+        "sha256": "5ad268f60dbcbd07ee0974b709fc8e158779e9d8d3de5072cea25ab0ee03e181"
+      },
+      "measurements": "geometry/public/work/390/geometry.json",
+      "sha256": "454aa977b084aa10cdc6c9483bbeb40a90a1900704cd20b6ddc0ec2d718263b5"
+    }
+  ],
+  "measurements": [
+    "geometry/admin/assignments/1440/geometry.json",
+    "geometry/admin/assignments/390/geometry.json",
+    "geometry/admin/charts-cards/1280/geometry.json",
+    "geometry/admin/charts-cards/1440/geometry.json",
+    "geometry/admin/charts-cards/360/geometry.json",
+    "geometry/admin/charts-cards/390/geometry.json",
+    "geometry/admin/charts-cards/430/geometry.json",
+    "geometry/admin/charts-cards/630/geometry.json",
+    "geometry/admin/charts-cards/768/geometry.json",
+    "geometry/admin/charts-rows/1280/geometry.json",
+    "geometry/admin/charts-rows/1440/geometry.json",
+    "geometry/admin/charts-rows/360/geometry.json",
+    "geometry/admin/charts-rows/390/geometry.json",
+    "geometry/admin/charts-rows/430/geometry.json",
+    "geometry/admin/charts-rows/630/geometry.json",
+    "geometry/admin/charts-rows/768/geometry.json",
+    "geometry/admin/charts-tree/1280/geometry.json",
+    "geometry/admin/charts-tree/1440/geometry.json",
+    "geometry/admin/charts-tree/360/geometry.json",
+    "geometry/admin/charts-tree/390/geometry.json",
+    "geometry/admin/charts-tree/430/geometry.json",
+    "geometry/admin/charts-tree/630/geometry.json",
+    "geometry/admin/charts-tree/768/geometry.json",
+    "geometry/admin/overview/1440/geometry.json",
+    "geometry/admin/overview/390/geometry.json",
+    "geometry/admin/personnel/1440/geometry.json",
+    "geometry/admin/personnel/390/geometry.json",
+    "geometry/admin/positions/1440/geometry.json",
+    "geometry/admin/positions/390/geometry.json",
+    "geometry/admin/units/1440/geometry.json",
+    "geometry/admin/units/390/geometry.json",
+    "geometry/public/academic/1440/geometry.json",
+    "geometry/public/academic/390/geometry.json",
+    "geometry/public/college/1440/geometry.json",
+    "geometry/public/college/390/geometry.json",
+    "geometry/public/dense-cards/1280/geometry.json",
+    "geometry/public/dense-cards/1440/geometry.json",
+    "geometry/public/dense-cards/360/geometry.json",
+    "geometry/public/dense-cards/390/geometry.json",
+    "geometry/public/dense-cards/430/geometry.json",
+    "geometry/public/dense-cards/630/geometry.json",
+    "geometry/public/dense-cards/768/geometry.json",
+    "geometry/public/dense-rows/1280/geometry.json",
+    "geometry/public/dense-rows/1440/geometry.json",
+    "geometry/public/dense-rows/360/geometry.json",
+    "geometry/public/dense-rows/390/geometry.json",
+    "geometry/public/dense-rows/430/geometry.json",
+    "geometry/public/dense-rows/630/geometry.json",
+    "geometry/public/dense-rows/768/geometry.json",
+    "geometry/public/dense-tree/1280/geometry.json",
+    "geometry/public/dense-tree/1440/geometry.json",
+    "geometry/public/dense-tree/360/geometry.json",
+    "geometry/public/dense-tree/390/geometry.json",
+    "geometry/public/dense-tree/430/geometry.json",
+    "geometry/public/dense-tree/630/geometry.json",
+    "geometry/public/dense-tree/768/geometry.json",
+    "geometry/public/department/1440/geometry.json",
+    "geometry/public/department/360/geometry.json",
+    "geometry/public/department/390/geometry.json",
+    "geometry/public/details/1440/geometry.json",
+    "geometry/public/details/390/geometry.json",
+    "geometry/public/operations/1440/geometry.json",
+    "geometry/public/operations/390/geometry.json",
+    "geometry/public/ordinary-cards/1440/geometry.json",
+    "geometry/public/ordinary-cards/390/geometry.json",
+    "geometry/public/work/1440/geometry.json",
+    "geometry/public/work/390/geometry.json"
+  ]
+}

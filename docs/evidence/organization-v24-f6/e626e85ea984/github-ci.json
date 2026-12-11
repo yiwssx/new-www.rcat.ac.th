@@ -1,0 +1,150 @@
+{
+  "run": {
+    "conclusion": "success",
+    "event": "pull_request",
+    "head_sha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+    "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085",
+    "id": 48759794085,
+    "status": "completed"
+  },
+  "jobs": [
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896702570",
+      "name": "Change Impact",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896703232",
+      "name": "Dependency Preflight",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896982194",
+      "name": "Governance",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896982218",
+      "name": "Static Quality",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896982240",
+      "name": "Functional E2E",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896982269",
+      "name": "Unit Tests",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896982304",
+      "name": "Integration Tests",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896982328",
+      "name": "Build",
+      "status": "completed"
+    },
+    {
+      "conclusion": "skipped",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896984528",
+      "name": "Dependencies",
+      "status": "completed"
+    },
+    {
+      "conclusion": "skipped",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896985219",
+      "name": "Worker",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149899788333",
+      "name": "quality",
+      "status": "completed"
+    }
+  ],
+  "commitChecks": [
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149899788333",
+      "name": "quality"
+    },
+    {
+      "conclusion": "skipped",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896985219",
+      "name": "Worker"
+    },
+    {
+      "conclusion": "skipped",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896984528",
+      "name": "Dependencies"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896982328",
+      "name": "Build"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896982304",
+      "name": "Integration Tests"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896982269",
+      "name": "Unit Tests"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896982240",
+      "name": "Functional E2E"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896982218",
+      "name": "Static Quality"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896982194",
+      "name": "Governance"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/runs/149896722545",
+      "name": "CodeQL"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896703232",
+      "name": "Dependency Preflight"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759794085/job/149896702570",
+      "name": "Change Impact"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759785788/job/149896429298",
+      "name": "Analyze (actions)"
+    },
+    {
+      "conclusion": "success",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48759785788/job/149896428708",
+      "name": "Analyze (javascript-typescript)"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "exactSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+  "width": 390,
+  "mode": "cards",
+  "id": "dense-cards",
+  "a11y": null,
+  "organizationGetCount": 2,
+  "readyMs": 2554,
+  "errors": 0,
+  "document": 390,
+  "mainHeight": 1138,
+  "composition": "stacked",
+  "charts": [
+    {
+      "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+      "visible": 358,
+      "scrollWidth": 1292,
+      "intrinsic": 1286
+    },
+    {
+      "label": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+      "visible": 358,
+      "scrollWidth": 1044,
+      "intrinsic": 1044
+    }
+  ],
+  "cards": [
+    {
+      "portrait": [120, 160],
+      "width": 162,
+      "height": 392,
+      "assignment": "assignment-1",
+      "textFits": true
+    },
+    {
+      "portrait": [120, 160],
+      "width": 162,
+      "height": 392,
+      "assignment": "assignment-3",
+      "textFits": true
+    },
+    {
+      "portrait": [120, 160],
+      "width": 162,
+      "height": 392,
+      "assignment": "assignment-2",
+      "textFits": true
+    }
+  ],
+  "edges": [],
+  "nav": {
+    "responseMs": 23,
+    "domInteractiveMs": 69
+  },
+  "previewCount": 0,
+  "selectedFields": 0
+}

@@ -1,0 +1,57 @@
+{
+  "exactSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+  "width": 430,
+  "mode": "rows",
+  "id": "dense-rows",
+  "a11y": null,
+  "organizationGetCount": 2,
+  "readyMs": 2222,
+  "errors": 0,
+  "document": 430,
+  "mainHeight": 1474,
+  "composition": "stacked",
+  "charts": [
+    {
+      "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+      "visible": 398,
+      "scrollWidth": 1292,
+      "intrinsic": 1286
+    },
+    {
+      "label": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+      "visible": 398,
+      "scrollWidth": 516,
+      "intrinsic": 516
+    }
+  ],
+  "cards": [
+    {
+      "portrait": [120, 160],
+      "width": 162,
+      "height": 392,
+      "assignment": "assignment-1",
+      "textFits": true
+    },
+    {
+      "portrait": [120, 160],
+      "width": 162,
+      "height": 392,
+      "assignment": "assignment-3",
+      "textFits": true
+    },
+    {
+      "portrait": [120, 160],
+      "width": 162,
+      "height": 301,
+      "assignment": "assignment-2",
+      "textFits": true
+    }
+  ],
+  "edges": [],
+  "nav": {
+    "responseMs": 21,
+    "domInteractiveMs": 40
+  },
+  "previewCount": 0,
+  "selectedFields": 0
+}

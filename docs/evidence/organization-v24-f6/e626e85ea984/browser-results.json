@@ -1,0 +1,571 @@
+{
+  "candidateSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+  "baselineSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+  "browser": "Chromium 156.0.8078.79",
+  "candidateCaptureSuites": {
+    "startTime": "2026-12-11T10:02:17.176Z",
+    "duration": 138107.431,
+    "expected": 14,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "baselineCaptureSuites": {
+    "startTime": "2026-12-11T09:40:51.305Z",
+    "duration": 80177.84700000001,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "organizationRegression": {
+    "startTime": "2026-12-11T10:05:08.823Z",
+    "duration": 196132.379,
+    "expected": 66,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "organizationTestInventory": [
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "wide unit hierarchy opens at its root and supports local pan and reset on mobile",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "organization route has no React 418 hydration error or phantom shell skeleton",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "unit chart zoom and fullscreen retain focus, hierarchy and request scope",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "fullscreen personnel details remain visible and accessible in Public rows",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "fullscreen personnel details remain visible and accessible in Public tree",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "fullscreen personnel details remain visible and accessible in Public cards",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "keeps the dense organization reachable at 360px without changing its composition on zoom",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "keeps the dense organization reachable at 390px without changing its composition on zoom",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "keeps the dense organization reachable at 430px without changing its composition on zoom",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "keeps the dense organization reachable at 630px without changing its composition on zoom",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "keeps the dense organization reachable at 768px without changing its composition on zoom",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "keeps the dense organization reachable at 1280px without changing its composition on zoom",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "keeps the dense organization reachable at 1440px without changing its composition on zoom",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "published Thai organization at 390px is accessible and does not overflow",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "published Thai organization at 768px is accessible and does not overflow",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "published Thai organization at 1280px is accessible and does not overflow",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "published Thai organization at 1440px is accessible and does not overflow",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "chart rows at 390px keeps text accessible within a scrollable chart region",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "chart rows at 768px keeps text accessible within a scrollable chart region",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "chart rows at 1280px keeps text accessible within a scrollable chart region",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "chart rows at 1440px keeps text accessible within a scrollable chart region",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "chart tree at 390px keeps text accessible within a scrollable chart region",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "chart tree at 768px keeps text accessible within a scrollable chart region",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "chart tree at 1280px keeps text accessible within a scrollable chart region",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "chart tree at 1440px keeps text accessible within a scrollable chart region",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "an unpublished organization permalink returns a user-safe missing state",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "sibling branches remain horizontal and page-bounded at 390px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "sibling branches remain horizontal and page-bounded at 768px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "sibling branches remain horizontal and page-bounded at 1280px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "sibling branches remain horizontal and page-bounded at 1440px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "shows rows/tree/cards inside corresponding units without duplicate assignments at 390px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "shows rows/tree/cards inside corresponding units without duplicate assignments at 768px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "shows rows/tree/cards inside corresponding units without duplicate assignments at 1280px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "shows rows/tree/cards inside corresponding units without duplicate assignments at 1440px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "mixed A/B/Cards chart, connectors, WCAG and keyboard at 390px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "mixed A/B/Cards chart, connectors, WCAG and keyboard at 768px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "mixed A/B/Cards chart, connectors, WCAG and keyboard at 1280px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "mixed A/B/Cards chart, connectors, WCAG and keyboard at 1440px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "more than 100 siblings remain in the diagram rather than expanding the document at 390px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "more than 100 siblings remain in the diagram rather than expanding the document at 1440px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "shows two Cards-mode positions beside each other at 390px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "shows two Cards-mode positions beside each other at 1440px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "renders rows root over deputy, not level-columns, at 390px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "renders tree root over deputy, not level-columns, at 390px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "renders rows root over deputy, not level-columns, at 630px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "renders tree root over deputy, not level-columns, at 630px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "renders rows root over deputy, not level-columns, at 1440px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "renders tree root over deputy, not level-columns, at 1440px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "keeps all occupants side-by-side in the same rows position at 390px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "keeps all occupants side-by-side in the same tree position at 390px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "keeps all occupants side-by-side in the same rows position at 1440px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "keeps all occupants side-by-side in the same tree position at 1440px",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAccessibility.spec.ts",
+      "title": "a touch pan scrolls the hierarchy without widening the page",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAssignmentTransfer.spec.ts",
+      "title": "single-occupant drag opens transfer dialog and cancel does not write",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAssignmentTransfer.spec.ts",
+      "title": "assignment transfer chooser selects another work unit, requires confirmation and keeps revision",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAssignmentTransfer.spec.ts",
+      "title": "assignment transfer closes rejected revision 409 without replay or moving the person",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAssignmentTransfer.spec.ts",
+      "title": "assignment transfer closes rejected revision 428 without replay or moving the person",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAssignmentTransfer.spec.ts",
+      "title": "fullscreen personnel details remain visible and accessible in Admin Chart Preview",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAssignmentTransfer.spec.ts",
+      "title": "keyboard drag reaches the assignment transfer band without writing on cancel",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAssignmentTransfer.spec.ts",
+      "title": "opens and cancels the cross-unit chooser without a drag or write",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationAssignmentTransfer.spec.ts",
+      "title": "expands the target and opens a transfer review without writing",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationPositionGroupDnd.spec.ts",
+      "title": "a single-position group can be dragged to another group, reviewed and canceled without writes",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationPositionGroupDnd.spec.ts",
+      "title": "explicit cross-group move saves complete source and target layout atomically",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationPositionGroupDnd.spec.ts",
+      "title": "group order can be changed by keyboard-accessible controls",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationPositionGroupDnd.spec.ts",
+      "title": "dragging a group heading changes group order without moving personnel",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    },
+    {
+      "spec": "organizationPositionGroupDnd.spec.ts",
+      "title": "dragging within one position group only reorders the group's positions",
+      "project": "chromium",
+      "status": "expected",
+      "result": "passed"
+    }
+  ],
+  "publicAdminParity": {
+    "stats": {
+      "startTime": "2026-12-11T10:04:39.501Z",
+      "duration": 25847.141,
+      "expected": 6,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "fixtures": [
+      {
+        "exactSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+        "width": 1440,
+        "mode": "cards",
+        "assignmentCount": 3,
+        "portraitPx": [120, 160],
+        "treeEdges": [],
+        "matchedAssignmentOrder": true,
+        "matchedAccessibleNames": true
+      },
+      {
+        "exactSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+        "width": 1440,
+        "mode": "rows",
+        "assignmentCount": 3,
+        "portraitPx": [120, 160],
+        "treeEdges": [],
+        "matchedAssignmentOrder": true,
+        "matchedAccessibleNames": true
+      },
+      {
+        "exactSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+        "width": 1440,
+        "mode": "tree",
+        "assignmentCount": 3,
+        "portraitPx": [120, 160],
+        "treeEdges": [
+          ["position-1", "position-3"],
+          ["position-1", "position-4"]
+        ],
+        "matchedAssignmentOrder": true,
+        "matchedAccessibleNames": true
+      },
+      {
+        "exactSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+        "width": 390,
+        "mode": "cards",
+        "assignmentCount": 3,
+        "portraitPx": [120, 160],
+        "treeEdges": [],
+        "matchedAssignmentOrder": true,
+        "matchedAccessibleNames": true
+      },
+      {
+        "exactSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+        "width": 390,
+        "mode": "rows",
+        "assignmentCount": 3,
+        "portraitPx": [120, 160],
+        "treeEdges": [],
+        "matchedAssignmentOrder": true,
+        "matchedAccessibleNames": true
+      },
+      {
+        "exactSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+        "width": 390,
+        "mode": "tree",
+        "assignmentCount": 3,
+        "portraitPx": [120, 160],
+        "treeEdges": [
+          ["position-1", "position-3"],
+          ["position-1", "position-4"]
+        ],
+        "matchedAssignmentOrder": true,
+        "matchedAccessibleNames": true
+      }
+    ]
+  }
+}

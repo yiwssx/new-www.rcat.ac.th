@@ -1,0 +1,22 @@
+{
+  "exactSha": "e626e85ea984940668cacdeeb217dab113d64ac3",
+  "width": 1440,
+  "mode": "cards",
+  "id": "units",
+  "a11y": null,
+  "organizationGetCount": 1,
+  "readyMs": 2589,
+  "errors": 0,
+  "document": 1440,
+  "mainHeight": 900,
+  "composition": null,
+  "charts": [],
+  "cards": [],
+  "edges": [],
+  "nav": {
+    "responseMs": 28,
+    "domInteractiveMs": 49
+  },
+  "previewCount": 0,
+  "selectedFields": 0
+}
