@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { installAuthenticatedDesignSystemCmsFixture } from "./fixtures/designSystemCmsFixture";
+import { verifyOrganizationFullscreenDialog } from "./fixtures/organizationFullscreenDialog";
 
 const units = [
   {
@@ -79,9 +80,26 @@ const assignment = {
   enabled: 1,
   revision: 7
 };
-const person = { id: "person-1", display_name: "บุคลากรหนึ่งคน", active: 1, revision: 3 };
+const person = {
+  id: "person-1",
+  display_name: "บุคลากรหนึ่งคน",
+  personnel_type: "staff",
+  employment_position: "บุคลากรสนับสนุน",
+  education_qualifications: "",
+  photo_media_id: null,
+  public_email: "",
+  public_phone: "",
+  show_public_email: 0,
+  show_public_phone: 0,
+  active: 1,
+  revision: 3
+};
 
-async function installTransferFixture(page: Page, writeStatus: 200 | 409 | 428 = 200) {
+async function installTransferFixture(
+  page: Page,
+  writeStatus: 200 | 409 | 428 = 200,
+  view: "assignments" | "charts" = "assignments"
+) {
   let persisted = assignment;
   const requests: Array<{ path: string; body: unknown; method: string; revision: string | undefined }> = [];
   await installAuthenticatedDesignSystemCmsFixture(page);
@@ -155,8 +173,12 @@ async function installTransferFixture(page: Page, writeStatus: 200 | 409 | 428 =
       })
     });
   });
-  await page.goto("/admin/organization/assignments");
-  await page.getByRole("heading", { name: "มอบหมายหน้าที่" }).first().waitFor();
+  await page.goto(`/admin/organization/${view}`);
+  if (view === "charts") {
+    await page.getByRole("button", { name: "เปิดรายการลำดับชั้น (สำหรับเลือกหน่วยงาน)" }).click();
+  } else {
+    await page.getByRole("heading", { name: "มอบหมายหน้าที่" }).first().waitFor();
+  }
   await page.getByRole("treeitem", { name: /งานการบัญชี/ }).click();
   await expect(page.getByText("บุคลากรหนึ่งคน")).toBeVisible();
   return requests;
@@ -275,4 +297,12 @@ test.describe("Organization assignment transfer touch controls", () => {
     await expect(open).toBeFocused();
     expect(requests).toHaveLength(0);
   });
+});
+
+test("fullscreen personnel details remain visible and accessible in Admin Chart Preview", async ({ page }) => {
+  const requests = await installTransferFixture(page, 200, "charts");
+  const preview = page.getByRole("region", { name: "ตัวอย่างผังสายบังคับบัญชาก่อนบันทึก", exact: true });
+  const chart = preview.getByRole("region", { name: "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้", exact: true });
+  await verifyOrganizationFullscreenDialog(page, chart, "บุคลากรหนึ่งคน");
+  expect(requests).toHaveLength(0);
 });

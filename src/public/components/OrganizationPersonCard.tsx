@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -24,6 +24,18 @@ interface Props {
 
 export default function OrganizationPersonCard({ position, assignment, media, showEducationQualifications }: Props) {
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [dialogContainer, setDialogContainer] = useState<HTMLElement>();
+
+  useEffect(() => {
+    if (!detailsOpen || !dialogContainer) return;
+    const ownerDocument = dialogContainer.ownerDocument;
+    const closeOnFullscreenExit = () => {
+      if (ownerDocument.fullscreenElement !== dialogContainer) setDetailsOpen(false);
+    };
+    ownerDocument.addEventListener("fullscreenchange", closeOnFullscreenExit);
+    return () => ownerDocument.removeEventListener("fullscreenchange", closeOnFullscreenExit);
+  }, [detailsOpen, dialogContainer]);
+
   const person = assignment?.person;
   const portrait = person?.photoMediaId ? media.get(person.photoMediaId) : undefined;
   const secondaryTitle = person ? distinctEmploymentTitle(position.title, person.employmentPosition) : "";
@@ -111,7 +123,19 @@ export default function OrganizationPersonCard({ position, assignment, media, sh
                 variant="text"
                 size="small"
                 sx={{ minHeight: 44 }}
-                onClick={() => setDetailsOpen(true)}
+                onClick={(event) => {
+                  const trigger = event.currentTarget;
+                  const { body, fullscreenElement } = trigger.ownerDocument;
+                  // A body portal is below an element in the fullscreen top layer.
+                  setDialogContainer(
+                    fullscreenElement instanceof HTMLElement &&
+                      fullscreenElement.contains(trigger) &&
+                      !fullscreenElement.contains(body)
+                      ? fullscreenElement
+                      : undefined
+                  );
+                  setDetailsOpen(true);
+                }}
                 aria-label={`ดูรายละเอียด ${person.displayName}`}
               >
                 ดูรายละเอียด
@@ -133,6 +157,7 @@ export default function OrganizationPersonCard({ position, assignment, media, sh
       {person && assignment && (
         <Dialog
           open={detailsOpen}
+          container={dialogContainer}
           onClose={() => setDetailsOpen(false)}
           fullWidth
           maxWidth="xs"

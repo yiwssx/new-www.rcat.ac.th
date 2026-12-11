@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { installPublicAuthIsolationFixture } from "./fixtures/publicAuthIsolationFixture";
+import { verifyOrganizationFullscreenDialog } from "./fixtures/organizationFullscreenDialog";
 
 const slug = "ฝ่ายวิชาการ";
 const sampleUnit = {
@@ -776,3 +777,19 @@ test.describe("Organization mobile touch", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
   });
 });
+
+const personnelChartRegions = {
+  rows: "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+  tree: "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+  cards: "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้"
+} as const;
+
+for (const mode of ["rows", "tree", "cards"] as const) {
+  test(`fullscreen personnel details remain visible and accessible in Public ${mode}`, async ({ page }) => {
+    await installOrganizationFixture(page, mode);
+    await page.goto("/organization/" + encodeURIComponent(slug));
+    await dismissGateIfVisible(page);
+    const chart = page.getByRole("region", { name: personnelChartRegions[mode], exact: true });
+    await verifyOrganizationFullscreenDialog(page, chart, "บุคลากรทดสอบ");
+  });
+}
