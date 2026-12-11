@@ -21,7 +21,7 @@ export default function OrganizationPositionGroupDropTarget({
   // Only accept cross-group position drops here. A same-group band can otherwise
   // win collision detection after dnd-kit has already reordered the rows.
   const accept = useCallback(
-    (source: { id: string | number; type?: string | number | symbol }) =>
+    (source: { id: string | number; type?: unknown }) =>
       groupOrder
         ? String(source.id).startsWith("position-layout-group:")
         : typeof source.type === "string" &&
