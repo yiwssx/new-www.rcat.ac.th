@@ -10,10 +10,16 @@ interface Props {
   unit: PublicOrganizationUnit;
   positions: readonly PublicOrganizationPosition[];
   media: Map<string, MediaAsset>;
+  controlsContext?: string;
 }
 
 /** Each page owns its own unit's cards; the parent page controls aggregate scope. */
-export default function OrganizationUnitPositionContent({ unit, positions, media }: Props) {
+export default function OrganizationUnitPositionContent({
+  unit,
+  positions,
+  media,
+  controlsContext = "ผังบุคลากร " + unit.title
+}: Props) {
   if (positions.length === 0) return null;
   const showEducationQualifications = unit.unitKind === "department";
   return (
@@ -29,14 +35,16 @@ export default function OrganizationUnitPositionContent({ unit, positions, media
           media={media}
           showEducationQualifications={showEducationQualifications}
           mode={unit.chartMode}
+          controlsContext={controlsContext}
         />
       ) : (
         <OrganizationChartViewport
           kind="cards"
           label={"ตำแหน่งของ" + unit.title + " เลื่อนแนวนอนได้"}
+          controlsContext={controlsContext}
           resetKey={unit.contentId}
         >
-          <Stack direction="row" spacing={1.5} sx={{ width: "max-content", minWidth: "100%", alignItems: "stretch" }}>
+          <Stack direction="row" useFlexGap spacing={1.5} sx={{ alignItems: "stretch" }}>
             {positions.flatMap((position) => {
               const assignments = position.assignments.length ? position.assignments : [null];
               return assignments.map((assignment, index) => (
@@ -46,6 +54,7 @@ export default function OrganizationUnitPositionContent({ unit, positions, media
                   assignment={assignment}
                   media={media}
                   showEducationQualifications={showEducationQualifications}
+                  compactVacancy
                 />
               ));
             })}

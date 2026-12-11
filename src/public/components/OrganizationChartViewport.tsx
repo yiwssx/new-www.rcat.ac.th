@@ -10,9 +10,11 @@ import ZoomOutIcon from "@mui/icons-material/ZoomOut";
 
 interface Props {
   label: string;
+  controlsContext?: string;
   kind: "unit" | "position" | "cards";
   anchorSelector?: string;
   resetKey?: string;
+  heading?: ReactNode;
   children: ReactNode;
 }
 
@@ -26,7 +28,15 @@ function resetViewport(viewport: HTMLDivElement, anchorSelector?: string) {
 }
 
 /** Native scrolling stays available to touch, keyboard and assistive technology. */
-export default function OrganizationChartViewport({ label, kind, anchorSelector, resetKey, children }: Props) {
+export default function OrganizationChartViewport({
+  label,
+  controlsContext = label,
+  kind,
+  anchorSelector,
+  resetKey,
+  heading,
+  children
+}: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const viewportId = useId();
@@ -50,13 +60,14 @@ export default function OrganizationChartViewport({ label, kind, anchorSelector,
     const viewport = viewportRef.current;
     if (!viewport) return;
     let initialized = false;
+    let hadOverflow = false;
     const measure = () => {
       if (viewport.clientWidth === 0) return;
-      setOverflow(viewport.scrollWidth > viewport.clientWidth + 1);
-      if (!initialized) {
-        resetViewport(viewport, anchorSelector);
-        initialized = true;
-      }
+      const canScroll = viewport.scrollWidth > viewport.clientWidth + 1;
+      setOverflow(canScroll);
+      if (!initialized || (!hadOverflow && canScroll)) resetViewport(viewport, anchorSelector);
+      initialized = true;
+      hadOverflow = canScroll;
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
@@ -94,82 +105,146 @@ export default function OrganizationChartViewport({ label, kind, anchorSelector,
         "&:fullscreen": { bgcolor: "background.paper", color: "text.primary", p: 2, overflow: "auto" }
       }}
     >
-      <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap" }} role="group" aria-label="ปรับมุมมองผัง">
-        <IconButton
-          aria-label="ย่อผัง"
-          title="ย่อผัง"
-          aria-controls={viewportId}
-          aria-disabled={zoom === 75}
-          sx={{ width: 44, height: 44 }}
-          onClick={() => setZoom(Math.max(75, zoom - 25))}
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
+        {heading}
+        <Box
+          component="details"
+          sx={{ position: "relative", ml: "auto", flexShrink: 0, zIndex: 1 }}
+          onKeyDown={(event) => {
+            if (event.key !== "Escape" || !event.currentTarget.open || document.fullscreenElement) return;
+            event.stopPropagation();
+            event.currentTarget.open = false;
+            event.currentTarget.querySelector("summary")?.focus();
+          }}
         >
-          <ZoomOutIcon />
-        </IconButton>
-        <Button
-          variant="text"
-          aria-label={`คืนขนาดผังเป็น 100% (ขนาดปัจจุบัน ${zoom}%)`}
-          aria-controls={viewportId}
-          sx={{ minWidth: 56, minHeight: 44 }}
-          onClick={() => setZoom(100)}
-        >
-          {zoom}%
-        </Button>
-        <IconButton
-          aria-label="ขยายผัง"
-          title="ขยายผัง"
-          aria-controls={viewportId}
-          aria-disabled={zoom === 150}
-          sx={{ width: 44, height: 44 }}
-          onClick={() => setZoom(Math.min(150, zoom + 25))}
-        >
-          <ZoomInIcon />
-        </IconButton>
-        {fullscreenAvailable && (
-          <IconButton
-            aria-label="เต็มหน้าจอ"
-            title={fullscreen ? "ออกจากเต็มหน้าจอ" : "เต็มหน้าจอ"}
-            aria-pressed={fullscreen}
+          <Box
+            component="summary"
+            aria-label={`มุมมองผัง: ${controlsContext}`}
             aria-controls={viewportId}
-            sx={{ width: 44, height: 44 }}
-            onClick={() => void toggleFullscreen()}
-          >
-            {fullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
-          </IconButton>
-        )}
-      </Stack>
-      {fullscreenError && <Box role="status">เปิดหรือปิดมุมมองเต็มหน้าจอไม่สำเร็จ</Box>}
-      {overflow && (
-        <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap" }}>
-          <Button
-            size="small"
-            variant="outlined"
-            aria-controls={viewportId}
-            sx={{ minHeight: 44 }}
-            onClick={() => pan(-1)}
-          >
-            เลื่อนซ้าย
-          </Button>
-          <Button
-            size="small"
-            variant="outlined"
-            aria-controls={viewportId}
-            sx={{ minHeight: 44 }}
-            onClick={() => {
-              if (viewportRef.current) resetViewport(viewportRef.current, anchorSelector);
+            className="rcat-focus-ring"
+            sx={{
+              display: "list-item",
+              minHeight: 44,
+              alignContent: "center",
+              px: 1.25,
+              border: 1,
+              borderColor: "divider",
+              borderRadius: 1,
+              cursor: "pointer",
+              color: "primary.main",
+              fontSize: "0.875rem",
+              fontWeight: 600
             }}
           >
-            {anchorSelector ? "กลับตำแหน่งหลัก" : "กลับจุดเริ่มต้น"}
-          </Button>
-          <Button
-            size="small"
-            variant="outlined"
-            aria-controls={viewportId}
-            sx={{ minHeight: 44 }}
-            onClick={() => pan(1)}
+            มุมมองผัง
+          </Box>
+          <Stack
+            spacing={1}
+            sx={{
+              position: "absolute",
+              insetInlineEnd: 0,
+              top: "calc(100% + 4px)",
+              width: "max-content",
+              maxWidth: "calc(100vw - 40px)",
+              p: 1,
+              bgcolor: "background.paper",
+              border: 1,
+              borderColor: "divider",
+              borderRadius: 1,
+              boxShadow: 2
+            }}
           >
-            เลื่อนขวา
-          </Button>
-        </Stack>
+            <Stack
+              direction="row"
+              spacing={0.5}
+              useFlexGap
+              sx={{ flexWrap: "wrap" }}
+              role="group"
+              aria-label="ปรับมุมมองผัง"
+            >
+              <IconButton
+                aria-label="ย่อผัง"
+                title="ย่อผัง"
+                aria-controls={viewportId}
+                aria-disabled={zoom === 75}
+                sx={{ width: 44, height: 44 }}
+                onClick={() => setZoom(Math.max(75, zoom - 25))}
+              >
+                <ZoomOutIcon />
+              </IconButton>
+              <Button
+                variant="text"
+                aria-label={`คืนขนาดผังเป็น 100% (ขนาดปัจจุบัน ${zoom}%)`}
+                aria-controls={viewportId}
+                sx={{ minWidth: 56, minHeight: 44 }}
+                onClick={() => setZoom(100)}
+              >
+                {zoom}%
+              </Button>
+              <IconButton
+                aria-label="ขยายผัง"
+                title="ขยายผัง"
+                aria-controls={viewportId}
+                aria-disabled={zoom === 150}
+                sx={{ width: 44, height: 44 }}
+                onClick={() => setZoom(Math.min(150, zoom + 25))}
+              >
+                <ZoomInIcon />
+              </IconButton>
+              {fullscreenAvailable && (
+                <IconButton
+                  aria-label="เต็มหน้าจอ"
+                  title={fullscreen ? "ออกจากเต็มหน้าจอ" : "เต็มหน้าจอ"}
+                  aria-pressed={fullscreen}
+                  aria-controls={viewportId}
+                  sx={{ width: 44, height: 44 }}
+                  onClick={() => void toggleFullscreen()}
+                >
+                  {fullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
+                </IconButton>
+              )}
+            </Stack>
+            {overflow && (
+              <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap" }}>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  aria-controls={viewportId}
+                  sx={{ minHeight: 44 }}
+                  onClick={() => pan(-1)}
+                >
+                  เลื่อนซ้าย
+                </Button>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  aria-controls={viewportId}
+                  sx={{ minHeight: 44 }}
+                  onClick={() => {
+                    if (viewportRef.current) resetViewport(viewportRef.current, anchorSelector);
+                  }}
+                >
+                  {anchorSelector ? "กลับตำแหน่งหลัก" : "กลับจุดเริ่มต้น"}
+                </Button>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  aria-controls={viewportId}
+                  sx={{ minHeight: 44 }}
+                  onClick={() => pan(1)}
+                >
+                  เลื่อนขวา
+                </Button>
+              </Stack>
+            )}
+          </Stack>
+        </Box>
+      </Box>
+      {fullscreenError && <Box role="status">เปิดหรือปิดมุมมองเต็มหน้าจอไม่สำเร็จ</Box>}
+      {overflow && (
+        <Box component="p" sx={{ m: 0, color: "text.secondary", fontSize: "0.875rem" }}>
+          <span aria-hidden="true">↔ </span>เลื่อนดูผัง
+        </Box>
       )}
       <Box
         ref={viewportRef}
@@ -178,6 +253,7 @@ export default function OrganizationChartViewport({ label, kind, anchorSelector,
         tabIndex={0}
         className="rcat-focus-ring"
         aria-label={label}
+        data-org-chart-viewport={kind}
         data-org-direction={kind === "unit" ? "top-down" : undefined}
         data-org-position-flow={kind === "position" ? "top-down" : undefined}
         sx={{
@@ -191,10 +267,13 @@ export default function OrganizationChartViewport({ label, kind, anchorSelector,
           outlineOffset: 2,
           pb: 2,
           pt: 1,
-          "& > *": { zoom: zoom / 100 }
+          bgcolor: kind === "unit" ? "action.hover" : undefined,
+          borderRadius: kind === "unit" ? 1 : undefined
         }}
       >
-        {children}
+        <Box data-org-chart-content sx={{ width: "max-content", mx: "auto", zoom: zoom / 100 }}>
+          {children}
+        </Box>
       </Box>
     </Stack>
   );

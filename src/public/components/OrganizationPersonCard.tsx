@@ -13,16 +13,29 @@ import Typography from "@mui/material/Typography";
 import type { PublicOrganizationAssignment, PublicOrganizationPosition } from "../../features/public-organization";
 import type { MediaAsset } from "../../types";
 import PublicResponsiveImage from "../../shared/media/PublicResponsiveImage";
-import { distinctEmploymentTitle, normalizeLabel } from "../../features/public-organization/personnelDisplay";
+import {
+  distinctEmploymentTitle,
+  normalizeLabel,
+  personnelTypeLabel
+} from "../../features/public-organization/personnelDisplay";
 
 interface Props {
   position: PublicOrganizationPosition;
   assignment: PublicOrganizationAssignment | null;
   media: Map<string, MediaAsset>;
   showEducationQualifications: boolean;
+  positionTitleInGroup?: boolean;
+  compactVacancy?: boolean;
 }
 
-export default function OrganizationPersonCard({ position, assignment, media, showEducationQualifications }: Props) {
+export default function OrganizationPersonCard({
+  position,
+  assignment,
+  media,
+  showEducationQualifications,
+  positionTitleInGroup = false,
+  compactVacancy = false
+}: Props) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [dialogContainer, setDialogContainer] = useState<HTMLElement>();
 
@@ -49,16 +62,27 @@ export default function OrganizationPersonCard({ position, assignment, media, sh
 
   return (
     <>
-      <Card variant="outlined" sx={{ width: 236, flexShrink: 0, borderRadius: 3, height: "100%" }}>
-        <CardContent sx={{ textAlign: "center", p: 2, "&:last-child": { pb: 2 } }}>
+      <Card
+        variant="outlined"
+        data-org-assignment={assignment?.id}
+        sx={{
+          width: { xs: 164, sm: 176 },
+          "@media (max-width:375px)": { width: 150 },
+          flexShrink: 0,
+          alignSelf: compactVacancy && !person ? "flex-start" : undefined,
+          borderRadius: 1.5
+        }}
+      >
+        <CardContent sx={{ textAlign: "center", px: 1.125, pt: 1.25, "&:last-child": { pb: 0.5 } }}>
           {person ? (
-            <Stack spacing={1.25} sx={{ alignItems: "center", minWidth: 0 }}>
+            <Stack spacing={0.5} sx={{ alignItems: "center", minWidth: 0 }}>
               <Box
                 data-org-photo-ratio="3:4"
                 sx={{
                   width: 120,
                   height: 160,
-                  borderRadius: 1.5,
+                  mb: 0.5,
+                  borderRadius: 0.75,
                   overflow: "hidden",
                   bgcolor: "action.hover",
                   display: "grid",
@@ -84,35 +108,37 @@ export default function OrganizationPersonCard({ position, assignment, media, sh
                 variant="body1"
                 sx={{
                   fontWeight: 700,
-                  lineHeight: 1.55,
+                  lineHeight: 1.5,
                   wordBreak: "normal",
-                  overflowWrap: "break-word",
+                  overflowWrap: "anywhere",
                   maxWidth: "100%"
                 }}
               >
                 {person.displayName}
               </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  fontWeight: 600,
-                  lineHeight: 1.55,
-                  wordBreak: "normal",
-                  overflowWrap: "break-word",
-                  maxWidth: "100%"
-                }}
-              >
-                {position.title}
-              </Typography>
+              {!positionTitleInGroup && (
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontWeight: 600,
+                    lineHeight: 1.5,
+                    wordBreak: "normal",
+                    overflowWrap: "anywhere",
+                    maxWidth: "100%"
+                  }}
+                >
+                  {position.title}
+                </Typography>
+              )}
               {secondaryTitle && (
                 <Typography
                   variant="body2"
                   color="text.secondary"
                   sx={{
                     fontWeight: 400,
-                    lineHeight: 1.55,
+                    lineHeight: 1.5,
                     wordBreak: "normal",
-                    overflowWrap: "break-word",
+                    overflowWrap: "anywhere",
                     maxWidth: "100%"
                   }}
                 >
@@ -160,11 +186,17 @@ export default function OrganizationPersonCard({ position, assignment, media, sh
           container={dialogContainer}
           onClose={() => setDetailsOpen(false)}
           fullWidth
-          maxWidth="xs"
+          maxWidth={false}
+          slotProps={{ paper: { sx: { width: "min(560px, calc(100% - 32px))", m: 2, borderRadius: 1.5 } } }}
           aria-labelledby={`org-person-details-${assignment.id}`}
         >
-          <DialogTitle id={`org-person-details-${assignment.id}`}>{person.displayName}</DialogTitle>
-          <DialogContent dividers>
+          <DialogTitle
+            id={`org-person-details-${assignment.id}`}
+            sx={{ p: 2, pb: 1.25, fontSize: "1.25rem", lineHeight: 1.4, overflowWrap: "anywhere" }}
+          >
+            {person.displayName}
+          </DialogTitle>
+          <DialogContent dividers sx={{ px: 2, py: 1.5, overflowWrap: "anywhere" }}>
             <Stack spacing={1.5}>
               <Typography>
                 <strong>ตำแหน่งในองค์กร:</strong> {position.title}
@@ -176,7 +208,7 @@ export default function OrganizationPersonCard({ position, assignment, media, sh
               )}
               {person.personnelType && (
                 <Typography>
-                  <strong>ประเภทบุคลากร:</strong> {person.personnelType}
+                  <strong>ประเภทบุคลากร:</strong> {personnelTypeLabel(person.personnelType)}
                 </Typography>
               )}
               {distinctDuty && (

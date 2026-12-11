@@ -306,3 +306,91 @@ test("fullscreen personnel details remain visible and accessible in Admin Chart 
   await verifyOrganizationFullscreenDialog(page, chart, "บุคลากรหนึ่งคน");
   expect(requests).toHaveLength(0);
 });
+
+test("F6-C02 and C03 Admin Charts expose one save revision and separate preview controls", async ({ page }) => {
+  const requests = await installTransferFixture(page, 200, "charts");
+  const revision = page.getByText("ฉบับข้อมูล: 0", { exact: true });
+  const save = page.getByRole("button", { name: "บันทึกโครงสร้างผัง", exact: true });
+  await expect(revision).toHaveCount(1);
+  await expect(save.locator("..").getByText("ฉบับข้อมูล: 0", { exact: true })).toBeVisible();
+  await expect(page.getByText("สถานะ: เผยแพร่แล้ว", { exact: true })).toBeVisible();
+  await expect(page.getByText("ข้อมูลตำแหน่งครบ", { exact: true })).toBeVisible();
+  await expect(save).toBeDisabled();
+
+  const context = page.getByRole("region", { name: /ตัวอย่างผังหน่วยงานจากบนลงล่าง/ });
+  const hierarchyControl = context.locator("..").locator("summary");
+  await expect(hierarchyControl).toHaveAccessibleName("มุมมองผัง: ตัวอย่างลำดับหน่วยงาน งานการบัญชี");
+  await expect(hierarchyControl).toHaveAttribute("aria-controls", (await context.getAttribute("id"))!);
+  const preview = page.getByRole("region", { name: "ตัวอย่างผังสายบังคับบัญชาก่อนบันทึก", exact: true });
+  for (const [mode, regionName] of [
+    ["", "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้"],
+    ["แบบ A — แบ่งตามระดับและแถว", "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้"],
+    ["แบบ B — สายบังคับบัญชา", "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด"]
+  ]) {
+    if (mode) {
+      await page.getByRole("combobox", { name: "รูปแบบผัง" }).click();
+      await page.getByRole("option", { name: mode, exact: true }).click();
+      await expect(save).toBeEnabled();
+      await expect(page.getByText("มีการแก้ไขที่ยังไม่บันทึก", { exact: true })).toBeVisible();
+    }
+    const chart = preview.getByRole("region", { name: regionName, exact: true });
+    const summary = chart.locator("..").locator("summary");
+    await expect(summary).toHaveAccessibleName("มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี");
+    await expect(summary).toHaveAttribute("aria-controls", (await chart.getAttribute("id"))!);
+    await expect(revision).toHaveCount(1);
+  }
+  expect(requests).toHaveLength(0);
+});
+
+test("keyboard drag reaches the assignment transfer band without writing on cancel", async ({ page }) => {
+  const requests = await installTransferFixture(page);
+  const handle = page.getByRole("button", { name: "ลากจัดลำดับ บุคลากรหนึ่งคน", exact: true });
+  const target = page.getByLabel("วางบุคลากรเพื่อย้ายข้ามตำแหน่งหรือหน่วยงาน");
+  await handle.focus();
+  await page.keyboard.press("Space");
+  await expect.poll(() => target.evaluate((node) => node.getBoundingClientRect().height)).toBeGreaterThanOrEqual(58);
+  const release = target.getByText("ปล่อยเพื่อเลือกตำแหน่งปลายทาง");
+  for (let step = 0; step < 16 && !(await release.isVisible()); step += 1) {
+    await page.keyboard.press("ArrowDown");
+  }
+  await expect(release).toBeVisible();
+  await page.keyboard.press("Space");
+  const dialog = page.getByRole("dialog", { name: "ย้ายบุคลากรข้ามตำแหน่งหรือหน่วยงาน" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "ยกเลิก" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(requests).toHaveLength(0);
+});
+
+test.describe("touch drag to the compact assignment band", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 900 } });
+
+  test("expands the target and opens a transfer review without writing", async ({ page }) => {
+    const requests = await installTransferFixture(page);
+    const handle = page.getByRole("button", { name: "ลากจัดลำดับ บุคลากรหนึ่งคน", exact: true });
+    const target = page.getByLabel("วางบุคลากรเพื่อย้ายข้ามตำแหน่งหรือหน่วยงาน");
+    await handle.scrollIntoViewIfNeeded();
+    await target.scrollIntoViewIfNeeded();
+    const [source, destination] = await Promise.all([handle.boundingBox(), target.boundingBox()]);
+    expect(source).not.toBeNull();
+    expect(destination).not.toBeNull();
+    const start = { x: source!.x + source!.width / 2, y: source!.y + source!.height / 2 };
+    const end = { x: destination!.x + destination!.width / 2, y: destination!.y + destination!.height / 2 };
+    const session = await page.context().newCDPSession(page);
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] });
+    await expect.poll(() => target.evaluate((node) => node.getBoundingClientRect().height)).toBeGreaterThanOrEqual(58);
+    for (let step = 1; step <= 12; step += 1) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: start.x + (end.x - start.x) * (step / 12), y: start.y + (end.y - start.y) * (step / 12) }]
+      });
+    }
+    await expect(target.getByText("ปล่อยเพื่อเลือกตำแหน่งปลายทาง")).toBeVisible();
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    const dialog = page.getByRole("dialog", { name: "ย้ายบุคลากรข้ามตำแหน่งหรือหน่วยงาน" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "ยกเลิก" }).tap();
+    await expect(dialog).toHaveCount(0);
+    expect(requests).toHaveLength(0);
+  });
+});

@@ -6,7 +6,6 @@ import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
-import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -37,6 +36,7 @@ import { appSwal, showBlockingLoading, showErrorResult, showSuccessResult } from
 import OrganizationUnitEditorDialog from "../components/OrganizationUnitEditorDialog";
 import OrganizationPersonnelDirectory from "../components/OrganizationPersonnelDirectory";
 import OrganizationBuilder from "../components/OrganizationBuilder";
+import { flattenOrganizationHierarchy } from "../components/organizationBuilderModel";
 import { ORGANIZATION_KIND_LABELS, ORGANIZATION_STATUS_LABELS } from "./organizationEditorModel";
 
 function humanError(error: unknown) {
@@ -152,6 +152,11 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
       )
       .sort((a, b) => a.sort_order - b.sort_order || a.title.localeCompare(b.title, "th"));
   }, [rows, search, serverSearching, searchReady, searchedUnits.data]);
+  const visibleUnits = useMemo(
+    () => (serverSearching ? filtered.map((unit) => ({ unit, depth: 0 })) : flattenOrganizationHierarchy(filtered)),
+    [filtered, serverSearching]
+  );
+  const summarizedTotal = collections.every(({ query }) => query.isSuccess && query.data.total !== undefined);
   const unitRanks = useMemo(() => {
     const ranks = new Map<string, number>();
     const counts = new Map<string, number>();
@@ -268,17 +273,19 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
   }
 
   return (
-    <Stack spacing={3} sx={{ width: "100%", minWidth: 0 }}>
-      <Box>
+    <Stack spacing={1.75} sx={{ width: "100%", minWidth: 0 }}>
+      <Box sx={{ borderBottom: 2, borderColor: "primary.main", pb: 1.25 }}>
         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           {organizationPageHeadings[view].icon}
           <Typography variant="h1" sx={{ fontSize: { xs: "1.5rem", md: "2rem" } }}>
             {organizationPageHeadings[view].title}
           </Typography>
         </Stack>
-        <Typography color="text.secondary" sx={{ mt: 1 }}>
-          {organizationPageHeadings[view].description}
-        </Typography>
+        {view !== "overview" && view !== "units" && view !== "personnel" && (
+          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+            {organizationPageHeadings[view].description}
+          </Typography>
+        )}
       </Box>
       {!canManage && <Alert severity="info">บัญชีนี้มีสิทธิ์อ่านข้อมูลผังองค์กร แต่ไม่สามารถเปลี่ยนแปลงข้อมูลได้</Alert>}
       {error && (
@@ -292,54 +299,81 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
         </Alert>
       )}
       {showOverview && (
-        <Grid container spacing={2}>
-          {collections.map(({ label, query }) => (
-            <Grid key={label} size={{ xs: 12, sm: 6, lg: 3 }}>
-              <Card variant="outlined" sx={{ height: "100%" }}>
-                <CardContent>
-                  <Typography color="text.secondary" variant="body2">
-                    {label}
+        <Stack spacing={1}>
+          {summarizedTotal && (
+            <Typography variant="body2" color="text.secondary">
+              จำนวนทั้งหมดในระบบ
+            </Typography>
+          )}
+          <Box
+            data-organization-overview
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "repeat(2,minmax(0,1fr))", lg: "repeat(4,minmax(0,1fr))" },
+              gap: "1px",
+              bgcolor: "divider",
+              border: 1,
+              borderColor: "divider",
+              borderRadius: 1,
+              overflow: "hidden"
+            }}
+          >
+            {collections.map(({ label, query }) => (
+              <Box key={label} sx={{ bgcolor: "background.paper", p: 1.75, minWidth: 0 }}>
+                {query.isSuccess && (
+                  <Typography
+                    component="p"
+                    sx={{ fontSize: "2rem", lineHeight: 1.15, color: "primary.main", fontWeight: 700 }}
+                  >
+                    {query.data.total ?? query.data.items.length}
                   </Typography>
-                  {query.isPending && <Typography role="status">กำลังโหลด…</Typography>}
-                  {query.isError && (
-                    <Stack spacing={0.5} sx={{ alignItems: "flex-start" }}>
-                      <Typography role="alert" sx={{ color: "error.dark" }}>
-                        โหลดจำนวนไม่สำเร็จ
-                      </Typography>
-                      <Button onClick={() => void query.refetch()} disabled={query.isFetching} sx={{ minHeight: 44 }}>
-                        ลองโหลด{label}อีกครั้ง
-                      </Button>
-                    </Stack>
-                  )}
-                  {query.isSuccess && (
-                    <>
-                      <Typography variant="h3" component="p" sx={{ mt: 1, fontWeight: 700 }}>
-                        {query.data.total ?? query.data.items.length}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {query.data.total === undefined ? "จำนวนรายการที่โหลด" : "จำนวนทั้งหมดในระบบ"}
-                      </Typography>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
+                )}
+                <Typography color="text.secondary" variant="body2">
+                  {label}
+                </Typography>
+                {query.isPending && <Typography role="status">กำลังโหลด…</Typography>}
+                {query.isError && (
+                  <Stack spacing={0.5} sx={{ alignItems: "flex-start" }}>
+                    <Typography role="alert" sx={{ color: "error.dark" }}>
+                      โหลดจำนวนไม่สำเร็จ
+                    </Typography>
+                    <Button onClick={() => void query.refetch()} disabled={query.isFetching} sx={{ minHeight: 44 }}>
+                      ลองโหลด{label}อีกครั้ง
+                    </Button>
+                  </Stack>
+                )}
+                {query.isSuccess && !summarizedTotal && (
+                  <Typography variant="caption" color="text.secondary">
+                    {query.data.total === undefined ? "จำนวนรายการที่โหลด" : "จำนวนทั้งหมดในระบบ"}
+                  </Typography>
+                )}
+              </Box>
+            ))}
+          </Box>
+        </Stack>
       )}
       {showUnits && (
-        <Card variant="outlined">
-          <CardContent>
-            <Stack spacing={2}>
+        <Card variant="outlined" sx={{ border: 0, bgcolor: "transparent" }}>
+          <CardContent sx={{ p: 0, "&:last-child": { pb: 0 } }}>
+            <Stack spacing={0.5}>
               <Stack
                 direction={{ xs: "column", sm: "row" }}
                 spacing={2}
                 sx={{ justifyContent: "space-between", alignItems: { sm: "center" } }}
               >
-                <Typography variant="h2" sx={{ fontSize: "1.25rem" }}>
-                  รายการหน่วยงาน
-                </Typography>
-                <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap" }}>
+                <TextField
+                  label="ค้นหาชื่อ, Slug หรือประเภทหน่วยงาน"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  fullWidth
+                  slotProps={{ htmlInput: { maxLength: 160 } }}
+                />
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  useFlexGap
+                  sx={{ flexWrap: "wrap", justifyContent: "flex-end", flexShrink: 0 }}
+                >
                   <Button
                     startIcon={<RefreshOutlinedIcon />}
                     onClick={() => void activeUnitList.refetch()}
@@ -359,13 +393,6 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
                   )}
                 </Stack>
               </Stack>
-              <TextField
-                label="ค้นหาชื่อ, Slug หรือประเภทหน่วยงาน"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                fullWidth
-                slotProps={{ htmlInput: { maxLength: 160 } }}
-              />
               {units.hasNextPage && canManage && (
                 <Alert severity="info">สามารถเพิ่มหน่วยงานได้ทันที ระบบจัดลำดับอัตโนมัติจากข้อมูลจริงบนเซิร์ฟเวอร์</Alert>
               )}
@@ -389,8 +416,18 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
                   พบ {searchedUnits.data.pages[0].total} หน่วยงานจากการค้นหาทั้งระบบ
                 </Typography>
               )}
-              {filtered.map((unit) => (
-                <Box key={unit.content_id} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2, p: 2 }}>
+              {visibleUnits.map(({ unit, depth }) => (
+                <Box
+                  key={unit.content_id}
+                  sx={{
+                    borderTop: 1,
+                    borderColor: "divider",
+                    py: 1.25,
+                    px: 1.5,
+                    pl: 1.5 + Math.min(depth, 2),
+                    bgcolor: "background.paper"
+                  }}
+                >
                   <Stack
                     direction={{ xs: "column", sm: "row" }}
                     spacing={1.5}

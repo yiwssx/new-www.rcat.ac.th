@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useId, useMemo, type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import { chartPlacement, type OrganizationChartLayout } from "../../../shared/organizationChartLayout";
@@ -14,6 +14,7 @@ interface Props {
   media: Map<string, MediaAsset>;
   showEducationQualifications: boolean;
   mode: "rows" | "tree";
+  controlsContext?: string;
 }
 
 /**
@@ -24,38 +25,71 @@ interface Props {
 function PositionCards({
   position,
   media,
-  showEducationQualifications
-}: Pick<Props, "media" | "showEducationQualifications"> & { position: PublicOrganizationPosition }) {
-  const cards = position.assignments.length
-    ? position.assignments.map((assignment) => ({ ...position, assignments: [assignment] }))
-    : [position];
+  showEducationQualifications,
+  groupOccupants = false
+}: Pick<Props, "media" | "showEducationQualifications"> & {
+  position: PublicOrganizationPosition;
+  groupOccupants?: boolean;
+}) {
+  const labelId = useId();
+  const grouped = groupOccupants && position.assignments.length > 1;
+  const cards = position.assignments.length ? position.assignments : [null];
 
   return (
     <Box
       data-org-position-cards={position.id}
+      data-org-occupant-group={grouped ? position.id : undefined}
+      role={grouped ? "group" : undefined}
+      aria-labelledby={grouped ? labelId : undefined}
       sx={{
-        display: "flex",
-        flexDirection: "row",
-        alignItems: "stretch",
-        justifyContent: "center",
-        gap: 2,
-        width: "max-content"
+        width: "max-content",
+        border: grouped ? "1px solid var(--rcat-color-border-strong)" : undefined,
+        borderRadius: grouped ? 1 : undefined,
+        bgcolor: grouped ? "action.hover" : undefined,
+        p: grouped ? { xs: 0.75, sm: 1 } : undefined
       }}
     >
-      {cards.map((card) => (
-        <OrganizationPersonCard
-          key={card.assignments[0]?.id ?? position.id}
-          position={position}
-          assignment={card.assignments[0] ?? null}
-          media={media}
-          showEducationQualifications={showEducationQualifications}
-        />
-      ))}
+      {grouped && (
+        <Box
+          id={labelId}
+          sx={{
+            mx: "auto",
+            mb: 1,
+            maxWidth: 310,
+            textAlign: "center",
+            fontSize: "0.875rem",
+            fontWeight: 700,
+            lineHeight: 1.45,
+            overflowWrap: "anywhere"
+          }}
+        >
+          {position.title}
+        </Box>
+      )}
+      <Stack direction="row" useFlexGap spacing={grouped ? 1 : 1.5} sx={{ alignItems: "stretch" }}>
+        {cards.map((assignment) => (
+          <OrganizationPersonCard
+            key={assignment?.id ?? position.id}
+            position={position}
+            assignment={assignment}
+            media={media}
+            showEducationQualifications={showEducationQualifications}
+            positionTitleInGroup={grouped}
+          />
+        ))}
+      </Stack>
     </Box>
   );
 }
 
-export default function OrganizationChartView({ positions, layout, media, showEducationQualifications, mode }: Props) {
+export default function OrganizationChartView({
+  positions,
+  layout,
+  media,
+  showEducationQualifications,
+  mode,
+  controlsContext
+}: Props) {
   const sorted = useMemo(
     () =>
       [...positions].sort((a, b) => {
@@ -83,21 +117,19 @@ export default function OrganizationChartView({ positions, layout, media, showEd
       <OrganizationChartViewport
         kind="position"
         label="ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้"
+        controlsContext={controlsContext}
         anchorSelector="[data-org-position-cards]"
         resetKey={sorted[0]?.id}
       >
-        <Stack spacing={0} sx={{ alignItems: "center", width: "max-content", minWidth: "100%" }}>
-          {rows.map((group, index) => (
+        <Stack spacing={2} sx={{ alignItems: "center", width: "max-content" }}>
+          {rows.map((group) => (
             <Box
               key={group.key}
               component="section"
               aria-label={`ระดับ ${group.level} แถว ${group.row}`}
               data-org-level={group.level}
-              sx={{ display: "flex", flexDirection: "column", alignItems: "center", minWidth: 210 }}
+              sx={{ display: "flex", flexDirection: "column", alignItems: "center" }}
             >
-              {index > 0 && (
-                <Box aria-hidden="true" sx={{ height: 32, borderLeft: "2px solid", borderColor: "divider" }} />
-              )}
               <Box
                 role="region"
                 tabIndex={0}
@@ -110,7 +142,7 @@ export default function OrganizationChartView({ positions, layout, media, showEd
                     display: "flex",
                     flexDirection: "row",
                     justifyContent: "center",
-                    gap: 2,
+                    gap: 1.5,
                     alignItems: "stretch",
                     width: "max-content"
                   }}
@@ -178,14 +210,14 @@ export default function OrganizationChartView({ positions, layout, media, showEd
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
-                position: "relative",
-                minWidth: 210
+                position: "relative"
               }}
             >
               <PositionCards
                 position={position}
                 media={media}
                 showEducationQualifications={showEducationQualifications}
+                groupOccupants
               />
               {hasChildren && branch(position.id, next)}
             </Box>
@@ -199,12 +231,11 @@ export default function OrganizationChartView({ positions, layout, media, showEd
     <OrganizationChartViewport
       kind="position"
       label="ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด"
+      controlsContext={controlsContext}
       anchorSelector="[data-org-position-cards]"
       resetKey={byParent.get(null)?.[0]?.id}
     >
-      <Box sx={{ display: "flex", justifyContent: "center", width: "max-content", minWidth: "100%" }}>
-        {branch(null, new Set())}
-      </Box>
+      {branch(null, new Set())}
     </OrganizationChartViewport>
   );
 }

@@ -11,6 +11,10 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Checkbox from "@mui/material/Checkbox";
 import Chip from "@mui/material/Chip";
+import IconButton from "@mui/material/IconButton";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
@@ -145,6 +149,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
   const [collapsedUnitIds, setCollapsedUnitIds] = useState<string[]>([]);
   // The nested RichTreeView is a navigation aid, not the horizontal chart canvas.
   // Keep it available on demand, but never make it the dominant chart default.
+  const [mobileUnitPickerOpen, setMobileUnitPickerOpen] = useState(true);
   const [showUnitNavigator, setShowUnitNavigator] = useState(view !== "charts");
   const [positionEditing, setPositionEditing] = useState<OrganizationPositionRow | null>(null);
   const [positionForm, setPositionForm] = useState<PositionForm | null>(null);
@@ -576,26 +581,157 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
       </Button>
     ) : null;
 
+  const chartEditorReady =
+    view === "charts" &&
+    Boolean(selectedUnit) &&
+    !positionsQuery.isPending &&
+    !positionsQuery.hasNextPage &&
+    !positionsQuery.isError;
+
+  const unitContext = view === "charts" && selectedUnit && (
+    <OrganizationUnitContextPreview
+      selected={selectedUnit}
+      units={units}
+      allUnitsLoaded={allUnitsLoaded}
+      showRevision={!chartEditorReady}
+      onSelect={(unit) => {
+        setSelectedUnitId(unit.content_id);
+        setSelectedUnitSnapshot(unit);
+        setError("");
+      }}
+    />
+  );
+
+  const unitPicker = (
+    <Box sx={{ minWidth: 0 }}>
+      {(view === "positions" || view === "assignments") && (
+        <Button
+          variant="outlined"
+          aria-expanded={mobileUnitPickerOpen}
+          aria-controls="organization-unit-picker"
+          endIcon={<ExpandMoreIcon />}
+          onClick={() => setMobileUnitPickerOpen((current) => !current)}
+          sx={{
+            display: { xs: "flex", md: "none" },
+            width: "100%",
+            mb: 1,
+            justifyContent: "space-between",
+            textAlign: "left"
+          }}
+        >
+          {selectedUnit?.title ?? "เลือกหน่วยงาน"}
+        </Button>
+      )}
+      <Box
+        id="organization-unit-picker"
+        sx={{
+          display: view === "charts" || legacy || mobileUnitPickerOpen ? "block" : { xs: "none", md: "block" }
+        }}
+      >
+        <Typography variant="h3" sx={{ fontSize: "1rem", mb: 1 }}>
+          {view === "charts" ? "หน่วยงาน" : "ลำดับชั้นหน่วยงาน"}
+        </Typography>
+        {!legacy && (
+          <Stack
+            spacing={1}
+            sx={{ mb: 1.25, display: view === "charts" && !showUnitNavigator && selectedUnit ? "none" : "flex" }}
+          >
+            <TextField
+              label="ค้นหาหน่วยงานทั้งหมด"
+              size="small"
+              value={unitSearch}
+              onChange={(event) => setUnitSearch(event.target.value)}
+              slotProps={{ htmlInput: { maxLength: 160 } }}
+              helperText="ค้นหาหน่วยงานได้จากรายการทั้งหมด"
+            />
+            {searchedUnits.isFetching && unitSearchDebounced && (
+              <Typography variant="caption">กำลังค้นหาหน่วยงาน…</Typography>
+            )}
+            {searchedUnits.isError && <Alert severity="error">ค้นหาหน่วยงานไม่สำเร็จ</Alert>}
+            {searchedUnits.data && unitSearchDebounced && (
+              <Box component="nav" aria-label="ผลการค้นหาหน่วยงาน" sx={{ maxHeight: 240, overflowY: "auto" }}>
+                <Typography variant="caption" color="text.secondary">
+                  พบ {searchedUnits.data.total ?? searchedUnits.data.items.length} รายการ (แสดงสูงสุด 25)
+                </Typography>
+                {searchedUnits.data.items.map((unit) => (
+                  <Button
+                    key={unit.content_id}
+                    size="small"
+                    fullWidth
+                    variant={selectedUnitId === unit.content_id ? "contained" : "text"}
+                    sx={{ justifyContent: "flex-start", textAlign: "left", minHeight: 44 }}
+                    onClick={() => {
+                      setSelectedUnitId(unit.content_id);
+                      setSelectedUnitSnapshot(unit);
+                      setMobileUnitPickerOpen(false);
+                      setError("");
+                    }}
+                  >
+                    {unit.title}
+                  </Button>
+                ))}
+              </Box>
+            )}
+          </Stack>
+        )}
+        {view === "charts" && (
+          <Button
+            size="small"
+            variant="outlined"
+            aria-expanded={showUnitNavigator}
+            aria-controls="organization-vertical-navigator"
+            onClick={() => setShowUnitNavigator((current) => !current)}
+            sx={{ mb: 0.5, maxWidth: "100%", textAlign: "left" }}
+          >
+            {showUnitNavigator ? "ซ่อนรายการลำดับชั้น" : "เปิดรายการลำดับชั้น (สำหรับเลือกหน่วยงาน)"}
+          </Button>
+        )}
+        {showUnitNavigator && (
+          <Box
+            id="organization-vertical-navigator"
+            component="nav"
+            aria-label="โครงสร้างหน่วยงาน"
+            sx={{ maxHeight: 480, overflowY: "auto" }}
+          >
+            <RichTreeView
+              items={treeItems}
+              selectedItems={selectedUnitId}
+              expandedItems={expandedTreeIds}
+              aria-label="โครงสร้างหน่วยงาน"
+              onExpandedItemsChange={(_event, expanded) => {
+                setCollapsedUnitIds(
+                  hierarchy.map(({ unit }) => unit.content_id).filter((id) => !expanded.includes(id))
+                );
+              }}
+              onSelectedItemsChange={(_event, id) => {
+                if (typeof id !== "string") return;
+                setSelectedUnitId(id);
+                setSelectedUnitSnapshot(units.find((unit) => unit.content_id === id) ?? null);
+                setMobileUnitPickerOpen(false);
+                setError("");
+              }}
+              sx={{ "& .MuiTreeItem-label": { whiteSpace: "normal", overflowWrap: "anywhere" } }}
+            />
+          </Box>
+        )}
+      </Box>
+    </Box>
+  );
+
   return (
-    <Card variant="outlined">
-      <CardContent>
-        <Stack spacing={2}>
-          <Box>
-            <Typography variant="h2" sx={{ fontSize: "1.25rem" }}>
-              {view === "charts"
-                ? "ลำดับชั้นและตัวอย่างผัง"
-                : view === "assignments"
-                  ? "หน้าที่ตามตำแหน่ง"
-                  : view === "positions"
-                    ? "ตำแหน่งตามหน่วยงาน"
-                    : "ตัวจัดโครงสร้างองค์กร"}
-            </Typography>
-            {view === "legacy" && (
+    <Card variant="outlined" sx={{ border: 0, bgcolor: "transparent" }}>
+      <CardContent sx={{ p: 0, "&:last-child": { pb: 0 } }}>
+        <Stack spacing={1.5}>
+          {legacy && (
+            <Box>
+              <Typography variant="h2" sx={{ fontSize: "1.25rem" }}>
+                ตัวจัดโครงสร้างองค์กร
+              </Typography>
               <Typography color="text.secondary" variant="body2">
                 เลือกฝ่าย งาน หรือแผนก แล้วกำหนดตำแหน่งและหน้าที่ของบุคลากรคนเดียวในหลายหน่วยงานได้
               </Typography>
-            )}
-          </Box>
+            </Box>
+          )}
           {error && (
             <Alert severity="error" role="alert">
               {error}
@@ -612,450 +748,427 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
           {(positionsQuery.isError || assignmentsQuery.isError || personnelQuery.isError) && (
             <Alert severity="error">โหลดข้อมูลตำแหน่ง/หน้าที่/บุคลากรไม่สำเร็จ กรุณารีเฟรช</Alert>
           )}
-          {view === "charts" && selectedUnit && (
-            <OrganizationUnitContextPreview
-              selected={selectedUnit}
-              units={units}
-              allUnitsLoaded={allUnitsLoaded}
-              onSelect={(unit) => {
-                setSelectedUnitId(unit.content_id);
-                setSelectedUnitSnapshot(unit);
-                setError("");
+          {(!chartEditorReady || view !== "charts") && (
+            <Box
+              sx={{
+                display: "grid",
+                gap: 2.5,
+                minWidth: 0,
+                gridTemplateColumns:
+                  view === "charts" ? "minmax(0,1fr)" : { xs: "minmax(0,1fr)", md: "minmax(184px,260px) minmax(0,1fr)" }
               }}
-            />
-          )}
-          <Stack
-            direction={view === "charts" ? "column" : { xs: "column", md: "row" }}
-            spacing={2}
-            sx={{ minWidth: 0 }}
-          >
-            <Box sx={{ width: view === "charts" ? "100%" : { xs: "100%", md: "35%" }, minWidth: 0 }}>
-              <Typography variant="h3" sx={{ fontSize: "1rem", mb: 1 }}>
-                {view === "charts" ? "เลือกหน่วยงานสำหรับจัดผัง" : "ลำดับชั้นหน่วยงาน"}
-              </Typography>
-              {!legacy && (
-                <Stack spacing={1} sx={{ mb: 2 }}>
-                  <TextField
-                    label="ค้นหาหน่วยงานทั้งหมด"
-                    size="small"
-                    value={unitSearch}
-                    onChange={(event) => setUnitSearch(event.target.value)}
-                    slotProps={{ htmlInput: { maxLength: 160 } }}
-                    helperText="ค้นหาหน่วยงานได้จากรายการทั้งหมด"
-                  />
-                  {searchedUnits.isFetching && unitSearchDebounced && (
-                    <Typography variant="caption">กำลังค้นหาหน่วยงาน…</Typography>
-                  )}
-                  {searchedUnits.isError && <Alert severity="error">ค้นหาหน่วยงานไม่สำเร็จ</Alert>}
-                  {searchedUnits.data && unitSearchDebounced && (
-                    <Box component="nav" aria-label="ผลการค้นหาหน่วยงาน" sx={{ maxHeight: 240, overflowY: "auto" }}>
-                      <Typography variant="caption" color="text.secondary">
-                        พบ {searchedUnits.data.total ?? searchedUnits.data.items.length} รายการ (แสดงสูงสุด 25)
-                      </Typography>
-                      {searchedUnits.data.items.map((unit) => (
-                        <Button
-                          key={unit.content_id}
-                          size="small"
-                          fullWidth
-                          variant={selectedUnitId === unit.content_id ? "contained" : "text"}
-                          sx={{ justifyContent: "flex-start", textAlign: "left", minHeight: 44 }}
-                          onClick={() => {
-                            setSelectedUnitId(unit.content_id);
-                            setSelectedUnitSnapshot(unit);
-                            setError("");
-                          }}
-                        >
-                          {unit.title}
-                        </Button>
-                      ))}
-                    </Box>
-                  )}
-                </Stack>
-              )}
-              {view === "charts" && (
-                <Button
-                  size="small"
-                  variant="outlined"
-                  aria-expanded={showUnitNavigator}
-                  aria-controls="organization-vertical-navigator"
-                  onClick={() => setShowUnitNavigator((current) => !current)}
-                  sx={{ mb: 1 }}
-                >
-                  {showUnitNavigator ? "ซ่อนรายการลำดับชั้น" : "เปิดรายการลำดับชั้น (สำหรับเลือกหน่วยงาน)"}
-                </Button>
-              )}
-              {showUnitNavigator && (
-                <Box
-                  id="organization-vertical-navigator"
-                  component="nav"
-                  aria-label="โครงสร้างหน่วยงาน"
-                  sx={{ maxHeight: 480, overflowY: "auto" }}
-                >
-                  <RichTreeView
-                    items={treeItems}
-                    selectedItems={selectedUnitId}
-                    expandedItems={expandedTreeIds}
-                    aria-label="โครงสร้างหน่วยงาน"
-                    onExpandedItemsChange={(_event, expanded) => {
-                      setCollapsedUnitIds(
-                        hierarchy.map(({ unit }) => unit.content_id).filter((id) => !expanded.includes(id))
-                      );
-                    }}
-                    onSelectedItemsChange={(_event, id) => {
-                      if (typeof id !== "string") return;
-                      setSelectedUnitId(id);
-                      setSelectedUnitSnapshot(units.find((unit) => unit.content_id === id) ?? null);
-                      setError("");
-                    }}
-                    sx={{ "& .MuiTreeItem-label": { whiteSpace: "normal", overflowWrap: "anywhere" } }}
-                  />
-                </Box>
-              )}
-            </Box>
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Stack spacing={2}>
-                <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ justifyContent: "space-between" }}>
-                  <Typography variant="h3" sx={{ fontSize: "1rem", overflowWrap: "anywhere" }}>
-                    {selectedUnit
-                      ? "ตำแหน่งใน " + selectedUnit.title
-                      : view === "charts"
-                        ? "ค้นหาหรือเปิดรายการหน่วยงานเพื่อจัดผัง"
-                        : "เลือกหน่วยงานจากรายการลำดับชั้น"}
-                  </Typography>
-                  {selectedUnit && canManage && view !== "charts" && (
-                    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
-                      {onEditUnit && view === "legacy" && (
-                        <Button variant="outlined" disabled={busy} onClick={() => onEditUnit(selectedUnit)}>
-                          แก้ไขหน่วยงาน/ลำดับชั้น
-                        </Button>
-                      )}
-                      {view !== "assignments" && (
-                        <Button
-                          variant="contained"
-                          disabled={busy || positionsQuery.isPending || positionsQuery.isError}
-                          onClick={() => openPosition(null)}
-                        >
-                          เพิ่มตำแหน่ง
-                        </Button>
-                      )}
-                    </Stack>
-                  )}
-                </Stack>
-                {selectedUnit && positionsQuery.isPending && <Typography role="status">กำลังโหลดตำแหน่ง…</Typography>}
-                {selectedUnit &&
-                  visiblePositions.length === 0 &&
-                  !positionsQuery.isPending &&
-                  !positionsQuery.isError && (
-                    <Alert severity="info">
-                      {positionsQuery.hasNextPage
-                        ? "ยังไม่พบตำแหน่งของหน่วยงานนี้ในรายการที่โหลด กรุณาโหลดหน้าถัดไป"
-                        : "ยังไม่มีตำแหน่งในหน่วยงานนี้"}
-                    </Alert>
-                  )}
-                {view !== "charts" && (
-                  <DragDropProvider
-                    onDragEnd={({ operation, canceled }) => {
-                      if (canceled || !operation.source || !canSortPositionLayout) return;
-                      const source = operation.source;
-                      const sourceId = String(source.id);
-                      const targetId = String(operation.target?.id ?? "");
-                      if (sourceId.startsWith("position-layout-group:")) {
-                        // @dnd-kit may keep source.index unchanged when a sortable
-                        // heading is dropped over another group's independent heading.
-                        // Prefer the actual destination ID over the drag source index.
-                        const destination = targetId.startsWith("position-group-order-target:")
-                          ? Number(targetId.slice("position-group-order-target:".length))
-                          : targetId.startsWith("position-layout-group:")
-                            ? Number(targetId.slice("position-layout-group:".length))
-                            : targetId.startsWith("position-group-target:")
-                              ? Number(targetId.slice("position-group-target:".length))
-                              : positionGroups.findIndex((group) =>
-                                  group.positions.some((position) => position.id === targetId)
-                                );
-                        const sourceIndex = Number(sourceId.slice("position-layout-group:".length));
-                        const targetIndex = destination;
-                        if (
-                          sourceIndex < 0 ||
-                          targetIndex < 0 ||
-                          sourceIndex >= positionGroups.length ||
-                          targetIndex >= positionGroups.length ||
-                          sourceIndex === targetIndex
-                        )
-                          return;
-                        void savePositionLayout(arrayMove(positionGroups, sourceIndex, targetIndex));
-                        return;
-                      }
-                      if (!isSortable(source)) return;
-                      if (targetId.startsWith("position-group-target:")) {
-                        const targetIndex = Number(targetId.slice("position-group-target:".length));
-                        const destination = positionGroups[targetIndex];
-                        if (destination) openPositionGroupTransfer(sourceId, destination.label);
-                        return;
-                      }
-                      if (source.initialGroup !== source.group || source.initialIndex === source.index) return;
-                      const sourceGroup = positionGroups.find((group) =>
-                        group.positions.some((position) => position.id === sourceId)
-                      );
-                      if (
-                        !sourceGroup ||
-                        source.initialIndex < 0 ||
-                        source.index < 0 ||
-                        source.index >= sourceGroup.positions.length
-                      )
-                        return;
-                      void savePositionLayout(
-                        positionGroups.map((group) =>
-                          group.label === sourceGroup.label
-                            ? { ...group, positions: arrayMove(group.positions, source.initialIndex, source.index) }
-                            : group
-                        )
-                      );
-                    }}
-                  >
-                    {positionGroups.map((group, groupIndex) => (
-                      <Box
-                        key={group.label}
-                        sx={{ p: 1.5, border: "1px solid", borderColor: "divider", borderRadius: 2 }}
-                      >
-                        <Stack spacing={1.5}>
-                          <OrganizationDraggableGroupHeading
-                            id={"position-layout-group:" + groupIndex}
-                            label={"กลุ่ม " + (group.label || "ไม่ระบุกลุ่ม")}
-                            disabled={!canSortPositionLayout || positionGroups.length < 2}
+            >
+              {!chartEditorReady && unitPicker}
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Stack spacing={2}>
+                  <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ justifyContent: "space-between" }}>
+                    <Typography variant="h3" sx={{ fontSize: "1rem", overflowWrap: "anywhere" }}>
+                      {selectedUnit
+                        ? "ตำแหน่งใน " + selectedUnit.title
+                        : view === "charts"
+                          ? "ค้นหาหรือเปิดรายการหน่วยงานเพื่อจัดผัง"
+                          : "เลือกหน่วยงานจากรายการลำดับชั้น"}
+                    </Typography>
+                    {selectedUnit && canManage && view !== "charts" && (
+                      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
+                        {onEditUnit && view === "legacy" && (
+                          <Button variant="outlined" disabled={busy} onClick={() => onEditUnit(selectedUnit)}>
+                            แก้ไขหน่วยงาน/ลำดับชั้น
+                          </Button>
+                        )}
+                        {view !== "assignments" && (
+                          <Button
+                            variant="contained"
+                            disabled={busy || positionsQuery.isPending || positionsQuery.isError}
+                            onClick={() => openPosition(null)}
                           >
-                            <Stack
-                              direction="row"
-                              spacing={1}
-                              useFlexGap
-                              sx={{ alignItems: "center", flexWrap: "wrap" }}
+                            เพิ่มตำแหน่ง
+                          </Button>
+                        )}
+                      </Stack>
+                    )}
+                  </Stack>
+                  {selectedUnit && positionsQuery.isPending && <Typography role="status">กำลังโหลดตำแหน่ง…</Typography>}
+                  {selectedUnit &&
+                    visiblePositions.length === 0 &&
+                    !positionsQuery.isPending &&
+                    !positionsQuery.isError && (
+                      <Alert severity="info">
+                        {positionsQuery.hasNextPage
+                          ? "ยังไม่พบตำแหน่งของหน่วยงานนี้ในรายการที่โหลด กรุณาโหลดหน้าถัดไป"
+                          : "ยังไม่มีตำแหน่งในหน่วยงานนี้"}
+                      </Alert>
+                    )}
+                  {view !== "charts" && (
+                    <DragDropProvider
+                      onDragEnd={({ operation, canceled }) => {
+                        if (canceled || !operation.source || !canSortPositionLayout) return;
+                        const source = operation.source;
+                        const sourceId = String(source.id);
+                        const targetId = String(operation.target?.id ?? "");
+                        if (sourceId.startsWith("position-layout-group:")) {
+                          // @dnd-kit may keep source.index unchanged when a sortable
+                          // heading is dropped over another group's independent heading.
+                          // Prefer the actual destination ID over the drag source index.
+                          const destination = targetId.startsWith("position-group-order-target:")
+                            ? Number(targetId.slice("position-group-order-target:".length))
+                            : targetId.startsWith("position-layout-group:")
+                              ? Number(targetId.slice("position-layout-group:".length))
+                              : targetId.startsWith("position-group-target:")
+                                ? Number(targetId.slice("position-group-target:".length))
+                                : positionGroups.findIndex((group) =>
+                                    group.positions.some((position) => position.id === targetId)
+                                  );
+                          const sourceIndex = Number(sourceId.slice("position-layout-group:".length));
+                          const targetIndex = destination;
+                          if (
+                            sourceIndex < 0 ||
+                            targetIndex < 0 ||
+                            sourceIndex >= positionGroups.length ||
+                            targetIndex >= positionGroups.length ||
+                            sourceIndex === targetIndex
+                          )
+                            return;
+                          void savePositionLayout(arrayMove(positionGroups, sourceIndex, targetIndex));
+                          return;
+                        }
+                        if (!isSortable(source)) return;
+                        const sourceGroup = positionGroups.find((group) =>
+                          group.positions.some((position) => position.id === sourceId)
+                        );
+                        if (!sourceGroup) return;
+                        if (targetId.startsWith("position-group-target:")) {
+                          const targetIndex = Number(targetId.slice("position-group-target:".length));
+                          const destination = positionGroups[targetIndex];
+                          if (destination && destination !== sourceGroup) {
+                            openPositionGroupTransfer(sourceId, destination.label);
+                            return;
+                          }
+                        }
+                        if (source.initialGroup !== source.group) return;
+                        const from = sourceGroup.positions.findIndex((position) => position.id === sourceId);
+                        const to =
+                          source.index === source.initialIndex
+                            ? sourceGroup.positions.findIndex((position) => position.id === targetId)
+                            : source.index;
+                        if (to < 0 || to >= sourceGroup.positions.length || from === to) return;
+                        void savePositionLayout(
+                          positionGroups.map((group) =>
+                            group === sourceGroup
+                              ? { ...group, positions: arrayMove(group.positions, from, to) }
+                              : group
+                          )
+                        );
+                      }}
+                    >
+                      {positionGroups.map((group, groupIndex) => (
+                        <Box
+                          key={group.label}
+                          sx={{ py: 1, borderTop: 1, borderColor: "var(--rcat-color-border-strong)" }}
+                        >
+                          <Stack spacing={0.75}>
+                            <OrganizationDraggableGroupHeading
+                              id={"position-layout-group:" + groupIndex}
+                              label={"กลุ่ม " + (group.label || "ไม่ระบุกลุ่ม")}
+                              disabled={!canSortPositionLayout || positionGroups.length < 2}
                             >
-                              <Typography sx={{ fontWeight: 700 }}>{group.label || "ตำแหน่งไม่ระบุกลุ่ม"}</Typography>
-                              <Chip size="small" variant="outlined" label={"กลุ่มลำดับ " + (groupIndex + 1)} />
-                              {canManage && (
-                                <>
-                                  <Button
-                                    size="small"
-                                    disabled={!canSortPositionLayout || groupIndex === 0}
-                                    onClick={() =>
-                                      void savePositionLayout(arrayMove(positionGroups, groupIndex, groupIndex - 1))
-                                    }
-                                  >
-                                    เลื่อนกลุ่มขึ้น
-                                  </Button>
-                                  <Button
-                                    size="small"
-                                    disabled={!canSortPositionLayout || groupIndex === positionGroups.length - 1}
-                                    onClick={() =>
-                                      void savePositionLayout(arrayMove(positionGroups, groupIndex, groupIndex + 1))
-                                    }
-                                  >
-                                    เลื่อนกลุ่มลง
-                                  </Button>
-                                </>
-                              )}
-                            </Stack>
-                          </OrganizationDraggableGroupHeading>
-                          {canManage && positionGroups.length > 1 && (
-                            <OrganizationPositionGroupDropTarget
-                              id={"position-group-order-target:" + groupIndex}
-                              groupLabel={group.label}
-                              groupOrder
-                              disabled={!canSortPositionLayout}
-                            />
-                          )}
-                          {group.positions.map((position) => {
-                            const assigned = assignmentsByPosition.get(position.id) ?? [];
-                            const siblings = group.positions;
-                            return (
-                              <OrganizationSortableRow
-                                key={position.id}
-                                id={position.id}
-                                index={siblings.findIndex((row) => row.id === position.id)}
-                                group={"position-layout-items:" + group.label}
-                                label={position.title}
-                                disabled={!canSortPositionLayout}
-                              >
-                                <Box sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2, p: 2 }}>
-                                  <Stack spacing={1}>
-                                    <Stack
-                                      direction={{ xs: "column", sm: "row" }}
-                                      spacing={1}
-                                      sx={{ justifyContent: "space-between" }}
-                                    >
-                                      <Box sx={{ minWidth: 0 }}>
-                                        <Typography sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>
-                                          {position.title}
-                                        </Typography>
-                                        <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap" }}>
-                                          {position.group_label && (
-                                            <Chip size="small" label={position.group_label} variant="outlined" />
-                                          )}
-                                          <Chip
-                                            size="small"
-                                            label={"อันดับ " + (siblings.findIndex((row) => row.id === position.id) + 1)}
-                                            variant="outlined"
-                                          />
-                                          {position.occupant_limit !== null &&
-                                            !assignmentsQuery.hasNextPage &&
-                                            !assignmentsQuery.isPending &&
-                                            !assignmentsQuery.isError && (
-                                              <Chip
-                                                size="small"
-                                                label={
-                                                  "ผู้ดำรงตำแหน่ง " +
-                                                  enabledDistinctOccupants(assignments, position.id) +
-                                                  "/" +
-                                                  position.occupant_limit
-                                                }
-                                                variant="outlined"
-                                              />
-                                            )}
-                                        </Stack>
-                                      </Box>
-                                      {canManage && (view === "legacy" || view === "positions") && (
-                                        <Stack direction="row" useFlexGap sx={{ flexWrap: "wrap" }}>
-                                          <Button onClick={() => openPosition(position)} disabled={busy}>
-                                            แก้ไขตำแหน่ง
-                                          </Button>
-                                          {positionGroups.length > 1 && (
-                                            <Button
-                                              onClick={() => openPositionGroupTransfer(position.id)}
-                                              disabled={!canSortPositionLayout}
-                                            >
-                                              ย้ายตำแหน่งข้ามกลุ่ม
-                                            </Button>
-                                          )}
-                                          <Button
-                                            color="error"
-                                            sx={{ color: "error.dark" }}
-                                            onClick={() => void remove("positions", position)}
-                                            disabled={busy}
-                                          >
-                                            ลบตำแหน่ง
-                                          </Button>
-                                        </Stack>
-                                      )}
-                                    </Stack>
-                                    <DragDropProvider
-                                      onDragEnd={({ operation, canceled }) => {
-                                        if (canceled || !isSortable(operation.source)) return;
-                                        const source = operation.source;
-                                        if (operation.target?.id === "transfer:" + position.id) {
-                                          const assignment = assigned.find((item) => item.id === source.id);
-                                          if (assignment) openTransfer(assignment);
-                                          return;
-                                        }
-                                        if (
-                                          source.initialIndex === source.index ||
-                                          source.index < 0 ||
-                                          source.index >= assigned.length
-                                        )
-                                          return;
-                                        void saveReorder(
-                                          "assignments",
-                                          position.id,
-                                          arrayMove(assigned, source.initialIndex, source.index)
-                                        );
-                                      }}
-                                    >
-                                      {assigned.map((assignment, index) => (
-                                        <OrganizationSortableRow
-                                          key={assignment.id}
-                                          id={assignment.id}
-                                          index={index}
-                                          group={position.id}
-                                          label={byPerson.get(assignment.personnel_id)?.display_name ?? assignment.id}
-                                          disabled={!canManage || busy || Boolean(assignmentsQuery.hasNextPage)}
+                              {(handle) => (
+                                <Stack
+                                  direction="row"
+                                  spacing={1}
+                                  sx={{ alignItems: "center", justifyContent: "space-between" }}
+                                >
+                                  <Box sx={{ minWidth: 0 }}>
+                                    <Typography sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>
+                                      {group.label || "ตำแหน่งไม่ระบุกลุ่ม"}
+                                    </Typography>
+                                    <Chip size="small" variant="outlined" label={"กลุ่มลำดับ " + (groupIndex + 1)} />
+                                  </Box>
+                                  <Stack direction="row" sx={{ flexShrink: 0 }}>
+                                    {handle}
+                                    {canManage && (
+                                      <>
+                                        <IconButton
+                                          aria-label="เลื่อนกลุ่มขึ้น"
+                                          title="เลื่อนกลุ่มขึ้น"
+                                          sx={{ width: 44, height: 44 }}
+                                          disabled={!canSortPositionLayout || groupIndex === 0}
+                                          onClick={() =>
+                                            void savePositionLayout(
+                                              arrayMove(positionGroups, groupIndex, groupIndex - 1)
+                                            )
+                                          }
                                         >
-                                          <Box sx={{ bgcolor: "action.hover", borderRadius: 1, p: 1 }}>
-                                            <Stack
-                                              direction={{ xs: "column", sm: "row" }}
-                                              spacing={1}
-                                              sx={{ justifyContent: "space-between" }}
-                                            >
-                                              <Box sx={{ minWidth: 0 }}>
-                                                <Typography sx={{ overflowWrap: "anywhere" }}>
-                                                  {byPerson.get(assignment.personnel_id)?.display_name ??
-                                                    "บุคลากร " + assignment.personnel_id}
-                                                </Typography>
-                                                <Typography
-                                                  variant="body2"
-                                                  color="text.secondary"
-                                                  sx={{ overflowWrap: "anywhere" }}
-                                                >
-                                                  {assignment.duty_detail || "ยังไม่ระบุหน้าที่"} · ลำดับ {index + 1}
-                                                  {assignment.enabled === 0 ? " · ปิดการแสดงผล" : ""}
-                                                </Typography>
-                                              </Box>
-                                              {canManage && (view === "legacy" || view === "assignments") && (
-                                                <Stack direction="row" useFlexGap sx={{ flexWrap: "wrap" }}>
-                                                  <Button
-                                                    disabled={busy}
-                                                    onClick={() => openAssignment(assignment, position.id)}
-                                                  >
-                                                    แก้ไขหน้าที่
-                                                  </Button>
-                                                  <Button
-                                                    color="error"
-                                                    sx={{ color: "error.dark" }}
-                                                    disabled={busy}
-                                                    onClick={() => void remove("assignments", assignment)}
-                                                  >
-                                                    ลบหน้าที่
-                                                  </Button>
-                                                </Stack>
-                                              )}
-                                              {canManage && (view === "legacy" || view === "assignments") && (
-                                                <Button
-                                                  size="small"
-                                                  variant="outlined"
-                                                  disabled={busy || Boolean(assignmentsQuery.hasNextPage)}
-                                                  onClick={() => openTransfer(assignment)}
-                                                  sx={{ minHeight: 44 }}
-                                                >
-                                                  ย้ายตำแหน่งหรือหน่วยงาน
-                                                </Button>
-                                              )}
-                                            </Stack>
-                                          </Box>
-                                        </OrganizationSortableRow>
-                                      ))}
-                                      {canManage && assigned.length > 0 && (
-                                        <OrganizationAssignmentTransferTarget
-                                          id={"transfer:" + position.id}
-                                          disabled={busy || Boolean(assignmentsQuery.hasNextPage)}
-                                        />
-                                      )}
-                                    </DragDropProvider>
-                                    {canManage && (view === "legacy" || view === "assignments") && (
-                                      <Button
-                                        variant="outlined"
-                                        disabled={busy || assignmentsQuery.isPending || assignmentsQuery.isError}
-                                        onClick={() => openAssignment(null, position.id)}
-                                      >
-                                        มอบหมายบุคลากร
-                                      </Button>
+                                          <ArrowUpwardIcon fontSize="small" />
+                                        </IconButton>
+                                        <IconButton
+                                          aria-label="เลื่อนกลุ่มลง"
+                                          title="เลื่อนกลุ่มลง"
+                                          sx={{ width: 44, height: 44 }}
+                                          disabled={!canSortPositionLayout || groupIndex === positionGroups.length - 1}
+                                          onClick={() =>
+                                            void savePositionLayout(
+                                              arrayMove(positionGroups, groupIndex, groupIndex + 1)
+                                            )
+                                          }
+                                        >
+                                          <ArrowDownwardIcon fontSize="small" />
+                                        </IconButton>
+                                      </>
                                     )}
                                   </Stack>
-                                </Box>
-                              </OrganizationSortableRow>
-                            );
-                          })}
-                          {canManage && positionGroups.length > 1 && (
-                            <OrganizationPositionGroupDropTarget
-                              id={"position-group-target:" + groupIndex}
-                              groupLabel={group.label}
-                              disabled={!canSortPositionLayout}
-                            />
-                          )}
-                        </Stack>
-                      </Box>
-                    ))}
-                  </DragDropProvider>
-                )}
-              </Stack>
+                                </Stack>
+                              )}
+                            </OrganizationDraggableGroupHeading>
+                            {canManage && positionGroups.length > 1 && (
+                              <OrganizationPositionGroupDropTarget
+                                id={"position-group-order-target:" + groupIndex}
+                                groupLabel={group.label}
+                                groupOrder
+                                disabled={!canSortPositionLayout}
+                              />
+                            )}
+                            {group.positions.map((position) => {
+                              const assigned = assignmentsByPosition.get(position.id) ?? [];
+                              const siblings = group.positions;
+                              return (
+                                <OrganizationSortableRow
+                                  key={position.id}
+                                  id={position.id}
+                                  index={siblings.findIndex((row) => row.id === position.id)}
+                                  group={"position-layout-items:" + group.label}
+                                  label={position.title}
+                                  disabled={!canSortPositionLayout}
+                                >
+                                  {(positionHandle) => (
+                                    <Box sx={{ borderTop: 1, borderColor: "divider", py: 0.75 }}>
+                                      <Stack spacing={1}>
+                                        <Stack
+                                          direction={{ xs: "column", sm: "row" }}
+                                          spacing={1}
+                                          sx={{ justifyContent: "space-between" }}
+                                        >
+                                          <Stack
+                                            direction="row"
+                                            spacing={0.5}
+                                            sx={{ minWidth: 0, alignItems: "center" }}
+                                          >
+                                            {positionHandle}
+                                            <Box sx={{ minWidth: 0 }}>
+                                              <Typography sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>
+                                                {position.title}
+                                              </Typography>
+                                              <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap" }}>
+                                                <Chip
+                                                  size="small"
+                                                  label={
+                                                    "อันดับ " + (siblings.findIndex((row) => row.id === position.id) + 1)
+                                                  }
+                                                  variant="outlined"
+                                                />
+                                                {position.occupant_limit !== null &&
+                                                  !assignmentsQuery.hasNextPage &&
+                                                  !assignmentsQuery.isPending &&
+                                                  !assignmentsQuery.isError && (
+                                                    <Chip
+                                                      size="small"
+                                                      label={
+                                                        "ผู้ดำรงตำแหน่ง " +
+                                                        enabledDistinctOccupants(assignments, position.id) +
+                                                        "/" +
+                                                        position.occupant_limit
+                                                      }
+                                                      variant="outlined"
+                                                    />
+                                                  )}
+                                              </Stack>
+                                            </Box>
+                                          </Stack>
+                                          {canManage && (view === "legacy" || view === "positions") && (
+                                            <Box
+                                              sx={{
+                                                display: "grid",
+                                                gridTemplateColumns: { xs: "1fr 1fr", sm: "auto auto auto" },
+                                                gap: 0.5,
+                                                flexShrink: 0
+                                              }}
+                                            >
+                                              <Button onClick={() => openPosition(position)} disabled={busy}>
+                                                แก้ไขตำแหน่ง
+                                              </Button>
+                                              {positionGroups.length > 1 && (
+                                                <Button
+                                                  sx={{
+                                                    gridRow: { xs: 2, sm: "auto" },
+                                                    gridColumn: { xs: "1 / -1", sm: "auto" }
+                                                  }}
+                                                  onClick={() => openPositionGroupTransfer(position.id)}
+                                                  disabled={!canSortPositionLayout}
+                                                >
+                                                  ย้ายตำแหน่งข้ามกลุ่ม
+                                                </Button>
+                                              )}
+                                              <Button
+                                                color="error"
+                                                sx={{ color: "error.dark" }}
+                                                onClick={() => void remove("positions", position)}
+                                                disabled={busy}
+                                              >
+                                                ลบตำแหน่ง
+                                              </Button>
+                                            </Box>
+                                          )}
+                                        </Stack>
+                                        <DragDropProvider
+                                          onDragEnd={({ operation, canceled }) => {
+                                            if (canceled || !isSortable(operation.source)) return;
+                                            const source = operation.source;
+                                            if (operation.target?.id === "transfer:" + position.id) {
+                                              const assignment = assigned.find((item) => item.id === source.id);
+                                              if (assignment) openTransfer(assignment);
+                                              return;
+                                            }
+                                            if (
+                                              source.initialIndex === source.index ||
+                                              source.index < 0 ||
+                                              source.index >= assigned.length
+                                            )
+                                              return;
+                                            void saveReorder(
+                                              "assignments",
+                                              position.id,
+                                              arrayMove(assigned, source.initialIndex, source.index)
+                                            );
+                                          }}
+                                        >
+                                          {assigned.map((assignment, index) => (
+                                            <OrganizationSortableRow
+                                              key={assignment.id}
+                                              id={assignment.id}
+                                              index={index}
+                                              group={position.id}
+                                              label={
+                                                byPerson.get(assignment.personnel_id)?.display_name ?? assignment.id
+                                              }
+                                              disabled={!canManage || busy || Boolean(assignmentsQuery.hasNextPage)}
+                                            >
+                                              {(assignmentHandle) => (
+                                                <Box
+                                                  sx={{
+                                                    ml: 1.25,
+                                                    pl: 0.5,
+                                                    py: 0.75,
+                                                    borderTop: 1,
+                                                    borderColor: "divider"
+                                                  }}
+                                                >
+                                                  <Stack
+                                                    direction={{ xs: "column", lg: "row" }}
+                                                    spacing={1}
+                                                    sx={{ justifyContent: "space-between" }}
+                                                  >
+                                                    <Stack
+                                                      direction="row"
+                                                      spacing={0.5}
+                                                      sx={{ minWidth: 0, alignItems: "center" }}
+                                                    >
+                                                      {assignmentHandle}
+                                                      <Box sx={{ minWidth: 0 }}>
+                                                        <Typography sx={{ overflowWrap: "anywhere" }}>
+                                                          {byPerson.get(assignment.personnel_id)?.display_name ??
+                                                            "บุคลากร " + assignment.personnel_id}
+                                                        </Typography>
+                                                        <Typography
+                                                          variant="body2"
+                                                          color="text.secondary"
+                                                          sx={{ overflowWrap: "anywhere" }}
+                                                        >
+                                                          {assignment.duty_detail || "ยังไม่ระบุหน้าที่"} · ลำดับ {index + 1}
+                                                          {assignment.enabled === 0 ? " · ปิดการแสดงผล" : ""}
+                                                        </Typography>
+                                                      </Box>
+                                                    </Stack>
+                                                    {canManage && (view === "legacy" || view === "assignments") && (
+                                                      <Box
+                                                        sx={{
+                                                          display: "grid",
+                                                          gridTemplateColumns: "1fr 1fr",
+                                                          gap: 0.5,
+                                                          flexShrink: 0
+                                                        }}
+                                                      >
+                                                        <Button
+                                                          disabled={busy}
+                                                          onClick={() => openAssignment(assignment, position.id)}
+                                                        >
+                                                          แก้ไขหน้าที่
+                                                        </Button>
+                                                        <Button
+                                                          color="error"
+                                                          sx={{ color: "error.dark" }}
+                                                          disabled={busy}
+                                                          onClick={() => void remove("assignments", assignment)}
+                                                        >
+                                                          ลบหน้าที่
+                                                        </Button>
+                                                      </Box>
+                                                    )}
+                                                    {canManage && (view === "legacy" || view === "assignments") && (
+                                                      <Button
+                                                        size="small"
+                                                        variant="outlined"
+                                                        disabled={busy || Boolean(assignmentsQuery.hasNextPage)}
+                                                        onClick={() => openTransfer(assignment)}
+                                                        sx={{ minHeight: 44 }}
+                                                      >
+                                                        ย้ายตำแหน่งหรือหน่วยงาน
+                                                      </Button>
+                                                    )}
+                                                  </Stack>
+                                                </Box>
+                                              )}
+                                            </OrganizationSortableRow>
+                                          ))}
+                                          {canManage && assigned.length > 0 && (
+                                            <OrganizationAssignmentTransferTarget
+                                              id={"transfer:" + position.id}
+                                              disabled={busy || Boolean(assignmentsQuery.hasNextPage)}
+                                            />
+                                          )}
+                                        </DragDropProvider>
+                                        {canManage && (view === "legacy" || view === "assignments") && (
+                                          <Button
+                                            variant="outlined"
+                                            disabled={busy || assignmentsQuery.isPending || assignmentsQuery.isError}
+                                            onClick={() => openAssignment(null, position.id)}
+                                          >
+                                            มอบหมายบุคลากร
+                                          </Button>
+                                        )}
+                                      </Stack>
+                                    </Box>
+                                  )}
+                                </OrganizationSortableRow>
+                              );
+                            })}
+                            {canManage && positionGroups.length > 1 && (
+                              <OrganizationPositionGroupDropTarget
+                                id={"position-group-target:" + groupIndex}
+                                groupLabel={group.label}
+                                positions={group.positions}
+                                disabled={!canSortPositionLayout}
+                              />
+                            )}
+                          </Stack>
+                        </Box>
+                      ))}
+                    </DragDropProvider>
+                  )}
+                </Stack>
+              </Box>
             </Box>
-          </Stack>
+          )}
+          {!chartEditorReady && unitContext}
           {selectedUnit && (positionsQuery.isPending || positionsQuery.hasNextPage) && (
             <Alert severity="info">กรุณาโหลดรายการตำแหน่งให้ครบก่อนจัดผัง เพื่อป้องกันการบันทึกโครงสร้างที่มีข้อมูลไม่ครบ</Alert>
           )}
@@ -1086,6 +1199,8 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                 canManage={canManage}
                 allPositionsLoaded={!positionsQuery.hasNextPage && !positionsQuery.isPending && !positionsQuery.isError}
                 showCardsPreview={view === "charts"}
+                unitPicker={view === "charts" ? unitPicker : undefined}
+                unitContext={unitContext}
                 onSaved={refresh}
               />
             )}

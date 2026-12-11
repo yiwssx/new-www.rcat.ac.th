@@ -60,8 +60,8 @@ export default function PublicOrganizationDetailPage({ slug }: Props) {
   }
 
   return (
-    <Box component="article" sx={{ width: "100%", minWidth: 0, pb: 5 }}>
-      <Breadcrumbs aria-label="ลำดับหน่วยงาน" sx={{ mb: 3 }}>
+    <Box component="article" sx={{ mx: { xs: -2, sm: -3 }, minWidth: 0, pb: 5 }}>
+      <Breadcrumbs aria-label="ลำดับหน่วยงาน" sx={{ mb: 1.5 }}>
         <Link href="/" underline="hover" color="inherit">
           หน้าหลัก
         </Link>
@@ -77,7 +77,7 @@ export default function PublicOrganizationDetailPage({ slug }: Props) {
         ))}
         <Typography color="text.primary">{data.unit.title}</Typography>
       </Breadcrumbs>
-      <Stack direction="row" spacing={1.5} sx={{ mb: 3, alignItems: "flex-start" }}>
+      <Stack direction="row" spacing={1.5} sx={{ mb: 2.75, alignItems: "flex-start" }}>
         <Box sx={{ minWidth: 0 }}>
           <Typography
             variant="h1"

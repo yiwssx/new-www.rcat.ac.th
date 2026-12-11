@@ -21,7 +21,8 @@ async function installOrganizationFixture(
   mixed = false,
   extraSiblings = 0,
   twoCardPositions = false,
-  multiOccupants = false
+  multiOccupants = false,
+  vacantPosition = false
 ) {
   const chartUnit = {
     ...sampleUnit,
@@ -182,6 +183,20 @@ async function installOrganizationFixture(
                   ]
                 }
               ]),
+          ...(vacantPosition
+            ? [
+                {
+                  id: "vacant-position",
+                  unitContentId: "division-1",
+                  title: "ตำแหน่งประสานงานหลักสูตรที่ว่าง",
+                  groupLabel: "",
+                  groupSortOrder: 2,
+                  sortOrder: 0,
+                  displayStyle: "default",
+                  assignments: []
+                }
+              ]
+            : []),
           ...(mixed
             ? [
                 {
@@ -381,10 +396,11 @@ test.describe("Organization hierarchy: managers above horizontal sibling units",
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
         .toBe(true);
       if (width === 390) {
-        expect(await region.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+        expect(await region.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(358);
         await region.focus();
-        await page.keyboard.press("ArrowRight");
-        await expect.poll(() => region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+        await expect(region).toBeFocused();
+        await page.keyboard.press("Tab");
+        await expect(region.getByRole("link", { name: slug, exact: true })).toBeFocused();
       }
     });
   }
@@ -516,9 +532,9 @@ test.describe("Organization V2.2 Phase 5 final browser regression", () => {
       await hierarchy.focus();
       await expect(hierarchy).toBeFocused();
       if (width === 390) {
-        expect(await hierarchy.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
-        await page.keyboard.press("ArrowRight");
-        await expect.poll(() => hierarchy.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+        expect(await hierarchy.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(358);
+        await page.keyboard.press("Tab");
+        await expect(hierarchy.getByRole("link", { name: slug, exact: true })).toBeFocused();
       }
 
       const audit = await new AxeBuilder({ page })
@@ -554,6 +570,7 @@ test("wide unit hierarchy opens at its root and supports local pan and reset on 
     });
   await expect.poll(rootOffset).toBeLessThanOrEqual(2);
   const requestsBeforePan = detailCalls;
+  await controls.getByText("มุมมองผัง", { exact: true }).click();
   await controls.getByRole("button", { name: "เลื่อนซ้าย", exact: true }).click();
   await expect.poll(rootOffset).toBeGreaterThan(20);
   await controls.getByRole("button", { name: "กลับตำแหน่งหลัก", exact: true }).click();
@@ -721,6 +738,7 @@ test("unit chart zoom and fullscreen retain focus, hierarchy and request scope",
   const width = () => root.evaluate((node) => node.getBoundingClientRect().width);
   const normalWidth = await width();
   const requests = organizationRequests.length;
+  await region.locator("..").getByText("มุมมองผัง", { exact: true }).click();
   const zoomIn = controls.getByRole("button", { name: "ขยายผัง" });
   const zoomOut = controls.getByRole("button", { name: "ย่อผัง" });
   await zoomIn.focus();
@@ -791,5 +809,128 @@ for (const mode of ["rows", "tree", "cards"] as const) {
     await dismissGateIfVisible(page);
     const chart = page.getByRole("region", { name: personnelChartRegions[mode], exact: true });
     await verifyOrganizationFullscreenDialog(page, chart, "บุคลากรทดสอบ");
+  });
+}
+
+for (const width of [360, 390, 430, 630, 768, 1280, 1440]) {
+  test(`keeps the dense organization reachable at ${width}px without changing its composition on zoom`, async ({
+    page
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await installOrganizationFixture(page, "cards", false, 8, true);
+    await page.goto("/organization/" + encodeURIComponent(slug));
+    await dismissGateIfVisible(page);
+    const layout = page.locator("[data-org-composition]");
+    const hierarchy = page.getByRole("region", { name: "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้" });
+    await expect(layout).toHaveAttribute("data-org-composition", "stacked");
+    await hierarchy.scrollIntoViewIfNeeded();
+    const end = hierarchy.getByRole("link", { name: "หน่วยงานพิเศษ 7" });
+    await end.focus();
+    await expect(end).toBeFocused();
+    await expect
+      .poll(() =>
+        end.evaluate((link) => {
+          const frame = link.closest("[data-org-chart-viewport]")!.getBoundingClientRect();
+          const bounds = link.getBoundingClientRect();
+          return bounds.left >= frame.left - 1 && bounds.right <= frame.right + 1;
+        })
+      )
+      .toBe(true);
+
+    const chart = page.getByRole("region", { name: "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้" });
+    await expect(chart.locator("[data-org-photo-ratio]")).toHaveCount(2);
+    const dimensions = await chart.locator("[data-org-photo-ratio]").evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const { x, y, width, height } = node.getBoundingClientRect();
+        return { x, y, width, height };
+      })
+    );
+    expect(dimensions.map(({ width, height }) => [width, height])).toEqual([
+      [120, 160],
+      [120, 160]
+    ]);
+    expect(dimensions[0]!.y).toBe(dimensions[1]!.y);
+    expect(dimensions[1]!.x).toBeGreaterThan(dimensions[0]!.x);
+    expect(await chart.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+
+    const controls = hierarchy.locator("..");
+    const summary = controls.getByText("มุมมองผัง", { exact: true });
+    await summary.click();
+    const expand = controls.getByRole("button", { name: "ขยายผัง" });
+    await expand.click();
+    await expect(layout).toHaveAttribute("data-org-composition", "stacked");
+    await expect(controls.getByRole("button", { name: /ขนาดปัจจุบัน 125%/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(summary).toBeFocused();
+    await expect(expand).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
+test("F6-C03 Public chart disclosures identify their own chart and restore keyboard focus", async ({ page }) => {
+  await installOrganizationFixture(page, "rows", true);
+  await page.goto("/organization/" + encodeURIComponent(slug));
+  await dismissGateIfVisible(page);
+  await showAllDivisionPersonnel(page);
+
+  const charts = [
+    ["ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้", "ผังโครงสร้างหน่วยงาน ฝ่ายวิชาการ"],
+    ["ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้", "ผังบุคลากร ฝ่ายวิชาการ"],
+    ["ตำแหน่งของงานทะเบียน เลื่อนแนวนอนได้", "ผังบุคลากร งานทะเบียน"],
+    ["ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด", "ผังบุคลากร งานพัฒนาหลักสูตรและการเรียนรู้"]
+  ];
+  const viewportIds = [];
+  for (const [regionName, context] of charts) {
+    const chart = page.getByRole("region", { name: regionName, exact: true });
+    const panel = chart.locator("..");
+    const summary = panel.locator("summary");
+    const id = await chart.getAttribute("id");
+    expect(id).toBeTruthy();
+    viewportIds.push(id);
+    await expect(summary).toHaveAccessibleName(`มุมมองผัง: ${context}`);
+    await expect(summary).toHaveText("มุมมองผัง");
+    await expect(summary).toHaveAttribute("aria-controls", id!);
+    const zoom = panel.getByRole("button", { name: "ขยายผัง", exact: true });
+    for (const key of ["Enter", "Space"]) {
+      await summary.press(key);
+      await expect(zoom).toBeVisible();
+      await expect(zoom).toHaveAttribute("aria-controls", id!);
+      await zoom.press("Escape");
+      await expect(summary).toBeFocused();
+      await expect(zoom).toBeHidden();
+    }
+  }
+  expect(new Set(viewportIds).size).toBe(charts.length);
+});
+
+for (const width of [360, 390, 430, 630, 768, 1280, 1440]) {
+  test(`F6-C01 Cards keep the vacant position compact at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await installOrganizationFixture(page, "cards", false, 0, true, true, true);
+    await page.goto("/organization/" + encodeURIComponent(slug));
+    await dismissGateIfVisible(page);
+    const chart = page.getByRole("region", { name: "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้" });
+    const occupied = chart.locator("[data-org-assignment]");
+    const vacant = chart.locator(".MuiCard-root").filter({ hasText: "ตำแหน่งประสานงานหลักสูตรที่ว่าง" });
+    await expect(occupied).toHaveCount(3);
+    await expect(vacant.getByText("ยังไม่มีผู้ดำรงตำแหน่ง")).toBeVisible();
+    const vacancy = (await vacant.boundingBox())!;
+    const cards = await occupied.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const { width, height, x, y } = node.getBoundingClientRect();
+        const photo = node.querySelector("[data-org-photo-ratio]")!.getBoundingClientRect();
+        return { width, height, x, y, photo: [photo.width, photo.height] };
+      })
+    );
+    for (const [index, card] of cards.entries()) {
+      expect(card.photo).toEqual([120, 160]);
+      expect(card.height).toBe(cards[0]!.height);
+      expect(card.width).toBe(vacancy.width);
+      expect(card.y).toBeCloseTo(vacancy.y, 0);
+      expect(card.x).toBeLessThan(cards[index + 1]?.x ?? vacancy.x);
+    }
+    expect(vacancy.height).toBeLessThan(cards[0]!.height);
+    expect(await vacant.evaluate((node) => node.scrollWidth)).toBeLessThanOrEqual(vacancy.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }

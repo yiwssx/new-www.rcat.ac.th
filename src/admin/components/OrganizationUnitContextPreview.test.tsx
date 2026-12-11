@@ -38,7 +38,7 @@ describe("Organization V2.3 top-down focused Admin hierarchy", () => {
     expect(region).toHaveAttribute("tabindex", "0");
     expect(region).toHaveAttribute("data-org-direction", "top-down");
     expect(region).toHaveClass("rcat-focus-ring");
-    expect(screen.getByText(/ผังหน่วยงานแสดงหน่วยงานแม่ไว้ด้านบน/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "ลำดับหน่วยงาน" })).toBeInTheDocument();
     expect(
       Array.from(region.querySelectorAll("[data-org-level]")).map((level) => level.getAttribute("data-org-level"))
     ).toEqual(["parent", "peers"]);
@@ -59,7 +59,7 @@ describe("Organization V2.3 top-down focused Admin hierarchy", () => {
     expect(selected).toHaveAttribute("aria-current", "true");
     fireEvent.click(within(region).getByRole("button", { name: /หน่วยงาน work-c/ }));
     expect(onSelect).toHaveBeenCalledWith(units[1]);
-    expect(screen.getByText("Revision: 7")).toBeInTheDocument();
+    expect(screen.getByText("ฉบับข้อมูล: 7")).toBeInTheDocument();
   });
 
   it("still previews a server-search selection beyond the first 100 loaded units", () => {

@@ -1,6 +1,6 @@
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import { useDroppable } from "@dnd-kit/react";
+import { useCallback } from "react";
+import { useDragOperation, useDroppable } from "@dnd-kit/react";
+import { OrganizationDropBand } from "./OrganizationDropBand";
 
 /** A target shared by all position rows in the same parent DragDropProvider.
  * It starts an explicit cross-group move review; dropping alone never writes.
@@ -8,39 +8,46 @@ import { useDroppable } from "@dnd-kit/react";
 export default function OrganizationPositionGroupDropTarget({
   id,
   groupLabel,
+  positions,
   disabled,
   groupOrder = false
 }: {
   id: string;
   groupLabel: string;
+  positions?: readonly { id: string }[];
   disabled: boolean;
   groupOrder?: boolean;
 }) {
-  const { ref, isDropTarget } = useDroppable({ id, disabled });
+  // Only accept cross-group position drops here. A same-group band can otherwise
+  // win collision detection after dnd-kit has already reordered the rows.
+  const accept = useCallback(
+    (source: { id: string | number; type?: unknown }) =>
+      groupOrder
+        ? String(source.id).startsWith("position-layout-group:")
+        : typeof source.type === "string" &&
+          source.type.startsWith("position-layout-items:") &&
+          !positions?.some(({ id }) => id === source.id),
+    [groupOrder, positions]
+  );
+  const { ref, isDropTarget } = useDroppable({ id, disabled, accept });
+  const { source } = useDragOperation();
+  const active = !disabled && Boolean(source && accept(source));
   return (
-    <Box
-      ref={ref}
+    <OrganizationDropBand
+      targetRef={ref}
+      active={active}
+      over={isDropTarget}
+      height={56}
       data-organization-position-group-target={id}
       aria-label={(groupOrder ? "วางกลุ่มเพื่อจัดลำดับที่ " : "วางตำแหน่งในกลุ่ม ") + (groupLabel || "ไม่ระบุกลุ่ม")}
-      sx={{
-        p: 1.5,
-        minHeight: 56,
-        border: "2px dashed",
-        borderColor: isDropTarget ? "primary.main" : "divider",
-        bgcolor: isDropTarget ? "action.selected" : "transparent",
-        borderRadius: 2,
-        textAlign: "center"
-      }}
     >
-      <Typography variant="body2" color={isDropTarget ? "primary.main" : "text.secondary"}>
-        {isDropTarget
-          ? groupOrder
-            ? "ปล่อยเพื่อจัดลำดับกลุ่ม"
-            : "ปล่อยเพื่อเลือกย้ายตำแหน่ง"
-          : groupOrder
-            ? "วางกลุ่มที่นี่เพื่อเปลี่ยนลำดับ"
-            : "วางตำแหน่งในกลุ่มนี้"}
-      </Typography>
-    </Box>
+      {isDropTarget
+        ? groupOrder
+          ? "ปล่อยเพื่อจัดลำดับกลุ่ม"
+          : "ปล่อยเพื่อเลือกย้ายตำแหน่ง"
+        : groupOrder
+          ? "วางกลุ่มที่นี่เพื่อเปลี่ยนลำดับ"
+          : "วางตำแหน่งในกลุ่มนี้"}
+    </OrganizationDropBand>
   );
 }

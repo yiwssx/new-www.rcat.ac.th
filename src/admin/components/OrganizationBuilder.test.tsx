@@ -134,7 +134,8 @@ describe("Phase 6 accessible Organization builder", () => {
     expect(screen.queryByRole("tree", { name: "โครงสร้างหน่วยงาน" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /งานสารบรรณ/ }));
     expect(await screen.findByText("ตำแหน่งใน งานสารบรรณ")).toBeInTheDocument();
-    expect(await screen.findByText("จัดระดับและผังบุคลากร")).toBeInTheDocument();
+    expect(await screen.findByRole("combobox", { name: "รูปแบบผัง" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "ตัวอย่างผังสายบังคับบัญชาก่อนบันทึก" })).toBeInTheDocument();
     expect(screen.queryByText("อันดับ 1")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "แก้ไขตำแหน่ง" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "มอบหมายบุคลากร" })).not.toBeInTheDocument();

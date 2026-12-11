@@ -86,7 +86,8 @@ describe("Organization Chart layout audited save feedback", () => {
 
     changeSavedLevel();
     expect(save).toBeEnabled();
-    expect(screen.getByText(/แบบ A: จัดตำแหน่งตามระดับจากบนลงล่าง/)).toBeInTheDocument();
+    expect(screen.getByRole("spinbutton", { name: "ระดับชั้น" })).toHaveValue(2);
+    expect(screen.queryByRole("combobox", { name: "ขึ้นตรงต่อตำแหน่ง" })).not.toBeInTheDocument();
   });
 
   it("does not write if an unsaved level change is reverted", () => {
@@ -146,11 +147,11 @@ describe("Organization Chart layout audited save feedback", () => {
   it("distinguishes a saved A/B layout from pending edits and identifies the unit Revision", () => {
     show(vi.fn());
     expect(screen.getByText("บันทึกแล้ว: แบบ A")).toBeInTheDocument();
-    expect(screen.getByText("Unit Revision: 3")).toBeInTheDocument();
+    expect(screen.getByText("ฉบับข้อมูล: 3")).toBeInTheDocument();
     expect(screen.getByText("ตรงกับข้อมูลที่บันทึก")).toBeInTheDocument();
     fireEvent.change(screen.getByRole("spinbutton", { name: "ระดับชั้น" }), { target: { value: "2" } });
     expect(screen.getByText("มีการแก้ไขที่ยังไม่บันทึก")).toBeInTheDocument();
-    expect(screen.getByText("มีการเปลี่ยนแปลงผังที่ยังไม่ได้บันทึก")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "บันทึกโครงสร้างผัง" })).toBeEnabled();
   });
 
   it("keeps the preview visible while progressively disclosing controls for a large unit", () => {
