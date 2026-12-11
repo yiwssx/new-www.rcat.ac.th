@@ -1,0 +1,126 @@
+{
+  "baselineSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+  "source": "prototype",
+  "layout": {
+    "viewport": 1440,
+    "mainHeight": 1024,
+    "bodyWidth": 1440,
+    "headings": ["ฝ่ายวิชาการ", "ผังโครงสร้างหน่วยงาน", "บุคลากร"],
+    "toolbarButtons": ["เต็มหน้าจอ", "เต็มหน้าจอ"],
+    "topOfPeople": 450,
+    "adminFirstTask": 0,
+    "cardGeometry": [
+      {
+        "x": 887,
+        "y": 512,
+        "w": 176,
+        "h": 304
+      },
+      {
+        "x": 887,
+        "y": 840,
+        "w": 176,
+        "h": 304
+      }
+    ],
+    "forests": [
+      {
+        "inner": 482,
+        "visible": 482
+      },
+      {
+        "inner": 674,
+        "visible": 674
+      }
+    ],
+    "portraits": [
+      {
+        "width": 120,
+        "height": 160
+      },
+      {
+        "width": 120,
+        "height": 160
+      }
+    ],
+    "document": 1440,
+    "regions": [
+      {
+        "name": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+        "x": 128,
+        "y": 454.5625,
+        "width": 481.65625,
+        "height": 221.1875,
+        "scroll": 0
+      },
+      {
+        "name": "division-1",
+        "x": 158.828125,
+        "y": 462.5625,
+        "width": 420,
+        "height": 201.1875,
+        "scroll": 0
+      },
+      {
+        "name": "work-1",
+        "x": 158.828125,
+        "y": 534.5625,
+        "width": 132,
+        "height": 48,
+        "scroll": 0
+      },
+      {
+        "name": "work-2",
+        "x": 302.828125,
+        "y": 534.5625,
+        "width": 132,
+        "height": 129.1875,
+        "scroll": 0
+      },
+      {
+        "name": "work-2-child",
+        "x": 302.828125,
+        "y": 611.15625,
+        "width": 132,
+        "height": 52.59375,
+        "scroll": 0
+      },
+      {
+        "name": "work-3",
+        "x": 446.828125,
+        "y": 534.5625,
+        "width": 132,
+        "height": 48,
+        "scroll": 0
+      },
+      {
+        "name": "ผังบุคลากรแบบระดับและแถว เลื่อนแนวนอนได้",
+        "x": 637.65625,
+        "y": 503.5625,
+        "width": 674.34375,
+        "height": 660,
+        "scroll": 0
+      },
+      {
+        "name": "position-1",
+        "x": 886.828125,
+        "y": 511.5625,
+        "width": 176,
+        "height": 304,
+        "scroll": 0
+      },
+      {
+        "name": "position-2",
+        "x": 886.828125,
+        "y": 839.5625,
+        "width": 176,
+        "height": 304,
+        "scroll": 0
+      }
+    ],
+    "cards": ["ดูรายละเอียด บุคลากรทดสอบ", "ดูรายละเอียด บุคลากรคนที่สอง"]
+  },
+  "consoleErrorCount": 0,
+  "organizationGetCount": 2,
+  "axeViolations": []
+}

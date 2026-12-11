@@ -1,0 +1,22 @@
+{
+  "baselineSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+  "source": "prototype",
+  "layout": {
+    "viewport": 390,
+    "mainHeight": 900,
+    "bodyWidth": 390,
+    "headings": ["จัดการหน่วยงาน", "รายการหน่วยงาน"],
+    "toolbarButtons": [],
+    "topOfPeople": 0,
+    "adminFirstTask": 149,
+    "cardGeometry": [],
+    "forests": [],
+    "portraits": [],
+    "document": 390,
+    "regions": [],
+    "cards": []
+  },
+  "consoleErrorCount": 0,
+  "organizationGetCount": 1,
+  "axeViolations": []
+}

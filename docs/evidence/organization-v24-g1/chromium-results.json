@@ -1,0 +1,182 @@
+{
+  "baselineSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+  "chromium": "156.0.8078.79",
+  "runs": [
+    {
+      "kind": "baseline",
+      "run": "results.json",
+      "stats": {
+        "startTime": "2026-12-11T06:11:55.355Z",
+        "duration": 80618.505,
+        "expected": 6,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "name": "Public organization detail at 390px",
+          "status": "passed",
+          "durationMs": 13713
+        },
+        {
+          "name": "Admin organization workspace at 390px",
+          "status": "passed",
+          "durationMs": 18775
+        },
+        {
+          "name": "Public organization detail at 1440px",
+          "status": "passed",
+          "durationMs": 8028
+        },
+        {
+          "name": "Admin organization workspace at 1440px",
+          "status": "passed",
+          "durationMs": 17244
+        },
+        {
+          "name": "Long Thai, multiple occupants, vacant positions and multiple roots at 390px",
+          "status": "passed",
+          "durationMs": 10264
+        },
+        {
+          "name": "Long Thai, multiple occupants, vacant positions and multiple roots at 1440px",
+          "status": "passed",
+          "durationMs": 10031
+        }
+      ]
+    },
+    {
+      "kind": "baseline",
+      "run": "stress-results.json",
+      "stats": {
+        "startTime": "2026-12-11T06:13:37.782Z",
+        "duration": 28755.146999999997,
+        "expected": 2,
+        "skipped": 4,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "name": "Public organization detail at 390px",
+          "status": "skipped",
+          "durationMs": 3
+        },
+        {
+          "name": "Admin organization workspace at 390px",
+          "status": "skipped",
+          "durationMs": 11
+        },
+        {
+          "name": "Public organization detail at 1440px",
+          "status": "skipped",
+          "durationMs": 1
+        },
+        {
+          "name": "Admin organization workspace at 1440px",
+          "status": "skipped",
+          "durationMs": 1
+        },
+        {
+          "name": "Long Thai, multiple occupants, vacant positions and multiple roots at 390px",
+          "status": "passed",
+          "durationMs": 14833
+        },
+        {
+          "name": "Long Thai, multiple occupants, vacant positions and multiple roots at 1440px",
+          "status": "passed",
+          "durationMs": 11432
+        }
+      ]
+    },
+    {
+      "kind": "prototype",
+      "run": "results.json",
+      "stats": {
+        "startTime": "2026-12-11T06:10:30.827Z",
+        "duration": 81800.358,
+        "expected": 6,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "name": "Public organization detail at 390px",
+          "status": "passed",
+          "durationMs": 13538
+        },
+        {
+          "name": "Admin organization workspace at 390px",
+          "status": "passed",
+          "durationMs": 18285
+        },
+        {
+          "name": "Public organization detail at 1440px",
+          "status": "passed",
+          "durationMs": 8355
+        },
+        {
+          "name": "Admin organization workspace at 1440px",
+          "status": "passed",
+          "durationMs": 17228
+        },
+        {
+          "name": "Long Thai, multiple occupants, vacant positions and multiple roots at 390px",
+          "status": "passed",
+          "durationMs": 10973
+        },
+        {
+          "name": "Long Thai, multiple occupants, vacant positions and multiple roots at 1440px",
+          "status": "passed",
+          "durationMs": 10649
+        }
+      ]
+    },
+    {
+      "kind": "prototype",
+      "run": "stress-results.json",
+      "stats": {
+        "startTime": "2026-12-11T06:17:40.003Z",
+        "duration": 29704.045,
+        "expected": 2,
+        "skipped": 4,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "cases": [
+        {
+          "name": "Public organization detail at 390px",
+          "status": "skipped",
+          "durationMs": 13
+        },
+        {
+          "name": "Admin organization workspace at 390px",
+          "status": "skipped",
+          "durationMs": 1
+        },
+        {
+          "name": "Public organization detail at 1440px",
+          "status": "skipped",
+          "durationMs": 1
+        },
+        {
+          "name": "Admin organization workspace at 1440px",
+          "status": "skipped",
+          "durationMs": 1
+        },
+        {
+          "name": "Long Thai, multiple occupants, vacant positions and multiple roots at 390px",
+          "status": "passed",
+          "durationMs": 15379
+        },
+        {
+          "name": "Long Thai, multiple occupants, vacant positions and multiple roots at 1440px",
+          "status": "passed",
+          "durationMs": 11805
+        }
+      ]
+    }
+  ]
+}

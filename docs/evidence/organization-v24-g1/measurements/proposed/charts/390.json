@@ -1,0 +1,59 @@
+{
+  "baselineSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+  "source": "prototype",
+  "layout": {
+    "viewport": 390,
+    "mainHeight": 1711,
+    "bodyWidth": 390,
+    "headings": [
+      "จัดผังองค์กร",
+      "ลำดับชั้นและตัวอย่างผัง",
+      "เลือกหน่วยงานสำหรับจัดผัง",
+      "ผังหน่วยงาน",
+      "ตำแหน่งใน งานการบัญชี",
+      "จัดระดับและผังบุคลากร"
+    ],
+    "toolbarButtons": ["เต็มหน้าจอ", "เต็มหน้าจอ"],
+    "topOfPeople": 0,
+    "adminFirstTask": 298,
+    "cardGeometry": [
+      {
+        "x": 113,
+        "y": 1163,
+        "w": 164,
+        "h": 304
+      }
+    ],
+    "forests": [
+      {
+        "inner": 444,
+        "visible": 358
+      },
+      {
+        "inner": 322,
+        "visible": 322
+      }
+    ],
+    "portraits": [
+      {
+        "width": 120,
+        "height": 160
+      }
+    ],
+    "document": 390,
+    "regions": [
+      {
+        "name": "ตัวอย่างผังหน่วยงานจากบนลงล่าง เลื่อนแนวนอนเพื่อดูหน่วยงานระดับเดียวกัน",
+        "x": 16,
+        "y": 480.8125,
+        "width": 358,
+        "height": 232,
+        "scroll": 0
+      }
+    ],
+    "cards": ["ดูรายละเอียด บุคลากรหนึ่งคน"]
+  },
+  "consoleErrorCount": 0,
+  "organizationGetCount": 4,
+  "axeViolations": []
+}

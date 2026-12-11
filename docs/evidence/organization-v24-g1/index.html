@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RCAT Organization V2.4 · ตรวจแบบ G1</title>
+    <style>
+      :root {
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        color: #182a21;
+        background: #f4f7f1;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        max-width: 1360px;
+        padding: 24px;
+        margin: auto;
+      }
+      h1 {
+        font-size: clamp(1.5rem, 3vw, 2.25rem);
+        line-height: 1.25;
+        margin: 8px 0;
+      }
+      header {
+        border-bottom: 2px solid #246039;
+        padding-bottom: 16px;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        margin-top: 16px;
+      }
+      a {
+        color: #205f38;
+        text-underline-offset: 0.2em;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        padding-block: 16px;
+      }
+      fieldset {
+        padding: 8px;
+        border: 1px solid #aebdb0;
+        border-radius: 8px;
+      }
+      label {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        margin: 0 6px;
+        min-height: 40px;
+        cursor: pointer;
+      }
+      section {
+        margin: 12px 0 30px;
+        border-top: 1px solid #bfcac0;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin: 12px 0;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      figure {
+        margin: 0;
+        min-width: 0;
+      }
+      figcaption {
+        font-weight: 700;
+        padding: 8px 0;
+      }
+      img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border: 1px solid #bfcac0;
+        border-radius: 6px;
+        background: white;
+      }
+      section[data-width="390"] .pair {
+        grid-template-columns: repeat(2, minmax(0, 390px));
+      }
+      :focus-visible {
+        outline: 3px solid #276640;
+        outline-offset: 3px;
+      }
+      @media (max-width: 640px) {
+        main {
+          padding: 12px;
+        }
+        fieldset {
+          width: 100%;
+        }
+        section[data-width="1440"] .pair {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media print {
+        .controls {
+          display: none;
+        }
+        section:not([hidden]) {
+          break-before: page;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>RCAT Organization V2.4 · ตรวจแบบ G1</h1>
+        <p>ภาพจาก Chromium ที่ใช้ข้อมูลจำลองชุดเดียวกัน กดภาพเพื่อดูขนาดจริง</p>
+        <nav>
+          <a href="design-specification.md">ข้อกำหนดแบบ</a><a href="g1-report.md">รายงานและ Acceptance Matrix</a
+          ><a href="SHA256SUMS.txt">SHA-256</a
+          ><a href="https://github.com/yiwssx/new-www.rcat.ac.th/issues/594">Issue #594</a>
+        </nav>
+      </header>
+      <form class="controls">
+        <fieldset>
+          <legend>หน้าจอ</legend>
+          <label><input type="radio" name="area" value="public" checked />Public</label>
+          <label><input type="radio" name="area" value="admin" />Admin</label>
+          <label><input type="radio" name="area" value="stress" />ข้อมูลหนาแน่นและ Dialog</label>
+        </fieldset>
+        <fieldset>
+          <legend>ความกว้าง</legend>
+          <label><input type="radio" name="width" value="390" checked />390 px</label>
+          <label><input type="radio" name="width" value="1440" />1440 px</label>
+        </fieldset>
+      </form>
+      <section data-area="public" data-width="390" id="public-rows-390">
+        <h2>Public · Rows</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/public-rows/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/public-rows/390.png" alt="Public · Rows 390px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/public-rows/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/public-rows/390.png" alt="Public · Rows 390px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="public" data-width="1440" id="public-rows-1440" hidden>
+        <h2>Public · Rows</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/public-rows/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/public-rows/1440.png" alt="Public · Rows 1440px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/public-rows/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/public-rows/1440.png" alt="Public · Rows 1440px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="public" data-width="390" id="public-tree-390">
+        <h2>Public · Tree</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/public-tree/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/public-tree/390.png" alt="Public · Tree 390px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/public-tree/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/public-tree/390.png" alt="Public · Tree 390px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="public" data-width="1440" id="public-tree-1440" hidden>
+        <h2>Public · Tree</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/public-tree/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/public-tree/1440.png" alt="Public · Tree 1440px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/public-tree/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/public-tree/1440.png" alt="Public · Tree 1440px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="public" data-width="390" id="public-cards-390">
+        <h2>Public · Cards</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/public-cards/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/public-cards/390.png" alt="Public · Cards 390px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/public-cards/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/public-cards/390.png" alt="Public · Cards 390px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="public" data-width="1440" id="public-cards-1440" hidden>
+        <h2>Public · Cards</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/public-cards/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/public-cards/1440.png" alt="Public · Cards 1440px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/public-cards/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/public-cards/1440.png" alt="Public · Cards 1440px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="admin" data-width="390" id="overview-390" hidden>
+        <h2>Admin · ภาพรวมองค์กร</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/overview/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/overview/390.png" alt="Admin · ภาพรวมองค์กร 390px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/overview/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/overview/390.png" alt="Admin · ภาพรวมองค์กร 390px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="admin" data-width="1440" id="overview-1440" hidden>
+        <h2>Admin · ภาพรวมองค์กร</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/overview/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/overview/1440.png" alt="Admin · ภาพรวมองค์กร 1440px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/overview/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/overview/1440.png" alt="Admin · ภาพรวมองค์กร 1440px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="admin" data-width="390" id="units-390" hidden>
+        <h2>Admin · จัดการหน่วยงาน</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/units/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/units/390.png" alt="Admin · จัดการหน่วยงาน 390px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/units/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/units/390.png" alt="Admin · จัดการหน่วยงาน 390px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="admin" data-width="1440" id="units-1440" hidden>
+        <h2>Admin · จัดการหน่วยงาน</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/units/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/units/1440.png" alt="Admin · จัดการหน่วยงาน 1440px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/units/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/units/1440.png" alt="Admin · จัดการหน่วยงาน 1440px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="admin" data-width="390" id="personnel-390" hidden>
+        <h2>Admin · ทะเบียนบุคลากร</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/personnel/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/personnel/390.png" alt="Admin · ทะเบียนบุคลากร 390px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/personnel/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/personnel/390.png" alt="Admin · ทะเบียนบุคลากร 390px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="admin" data-width="1440" id="personnel-1440" hidden>
+        <h2>Admin · ทะเบียนบุคลากร</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/personnel/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/personnel/1440.png" alt="Admin · ทะเบียนบุคลากร 1440px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/personnel/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/personnel/1440.png" alt="Admin · ทะเบียนบุคลากร 1440px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="admin" data-width="390" id="positions-390" hidden>
+        <h2>Admin · จัดการตำแหน่ง</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/positions/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/positions/390.png" alt="Admin · จัดการตำแหน่ง 390px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/positions/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/positions/390.png" alt="Admin · จัดการตำแหน่ง 390px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="admin" data-width="1440" id="positions-1440" hidden>
+        <h2>Admin · จัดการตำแหน่ง</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/positions/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/positions/1440.png" alt="Admin · จัดการตำแหน่ง 1440px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/positions/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/positions/1440.png" alt="Admin · จัดการตำแหน่ง 1440px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="admin" data-width="390" id="assignments-390" hidden>
+        <h2>Admin · มอบหมายหน้าที่</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/assignments/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/assignments/390.png" alt="Admin · มอบหมายหน้าที่ 390px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/assignments/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/assignments/390.png" alt="Admin · มอบหมายหน้าที่ 390px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="admin" data-width="1440" id="assignments-1440" hidden>
+        <h2>Admin · มอบหมายหน้าที่</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/assignments/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/assignments/1440.png" alt="Admin · มอบหมายหน้าที่ 1440px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/assignments/1440.png" target="_blank" rel="noopener"
+              ><img
+                loading="lazy"
+                src="proposed/assignments/1440.png"
+                alt="Admin · มอบหมายหน้าที่ 1440px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="admin" data-width="390" id="charts-390" hidden>
+        <h2>Admin · จัดผังองค์กร</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/charts/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/charts/390.png" alt="Admin · จัดผังองค์กร 390px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/charts/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/charts/390.png" alt="Admin · จัดผังองค์กร 390px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="admin" data-width="1440" id="charts-1440" hidden>
+        <h2>Admin · จัดผังองค์กร</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/charts/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/charts/1440.png" alt="Admin · จัดผังองค์กร 1440px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/charts/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/charts/1440.png" alt="Admin · จัดผังองค์กร 1440px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="stress" data-width="390" id="stress-rows-390" hidden>
+        <h2>Rows · ชื่อไทยยาวและหลายคนในตำแหน่ง</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/stress-rows/390.png" target="_blank" rel="noopener"
+              ><img
+                loading="lazy"
+                src="before/stress-rows/390.png"
+                alt="Rows · ชื่อไทยยาวและหลายคนในตำแหน่ง 390px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/stress-rows/390.png" target="_blank" rel="noopener"
+              ><img
+                loading="lazy"
+                src="proposed/stress-rows/390.png"
+                alt="Rows · ชื่อไทยยาวและหลายคนในตำแหน่ง 390px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="stress" data-width="1440" id="stress-rows-1440" hidden>
+        <h2>Rows · ชื่อไทยยาวและหลายคนในตำแหน่ง</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/stress-rows/1440.png" target="_blank" rel="noopener"
+              ><img
+                loading="lazy"
+                src="before/stress-rows/1440.png"
+                alt="Rows · ชื่อไทยยาวและหลายคนในตำแหน่ง 1440px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/stress-rows/1440.png" target="_blank" rel="noopener"
+              ><img
+                loading="lazy"
+                src="proposed/stress-rows/1440.png"
+                alt="Rows · ชื่อไทยยาวและหลายคนในตำแหน่ง 1440px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="stress" data-width="390" id="stress-tree-390" hidden>
+        <h2>Tree · หลายรากและตำแหน่งว่าง</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/stress-tree/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/stress-tree/390.png" alt="Tree · หลายรากและตำแหน่งว่าง 390px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/stress-tree/390.png" target="_blank" rel="noopener"
+              ><img
+                loading="lazy"
+                src="proposed/stress-tree/390.png"
+                alt="Tree · หลายรากและตำแหน่งว่าง 390px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="stress" data-width="1440" id="stress-tree-1440" hidden>
+        <h2>Tree · หลายรากและตำแหน่งว่าง</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/stress-tree/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/stress-tree/1440.png" alt="Tree · หลายรากและตำแหน่งว่าง 1440px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/stress-tree/1440.png" target="_blank" rel="noopener"
+              ><img
+                loading="lazy"
+                src="proposed/stress-tree/1440.png"
+                alt="Tree · หลายรากและตำแหน่งว่าง 1440px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="stress" data-width="390" id="stress-cards-390" hidden>
+        <h2>Cards · บุคลากรหลายรายการ</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/stress-cards/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/stress-cards/390.png" alt="Cards · บุคลากรหลายรายการ 390px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/stress-cards/390.png" target="_blank" rel="noopener"
+              ><img
+                loading="lazy"
+                src="proposed/stress-cards/390.png"
+                alt="Cards · บุคลากรหลายรายการ 390px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="stress" data-width="1440" id="stress-cards-1440" hidden>
+        <h2>Cards · บุคลากรหลายรายการ</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/stress-cards/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/stress-cards/1440.png" alt="Cards · บุคลากรหลายรายการ 1440px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/stress-cards/1440.png" target="_blank" rel="noopener"
+              ><img
+                loading="lazy"
+                src="proposed/stress-cards/1440.png"
+                alt="Cards · บุคลากรหลายรายการ 1440px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="stress" data-width="390" id="details-390" hidden>
+        <h2>รายละเอียดบุคลากร · Dialog</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/details/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/details/390.png" alt="รายละเอียดบุคลากร · Dialog 390px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/details/390.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="proposed/details/390.png" alt="รายละเอียดบุคลากร · Dialog 390px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <section data-area="stress" data-width="1440" id="details-1440" hidden>
+        <h2>รายละเอียดบุคลากร · Dialog</h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="before/details/1440.png" target="_blank" rel="noopener"
+              ><img loading="lazy" src="before/details/1440.png" alt="รายละเอียดบุคลากร · Dialog 1440px · Before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Proposed After</figcaption>
+            <a href="proposed/details/1440.png" target="_blank" rel="noopener"
+              ><img
+                loading="lazy"
+                src="proposed/details/1440.png"
+                alt="รายละเอียดบุคลากร · Dialog 1440px · Proposed After"
+            /></a>
+          </figure>
+        </div>
+      </section>
+      <script>
+        const form = document.querySelector("form");
+        function show() {
+          const current = new FormData(form);
+          for (const section of document.querySelectorAll("section[data-area]")) {
+            section.hidden =
+              section.dataset.area !== current.get("area") || section.dataset.width !== current.get("width");
+          }
+        }
+        function showLink() {
+          const section = document.getElementById(location.hash.slice(1));
+          if (section?.dataset.area) {
+            form.elements.area.value = section.dataset.area;
+            form.elements.width.value = section.dataset.width;
+          }
+          show();
+          section?.scrollIntoView();
+        }
+        form.addEventListener("change", show);
+        window.addEventListener("hashchange", showLink);
+        showLink();
+      </script>
+    </main>
+  </body>
+</html>

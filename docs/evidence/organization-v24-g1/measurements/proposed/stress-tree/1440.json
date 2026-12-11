@@ -1,0 +1,264 @@
+{
+  "baselineSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+  "source": "prototype",
+  "layout": {
+    "viewport": 1440,
+    "mainHeight": 1106,
+    "bodyWidth": 1440,
+    "headings": ["ฝ่ายวิชาการ", "ผังโครงสร้างหน่วยงาน", "บุคลากร"],
+    "toolbarButtons": ["เต็มหน้าจอ", "เต็มหน้าจอ"],
+    "topOfPeople": 450,
+    "adminFirstTask": 0,
+    "cardGeometry": [
+      {
+        "x": 680,
+        "y": 512,
+        "w": 176,
+        "h": 346
+      },
+      {
+        "x": 868,
+        "y": 512,
+        "w": 176,
+        "h": 394
+      },
+      {
+        "x": 661,
+        "y": 930,
+        "w": 176,
+        "h": 304
+      }
+    ],
+    "forests": [
+      {
+        "inner": 1578,
+        "visible": 482
+      }
+    ],
+    "portraits": [
+      {
+        "width": 120,
+        "height": 160
+      },
+      {
+        "width": 120,
+        "height": 160
+      },
+      {
+        "width": 120,
+        "height": 160
+      }
+    ],
+    "document": 1440,
+    "regions": [
+      {
+        "name": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+        "x": 128,
+        "y": 491.5625,
+        "width": 481.65625,
+        "height": 221.1875,
+        "scroll": 545
+      },
+      {
+        "name": "division-1",
+        "x": -417,
+        "y": 499.5625,
+        "width": 1572,
+        "height": 201.1875,
+        "scroll": 0
+      },
+      {
+        "name": "work-1",
+        "x": -417,
+        "y": 571.5625,
+        "width": 132,
+        "height": 48,
+        "scroll": 0
+      },
+      {
+        "name": "work-2",
+        "x": -273,
+        "y": 571.5625,
+        "width": 132,
+        "height": 129.1875,
+        "scroll": 0
+      },
+      {
+        "name": "work-2-child",
+        "x": -273,
+        "y": 648.15625,
+        "width": 132,
+        "height": 52.59375,
+        "scroll": 0
+      },
+      {
+        "name": "work-3",
+        "x": -129,
+        "y": 571.5625,
+        "width": 132,
+        "height": 48,
+        "scroll": 0
+      },
+      {
+        "name": "extra-0",
+        "x": 15,
+        "y": 571.5625,
+        "width": 132,
+        "height": 48,
+        "scroll": 0
+      },
+      {
+        "name": "extra-1",
+        "x": 159,
+        "y": 571.5625,
+        "width": 132,
+        "height": 48,
+        "scroll": 0
+      },
+      {
+        "name": "extra-2",
+        "x": 303,
+        "y": 571.5625,
+        "width": 132,
+        "height": 48,
+        "scroll": 0
+      },
+      {
+        "name": "extra-3",
+        "x": 447,
+        "y": 571.5625,
+        "width": 132,
+        "height": 48,
+        "scroll": 0
+      },
+      {
+        "name": "extra-4",
+        "x": 591,
+        "y": 571.5625,
+        "width": 132,
+        "height": 48,
+        "scroll": 0
+      },
+      {
+        "name": "extra-5",
+        "x": 735,
+        "y": 571.5625,
+        "width": 132,
+        "height": 48,
+        "scroll": 0
+      },
+      {
+        "name": "extra-6",
+        "x": 879,
+        "y": 571.5625,
+        "width": 132,
+        "height": 48,
+        "scroll": 0
+      },
+      {
+        "name": "extra-7",
+        "x": 1023,
+        "y": 571.5625,
+        "width": 132,
+        "height": 48,
+        "scroll": 0
+      },
+      {
+        "name": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+        "x": 637.65625,
+        "y": 503.5625,
+        "width": 674.34375,
+        "height": 742,
+        "scroll": 0
+      },
+      {
+        "name": "position-1",
+        "x": 643.828125,
+        "y": 511.5625,
+        "width": 436,
+        "height": 722,
+        "scroll": 0
+      },
+      {
+        "name": "position-1",
+        "x": 679.828125,
+        "y": 511.5625,
+        "width": 364,
+        "height": 394,
+        "scroll": 0
+      },
+      {
+        "name": "position-2",
+        "x": 643.828125,
+        "y": 929.5625,
+        "width": 210,
+        "height": 304,
+        "scroll": 0
+      },
+      {
+        "name": "position-2",
+        "x": 660.828125,
+        "y": 929.5625,
+        "width": 176,
+        "height": 304,
+        "scroll": 0
+      },
+      {
+        "name": "vacant-1",
+        "x": 869.828125,
+        "y": 929.5625,
+        "width": 210,
+        "height": 148,
+        "scroll": 0
+      },
+      {
+        "name": "vacant-1",
+        "x": 886.828125,
+        "y": 929.5625,
+        "width": 176,
+        "height": 148,
+        "scroll": 0
+      },
+      {
+        "name": "vacant-2",
+        "x": 1095.828125,
+        "y": 511.5625,
+        "width": 210,
+        "height": 320,
+        "scroll": 0
+      },
+      {
+        "name": "vacant-2",
+        "x": 1112.828125,
+        "y": 511.5625,
+        "width": 176,
+        "height": 148,
+        "scroll": 0
+      },
+      {
+        "name": "vacant-3",
+        "x": 1095.828125,
+        "y": 683.5625,
+        "width": 210,
+        "height": 148,
+        "scroll": 0
+      },
+      {
+        "name": "vacant-3",
+        "x": 1112.828125,
+        "y": 683.5625,
+        "width": 176,
+        "height": 148,
+        "scroll": 0
+      }
+    ],
+    "cards": [
+      "ดูรายละเอียด บุคลากรทดสอบ",
+      "ดูรายละเอียด บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+      "ดูรายละเอียด บุคลากรคนที่สอง"
+    ]
+  },
+  "consoleErrorCount": 0,
+  "organizationGetCount": 2,
+  "axeViolations": []
+}

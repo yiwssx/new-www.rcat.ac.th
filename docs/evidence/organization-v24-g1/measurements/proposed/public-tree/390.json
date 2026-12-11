@@ -1,0 +1,138 @@
+{
+  "baselineSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+  "source": "prototype",
+  "layout": {
+    "viewport": 390,
+    "mainHeight": 1305,
+    "bodyWidth": 390,
+    "headings": ["ฝ่ายวิชาการ", "ผังโครงสร้างหน่วยงาน", "บุคลากร"],
+    "toolbarButtons": ["เต็มหน้าจอ", "เต็มหน้าจอ"],
+    "topOfPeople": 784,
+    "adminFirstTask": 0,
+    "cardGeometry": [
+      {
+        "x": 113,
+        "y": 846,
+        "w": 164,
+        "h": 304
+      },
+      {
+        "x": 113,
+        "y": 1174,
+        "w": 164,
+        "h": 304
+      }
+    ],
+    "forests": [
+      {
+        "inner": 358,
+        "visible": 358
+      }
+    ],
+    "portraits": [
+      {
+        "width": 120,
+        "height": 160
+      },
+      {
+        "width": 120,
+        "height": 160
+      }
+    ],
+    "document": 390,
+    "regions": [
+      {
+        "name": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+        "x": 16,
+        "y": 465.953125,
+        "width": 358,
+        "height": 241.484375,
+        "scroll": 0
+      },
+      {
+        "name": "division-1",
+        "x": 24,
+        "y": 473.953125,
+        "width": 342,
+        "height": 221.484375,
+        "scroll": 0
+      },
+      {
+        "name": "work-1",
+        "x": 24,
+        "y": 545.953125,
+        "width": 106,
+        "height": 48,
+        "scroll": 0
+      },
+      {
+        "name": "work-2",
+        "x": 142,
+        "y": 545.953125,
+        "width": 106,
+        "height": 149.484375,
+        "scroll": 0
+      },
+      {
+        "name": "work-2-child",
+        "x": 142,
+        "y": 642.84375,
+        "width": 106,
+        "height": 52.59375,
+        "scroll": 0
+      },
+      {
+        "name": "work-3",
+        "x": 260,
+        "y": 545.953125,
+        "width": 106,
+        "height": 52.59375,
+        "scroll": 0
+      },
+      {
+        "name": "ผังสายบังคับบัญชา เลื่อนแนวนอนเพื่อดูตำแหน่งทั้งหมด",
+        "x": 16,
+        "y": 838.4375,
+        "width": 358,
+        "height": 652,
+        "scroll": 0
+      },
+      {
+        "name": "position-1",
+        "x": 90,
+        "y": 846.4375,
+        "width": 210,
+        "height": 632,
+        "scroll": 0
+      },
+      {
+        "name": "position-1",
+        "x": 113,
+        "y": 846.4375,
+        "width": 164,
+        "height": 304,
+        "scroll": 0
+      },
+      {
+        "name": "position-2",
+        "x": 90,
+        "y": 1174.4375,
+        "width": 210,
+        "height": 304,
+        "scroll": 0
+      },
+      {
+        "name": "position-2",
+        "x": 113,
+        "y": 1174.4375,
+        "width": 164,
+        "height": 304,
+        "scroll": 0
+      }
+    ],
+    "cards": ["ดูรายละเอียด บุคลากรทดสอบ", "ดูรายละเอียด บุคลากรคนที่สอง"]
+  },
+  "consoleErrorCount": 0,
+  "organizationGetCount": 2,
+  "axeViolations": []
+}

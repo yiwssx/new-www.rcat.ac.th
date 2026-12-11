@@ -1,0 +1,22 @@
+{
+  "baselineSha": "8a980f9c390d9f7f1f56d5d5a4c4c427a7bb7885",
+  "source": "baseline",
+  "layout": {
+    "viewport": 390,
+    "mainHeight": 1248,
+    "bodyWidth": 390,
+    "headings": ["มอบหมายหน้าที่", "หน้าที่ตามตำแหน่ง", "ลำดับชั้นหน่วยงาน", "ตำแหน่งใน งานการบัญชี"],
+    "toolbarButtons": [],
+    "topOfPeople": 0,
+    "adminFirstTask": 289,
+    "cardGeometry": [],
+    "forests": [],
+    "portraits": [],
+    "document": 390,
+    "regions": [],
+    "cards": []
+  },
+  "consoleErrorCount": 0,
+  "organizationGetCount": 4,
+  "axeViolations": []
+}
