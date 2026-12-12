@@ -9,6 +9,11 @@ import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { PublicOrganizationPosition } from "../../features/public-organization";
+import {
+  organizationSelectSx,
+  organizationTextFlow,
+  organizationTypography
+} from "../../features/public-organization/typography";
 import type { MediaAsset } from "../../types";
 import type {
   PublicOrganizationHierarchy,
@@ -57,6 +62,7 @@ function UnitBranch({ branch }: { branch: PublicOrganizationUnitBranch }) {
         data-org-unit-navigation-card="true"
         sx={{
           width: { xs: 106, sm: 132 },
+          minWidth: "6.25rem",
           minHeight: 48,
           borderRadius: 2,
           bgcolor: branch.level === 0 ? "action.hover" : "background.paper",
@@ -76,10 +82,7 @@ function UnitBranch({ branch }: { branch: PublicOrganizationUnitBranch }) {
             px: 0.75,
             py: 0.625,
             textAlign: "center",
-            fontWeight: 700,
-            fontSize: "0.875rem",
-            lineHeight: 1.45,
-            overflowWrap: "anywhere",
+            ...organizationTypography.chartLabel,
             "&:hover": { bgcolor: "action.hover" },
             outlineOffset: -3
           }}
@@ -160,7 +163,7 @@ export default function OrganizationUnitHierarchyView({
     maxHeightDifference: 240
   });
   const surface = { minWidth: 0, pt: 1.25, borderTop: 2, borderColor: "primary.main" };
-  const title = { fontSize: "1.25rem", fontWeight: 700 };
+  const title = organizationTypography.sectionHeading;
 
   return (
     <Box component="section" aria-label="ผังโครงสร้างหน่วยงาน" ref={layoutRef} sx={{ minWidth: 0 }}>
@@ -208,7 +211,7 @@ export default function OrganizationUnitHierarchyView({
               )}
               {otherDepartments.length > 0 && (
                 <Box component="nav" aria-label="แผนกวิชาในฝ่ายวิชาการ">
-                  <Typography variant="h2" sx={{ fontSize: "1.125rem", fontWeight: 700, mb: 1 }}>
+                  <Typography variant="h2" sx={{ ...title, mb: 1 }}>
                     แผนกวิชา
                   </Typography>
                   <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: "wrap" }}>
@@ -222,7 +225,7 @@ export default function OrganizationUnitHierarchyView({
                             alignItems: "center",
                             minHeight: 44,
                             px: 1.5,
-                            overflowWrap: "anywhere"
+                            ...organizationTypography.chartLabel
                           }}
                         >
                           {unit.title}
@@ -254,11 +257,20 @@ export default function OrganizationUnitHierarchyView({
                       value={scope}
                       onChange={(event) => setScope(event.target.value as OrganizationPersonnelScope)}
                       inputProps={{ "aria-label": "ขอบเขตบุคลากร" }}
+                      sx={organizationSelectSx}
                     >
-                      <MenuItem value="direct">เฉพาะบุคลากรของฝ่ายโดยตรง</MenuItem>
-                      <MenuItem value="all">ทั้งหมดในฝ่ายและหน่วยงานย่อย</MenuItem>
+                      <MenuItem sx={{ ...organizationTextFlow, whiteSpace: "normal" }} value="direct">
+                        เฉพาะบุคลากรของฝ่ายโดยตรง
+                      </MenuItem>
+                      <MenuItem sx={{ ...organizationTextFlow, whiteSpace: "normal" }} value="all">
+                        ทั้งหมดในฝ่ายและหน่วยงานย่อย
+                      </MenuItem>
                       {visibleBranches.slice(1).map(({ unit }) => (
-                        <MenuItem key={unit.contentId} value={"unit:" + unit.contentId}>
+                        <MenuItem
+                          key={unit.contentId}
+                          sx={{ ...organizationTextFlow, whiteSpace: "normal" }}
+                          value={"unit:" + unit.contentId}
+                        >
                           เฉพาะ{unit.title}
                         </MenuItem>
                       ))}
@@ -277,7 +289,7 @@ export default function OrganizationUnitHierarchyView({
                       sx={{ minWidth: 0 }}
                     >
                       {unit.contentId !== hierarchy.root!.unit.contentId && (
-                        <Typography variant="h3" sx={{ fontSize: "1.125rem", fontWeight: 700, mb: 1 }}>
+                        <Typography variant="h3" sx={{ ...title, mb: 1 }}>
                           {unit.title}
                         </Typography>
                       )}

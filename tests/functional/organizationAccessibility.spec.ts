@@ -15,6 +15,9 @@ const sampleUnit = {
   depth: 0
 };
 
+const longThaiName = "นางสาว เกื้อกูล ปัญญาวัฒน์รุ่งเรือง";
+const longThaiPosition = "ผู้ประสานงานวิชาการอาชีวศึกษาด้านการวิจัยและพัฒนาท้องถิ่น";
+
 async function installOrganizationFixture(
   page: Page,
   mode: "cards" | "rows" | "tree" = "cards",
@@ -22,7 +25,8 @@ async function installOrganizationFixture(
   extraSiblings = 0,
   twoCardPositions = false,
   multiOccupants = false,
-  vacantPosition = false
+  vacantPosition = false,
+  longThaiText = false
 ) {
   const chartUnit = {
     ...sampleUnit,
@@ -114,7 +118,7 @@ async function installOrganizationFixture(
           {
             id: "position-1",
             unitContentId: "division-1",
-            title: "หัวหน้าฝ่าย",
+            title: longThaiText ? longThaiPosition : "หัวหน้าฝ่าย",
             groupLabel: "",
             groupSortOrder: 0,
             sortOrder: 0,
@@ -126,9 +130,9 @@ async function installOrganizationFixture(
                 sortOrder: 0,
                 person: {
                   id: "person-1",
-                  displayName: "บุคลากรทดสอบ",
+                  displayName: longThaiText ? longThaiName : "บุคลากรทดสอบ",
                   personnelType: "teacher",
-                  employmentPosition: "ครู",
+                  employmentPosition: longThaiText ? "ครูชำนาญการพิเศษ" : "ครู",
                   photoMediaId: null,
                   publicEmail: "",
                   publicPhone: ""
@@ -913,6 +917,8 @@ for (const width of [360, 390, 430, 630, 768, 1280, 1440]) {
     const occupied = chart.locator("[data-org-assignment]");
     const vacant = chart.locator(".MuiCard-root").filter({ hasText: "ตำแหน่งประสานงานหลักสูตรที่ว่าง" });
     await expect(occupied).toHaveCount(3);
+    await expect(occupied.first().locator("p").nth(0)).toHaveCSS("font-size", "14px");
+    await expect(occupied.first().locator("p").nth(1)).toHaveCSS("font-size", "13px");
     await expect(vacant.getByText("ยังไม่มีผู้ดำรงตำแหน่ง")).toBeVisible();
     const vacancy = (await vacant.boundingBox())!;
     const cards = await occupied.evaluateAll((nodes) =>
@@ -931,6 +937,97 @@ for (const width of [360, 390, 430, 630, 768, 1280, 1440]) {
     }
     expect(vacancy.height).toBeLessThan(cards[0]!.height);
     expect(await vacant.evaluate((node) => node.scrollWidth)).toBeLessThanOrEqual(vacancy.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
+for (const width of [360, 1440]) {
+  test(`F8 Thai names and titles remain legible at ${width}px and 200% text size`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await installOrganizationFixture(page, "cards", false, 0, true, true, true, true);
+    await page.goto("/organization/" + encodeURIComponent(slug));
+    await dismissGateIfVisible(page);
+
+    const card = page.locator('[data-org-assignment="assignment-1"]');
+    const name = card.getByText(longThaiName, { exact: true });
+    const title = card.getByText(longThaiPosition, { exact: true });
+    const details = card.getByRole("button", { name: `ดูรายละเอียด ${longThaiName}` });
+    await expect(name).toHaveCSS("font-size", "14px");
+    await expect(name).toHaveCSS("font-weight", "600");
+    await expect(name).toHaveCSS("font-family", /Sarabun/);
+    await expect(name).toHaveCSS("word-break", "normal");
+    await expect(name).toHaveCSS("overflow-wrap", "break-word");
+    await expect(title).toHaveCSS("font-size", "13px");
+    await expect(card.getByText("ครูชำนาญการพิเศษ")).toHaveCSS("font-size", "12px");
+    await expect(details).toHaveCSS("font-size", "12px");
+    await expect(page.locator("html")).toHaveAttribute("lang", "th");
+    await expect
+      .poll(() => page.evaluate(async () => (await document.fonts.load("600 14px Sarabun", "เกื้อกูล")).length))
+      .toBeGreaterThan(0);
+
+    const checkThaiLines = async (text: typeof name) => {
+      const lines = await text.evaluate((element) => {
+        const source = element.firstChild!;
+        const text = source.textContent!;
+        const graphemes = new Intl.Segmenter("th", { granularity: "grapheme" });
+        const words = new Intl.Segmenter("th", { granularity: "word" });
+        const boundaries = new Set([...words.segment(text)].map(({ index }) => index));
+        const range = document.createRange();
+        const lines = new Map<number, number>();
+        for (const { segment, index } of graphemes.segment(text)) {
+          if (!segment.trim()) continue;
+          range.setStart(source, index);
+          range.setEnd(source, index + segment.length);
+          const { y } = range.getBoundingClientRect();
+          if (!lines.has(y)) lines.set(y, index);
+        }
+        return [...lines.values()].map((start) => ({ start, atWordBoundary: boundaries.has(start) }));
+      });
+      expect(lines.length).toBeGreaterThan(1);
+      expect(lines.every(({ atWordBoundary }) => atWordBoundary)).toBe(true);
+    };
+    await checkThaiLines(name);
+    await checkThaiLines(title);
+
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    await expect(name).toHaveCSS("font-size", "28px");
+    await expect(title).toHaveCSS("font-size", "26px");
+    const scope = page.getByRole("combobox", { name: "ขอบเขตบุคลากร" });
+    await expect(scope).toHaveCSS("white-space", "normal");
+    await expect(scope).toHaveCSS("text-overflow", "clip");
+    expect(await scope.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await expect(name).toHaveText(longThaiName);
+    await expect(title).toHaveText(longThaiPosition);
+    for (const text of [name, title]) {
+      await checkThaiLines(text);
+      const visible = await text.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return (
+          element.scrollWidth <= element.clientWidth + 1 &&
+          element.scrollHeight <= element.clientHeight + 1 &&
+          style.textOverflow === "clip" &&
+          style.webkitLineClamp === "none"
+        );
+      });
+      expect(visible).toBe(true);
+    }
+    const portrait = await card.locator("[data-org-photo-ratio]").boundingBox();
+    expect([portrait?.width, portrait?.height]).toEqual([120, 160]);
+    expect((await details.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    const chart = page.getByRole("region", { name: "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้" });
+    const summary = chart.locator("..").locator("summary");
+    await summary.press("Enter");
+    const zoom = chart.locator("..").getByRole("button", { name: "ขยายผัง" });
+    await expect(zoom).toBeInViewport();
+    expect((await zoom.boundingBox())?.width).toBeGreaterThanOrEqual(44);
+    await zoom.press("Escape");
+    await expect(summary).toBeFocused();
+    await details.press("Enter");
+    await expect(page.getByRole("dialog", { name: longThaiName })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(details).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }

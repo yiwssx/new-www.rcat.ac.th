@@ -9,6 +9,11 @@ import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import {
+  organizationChipSx,
+  organizationSearchSx,
+  organizationTypography
+} from "../../features/public-organization/typography";
 import AssignmentIndOutlinedIcon from "@mui/icons-material/AssignmentIndOutlined";
 import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
@@ -323,12 +328,12 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
                 {query.isSuccess && (
                   <Typography
                     component="p"
-                    sx={{ fontSize: "2rem", lineHeight: 1.15, color: "primary.main", fontWeight: 700 }}
+                    sx={{ fontSize: "1.5rem", lineHeight: 1.4, color: "primary.main", fontWeight: 600 }}
                   >
                     {query.data.total ?? query.data.items.length}
                   </Typography>
                 )}
-                <Typography color="text.secondary" variant="body2">
+                <Typography color="text.secondary" sx={organizationTypography.adminPrimary}>
                   {label}
                 </Typography>
                 {query.isPending && <Typography role="status">กำลังโหลด…</Typography>}
@@ -359,9 +364,11 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
               <Stack
                 direction={{ xs: "column", sm: "row" }}
                 spacing={2}
-                sx={{ justifyContent: "space-between", alignItems: { sm: "center" } }}
+                useFlexGap
+                sx={{ flexWrap: "wrap", justifyContent: "space-between", alignItems: { sm: "center" } }}
               >
                 <TextField
+                  sx={{ ...organizationSearchSx, flex: { sm: "1 1 17rem" } }}
                   label="ค้นหาชื่อ, Slug หรือประเภทหน่วยงาน"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
@@ -435,8 +442,9 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
                   >
                     <Box sx={{ minWidth: 0 }}>
                       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
-                        <Typography sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>{unit.title}</Typography>
+                        <Typography sx={organizationTypography.adminPrimary}>{unit.title}</Typography>
                         <Chip
+                          sx={organizationChipSx}
                           size="small"
                           label={
                             ORGANIZATION_KIND_LABELS[unit.unit_kind as keyof typeof ORGANIZATION_KIND_LABELS] ??
@@ -445,12 +453,13 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
                           variant="outlined"
                         />
                         <Chip
+                          sx={organizationChipSx}
                           size="small"
                           color={unit.status === "published" ? "success" : "default"}
                           label={ORGANIZATION_STATUS_LABELS[unit.status] ?? unit.status}
                         />
                       </Stack>
-                      <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere", mt: 0.5 }}>
+                      <Typography color="text.secondary" sx={{ ...organizationTypography.adminSecondary, mt: 0.5 }}>
                         /{unit.slug} · อันดับ{" "}
                         {serverSearching && !unitRanks.has(unit.content_id)
                           ? "—"

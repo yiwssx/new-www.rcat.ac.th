@@ -4,6 +4,7 @@ import Stack from "@mui/material/Stack";
 import { chartPlacement, type OrganizationChartLayout } from "../../../shared/organizationChartLayout";
 import type { MediaAsset } from "../../types";
 import type { PublicOrganizationPosition } from "../../features/public-organization";
+import { organizationTypography } from "../../features/public-organization/typography";
 import OrganizationPersonCard from "./OrganizationPersonCard";
 import { organizationBranchConnectors } from "./organizationBranchConnectors";
 import OrganizationChartViewport from "./OrganizationChartViewport";
@@ -57,10 +58,7 @@ function PositionCards({
             mb: 1,
             maxWidth: 310,
             textAlign: "center",
-            fontSize: "0.875rem",
-            fontWeight: 700,
-            lineHeight: 1.45,
-            overflowWrap: "anywhere"
+            ...organizationTypography.chartLabel
           }}
         >
           {position.title}

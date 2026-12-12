@@ -5,6 +5,7 @@ import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { organizationTextFlow } from "../../features/public-organization/typography";
 import { getPublicOrganizationIndex, type PublicOrganizationPosition } from "../../features/public-organization";
 import { isAcademicDivision, publishedDepartmentLinks } from "../../features/public-organization/personnelScope";
 import { publicOrganizationDetailQueryOptions } from "../../features/public-organization";
@@ -61,7 +62,7 @@ export default function PublicOrganizationDetailPage({ slug }: Props) {
 
   return (
     <Box component="article" sx={{ mx: { xs: -2, sm: -3 }, minWidth: 0, pb: 5 }}>
-      <Breadcrumbs aria-label="ลำดับหน่วยงาน" sx={{ mb: 1.5 }}>
+      <Breadcrumbs aria-label="ลำดับหน่วยงาน" sx={{ mb: 1.5, ...organizationTextFlow, "& li": { minWidth: 0 } }}>
         <Link href="/" underline="hover" color="inherit">
           หน้าหลัก
         </Link>
@@ -81,12 +82,17 @@ export default function PublicOrganizationDetailPage({ slug }: Props) {
         <Box sx={{ minWidth: 0 }}>
           <Typography
             variant="h1"
-            sx={{ fontSize: { xs: "1.7rem", md: "2.25rem" }, fontWeight: 700, overflowWrap: "anywhere" }}
+            sx={{
+              ...organizationTextFlow,
+              fontSize: { xs: "1.5rem", md: "1.875rem" },
+              fontWeight: 600,
+              lineHeight: 1.45
+            }}
           >
             {data.unit.title}
           </Typography>
           {data.unit.summary && (
-            <Typography color="text.secondary" sx={{ mt: 1, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
+            <Typography color="text.secondary" sx={{ ...organizationTextFlow, mt: 1, whiteSpace: "pre-line" }}>
               {data.unit.summary}
             </Typography>
           )}

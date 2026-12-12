@@ -335,10 +335,28 @@ test("F6-C02 and C03 Admin Charts expose one save revision and separate preview 
     }
     const chart = preview.getByRole("region", { name: regionName, exact: true });
     const summary = chart.locator("..").locator("summary");
+    await expect(chart.getByText("บุคลากรหนึ่งคน", { exact: true })).toHaveCSS("font-size", "14px");
+    await expect(chart.getByText("เจ้าหน้าที่ประจำงาน", { exact: true })).toHaveCSS("font-size", "13px");
+    await expect(summary).toHaveCSS("font-size", "13px");
     await expect(summary).toHaveAccessibleName("มุมมองผัง: ตัวอย่างผังบุคลากร งานการบัญชี");
     await expect(summary).toHaveAttribute("aria-controls", (await chart.getAttribute("id"))!);
     await expect(revision).toHaveCount(1);
   }
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  const mode = page.getByRole("combobox", { name: "รูปแบบผัง" });
+  const levelLabel = page.locator("label").filter({ hasText: "ระดับชั้น" }).first();
+  await expect(levelLabel).toBeVisible();
+  expect(await levelLabel.evaluate((label) => label.scrollWidth <= label.clientWidth + 1)).toBe(true);
+  const parent = page.getByRole("combobox", { name: "ขึ้นตรงต่อตำแหน่ง" }).first();
+  await expect(parent).toHaveCSS("white-space", "normal");
+  await expect(parent).toHaveCSS("text-overflow", "clip");
+  await expect(mode).toHaveCSS("white-space", "normal");
+  await expect(mode).toHaveCSS("text-overflow", "clip");
+  expect(await mode.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  await expect(save).toBeEnabled();
   expect(requests).toHaveLength(0);
 });
 
@@ -393,4 +411,20 @@ test.describe("touch drag to the compact assignment band", () => {
     await expect(dialog).toHaveCount(0);
     expect(requests).toHaveLength(0);
   });
+});
+
+test("F8 enlarged assignment names have room for Thai words next to transfer controls", async ({ page }) => {
+  const requests = await installTransferFixture(page);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  const name = page.getByText("บุคลากรหนึ่งคน", { exact: true });
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(name).toHaveCSS("font-size", "28px");
+    expect((await name.boundingBox())!.width).toBeGreaterThan(150);
+    await expect(page.getByRole("button", { name: "ย้ายตำแหน่งหรือหน่วยงาน", exact: true })).toBeEnabled();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  expect(requests).toHaveLength(0);
 });
