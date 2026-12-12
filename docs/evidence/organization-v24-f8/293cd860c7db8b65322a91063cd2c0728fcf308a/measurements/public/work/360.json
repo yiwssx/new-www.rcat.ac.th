@@ -1,0 +1,2422 @@
+{
+  "before": {
+    "normal": {
+      "exactSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+      "width": 360,
+      "mode": "cards",
+      "id": "work",
+      "a11y": null,
+      "organizationGetCount": 1,
+      "readyMs": 4363,
+      "errors": 0,
+      "text": {
+        "lang": "th",
+        "fontFaces": [
+          {
+            "family": "Sarabun",
+            "weight": "400",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "500",
+            "status": "unloaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "700",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "800",
+            "status": "loaded"
+          }
+        ],
+        "fontReady": true,
+        "documentWidth": 360,
+        "rootFont": "16px",
+        "text": [
+          {
+            "text": "งานการบัญชี",
+            "tag": "P",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "400",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 83,
+            "contentWidth": 83,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "งานการบัญชี",
+                "end": 11,
+                "width": 83.2
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "งานการบัญชี",
+            "tag": "H1",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 27.2,
+            "weight": "700",
+            "lineHeight": "35.36px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 147,
+            "contentWidth": 147,
+            "height": 35,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "งานการบัญชี",
+                "end": 11,
+                "width": 146.7
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากร",
+            "tag": "H2",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 20,
+            "weight": "700",
+            "lineHeight": "26.8px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 70,
+            "contentWidth": 70,
+            "height": 27,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากร",
+                "end": 7,
+                "width": 69.6
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "มุมมองผัง",
+            "tag": "SUMMARY",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14,
+            "weight": "600",
+            "lineHeight": "21px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 92,
+            "contentWidth": 72,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "มุมมองผัง",
+                "end": 9,
+                "width": 83.3
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรหนึ่งคน",
+            "tag": "P",
+            "card": 373,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "700",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 105,
+            "contentWidth": 105,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรหนึ่งคน",
+                "end": 14,
+                "width": 104.5
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "เจ้าหน้าที่ประจำงาน",
+            "tag": "P",
+            "card": 373,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14.4,
+            "weight": "600",
+            "lineHeight": "21.6px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 120,
+            "contentWidth": 120,
+            "height": 22,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "เจ้าหน้าที่ประจำงาน",
+                "end": 19,
+                "width": 119.9
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรสนับสนุน",
+            "tag": "P",
+            "card": 373,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14.4,
+            "weight": "400",
+            "lineHeight": "21.6px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 102,
+            "contentWidth": 102,
+            "height": 22,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรสนับสนุน",
+                "end": 15,
+                "width": 102
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ดูรายละเอียด",
+            "tag": "BUTTON",
+            "card": 373,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "700",
+            "lineHeight": "18.2px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 99,
+            "contentWidth": 71,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ดูรายละเอียด",
+                "end": 12,
+                "width": 85.3
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+            "tag": "P",
+            "card": 373,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "700",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 130,
+            "contentWidth": 130,
+            "height": 96,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรสมมติ วิจัย",
+                "end": 18,
+                "width": 128.2
+              },
+              {
+                "text": "และพัฒนา",
+                "end": 26,
+                "width": 101.3
+              },
+              {
+                "text": "ศักยภาพวิชาชีพ",
+                "end": 40,
+                "width": 119.2
+              },
+              {
+                "text": "อาชีวศึกษา",
+                "end": 50,
+                "width": 103
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "เจ้าหน้าที่ประจำงาน",
+            "tag": "P",
+            "card": 373,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14.4,
+            "weight": "600",
+            "lineHeight": "21.6px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 120,
+            "contentWidth": 120,
+            "height": 22,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "เจ้าหน้าที่ประจำงาน",
+                "end": 19,
+                "width": 119.9
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรสนับสนุน",
+            "tag": "P",
+            "card": 373,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14.4,
+            "weight": "400",
+            "lineHeight": "21.6px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 102,
+            "contentWidth": 102,
+            "height": 22,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรสนับสนุน",
+                "end": 15,
+                "width": 102
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ดูรายละเอียด",
+            "tag": "BUTTON",
+            "card": 373,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "700",
+            "lineHeight": "18.2px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 99,
+            "contentWidth": 71,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ดูรายละเอียด",
+                "end": 12,
+                "width": 85.3
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรหนึ่งคน",
+            "tag": "P",
+            "card": 373,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "700",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 105,
+            "contentWidth": 105,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรหนึ่งคน",
+                "end": 14,
+                "width": 104.5
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ผู้ประสานงานสนับสนุนวิชาชีพและบริหารจัดการงานอาชีวศึกษา",
+            "tag": "P",
+            "card": 373,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14.4,
+            "weight": "600",
+            "lineHeight": "21.6px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 130,
+            "contentWidth": 130,
+            "height": 86,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ผู้ประสานงาน",
+                "end": 12,
+                "width": 106.5
+              },
+              {
+                "text": "สนับสนุนวิชาชีพและ",
+                "end": 30,
+                "width": 127.2
+              },
+              {
+                "text": "บริหารจัดการงาน",
+                "end": 45,
+                "width": 117
+              },
+              {
+                "text": "อาชีวศึกษา",
+                "end": 55,
+                "width": 99.1
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรสนับสนุน",
+            "tag": "P",
+            "card": 373,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14.4,
+            "weight": "400",
+            "lineHeight": "21.6px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 102,
+            "contentWidth": 102,
+            "height": 22,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรสนับสนุน",
+                "end": 15,
+                "width": 102
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ดูรายละเอียด",
+            "tag": "BUTTON",
+            "card": 373,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "700",
+            "lineHeight": "18.2px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 99,
+            "contentWidth": 71,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ดูรายละเอียด",
+                "end": 12,
+                "width": 85.3
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ผู้ประสานงานประจำหน่วย",
+            "tag": "P",
+            "card": 177,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14.4,
+            "weight": "600",
+            "lineHeight": "21.6px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 130,
+            "contentWidth": 130,
+            "height": 43,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ผู้ประสานงานประจำ",
+                "end": 17,
+                "width": 126.6
+              },
+              {
+                "text": "หน่วย",
+                "end": 22,
+                "width": 82.4
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ยังไม่มีผู้ดำรงตำแหน่ง",
+            "tag": "P",
+            "card": 177,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14.4,
+            "weight": "400",
+            "lineHeight": "21.6px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 125,
+            "contentWidth": 125,
+            "height": 22,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ยังไม่มีผู้ดำรงตำแหน่ง",
+                "end": 22,
+                "width": 124.9
+              }
+            ],
+            "wordBoundaryDeviations": []
+          }
+        ],
+        "clickTargets": [
+          {
+            "label": "มุมมองผัง: ผังบุคลากร งานการบัญชี",
+            "width": 94,
+            "height": 46
+          },
+          {
+            "label": "ดูรายละเอียด บุคลากรหนึ่งคน",
+            "width": 99,
+            "height": 44
+          },
+          {
+            "label": "ดูรายละเอียด บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+            "width": 99,
+            "height": 44
+          },
+          {
+            "label": "ดูรายละเอียด บุคลากรหนึ่งคน",
+            "width": 99,
+            "height": 44
+          }
+        ],
+        "portraitBoxes": [
+          [120, 160],
+          [120, 160],
+          [120, 160]
+        ],
+        "loadedPortraits": 3
+      },
+      "document": 360,
+      "mainHeight": 738,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "visible": 328,
+          "scrollWidth": 636,
+          "intrinsic": 636
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 373,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 373,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 373,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "edges": [],
+      "nav": {
+        "responseMs": 18,
+        "domInteractiveMs": 100
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    "doubleText": {
+      "lang": "th",
+      "fontFaces": [
+        {
+          "family": "Sarabun",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "700",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "800",
+          "status": "loaded"
+        }
+      ],
+      "fontReady": true,
+      "documentWidth": 360,
+      "rootFont": "32px",
+      "text": [
+        {
+          "text": "งานการบัญชี",
+          "tag": "P",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "400",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 166,
+          "contentWidth": 166,
+          "height": 48,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "งานการบัญชี",
+              "end": 11,
+              "width": 166.5
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "งานการบัญชี",
+          "tag": "H1",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 54.4,
+          "weight": "700",
+          "lineHeight": "70.72px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 294,
+          "contentWidth": 294,
+          "height": 71,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "งานการบัญชี",
+              "end": 11,
+              "width": 293.5
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากร",
+          "tag": "H2",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 40,
+          "weight": "700",
+          "lineHeight": "53.6px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 139,
+          "contentWidth": 139,
+          "height": 54,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากร",
+              "end": 7,
+              "width": 139.2
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "มุมมองผัง",
+          "tag": "SUMMARY",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28,
+          "weight": "600",
+          "lineHeight": "42px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 165,
+          "contentWidth": 145,
+          "height": 44,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "มุมมองผัง",
+              "end": 9,
+              "width": 155.6
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากรหนึ่งคน",
+          "tag": "P",
+          "card": 842,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "700",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 130,
+          "contentWidth": 130,
+          "height": 96,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากร",
+              "end": 7,
+              "width": 120.7
+            },
+            {
+              "text": "หนึ่งคน",
+              "end": 14,
+              "width": 113.8
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "เจ้าหน้าที่ประจำงาน",
+          "tag": "P",
+          "card": 842,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28.8,
+          "weight": "600",
+          "lineHeight": "43.2px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 130,
+          "contentWidth": 130,
+          "height": 86,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "เจ้าหน้าที่",
+              "end": 11,
+              "width": 121
+            },
+            {
+              "text": "ประจำงาน",
+              "end": 19,
+              "width": 128.9
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากรสนับสนุน",
+          "tag": "P",
+          "card": 842,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28.8,
+          "weight": "400",
+          "lineHeight": "43.2px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 130,
+          "contentWidth": 130,
+          "height": 86,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากร",
+              "end": 7,
+              "width": 113.6
+            },
+            {
+              "text": "สนับสนุน",
+              "end": 15,
+              "width": 118.5
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ดูรายละเอียด",
+          "tag": "BUTTON",
+          "card": 842,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "700",
+          "lineHeight": "36.4px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 130,
+          "contentWidth": 102,
+          "height": 81,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ดูราย",
+              "end": 5,
+              "width": 93.7
+            },
+            {
+              "text": "ละเอียด",
+              "end": 12,
+              "width": 107.6
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+          "tag": "P",
+          "card": 842,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "700",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 130,
+          "contentWidth": 130,
+          "height": 384,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากร",
+              "end": 7,
+              "width": 120.7
+            },
+            {
+              "text": "สมมติ",
+              "end": 12,
+              "width": 104.8
+            },
+            {
+              "text": "วิจัยและ",
+              "end": 21,
+              "width": 120.3
+            },
+            {
+              "text": "พัฒนา",
+              "end": 26,
+              "width": 109.4
+            },
+            {
+              "text": "ศักยภาพ",
+              "end": 33,
+              "width": 124
+            },
+            {
+              "text": "วิชาชีพ",
+              "end": 40,
+              "width": 114.3
+            },
+            {
+              "text": "อาชีวศึก",
+              "end": 48,
+              "width": 121.3
+            },
+            {
+              "text": "ษา",
+              "end": 50,
+              "width": 84.6
+            }
+          ],
+          "wordBoundaryDeviations": [48]
+        },
+        {
+          "text": "เจ้าหน้าที่ประจำงาน",
+          "tag": "P",
+          "card": 842,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28.8,
+          "weight": "600",
+          "lineHeight": "43.2px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 130,
+          "contentWidth": 130,
+          "height": 86,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "เจ้าหน้าที่",
+              "end": 11,
+              "width": 121
+            },
+            {
+              "text": "ประจำงาน",
+              "end": 19,
+              "width": 128.9
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากรสนับสนุน",
+          "tag": "P",
+          "card": 842,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28.8,
+          "weight": "400",
+          "lineHeight": "43.2px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 130,
+          "contentWidth": 130,
+          "height": 86,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากร",
+              "end": 7,
+              "width": 113.6
+            },
+            {
+              "text": "สนับสนุน",
+              "end": 15,
+              "width": 118.5
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ดูรายละเอียด",
+          "tag": "BUTTON",
+          "card": 842,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "700",
+          "lineHeight": "36.4px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 130,
+          "contentWidth": 102,
+          "height": 81,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ดูราย",
+              "end": 5,
+              "width": 93.7
+            },
+            {
+              "text": "ละเอียด",
+              "end": 12,
+              "width": 107.6
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากรหนึ่งคน",
+          "tag": "P",
+          "card": 842,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "700",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 130,
+          "contentWidth": 130,
+          "height": 96,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากร",
+              "end": 7,
+              "width": 120.7
+            },
+            {
+              "text": "หนึ่งคน",
+              "end": 14,
+              "width": 113.8
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ผู้ประสานงานสนับสนุนวิชาชีพและบริหารจัดการงานอาชีวศึกษา",
+          "tag": "P",
+          "card": 842,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28.8,
+          "weight": "600",
+          "lineHeight": "43.2px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 130,
+          "contentWidth": 130,
+          "height": 389,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ผู้ประสาน",
+              "end": 9,
+              "width": 124.4
+            },
+            {
+              "text": "งาน",
+              "end": 12,
+              "width": 88.6
+            },
+            {
+              "text": "สนับสนุน",
+              "end": 20,
+              "width": 119.7
+            },
+            {
+              "text": "วิชาชีพ",
+              "end": 27,
+              "width": 109.4
+            },
+            {
+              "text": "และ",
+              "end": 30,
+              "width": 90.4
+            },
+            {
+              "text": "บริหาร",
+              "end": 36,
+              "width": 105.3
+            },
+            {
+              "text": "จัดการงาน",
+              "end": 45,
+              "width": 128.8
+            },
+            {
+              "text": "อาชีวศึกษ",
+              "end": 54,
+              "width": 126
+            },
+            {
+              "text": "า",
+              "end": 55,
+              "width": 72.3
+            }
+          ],
+          "wordBoundaryDeviations": [54]
+        },
+        {
+          "text": "บุคลากรสนับสนุน",
+          "tag": "P",
+          "card": 842,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28.8,
+          "weight": "400",
+          "lineHeight": "43.2px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 130,
+          "contentWidth": 130,
+          "height": 86,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากร",
+              "end": 7,
+              "width": 113.6
+            },
+            {
+              "text": "สนับสนุน",
+              "end": 15,
+              "width": 118.5
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ดูรายละเอียด",
+          "tag": "BUTTON",
+          "card": 842,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "700",
+          "lineHeight": "36.4px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 130,
+          "contentWidth": 102,
+          "height": 81,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ดูราย",
+              "end": 5,
+              "width": 93.7
+            },
+            {
+              "text": "ละเอียด",
+              "end": 12,
+              "width": 107.6
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ผู้ประสานงานประจำหน่วย",
+          "tag": "P",
+          "card": 371,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28.8,
+          "weight": "600",
+          "lineHeight": "43.2px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 130,
+          "contentWidth": 130,
+          "height": 130,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ผู้ประสาน",
+              "end": 9,
+              "width": 124.4
+            },
+            {
+              "text": "งานประจำ",
+              "end": 17,
+              "width": 128.9
+            },
+            {
+              "text": "หน่วย",
+              "end": 22,
+              "width": 99.8
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ยังไม่มีผู้ดำรงตำแหน่ง",
+          "tag": "P",
+          "card": 371,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28.8,
+          "weight": "400",
+          "lineHeight": "43.2px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 130,
+          "contentWidth": 130,
+          "height": 130,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ยังไม่มีผู้",
+              "end": 11,
+              "width": 112
+            },
+            {
+              "text": "ดำรง",
+              "end": 15,
+              "width": 94
+            },
+            {
+              "text": "ตำแหน่ง",
+              "end": 22,
+              "width": 113.9
+            }
+          ],
+          "wordBoundaryDeviations": []
+        }
+      ],
+      "clickTargets": [
+        {
+          "label": "มุมมองผัง: ผังบุคลากร งานการบัญชี",
+          "width": 167,
+          "height": 46
+        },
+        {
+          "label": "ดูรายละเอียด บุคลากรหนึ่งคน",
+          "width": 130,
+          "height": 81
+        },
+        {
+          "label": "ดูรายละเอียด บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+          "width": 130,
+          "height": 81
+        },
+        {
+          "label": "ดูรายละเอียด บุคลากรหนึ่งคน",
+          "width": 130,
+          "height": 81
+        }
+      ],
+      "portraitBoxes": [
+        [120, 160],
+        [120, 160],
+        [120, 160]
+      ],
+      "loadedPortraits": 3
+    }
+  },
+  "after": {
+    "normal": {
+      "exactSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "width": 360,
+      "mode": "cards",
+      "id": "work",
+      "a11y": null,
+      "organizationGetCount": 1,
+      "readyMs": 3154,
+      "errors": 0,
+      "text": {
+        "lang": "th",
+        "fontFaces": [
+          {
+            "family": "Sarabun",
+            "weight": "400",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "500",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "700",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "800",
+            "status": "loaded"
+          }
+        ],
+        "fontReady": true,
+        "documentWidth": 360,
+        "rootFont": "16px",
+        "fieldLabels": [],
+        "text": [
+          {
+            "text": "งานการบัญชี",
+            "tag": "P",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "400",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 83,
+            "contentWidth": 83,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "งานการบัญชี",
+                "end": 11,
+                "width": 83.2
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "งานการบัญชี",
+            "tag": "H1",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 24,
+            "weight": "600",
+            "lineHeight": "34.8px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 130,
+            "contentWidth": 130,
+            "height": 35,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "งานการบัญชี",
+                "end": 11,
+                "width": 129.5
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากร",
+            "tag": "H2",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 18,
+            "weight": "600",
+            "lineHeight": "26.1px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 63,
+            "contentWidth": 63,
+            "height": 26,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากร",
+                "end": 7,
+                "width": 62.6
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "มุมมองผัง",
+            "tag": "SUMMARY",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "600",
+            "lineHeight": "18.85px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 87,
+            "contentWidth": 67,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "มุมมองผัง",
+                "end": 9,
+                "width": 78.1
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรหนึ่งคน",
+            "tag": "P",
+            "card": 331,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14,
+            "weight": "600",
+            "lineHeight": "20.3px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 91,
+            "contentWidth": 91,
+            "height": 20,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรหนึ่งคน",
+                "end": 14,
+                "width": 91.4
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "เจ้าหน้าที่ประจำงาน",
+            "tag": "P",
+            "card": 331,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "500",
+            "lineHeight": "18.85px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 106,
+            "contentWidth": 106,
+            "height": 19,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "เจ้าหน้าที่ประจำงาน",
+                "end": 19,
+                "width": 105.9
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรสนับสนุน",
+            "tag": "P",
+            "card": 331,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 12,
+            "weight": "400",
+            "lineHeight": "17.4px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 85,
+            "contentWidth": 85,
+            "height": 17,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรสนับสนุน",
+                "end": 15,
+                "width": 85.1
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ดูรายละเอียด",
+            "tag": "BUTTON",
+            "card": 331,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 12,
+            "weight": "600",
+            "lineHeight": "17.4px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 94,
+            "contentWidth": 66,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ดูรายละเอียด",
+                "end": 12,
+                "width": 79.8
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+            "tag": "P",
+            "card": 331,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14,
+            "weight": "600",
+            "lineHeight": "20.3px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 130,
+            "contentWidth": 130,
+            "height": 61,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรสมมติ วิจัย",
+                "end": 18,
+                "width": 120.3
+              },
+              {
+                "text": "และพัฒนาศักยภาพ",
+                "end": 33,
+                "width": 122.6
+              },
+              {
+                "text": "วิชาชีพอาชีวศึกษา",
+                "end": 50,
+                "width": 119.8
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "เจ้าหน้าที่ประจำงาน",
+            "tag": "P",
+            "card": 331,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "500",
+            "lineHeight": "18.85px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 106,
+            "contentWidth": 106,
+            "height": 19,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "เจ้าหน้าที่ประจำงาน",
+                "end": 19,
+                "width": 105.9
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรสนับสนุน",
+            "tag": "P",
+            "card": 331,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 12,
+            "weight": "400",
+            "lineHeight": "17.4px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 85,
+            "contentWidth": 85,
+            "height": 17,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรสนับสนุน",
+                "end": 15,
+                "width": 85.1
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ดูรายละเอียด",
+            "tag": "BUTTON",
+            "card": 331,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 12,
+            "weight": "600",
+            "lineHeight": "17.4px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 94,
+            "contentWidth": 66,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ดูรายละเอียด",
+                "end": 12,
+                "width": 79.8
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรหนึ่งคน",
+            "tag": "P",
+            "card": 331,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14,
+            "weight": "600",
+            "lineHeight": "20.3px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 91,
+            "contentWidth": 91,
+            "height": 20,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรหนึ่งคน",
+                "end": 14,
+                "width": 91.4
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ผู้ประสานงานสนับสนุนวิชาชีพและบริหารจัดการงานอาชีวศึกษา",
+            "tag": "P",
+            "card": 331,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "500",
+            "lineHeight": "18.85px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 130,
+            "contentWidth": 130,
+            "height": 57,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ผู้ประสานงานสนับสนุน",
+                "end": 20,
+                "width": 126
+              },
+              {
+                "text": "วิชาชีพและบริหาร",
+                "end": 36,
+                "width": 113.5
+              },
+              {
+                "text": "จัดการงานอาชีวศึกษา",
+                "end": 55,
+                "width": 123
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรสนับสนุน",
+            "tag": "P",
+            "card": 331,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 12,
+            "weight": "400",
+            "lineHeight": "17.4px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 85,
+            "contentWidth": 85,
+            "height": 17,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรสนับสนุน",
+                "end": 15,
+                "width": 85.1
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ดูรายละเอียด",
+            "tag": "BUTTON",
+            "card": 331,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 12,
+            "weight": "600",
+            "lineHeight": "17.4px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 94,
+            "contentWidth": 66,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ดูรายละเอียด",
+                "end": 12,
+                "width": 79.8
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ผู้ประสานงานประจำหน่วย",
+            "tag": "P",
+            "card": 167,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "500",
+            "lineHeight": "18.85px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 130,
+            "contentWidth": 130,
+            "height": 38,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ผู้ประสานงานประจำ",
+                "end": 17,
+                "width": 119.5
+              },
+              {
+                "text": "หน่วย",
+                "end": 22,
+                "width": 80.5
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ยังไม่มีผู้ดำรงตำแหน่ง",
+            "tag": "P",
+            "card": 167,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 12,
+            "weight": "400",
+            "lineHeight": "17.4px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 104,
+            "contentWidth": 104,
+            "height": 17,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ยังไม่มีผู้ดำรงตำแหน่ง",
+                "end": 22,
+                "width": 104.2
+              }
+            ],
+            "wordBoundaryDeviations": []
+          }
+        ],
+        "clickTargets": [
+          {
+            "label": "มุมมองผัง: ผังบุคลากร งานการบัญชี",
+            "width": 89,
+            "height": 46
+          },
+          {
+            "label": "ดูรายละเอียด บุคลากรหนึ่งคน",
+            "width": 94,
+            "height": 44
+          },
+          {
+            "label": "ดูรายละเอียด บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+            "width": 94,
+            "height": 44
+          },
+          {
+            "label": "ดูรายละเอียด บุคลากรหนึ่งคน",
+            "width": 94,
+            "height": 44
+          }
+        ],
+        "portraitBoxes": [
+          [120, 160],
+          [120, 160],
+          [120, 160]
+        ],
+        "loadedPortraits": 3
+      },
+      "document": 360,
+      "mainHeight": 693,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ตำแหน่งของงานการบัญชี เลื่อนแนวนอนได้",
+          "visible": 328,
+          "scrollWidth": 636,
+          "intrinsic": 636
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 331,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 331,
+          "assignment": "assignment-second",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 148,
+          "height": 331,
+          "assignment": "assignment-dual",
+          "textFits": true
+        }
+      ],
+      "edges": [],
+      "nav": {
+        "responseMs": 19,
+        "domInteractiveMs": 58
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    "doubleText": {
+      "lang": "th",
+      "fontFaces": [
+        {
+          "family": "Sarabun",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "500",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "700",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "800",
+          "status": "loaded"
+        }
+      ],
+      "fontReady": true,
+      "documentWidth": 360,
+      "rootFont": "32px",
+      "fieldLabels": [],
+      "text": [
+        {
+          "text": "งานการบัญชี",
+          "tag": "P",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "400",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 166,
+          "contentWidth": 166,
+          "height": 48,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "งานการบัญชี",
+              "end": 11,
+              "width": 166.5
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "งานการบัญชี",
+          "tag": "H1",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 48,
+          "weight": "600",
+          "lineHeight": "69.6px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 259,
+          "contentWidth": 259,
+          "height": 70,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "งานการบัญชี",
+              "end": 11,
+              "width": 259.1
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากร",
+          "tag": "H2",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 36,
+          "weight": "600",
+          "lineHeight": "52.2px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 125,
+          "contentWidth": 125,
+          "height": 52,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากร",
+              "end": 7,
+              "width": 125.3
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "มุมมองผัง",
+          "tag": "SUMMARY",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "600",
+          "lineHeight": "37.7px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 154,
+          "contentWidth": 134,
+          "height": 44,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "มุมมองผัง",
+              "end": 9,
+              "width": 145.3
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากรหนึ่งคน",
+          "tag": "P",
+          "card": 588,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28,
+          "weight": "600",
+          "lineHeight": "40.6px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 172,
+          "contentWidth": 172,
+          "height": 81,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากรหนึ่ง",
+              "end": 12,
+              "width": 159.6
+            },
+            {
+              "text": "คน",
+              "end": 14,
+              "width": 103.8
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "เจ้าหน้าที่ประจำงาน",
+          "tag": "P",
+          "card": 588,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "500",
+          "lineHeight": "37.7px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 172,
+          "contentWidth": 172,
+          "height": 75,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "เจ้าหน้าที่ประจำ",
+              "end": 16,
+              "width": 171.1
+            },
+            {
+              "text": "งาน",
+              "end": 19,
+              "width": 106.8
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากรสนับสนุน",
+          "tag": "P",
+          "card": 588,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 24,
+          "weight": "400",
+          "lineHeight": "34.8px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 170,
+          "contentWidth": 170,
+          "height": 35,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากรสนับสนุน",
+              "end": 15,
+              "width": 170.1
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ดูรายละเอียด",
+          "tag": "BUTTON",
+          "card": 588,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 24,
+          "weight": "600",
+          "lineHeight": "34.8px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 160,
+          "contentWidth": 132,
+          "height": 44,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ดูรายละเอียด",
+              "end": 12,
+              "width": 145.6
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+          "tag": "P",
+          "card": 588,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28,
+          "weight": "600",
+          "lineHeight": "40.6px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 172,
+          "contentWidth": 172,
+          "height": 244,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากรสมมติ",
+              "end": 12,
+              "width": 169.5
+            },
+            {
+              "text": "วิจัยและ",
+              "end": 21,
+              "width": 134.4
+            },
+            {
+              "text": "พัฒนา",
+              "end": 26,
+              "width": 124.8
+            },
+            {
+              "text": "ศักยภาพ",
+              "end": 33,
+              "width": 137.6
+            },
+            {
+              "text": "วิชาชีพ",
+              "end": 40,
+              "width": 129.2
+            },
+            {
+              "text": "อาชีวศึกษา",
+              "end": 50,
+              "width": 152.4
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "เจ้าหน้าที่ประจำงาน",
+          "tag": "P",
+          "card": 588,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "500",
+          "lineHeight": "37.7px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 172,
+          "contentWidth": 172,
+          "height": 75,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "เจ้าหน้าที่ประจำ",
+              "end": 16,
+              "width": 171.1
+            },
+            {
+              "text": "งาน",
+              "end": 19,
+              "width": 106.8
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากรสนับสนุน",
+          "tag": "P",
+          "card": 588,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 24,
+          "weight": "400",
+          "lineHeight": "34.8px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 170,
+          "contentWidth": 170,
+          "height": 35,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากรสนับสนุน",
+              "end": 15,
+              "width": 170.1
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ดูรายละเอียด",
+          "tag": "BUTTON",
+          "card": 588,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 24,
+          "weight": "600",
+          "lineHeight": "34.8px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 160,
+          "contentWidth": 132,
+          "height": 44,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ดูรายละเอียด",
+              "end": 12,
+              "width": 145.6
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากรหนึ่งคน",
+          "tag": "P",
+          "card": 588,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28,
+          "weight": "600",
+          "lineHeight": "40.6px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 172,
+          "contentWidth": 172,
+          "height": 81,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากรหนึ่ง",
+              "end": 12,
+              "width": 159.6
+            },
+            {
+              "text": "คน",
+              "end": 14,
+              "width": 103.8
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ผู้ประสานงานสนับสนุนวิชาชีพและบริหารจัดการงานอาชีวศึกษา",
+          "tag": "P",
+          "card": 588,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "500",
+          "lineHeight": "37.7px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 172,
+          "contentWidth": 172,
+          "height": 188,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ผู้ประสานงาน",
+              "end": 12,
+              "width": 159.3
+            },
+            {
+              "text": "สนับสนุน",
+              "end": 20,
+              "width": 134.7
+            },
+            {
+              "text": "วิชาชีพและ",
+              "end": 30,
+              "width": 147.1
+            },
+            {
+              "text": "บริหารจัดการ",
+              "end": 42,
+              "width": 157.3
+            },
+            {
+              "text": "งานอาชีวศึกษา",
+              "end": 55,
+              "width": 166.6
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากรสนับสนุน",
+          "tag": "P",
+          "card": 588,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 24,
+          "weight": "400",
+          "lineHeight": "34.8px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 170,
+          "contentWidth": 170,
+          "height": 35,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากรสนับสนุน",
+              "end": 15,
+              "width": 170.1
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ดูรายละเอียด",
+          "tag": "BUTTON",
+          "card": 588,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 24,
+          "weight": "600",
+          "lineHeight": "34.8px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 160,
+          "contentWidth": 132,
+          "height": 44,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ดูรายละเอียด",
+              "end": 12,
+              "width": 145.6
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ผู้ประสานงานประจำหน่วย",
+          "tag": "P",
+          "card": 257,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "500",
+          "lineHeight": "37.7px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 172,
+          "contentWidth": 172,
+          "height": 75,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ผู้ประสานงาน",
+              "end": 12,
+              "width": 159.3
+            },
+            {
+              "text": "ประจำหน่วย",
+              "end": 22,
+              "width": 152.5
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ยังไม่มีผู้ดำรงตำแหน่ง",
+          "tag": "P",
+          "card": 257,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 24,
+          "weight": "400",
+          "lineHeight": "34.8px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 172,
+          "contentWidth": 172,
+          "height": 70,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ยังไม่มีผู้ดำรง",
+              "end": 15,
+              "width": 149.4
+            },
+            {
+              "text": "ตำแหน่ง",
+              "end": 22,
+              "width": 126.8
+            }
+          ],
+          "wordBoundaryDeviations": []
+        }
+      ],
+      "clickTargets": [
+        {
+          "label": "มุมมองผัง: ผังบุคลากร งานการบัญชี",
+          "width": 156,
+          "height": 46
+        },
+        {
+          "label": "ดูรายละเอียด บุคลากรหนึ่งคน",
+          "width": 160,
+          "height": 44
+        },
+        {
+          "label": "ดูรายละเอียด บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+          "width": 160,
+          "height": 44
+        },
+        {
+          "label": "ดูรายละเอียด บุคลากรหนึ่งคน",
+          "width": 160,
+          "height": 44
+        }
+      ],
+      "portraitBoxes": [
+        [120, 160],
+        [120, 160],
+        [120, 160]
+      ],
+      "loadedPortraits": 3
+    }
+  }
+}

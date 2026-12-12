@@ -1,0 +1,1724 @@
+{
+  "before": {
+    "normal": {
+      "exactSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+      "width": 768,
+      "mode": "cards",
+      "id": "department",
+      "a11y": null,
+      "organizationGetCount": 1,
+      "readyMs": 6419,
+      "errors": 0,
+      "text": {
+        "lang": "th",
+        "fontFaces": [
+          {
+            "family": "Sarabun",
+            "weight": "400",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "500",
+            "status": "unloaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "700",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "800",
+            "status": "loaded"
+          }
+        ],
+        "fontReady": true,
+        "documentWidth": 768,
+        "rootFont": "16px",
+        "text": [
+          {
+            "text": "แผนกวิชาเทคโนโลยีการเกษตร",
+            "tag": "P",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "400",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 197,
+            "contentWidth": 197,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "แผนกวิชาเทคโนโลยีการเกษตร",
+                "end": 25,
+                "width": 197.3
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "แผนกวิชาเทคโนโลยีการเกษตร",
+            "tag": "H1",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 27.2,
+            "weight": "700",
+            "lineHeight": "35.36px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 350,
+            "contentWidth": 350,
+            "height": 35,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "แผนกวิชาเทคโนโลยีการเกษตร",
+                "end": 25,
+                "width": 349.7
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากร",
+            "tag": "H2",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 20,
+            "weight": "700",
+            "lineHeight": "26.8px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 70,
+            "contentWidth": 70,
+            "height": 27,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากร",
+                "end": 7,
+                "width": 69.6
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "มุมมองผัง",
+            "tag": "SUMMARY",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14,
+            "weight": "600",
+            "lineHeight": "21px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 92,
+            "contentWidth": 72,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "มุมมองผัง",
+                "end": 9,
+                "width": 83.3
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรสมมติประจำแผนก",
+            "tag": "P",
+            "card": 371,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "700",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 156,
+            "contentWidth": 156,
+            "height": 48,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรสมมติประจำ",
+                "end": 17,
+                "width": 148.1
+              },
+              {
+                "text": "แผนก",
+                "end": 21,
+                "width": 98.1
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "หัวหน้าแผนกวิชานวัตกรรมการจัดการเทคโนโลยีการเกษตร",
+            "tag": "P",
+            "card": 371,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14.4,
+            "weight": "600",
+            "lineHeight": "21.6px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 156,
+            "contentWidth": 156,
+            "height": 65,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "หัวหน้าแผนกวิชา",
+                "end": 15,
+                "width": 129.8
+              },
+              {
+                "text": "นวัตกรรมการจัดการ",
+                "end": 32,
+                "width": 138.7
+              },
+              {
+                "text": "เทคโนโลยีการเกษตร",
+                "end": 49,
+                "width": 140.3
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ครู",
+            "tag": "P",
+            "card": 371,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14.4,
+            "weight": "400",
+            "lineHeight": "21.6px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 16,
+            "contentWidth": 16,
+            "height": 22,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ครู",
+                "end": 3,
+                "width": 15.7
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ดูรายละเอียด",
+            "tag": "BUTTON",
+            "card": 371,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "700",
+            "lineHeight": "18.2px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 99,
+            "contentWidth": 71,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ดูรายละเอียด",
+                "end": 12,
+                "width": 85.3
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+            "tag": "P",
+            "card": 371,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "700",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 156,
+            "contentWidth": 156,
+            "height": 72,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรสมมติ วิจัยและ",
+                "end": 21,
+                "width": 155.3
+              },
+              {
+                "text": "พัฒนาศักยภาพวิชาชีพ",
+                "end": 40,
+                "width": 154.4
+              },
+              {
+                "text": "อาชีวศึกษา",
+                "end": 50,
+                "width": 116
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ครูผู้รับผิดชอบงานพัฒนาศักยภาพวิชาชีพ",
+            "tag": "P",
+            "card": 371,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14.4,
+            "weight": "600",
+            "lineHeight": "21.6px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 156,
+            "contentWidth": 156,
+            "height": 43,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ครูผู้รับผิดชอบงานพัฒนา",
+                "end": 23,
+                "width": 153.6
+              },
+              {
+                "text": "ศักยภาพวิชาชีพ",
+                "end": 37,
+                "width": 126.7
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ครู",
+            "tag": "P",
+            "card": 371,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14.4,
+            "weight": "400",
+            "lineHeight": "21.6px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 16,
+            "contentWidth": 16,
+            "height": 22,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ครู",
+                "end": 3,
+                "width": 15.7
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ดูรายละเอียด",
+            "tag": "BUTTON",
+            "card": 371,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "700",
+            "lineHeight": "18.2px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 99,
+            "contentWidth": 71,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ดูรายละเอียด",
+                "end": 12,
+                "width": 85.3
+              }
+            ],
+            "wordBoundaryDeviations": []
+          }
+        ],
+        "clickTargets": [
+          {
+            "label": "มุมมองผัง: ผังบุคลากร แผนกวิชาเทคโนโลยีการเกษตร",
+            "width": 94,
+            "height": 46
+          },
+          {
+            "label": "ดูรายละเอียด บุคลากรสมมติประจำแผนก",
+            "width": 99,
+            "height": 44
+          },
+          {
+            "label": "ดูรายละเอียด บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+            "width": 99,
+            "height": 44
+          }
+        ],
+        "portraitBoxes": [
+          [120, 160],
+          [120, 160]
+        ],
+        "loadedPortraits": 0
+      },
+      "document": 768,
+      "mainHeight": 683,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ตำแหน่งของแผนกวิชาเทคโนโลยีการเกษตร เลื่อนแนวนอนได้",
+          "visible": 720,
+          "scrollWidth": 720,
+          "intrinsic": 364
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 371,
+          "assignment": "assignment-dep-first",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 371,
+          "assignment": "assignment-dep-second",
+          "textFits": true
+        }
+      ],
+      "edges": [],
+      "nav": {
+        "responseMs": 82,
+        "domInteractiveMs": 237
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    "doubleText": {
+      "lang": "th",
+      "fontFaces": [
+        {
+          "family": "Sarabun",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "700",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "800",
+          "status": "loaded"
+        }
+      ],
+      "fontReady": true,
+      "documentWidth": 768,
+      "rootFont": "32px",
+      "text": [
+        {
+          "text": "แผนกวิชาเทคโนโลยีการเกษตร",
+          "tag": "P",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "400",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 395,
+          "contentWidth": 395,
+          "height": 48,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "แผนกวิชาเทคโนโลยีการเกษตร",
+              "end": 25,
+              "width": 394.7
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "แผนกวิชาเทคโนโลยีการเกษตร",
+          "tag": "H1",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 54.4,
+          "weight": "700",
+          "lineHeight": "70.72px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 672,
+          "contentWidth": 672,
+          "height": 141,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "แผนกวิชาเทคโนโลยี",
+              "end": 17,
+              "width": 461.8
+            },
+            {
+              "text": "การเกษตร",
+              "end": 25,
+              "width": 237.8
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากร",
+          "tag": "H2",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 40,
+          "weight": "700",
+          "lineHeight": "53.6px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 139,
+          "contentWidth": 139,
+          "height": 54,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากร",
+              "end": 7,
+              "width": 139.2
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "มุมมองผัง",
+          "tag": "SUMMARY",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28,
+          "weight": "600",
+          "lineHeight": "42px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 165,
+          "contentWidth": 145,
+          "height": 44,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "มุมมองผัง",
+              "end": 9,
+              "width": 155.6
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากรสมมติประจำแผนก",
+          "tag": "P",
+          "card": 818,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "700",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 156,
+          "contentWidth": 156,
+          "height": 192,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากร",
+              "end": 7,
+              "width": 133.7
+            },
+            {
+              "text": "สมมติ",
+              "end": 12,
+              "width": 117.8
+            },
+            {
+              "text": "ประจำ",
+              "end": 17,
+              "width": 122.7
+            },
+            {
+              "text": "แผนก",
+              "end": 21,
+              "width": 118.2
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "หัวหน้าแผนกวิชานวัตกรรมการจัดการเทคโนโลยีการเกษตร",
+          "tag": "P",
+          "card": 818,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28.8,
+          "weight": "600",
+          "lineHeight": "43.2px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 156,
+          "contentWidth": 156,
+          "height": 259,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "หัวหน้า",
+              "end": 7,
+              "width": 121
+            },
+            {
+              "text": "แผนกวิชา",
+              "end": 15,
+              "width": 138.6
+            },
+            {
+              "text": "นวัตกรรม",
+              "end": 23,
+              "width": 136.1
+            },
+            {
+              "text": "การจัดการ",
+              "end": 32,
+              "width": 141.3
+            },
+            {
+              "text": "เทคโนโลยี",
+              "end": 41,
+              "width": 139.7
+            },
+            {
+              "text": "การเกษตร",
+              "end": 49,
+              "width": 141
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ครู",
+          "tag": "P",
+          "card": 818,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28.8,
+          "weight": "400",
+          "lineHeight": "43.2px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 31,
+          "contentWidth": 31,
+          "height": 43,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ครู",
+              "end": 3,
+              "width": 31.3
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ดูรายละเอียด",
+          "tag": "BUTTON",
+          "card": 818,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "700",
+          "lineHeight": "36.4px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 156,
+          "contentWidth": 128,
+          "height": 81,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ดูราย",
+              "end": 5,
+              "width": 106.7
+            },
+            {
+              "text": "ละเอียด",
+              "end": 12,
+              "width": 120.6
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+          "tag": "P",
+          "card": 818,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "700",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 156,
+          "contentWidth": 156,
+          "height": 288,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากร",
+              "end": 7,
+              "width": 133.7
+            },
+            {
+              "text": "สมมติ วิจัย",
+              "end": 18,
+              "width": 148.6
+            },
+            {
+              "text": "และพัฒนา",
+              "end": 26,
+              "width": 150.6
+            },
+            {
+              "text": "ศักยภาพ",
+              "end": 33,
+              "width": 137
+            },
+            {
+              "text": "วิชาชีพ",
+              "end": 40,
+              "width": 127.3
+            },
+            {
+              "text": "อาชีวศึกษา",
+              "end": 50,
+              "width": 153.9
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ครูผู้รับผิดชอบงานพัฒนาศักยภาพวิชาชีพ",
+          "tag": "P",
+          "card": 818,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28.8,
+          "weight": "600",
+          "lineHeight": "43.2px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 156,
+          "contentWidth": 156,
+          "height": 216,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ครูผู้รับผิด",
+              "end": 12,
+              "width": 138.2
+            },
+            {
+              "text": "ชอบงาน",
+              "end": 18,
+              "width": 129
+            },
+            {
+              "text": "พัฒนา",
+              "end": 23,
+              "width": 118
+            },
+            {
+              "text": "ศักยภาพ",
+              "end": 30,
+              "width": 131.1
+            },
+            {
+              "text": "วิชาชีพ",
+              "end": 37,
+              "width": 122.4
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ครู",
+          "tag": "P",
+          "card": 818,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28.8,
+          "weight": "400",
+          "lineHeight": "43.2px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 31,
+          "contentWidth": 31,
+          "height": 43,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ครู",
+              "end": 3,
+              "width": 31.3
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ดูรายละเอียด",
+          "tag": "BUTTON",
+          "card": 818,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "700",
+          "lineHeight": "36.4px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 156,
+          "contentWidth": 128,
+          "height": 81,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ดูราย",
+              "end": 5,
+              "width": 106.7
+            },
+            {
+              "text": "ละเอียด",
+              "end": 12,
+              "width": 120.6
+            }
+          ],
+          "wordBoundaryDeviations": []
+        }
+      ],
+      "clickTargets": [
+        {
+          "label": "มุมมองผัง: ผังบุคลากร แผนกวิชาเทคโนโลยีการเกษตร",
+          "width": 167,
+          "height": 46
+        },
+        {
+          "label": "ดูรายละเอียด บุคลากรสมมติประจำแผนก",
+          "width": 156,
+          "height": 81
+        },
+        {
+          "label": "ดูรายละเอียด บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+          "width": 156,
+          "height": 81
+        }
+      ],
+      "portraitBoxes": [
+        [120, 160],
+        [120, 160]
+      ],
+      "loadedPortraits": 0
+    }
+  },
+  "after": {
+    "normal": {
+      "exactSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "width": 768,
+      "mode": "cards",
+      "id": "department",
+      "a11y": null,
+      "organizationGetCount": 1,
+      "readyMs": 4318,
+      "errors": 0,
+      "text": {
+        "lang": "th",
+        "fontFaces": [
+          {
+            "family": "Sarabun",
+            "weight": "400",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "500",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "700",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "800",
+            "status": "loaded"
+          }
+        ],
+        "fontReady": true,
+        "documentWidth": 768,
+        "rootFont": "16px",
+        "fieldLabels": [],
+        "text": [
+          {
+            "text": "แผนกวิชาเทคโนโลยีการเกษตร",
+            "tag": "P",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "400",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 197,
+            "contentWidth": 197,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "แผนกวิชาเทคโนโลยีการเกษตร",
+                "end": 25,
+                "width": 197.3
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "แผนกวิชาเทคโนโลยีการเกษตร",
+            "tag": "H1",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 24,
+            "weight": "600",
+            "lineHeight": "34.8px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 309,
+            "contentWidth": 309,
+            "height": 35,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "แผนกวิชาเทคโนโลยีการเกษตร",
+                "end": 25,
+                "width": 308.7
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากร",
+            "tag": "H2",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 18,
+            "weight": "600",
+            "lineHeight": "26.1px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 63,
+            "contentWidth": 63,
+            "height": 26,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากร",
+                "end": 7,
+                "width": 62.6
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "มุมมองผัง",
+            "tag": "SUMMARY",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "600",
+            "lineHeight": "18.85px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 87,
+            "contentWidth": 67,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "มุมมองผัง",
+                "end": 9,
+                "width": 78.1
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรสมมติประจำแผนก",
+            "tag": "P",
+            "card": 350,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14,
+            "weight": "600",
+            "lineHeight": "20.3px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 156,
+            "contentWidth": 156,
+            "height": 41,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรสมมติประจำ",
+                "end": 17,
+                "width": 139.3
+              },
+              {
+                "text": "แผนก",
+                "end": 21,
+                "width": 95.6
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "หัวหน้าแผนกวิชานวัตกรรมการจัดการเทคโนโลยีการเกษตร",
+            "tag": "P",
+            "card": 350,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "500",
+            "lineHeight": "18.85px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 156,
+            "contentWidth": 156,
+            "height": 57,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "หัวหน้าแผนกวิชานวัตกรรม",
+                "end": 23,
+                "width": 149.3
+              },
+              {
+                "text": "การจัดการเทคโนโลยี",
+                "end": 41,
+                "width": 133
+              },
+              {
+                "text": "การเกษตร",
+                "end": 49,
+                "width": 105.7
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ครู",
+            "tag": "P",
+            "card": 350,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 12,
+            "weight": "400",
+            "lineHeight": "17.4px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 13,
+            "contentWidth": 13,
+            "height": 17,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ครู",
+                "end": 3,
+                "width": 13
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ดูรายละเอียด",
+            "tag": "BUTTON",
+            "card": 350,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 12,
+            "weight": "600",
+            "lineHeight": "17.4px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 94,
+            "contentWidth": 66,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ดูรายละเอียด",
+                "end": 12,
+                "width": 79.8
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+            "tag": "P",
+            "card": 350,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14,
+            "weight": "600",
+            "lineHeight": "20.3px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 156,
+            "contentWidth": 156,
+            "height": 61,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรสมมติ วิจัยและ",
+                "end": 21,
+                "width": 145.6
+              },
+              {
+                "text": "พัฒนาศักยภาพวิชาชีพ",
+                "end": 40,
+                "width": 144.8
+              },
+              {
+                "text": "อาชีวศึกษา",
+                "end": 50,
+                "width": 111.2
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ครูผู้รับผิดชอบงานพัฒนาศักยภาพวิชาชีพ",
+            "tag": "P",
+            "card": 350,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "500",
+            "lineHeight": "18.85px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 156,
+            "contentWidth": 156,
+            "height": 38,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ครูผู้รับผิดชอบงานพัฒนา",
+                "end": 23,
+                "width": 144.7
+              },
+              {
+                "text": "ศักยภาพวิชาชีพ",
+                "end": 37,
+                "width": 120.8
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ครู",
+            "tag": "P",
+            "card": 350,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 12,
+            "weight": "400",
+            "lineHeight": "17.4px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 13,
+            "contentWidth": 13,
+            "height": 17,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ครู",
+                "end": 3,
+                "width": 13
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ดูรายละเอียด",
+            "tag": "BUTTON",
+            "card": 350,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 12,
+            "weight": "600",
+            "lineHeight": "17.4px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 94,
+            "contentWidth": 66,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ดูรายละเอียด",
+                "end": 12,
+                "width": 79.8
+              }
+            ],
+            "wordBoundaryDeviations": []
+          }
+        ],
+        "clickTargets": [
+          {
+            "label": "มุมมองผัง: ผังบุคลากร แผนกวิชาเทคโนโลยีการเกษตร",
+            "width": 89,
+            "height": 46
+          },
+          {
+            "label": "ดูรายละเอียด บุคลากรสมมติประจำแผนก",
+            "width": 94,
+            "height": 44
+          },
+          {
+            "label": "ดูรายละเอียด บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+            "width": 94,
+            "height": 44
+          }
+        ],
+        "portraitBoxes": [
+          [120, 160],
+          [120, 160]
+        ],
+        "loadedPortraits": 0
+      },
+      "document": 768,
+      "mainHeight": 661,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ตำแหน่งของแผนกวิชาเทคโนโลยีการเกษตร เลื่อนแนวนอนได้",
+          "visible": 720,
+          "scrollWidth": 720,
+          "intrinsic": 364
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 350,
+          "assignment": "assignment-dep-first",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 174,
+          "height": 350,
+          "assignment": "assignment-dep-second",
+          "textFits": true
+        }
+      ],
+      "edges": [],
+      "nav": {
+        "responseMs": 44,
+        "domInteractiveMs": 92
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    "doubleText": {
+      "lang": "th",
+      "fontFaces": [
+        {
+          "family": "Sarabun",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "500",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "700",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "800",
+          "status": "loaded"
+        }
+      ],
+      "fontReady": true,
+      "documentWidth": 768,
+      "rootFont": "32px",
+      "fieldLabels": [],
+      "text": [
+        {
+          "text": "แผนกวิชาเทคโนโลยีการเกษตร",
+          "tag": "P",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "400",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 395,
+          "contentWidth": 395,
+          "height": 48,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "แผนกวิชาเทคโนโลยีการเกษตร",
+              "end": 25,
+              "width": 394.7
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "แผนกวิชาเทคโนโลยีการเกษตร",
+          "tag": "H1",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 48,
+          "weight": "600",
+          "lineHeight": "69.6px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 617,
+          "contentWidth": 617,
+          "height": 70,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "แผนกวิชาเทคโนโลยีการเกษตร",
+              "end": 25,
+              "width": 617.4
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากร",
+          "tag": "H2",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 36,
+          "weight": "600",
+          "lineHeight": "52.2px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 125,
+          "contentWidth": 125,
+          "height": 52,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากร",
+              "end": 7,
+              "width": 125.3
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "มุมมองผัง",
+          "tag": "SUMMARY",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "600",
+          "lineHeight": "37.7px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 154,
+          "contentWidth": 134,
+          "height": 44,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "มุมมองผัง",
+              "end": 9,
+              "width": 145.3
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากรสมมติประจำแผนก",
+          "tag": "P",
+          "card": 625,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28,
+          "weight": "600",
+          "lineHeight": "40.6px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 172,
+          "contentWidth": 172,
+          "height": 81,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากรสมมติ",
+              "end": 12,
+              "width": 169.5
+            },
+            {
+              "text": "ประจำแผนก",
+              "end": 21,
+              "width": 160.3
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "หัวหน้าแผนกวิชานวัตกรรมการจัดการเทคโนโลยีการเกษตร",
+          "tag": "P",
+          "card": 625,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "500",
+          "lineHeight": "37.7px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 172,
+          "contentWidth": 172,
+          "height": 188,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "หัวหน้าแผนก",
+              "end": 11,
+              "width": 155.9
+            },
+            {
+              "text": "วิชานวัตกรรม",
+              "end": 23,
+              "width": 158.7
+            },
+            {
+              "text": "การจัดการ",
+              "end": 32,
+              "width": 141.8
+            },
+            {
+              "text": "เทคโนโลยี",
+              "end": 41,
+              "width": 140.2
+            },
+            {
+              "text": "การเกษตร",
+              "end": 49,
+              "width": 141.3
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ครู",
+          "tag": "P",
+          "card": 625,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 24,
+          "weight": "400",
+          "lineHeight": "34.8px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 26,
+          "contentWidth": 26,
+          "height": 35,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ครู",
+              "end": 3,
+              "width": 26.1
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ดูรายละเอียด",
+          "tag": "BUTTON",
+          "card": 625,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 24,
+          "weight": "600",
+          "lineHeight": "34.8px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 160,
+          "contentWidth": 132,
+          "height": 44,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ดูรายละเอียด",
+              "end": 12,
+              "width": 145.6
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+          "tag": "P",
+          "card": 625,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28,
+          "weight": "600",
+          "lineHeight": "40.6px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 172,
+          "contentWidth": 172,
+          "height": 244,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากรสมมติ",
+              "end": 12,
+              "width": 169.5
+            },
+            {
+              "text": "วิจัยและ",
+              "end": 21,
+              "width": 134.4
+            },
+            {
+              "text": "พัฒนา",
+              "end": 26,
+              "width": 124.8
+            },
+            {
+              "text": "ศักยภาพ",
+              "end": 33,
+              "width": 137.6
+            },
+            {
+              "text": "วิชาชีพ",
+              "end": 40,
+              "width": 129.2
+            },
+            {
+              "text": "อาชีวศึกษา",
+              "end": 50,
+              "width": 152.4
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ครูผู้รับผิดชอบงานพัฒนาศักยภาพวิชาชีพ",
+          "tag": "P",
+          "card": 625,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "500",
+          "lineHeight": "37.7px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 172,
+          "contentWidth": 172,
+          "height": 113,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ครูผู้รับผิดชอบ",
+              "end": 15,
+              "width": 163.4
+            },
+            {
+              "text": "งานพัฒนา",
+              "end": 23,
+              "width": 141.9
+            },
+            {
+              "text": "ศักยภาพวิชาชีพ",
+              "end": 37,
+              "width": 171.7
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ครู",
+          "tag": "P",
+          "card": 625,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 24,
+          "weight": "400",
+          "lineHeight": "34.8px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 26,
+          "contentWidth": 26,
+          "height": 35,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ครู",
+              "end": 3,
+              "width": 26.1
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ดูรายละเอียด",
+          "tag": "BUTTON",
+          "card": 625,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 24,
+          "weight": "600",
+          "lineHeight": "34.8px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 160,
+          "contentWidth": 132,
+          "height": 44,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ดูรายละเอียด",
+              "end": 12,
+              "width": 145.6
+            }
+          ],
+          "wordBoundaryDeviations": []
+        }
+      ],
+      "clickTargets": [
+        {
+          "label": "มุมมองผัง: ผังบุคลากร แผนกวิชาเทคโนโลยีการเกษตร",
+          "width": 156,
+          "height": 46
+        },
+        {
+          "label": "ดูรายละเอียด บุคลากรสมมติประจำแผนก",
+          "width": 160,
+          "height": 44
+        },
+        {
+          "label": "ดูรายละเอียด บุคลากรสมมติ วิจัยและพัฒนาศักยภาพวิชาชีพอาชีวศึกษา",
+          "width": 160,
+          "height": 44
+        }
+      ],
+      "portraitBoxes": [
+        [120, 160],
+        [120, 160]
+      ],
+      "loadedPortraits": 0
+    }
+  }
+}

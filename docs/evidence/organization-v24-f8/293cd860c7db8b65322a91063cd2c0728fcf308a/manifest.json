@@ -1,0 +1,1122 @@
+{
+  "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+  "baselineSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+  "applicationPullRequest": 865,
+  "issue": 594,
+  "fixture": "Browser-local synthetic Thai data, sample portrait and no production service. Both trees rendered by Vite in test mode using Playwright and Chromium with service workers blocked. No image retouching.",
+  "screenshots": [
+    {
+      "path": "images/admin/assignments/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "da9783a798280d112df4fbc835973c8b6178a7ea5f2f94ea548dc03cc2f22b59",
+      "imagePx": {
+        "width": 1440,
+        "height": 1210
+      },
+      "surface": "admin/assignments",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/assignments/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "9c3315596f48b95323ef734cead8d1103fa4fa8ab3a92fda811e698b080191b3",
+        "imagePx": {
+          "width": 1440,
+          "height": 1265
+        }
+      }
+    },
+    {
+      "path": "images/admin/assignments/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "10f5c3af77f37e321929f8eca971c31f87c4cf768f0a08fbf465303c750f70a4",
+      "imagePx": {
+        "width": 390,
+        "height": 1652
+      },
+      "surface": "admin/assignments",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/assignments/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "4c57ca835b8cc68560fa1c01426e833584079be066afaa2d88bed8c0a48fd49e",
+        "imagePx": {
+          "width": 390,
+          "height": 1694
+        }
+      }
+    },
+    {
+      "path": "images/admin/charts-cards/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "ee71ea5420fbd443109687f93e9fee68c7625cb2111a98a458a8566d2c24b688",
+      "imagePx": {
+        "width": 1440,
+        "height": 1393
+      },
+      "surface": "admin/charts-cards",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/charts-cards/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "4bcc88f90c77cda38b320071f4692f495200e09b0f3a94c449e98728db07ec67",
+        "imagePx": {
+          "width": 1440,
+          "height": 1428
+        }
+      }
+    },
+    {
+      "path": "images/admin/charts-cards/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "e8c331b7c833d00ca17c8efd2f837437baeaa8a1ecb00b7fd10265c7f9171043",
+      "imagePx": {
+        "width": 390,
+        "height": 1601
+      },
+      "surface": "admin/charts-cards",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/charts-cards/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "31e92c68c8f83f3eb08edc180ba9f42bc0aba486c37905f2e4032fe65f32f686",
+        "imagePx": {
+          "width": 390,
+          "height": 1643
+        }
+      }
+    },
+    {
+      "path": "images/admin/charts-rows/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "10d80f4a4392e40429ce411ef597d286f4ce48b89b0586dab55f8611c0e6a6b5",
+      "imagePx": {
+        "width": 1440,
+        "height": 1930
+      },
+      "surface": "admin/charts-rows",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/charts-rows/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "788e8b0c69d7415d821bac017892ef3452dafe81b1c75af061af29d3b028efca",
+        "imagePx": {
+          "width": 1440,
+          "height": 2010
+        }
+      }
+    },
+    {
+      "path": "images/admin/charts-rows/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "67de5e4ed394fae07d0d76485622243552f5b47af4b81f4b75778d009a034fe4",
+      "imagePx": {
+        "width": 390,
+        "height": 2777
+      },
+      "surface": "admin/charts-rows",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/charts-rows/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "9a05af72e751614981e819df29cbc58fe71208acc6f0535499e477fb181ba9cb",
+        "imagePx": {
+          "width": 390,
+          "height": 2876
+        }
+      }
+    },
+    {
+      "path": "images/admin/charts-tree/1280/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "0da9d06b9b5b15758f2e96bce0c67dd84704dfc2bdd0471d134a78a20df2201c",
+      "imagePx": {
+        "width": 1280,
+        "height": 1788
+      },
+      "surface": "admin/charts-tree",
+      "viewportPx": [1280, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/charts-tree/1280/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "e3a83350365a1b6db97819f59a0250d4fb90920627b808b7a5d35458c0d0e2bb",
+        "imagePx": {
+          "width": 1280,
+          "height": 1838
+        }
+      }
+    },
+    {
+      "path": "images/admin/charts-tree/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "f354e5e8ed49e541d6d59d55a17d0790d0639286f31f1baeeb26738c64f5b582",
+      "imagePx": {
+        "width": 1440,
+        "height": 1769
+      },
+      "surface": "admin/charts-tree",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/charts-tree/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "a632410aeb6dd4dee5a9d7e932fa3ceef2bfd1c25e3772ab92bc773eaab91734",
+        "imagePx": {
+          "width": 1440,
+          "height": 1820
+        }
+      }
+    },
+    {
+      "path": "images/admin/charts-tree/360/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "5933a7900fa918746abd3dc37d8090d09abfb7e1b28b7fb4250cf2c64826d67b",
+      "imagePx": {
+        "width": 360,
+        "height": 2792
+      },
+      "surface": "admin/charts-tree",
+      "viewportPx": [360, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/charts-tree/360/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "e6fa5c50ff9e3ab5c0de1be85ae1e277e5d549ef13e2928d5f1a495af7085976",
+        "imagePx": {
+          "width": 360,
+          "height": 2908
+        }
+      }
+    },
+    {
+      "path": "images/admin/charts-tree/390/resize-200.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "8037e5a11bbb9df6fefcf37cb0eacd81b36c31abde6180fc4f48b6c242ef2e5a",
+      "imagePx": {
+        "width": 390,
+        "height": 5098
+      },
+      "surface": "admin/charts-tree",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 200,
+      "baselineScreenshot": {
+        "path": "before/admin/charts-tree/390/resize-200.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "12739f2dc2f0b27b31361b05f9841329ce372a6a69c87aa03f97c7b46916c654",
+        "imagePx": {
+          "width": 390,
+          "height": 5173
+        }
+      }
+    },
+    {
+      "path": "images/admin/charts-tree/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "fe5b3d8456905fa3dfff0c1c931d7921483881c3b08781dac930074d051a241a",
+      "imagePx": {
+        "width": 390,
+        "height": 2760
+      },
+      "surface": "admin/charts-tree",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/charts-tree/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "08539c915b8708fe1377994ad91c72dab041784e58ba25a0850024762819e468",
+        "imagePx": {
+          "width": 390,
+          "height": 2829
+        }
+      }
+    },
+    {
+      "path": "images/admin/charts-tree/430/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "d98df2970e68efd66317e1b41d9d237ae838392c9da300d8cad13b4370e0dcaa",
+      "imagePx": {
+        "width": 430,
+        "height": 2708
+      },
+      "surface": "admin/charts-tree",
+      "viewportPx": [430, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/charts-tree/430/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "136d3b3be38d82fa16a12d569aaad3fbfa67bf4e58edb3ac8070454fd6df749f",
+        "imagePx": {
+          "width": 430,
+          "height": 2793
+        }
+      }
+    },
+    {
+      "path": "images/admin/charts-tree/630/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "1e968c183c325914521e4253402d5f0454f3a6051cb90ee2d499b24c5e8ac0b7",
+      "imagePx": {
+        "width": 630,
+        "height": 2483
+      },
+      "surface": "admin/charts-tree",
+      "viewportPx": [630, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/charts-tree/630/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "66f30a3bc4130d1cca726f94d1835cc5ef9a5864dd8f0c1aabac0eeb3e7d6faa",
+        "imagePx": {
+          "width": 630,
+          "height": 2542
+        }
+      }
+    },
+    {
+      "path": "images/admin/charts-tree/768/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "da5aafc3adb449abfb973665597b0d897fbbecb3b663f24c52ab097a79e82827",
+      "imagePx": {
+        "width": 768,
+        "height": 2451
+      },
+      "surface": "admin/charts-tree",
+      "viewportPx": [768, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/charts-tree/768/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "188eedf8e13a2068f2e2edded9855f219a39e13ac94b7e2f5d15dbdd84fd2ee1",
+        "imagePx": {
+          "width": 768,
+          "height": 2508
+        }
+      }
+    },
+    {
+      "path": "images/admin/overview/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "15ec8beb6e35c4f930957b37ee9c3cdeb4dd8fbe722a235d037392793a7a8f30",
+      "imagePx": {
+        "width": 1440,
+        "height": 900
+      },
+      "surface": "admin/overview",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/overview/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "e4cf91dc81fd97d71fe2df20e6a5a91d3f4bc677b6139db09e2af289410a44eb",
+        "imagePx": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "path": "images/admin/overview/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "448755b26c2af953b91523618813e3aefd4b03ff6581966d593caa9c1b00ecf0",
+      "imagePx": {
+        "width": 390,
+        "height": 900
+      },
+      "surface": "admin/overview",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/overview/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "e2a003a8a2453de3a6c437e695033c1775191bbeececd3c019d7be0981fcebb2",
+        "imagePx": {
+          "width": 390,
+          "height": 900
+        }
+      }
+    },
+    {
+      "path": "images/admin/personnel/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "a06a20dce202db76bdd0d344ff0b50de7b65686098677d577ce49eb132399c17",
+      "imagePx": {
+        "width": 1440,
+        "height": 900
+      },
+      "surface": "admin/personnel",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/personnel/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "c1537105c18d37a6e3a7b7dec0fc4dad79e588e98a5f5773bf89777dd6faa9af",
+        "imagePx": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "path": "images/admin/personnel/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "ceee8fb6646364dc2ee245a178c7cb913b2026de860a9552cadc3954ff919f4c",
+      "imagePx": {
+        "width": 390,
+        "height": 900
+      },
+      "surface": "admin/personnel",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/personnel/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "6b135a05bed9b7ab638cfa69d45e3620f56f2c4e893642567f5e117d4460979e",
+        "imagePx": {
+          "width": 390,
+          "height": 900
+        }
+      }
+    },
+    {
+      "path": "images/admin/personnel/630/resize-200.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "5484e55e44be70f785dc9d4a29a863d4a0ada1a2d38f67ccfe416d44ac603143",
+      "imagePx": {
+        "width": 630,
+        "height": 900
+      },
+      "surface": "admin/personnel",
+      "viewportPx": [630, 900],
+      "rootFontPercent": 200,
+      "baselineScreenshot": {
+        "path": "before/admin/personnel/630/resize-200.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "116c9c80d99d0c262764a2d2d5972c8291dddd8e32b5491909b397372bc4d13b",
+        "imagePx": {
+          "width": 630,
+          "height": 900
+        }
+      }
+    },
+    {
+      "path": "images/admin/positions/1280/resize-200.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "1f8fcffa18e7bb4eb0ba55a6d7b789ad000878015b2c56bd02ee0de9869485f2",
+      "imagePx": {
+        "width": 1280,
+        "height": 1531
+      },
+      "surface": "admin/positions",
+      "viewportPx": [1280, 900],
+      "rootFontPercent": 200,
+      "baselineScreenshot": {
+        "path": "before/admin/positions/1280/resize-200.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "297657d2ad46e9cd55cf3d8fcfc392481140435b91f971121a3db842b52f075c",
+        "imagePx": {
+          "width": 1280,
+          "height": 4719
+        }
+      }
+    },
+    {
+      "path": "images/admin/positions/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "c267b396856066edc306ddd71265b8aad140132b2c853ca09bc7e6ae5e4e9edf",
+      "imagePx": {
+        "width": 1440,
+        "height": 900
+      },
+      "surface": "admin/positions",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/positions/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "bad9d6ab34a347155c7856276817f4b03fd2cf98f9e6b9294b9b67da59dd3e57",
+        "imagePx": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "path": "images/admin/positions/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "2dd2c6bc1c50e8f2306f1a5a7e5185297078540f248a15165a83b820d2b04f05",
+      "imagePx": {
+        "width": 390,
+        "height": 1221
+      },
+      "surface": "admin/positions",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/positions/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "2dc4aa7ed9c4760b39903f4fcb94384fec3379bc0067629324c4689bf37b5c1e",
+        "imagePx": {
+          "width": 390,
+          "height": 1251
+        }
+      }
+    },
+    {
+      "path": "images/admin/positions/630/resize-200.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "a839b5ec8106f8df040ec023d4ad77602cd067dd7ea3b7a7f897178b19aec7f5",
+      "imagePx": {
+        "width": 630,
+        "height": 1641
+      },
+      "surface": "admin/positions",
+      "viewportPx": [630, 900],
+      "rootFontPercent": 200,
+      "baselineScreenshot": {
+        "path": "before/admin/positions/630/resize-200.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "28709ac9a0db328a2e22b246c2129fc2b800b7f240579c76bc131c339b6a9467",
+        "imagePx": {
+          "width": 630,
+          "height": 4828
+        }
+      }
+    },
+    {
+      "path": "images/admin/positions/768/resize-200.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "4677efcd7c80f3db22a7d494b42ef88766e3d700b75bfd14bfa3db8c044c282a",
+      "imagePx": {
+        "width": 768,
+        "height": 1466
+      },
+      "surface": "admin/positions",
+      "viewportPx": [768, 900],
+      "rootFontPercent": 200,
+      "baselineScreenshot": {
+        "path": "before/admin/positions/768/resize-200.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "558138e203b7bf03e961da191effa6a47344609e085094b583656d047896c999",
+        "imagePx": {
+          "width": 768,
+          "height": 4780
+        }
+      }
+    },
+    {
+      "path": "images/admin/units/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "922e7a0a515786a068b733f734d6d4641f750bdc51a5689c60e8a40291d497ea",
+      "imagePx": {
+        "width": 1440,
+        "height": 900
+      },
+      "surface": "admin/units",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/units/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "b232e2fc7757704d6aee92ca76535e63153f89e44dfd915803f859de7f6122e6",
+        "imagePx": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "path": "images/admin/units/360/resize-200.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "e7508eff1e0a47472049c9817c9dd207ee2f329168cccf3a1f72575fdd13fd7a",
+      "imagePx": {
+        "width": 360,
+        "height": 1324
+      },
+      "surface": "admin/units",
+      "viewportPx": [360, 900],
+      "rootFontPercent": 200,
+      "baselineScreenshot": {
+        "path": "before/admin/units/360/resize-200.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "e5b3593a2a8cb4b9f239d8fc69421d2d242c0ae54ca8d2641984db87a9900cb1",
+        "imagePx": {
+          "width": 360,
+          "height": 1237
+        }
+      }
+    },
+    {
+      "path": "images/admin/units/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "c7141daa49ddd60b94fde5f9a88ee66c67af33f2515508babdf4a3ddee1f4355",
+      "imagePx": {
+        "width": 390,
+        "height": 900
+      },
+      "surface": "admin/units",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/admin/units/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "84e34bde29b6c204980c538c37379f8aae04d2d07bcb1059b42f8cc60d56bec6",
+        "imagePx": {
+          "width": 390,
+          "height": 900
+        }
+      }
+    },
+    {
+      "path": "images/public/academic/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "2514b3b912714558b89453e3550e18409a5d8e988fe5260239708979ed69a847",
+      "imagePx": {
+        "width": 1440,
+        "height": 1025
+      },
+      "surface": "public/academic",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/academic/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "678bba130f3b7ee49f49f81f31fb4bb0fc6b6e2be28652d7706e95a7485922cc",
+        "imagePx": {
+          "width": 1440,
+          "height": 1063
+        }
+      }
+    },
+    {
+      "path": "images/public/academic/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "a5e6fbfeeb0743f7ace9739acd52b06e477c37878b85dfe7060e235f26fee00a",
+      "imagePx": {
+        "width": 390,
+        "height": 1439
+      },
+      "surface": "public/academic",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/academic/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "77905684120b503f422b9e636da2fd5b2453f5e4d7641e3dbab6578621f44bdb",
+        "imagePx": {
+          "width": 390,
+          "height": 1455
+        }
+      }
+    },
+    {
+      "path": "images/public/college/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "8df1ef9fd8e47abe1da116dffb5553f8ad1a8a1259156ef2b8a7fd3dde2d7ea7",
+      "imagePx": {
+        "width": 1440,
+        "height": 900
+      },
+      "surface": "public/college",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/college/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "df25344cb2438f534771e854d714d29f9e416777e39fef9f768534b1fc7f0ea5",
+        "imagePx": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "path": "images/public/college/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "c78c3a8007d64f761da6fc23161d24b6345896f3cc2e7007c03e75a56311f82b",
+      "imagePx": {
+        "width": 390,
+        "height": 947
+      },
+      "surface": "public/college",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/college/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "e7dc5fd39d391e1345b3dffac4683f9744dcb5f36df0fa86ed010dd9c3a7f96f",
+        "imagePx": {
+          "width": 390,
+          "height": 953
+        }
+      }
+    },
+    {
+      "path": "images/public/dense-cards/1280/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "efebe73a8d6dbdb7b4b8279eeec78d1682d70a37f54b98e3f20427bde2e6792e",
+      "imagePx": {
+        "width": 1280,
+        "height": 1481
+      },
+      "surface": "public/dense-cards",
+      "viewportPx": [1280, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/dense-cards/1280/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "2a3c5efb1472b698a0c4072aaa73bd44bc84dfa72c29b29816a866ea01c80115",
+        "imagePx": {
+          "width": 1280,
+          "height": 1522
+        }
+      }
+    },
+    {
+      "path": "images/public/dense-cards/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "1ab5e1f8f28d5c22f7ed849a1f114e1aabe55c528684bcb52d28a7e5aef739a3",
+      "imagePx": {
+        "width": 1440,
+        "height": 1481
+      },
+      "surface": "public/dense-cards",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/dense-cards/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "08c65e25218aa8b11d106b65ed89b4efb60bd78b866344c2754ea5ac7e44a06b",
+        "imagePx": {
+          "width": 1440,
+          "height": 1522
+        }
+      }
+    },
+    {
+      "path": "images/public/dense-cards/360/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "a34851c1e011dddfaed70241d5c21d959a588deda6f3fc7bff7c7bae651ee30c",
+      "imagePx": {
+        "width": 360,
+        "height": 1652
+      },
+      "surface": "public/dense-cards",
+      "viewportPx": [360, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/dense-cards/360/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "ab733b395c9ae47f56e1209496250da879cad883783578df4e55f4a315ed702b",
+        "imagePx": {
+          "width": 360,
+          "height": 1738
+        }
+      }
+    },
+    {
+      "path": "images/public/dense-cards/390/long-name-100.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "9ba4d9ee179178b9dd9f1cf819362711ac5270c97a7613d830f4c36f89860e60",
+      "imagePx": {
+        "width": 164,
+        "height": 389
+      },
+      "surface": "public/dense-cards",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/dense-cards/390/long-name-100.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "e941d430b9a7d4c7ccaf9fdb785765a7f15150349d1c7f3dcc6e62661f7f23ec",
+        "imagePx": {
+          "width": 164,
+          "height": 417
+        }
+      }
+    },
+    {
+      "path": "images/public/dense-cards/390/long-name-200.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "cce66bc42f6ec9c668e845d2e8225e30c5ce16964c1c24a3bb5249861840d4c2",
+      "imagePx": {
+        "width": 192,
+        "height": 774
+      },
+      "surface": "public/dense-cards",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 200,
+      "baselineScreenshot": {
+        "path": "before/public/dense-cards/390/long-name-200.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "9a93b5af5127d251dcdf275092bf7499cfd5a60844072f83f4ce18b1dc534861",
+        "imagePx": {
+          "width": 164,
+          "height": 1089
+        }
+      }
+    },
+    {
+      "path": "images/public/dense-cards/390/resize-200.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "73d9b0903b03bc5c4b281f80033794cfc8926cf0abeaaba0260e1233685ad703",
+      "imagePx": {
+        "width": 390,
+        "height": 2692
+      },
+      "surface": "public/dense-cards",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 200,
+      "baselineScreenshot": {
+        "path": "before/public/dense-cards/390/resize-200.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "0a4ddc444039b5ba40787589b4bf2f3bdb60a7b70065477e05a0e1260a635588",
+        "imagePx": {
+          "width": 390,
+          "height": 3318
+        }
+      }
+    },
+    {
+      "path": "images/public/dense-cards/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "b8c9c79b8c70983e9f9638d4807478d4d7afe6779c2be3f8e35ba27da1b4f964",
+      "imagePx": {
+        "width": 390,
+        "height": 1600
+      },
+      "surface": "public/dense-cards",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/dense-cards/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "3df9cd203c47639a2843801f665e2b7fb73633f14ade104b7ffa516705246700",
+        "imagePx": {
+          "width": 390,
+          "height": 1640
+        }
+      }
+    },
+    {
+      "path": "images/public/dense-cards/430/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "847546f165bfa1856e63fd4b4344bfe8167f266c4537378b503b4e2d5e4687c2",
+      "imagePx": {
+        "width": 430,
+        "height": 1600
+      },
+      "surface": "public/dense-cards",
+      "viewportPx": [430, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/dense-cards/430/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "74a3142287c34d634759602e0ede37a16d3832f0771af3c2a61709d28e25c60a",
+        "imagePx": {
+          "width": 430,
+          "height": 1640
+        }
+      }
+    },
+    {
+      "path": "images/public/dense-cards/630/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "0bdbc5ad94e47f0cca5f3b26dfc4c01784d8f2183a47f08fe8f9d0af5d1bc421",
+      "imagePx": {
+        "width": 630,
+        "height": 1536
+      },
+      "surface": "public/dense-cards",
+      "viewportPx": [630, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/dense-cards/630/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "89c7bb67433e37bc22bd20bc09bdea34114fa53418073b9fcc729b6a3f85b5d1",
+        "imagePx": {
+          "width": 630,
+          "height": 1576
+        }
+      }
+    },
+    {
+      "path": "images/public/dense-cards/768/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "9ed3af2b05006cd00d61501a2122a80d2fd395f233b75f7d86ce63ece3af176a",
+      "imagePx": {
+        "width": 768,
+        "height": 1536
+      },
+      "surface": "public/dense-cards",
+      "viewportPx": [768, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/dense-cards/768/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "db6f72ee8ea3043ee0ab941f7b83b98840ebf7e68d0623ebb02163e60ddd67a7",
+        "imagePx": {
+          "width": 768,
+          "height": 1576
+        }
+      }
+    },
+    {
+      "path": "images/public/dense-rows/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "acbd3936964bec565af11bbef3bbd7c8ab0ef794df25f8408d7430ac6b3ba40e",
+      "imagePx": {
+        "width": 1440,
+        "height": 1843
+      },
+      "surface": "public/dense-rows",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/dense-rows/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "4327554cf25df96cca4a5d75f0ecf5a5b6e9657d3d519b39538515574485c4c5",
+        "imagePx": {
+          "width": 1440,
+          "height": 1903
+        }
+      }
+    },
+    {
+      "path": "images/public/dense-rows/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "7e596e4e8e5263d5c23b27719afddb7cf3e60ee0333abfe36cefc873bf812167",
+      "imagePx": {
+        "width": 390,
+        "height": 1963
+      },
+      "surface": "public/dense-rows",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/dense-rows/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "2f24d47b45d6d44572889d46357ed7ec8a877a20b5aeb3f8fc38943e9e6bd719",
+        "imagePx": {
+          "width": 390,
+          "height": 2021
+        }
+      }
+    },
+    {
+      "path": "images/public/dense-tree/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "bf93035cfb61a01fc209af23a39116574200dfc0ed42f9f5eb0a5bdc9035f031",
+      "imagePx": {
+        "width": 1440,
+        "height": 1838
+      },
+      "surface": "public/dense-tree",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/dense-tree/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "aa9120a830fd67066387e8307020d49c095602cff7d232c3a68fa0ada3050883",
+        "imagePx": {
+          "width": 1440,
+          "height": 1892
+        }
+      }
+    },
+    {
+      "path": "images/public/dense-tree/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "e3827366dfcbfcc1b059fce5e2fade38597ccb6af67ce54cde4ab58302cc8252",
+      "imagePx": {
+        "width": 390,
+        "height": 1954
+      },
+      "surface": "public/dense-tree",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/dense-tree/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "6283f7855e84d1e4158d5c3deb40e65cbbaf2f16de669b36f9a94c0d68d13fd8",
+        "imagePx": {
+          "width": 390,
+          "height": 2007
+        }
+      }
+    },
+    {
+      "path": "images/public/department/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "acd0f6b2d022cc19e793675e8fe3d0db5f9d7024e3485a9360d8a91376d18ad9",
+      "imagePx": {
+        "width": 1440,
+        "height": 1069
+      },
+      "surface": "public/department",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/department/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "b30315baaaafeac3cf00416977c02641f1db20e7ed0d6be0f8e0ee6c682fd8af",
+        "imagePx": {
+          "width": 1440,
+          "height": 1094
+        }
+      }
+    },
+    {
+      "path": "images/public/department/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "748841f443c7ac42480b282fc47266667633f98ddaac3f98595a2dda98c3532f",
+      "imagePx": {
+        "width": 390,
+        "height": 1141
+      },
+      "surface": "public/department",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/department/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "ab7e8b091323272a38908d303f8c8cb77db36c6066e829d6e3c788f7f33cdfd1",
+        "imagePx": {
+          "width": 390,
+          "height": 1164
+        }
+      }
+    },
+    {
+      "path": "images/public/details/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "96ae0213f1c922cc2d054a8281b94759906ad4b784bd0824cdbce095ae7c27bf",
+      "imagePx": {
+        "width": 1440,
+        "height": 900
+      },
+      "surface": "public/details",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/details/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "e9e207135ec07f04dbf6f30c2a30368416546d4294d707cea0b767b32a641799",
+        "imagePx": {
+          "width": 1440,
+          "height": 900
+        }
+      }
+    },
+    {
+      "path": "images/public/details/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "b3e19c48f47f14cd79fb4c1d103458697be2587a12d76d8c96d96363acb6804d",
+      "imagePx": {
+        "width": 390,
+        "height": 900
+      },
+      "surface": "public/details",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/details/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "2685b8cec97c88bc730339b57582039cbd62c693d96439a318f4bacbca308216",
+        "imagePx": {
+          "width": 390,
+          "height": 900
+        }
+      }
+    },
+    {
+      "path": "images/public/operations/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "fbaddcac9aa5e794c2a2a7b84523d4325d75ec67f138f0f7c9a040e725366ffa",
+      "imagePx": {
+        "width": 1440,
+        "height": 1718
+      },
+      "surface": "public/operations",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/operations/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "a3b20f9ba9dde43d068202c472855e54114c491b768d11abe31e2d7098390f59",
+        "imagePx": {
+          "width": 1440,
+          "height": 1778
+        }
+      }
+    },
+    {
+      "path": "images/public/operations/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "485f2db7bea99f0207a702a22ef36fcb9e4708ce1fd0df81d1bb3f3ce3872294",
+      "imagePx": {
+        "width": 390,
+        "height": 1863
+      },
+      "surface": "public/operations",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/operations/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "97a4ce13f4e12bbc8e2dc8811b207698a34f4b9b9496d90570345ba91eeb36fa",
+        "imagePx": {
+          "width": 390,
+          "height": 1900
+        }
+      }
+    },
+    {
+      "path": "images/public/work/1440/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "4c4a280053c806f8d687273280b1b158ef34b54b34c08da77819e49956a0c151",
+      "imagePx": {
+        "width": 1440,
+        "height": 1050
+      },
+      "surface": "public/work",
+      "viewportPx": [1440, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/work/1440/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "b47461859f86f616c46509f5e73bfe8726230d264e7fe892b7335e5a69564195",
+        "imagePx": {
+          "width": 1440,
+          "height": 1073
+        }
+      }
+    },
+    {
+      "path": "images/public/work/390/viewport.png",
+      "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "sha256": "7ceae6968eeed45d5b63bd33165e297545f89708c85e6d25d17d48af8b55052f",
+      "imagePx": {
+        "width": 390,
+        "height": 1173
+      },
+      "surface": "public/work",
+      "viewportPx": [390, 900],
+      "rootFontPercent": 100,
+      "baselineScreenshot": {
+        "path": "before/public/work/390/viewport.png",
+        "sourceSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+        "sha256": "d4486d4bd1189aeb0bbe8e8c6e605230d8cba65d772ad9123782c2dad3ac0219",
+        "imagePx": {
+          "width": 390,
+          "height": 1195
+        }
+      }
+    }
+  ]
+}

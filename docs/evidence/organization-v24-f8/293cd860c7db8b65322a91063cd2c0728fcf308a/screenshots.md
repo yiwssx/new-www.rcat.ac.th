@@ -1,0 +1,59 @@
+# V2.4 · F8 application captures
+
+Before `16012fb50fb18653cb7afc581da6e561931a3fb9` and after `293cd860c7db8b65322a91063cd2c0728fcf308a`. Same fixture and 900 CSS px viewport height. Full pages except the open dialog and two centered long-name card comparisons. Local chart viewports show the initial scroll position.
+
+| Area   | Fixture      | CSS px | Text | Before                                                    | After                                                    |
+| ------ | ------------ | ------ | ---- | --------------------------------------------------------- | -------------------------------------------------------- |
+| admin  | assignments  | 1440   | 100% | [Before](before/admin/assignments/1440/viewport.png)      | [After](images/admin/assignments/1440/viewport.png)      |
+| admin  | assignments  | 390    | 100% | [Before](before/admin/assignments/390/viewport.png)       | [After](images/admin/assignments/390/viewport.png)       |
+| admin  | charts-cards | 1440   | 100% | [Before](before/admin/charts-cards/1440/viewport.png)     | [After](images/admin/charts-cards/1440/viewport.png)     |
+| admin  | charts-cards | 390    | 100% | [Before](before/admin/charts-cards/390/viewport.png)      | [After](images/admin/charts-cards/390/viewport.png)      |
+| admin  | charts-rows  | 1440   | 100% | [Before](before/admin/charts-rows/1440/viewport.png)      | [After](images/admin/charts-rows/1440/viewport.png)      |
+| admin  | charts-rows  | 390    | 100% | [Before](before/admin/charts-rows/390/viewport.png)       | [After](images/admin/charts-rows/390/viewport.png)       |
+| admin  | charts-tree  | 1280   | 100% | [Before](before/admin/charts-tree/1280/viewport.png)      | [After](images/admin/charts-tree/1280/viewport.png)      |
+| admin  | charts-tree  | 1440   | 100% | [Before](before/admin/charts-tree/1440/viewport.png)      | [After](images/admin/charts-tree/1440/viewport.png)      |
+| admin  | charts-tree  | 360    | 100% | [Before](before/admin/charts-tree/360/viewport.png)       | [After](images/admin/charts-tree/360/viewport.png)       |
+| admin  | charts-tree  | 390    | 200% | [Before](before/admin/charts-tree/390/resize-200.png)     | [After](images/admin/charts-tree/390/resize-200.png)     |
+| admin  | charts-tree  | 390    | 100% | [Before](before/admin/charts-tree/390/viewport.png)       | [After](images/admin/charts-tree/390/viewport.png)       |
+| admin  | charts-tree  | 430    | 100% | [Before](before/admin/charts-tree/430/viewport.png)       | [After](images/admin/charts-tree/430/viewport.png)       |
+| admin  | charts-tree  | 630    | 100% | [Before](before/admin/charts-tree/630/viewport.png)       | [After](images/admin/charts-tree/630/viewport.png)       |
+| admin  | charts-tree  | 768    | 100% | [Before](before/admin/charts-tree/768/viewport.png)       | [After](images/admin/charts-tree/768/viewport.png)       |
+| admin  | overview     | 1440   | 100% | [Before](before/admin/overview/1440/viewport.png)         | [After](images/admin/overview/1440/viewport.png)         |
+| admin  | overview     | 390    | 100% | [Before](before/admin/overview/390/viewport.png)          | [After](images/admin/overview/390/viewport.png)          |
+| admin  | personnel    | 1440   | 100% | [Before](before/admin/personnel/1440/viewport.png)        | [After](images/admin/personnel/1440/viewport.png)        |
+| admin  | personnel    | 390    | 100% | [Before](before/admin/personnel/390/viewport.png)         | [After](images/admin/personnel/390/viewport.png)         |
+| admin  | personnel    | 630    | 200% | [Before](before/admin/personnel/630/resize-200.png)       | [After](images/admin/personnel/630/resize-200.png)       |
+| admin  | positions    | 1280   | 200% | [Before](before/admin/positions/1280/resize-200.png)      | [After](images/admin/positions/1280/resize-200.png)      |
+| admin  | positions    | 1440   | 100% | [Before](before/admin/positions/1440/viewport.png)        | [After](images/admin/positions/1440/viewport.png)        |
+| admin  | positions    | 390    | 100% | [Before](before/admin/positions/390/viewport.png)         | [After](images/admin/positions/390/viewport.png)         |
+| admin  | positions    | 630    | 200% | [Before](before/admin/positions/630/resize-200.png)       | [After](images/admin/positions/630/resize-200.png)       |
+| admin  | positions    | 768    | 200% | [Before](before/admin/positions/768/resize-200.png)       | [After](images/admin/positions/768/resize-200.png)       |
+| admin  | units        | 1440   | 100% | [Before](before/admin/units/1440/viewport.png)            | [After](images/admin/units/1440/viewport.png)            |
+| admin  | units        | 360    | 200% | [Before](before/admin/units/360/resize-200.png)           | [After](images/admin/units/360/resize-200.png)           |
+| admin  | units        | 390    | 100% | [Before](before/admin/units/390/viewport.png)             | [After](images/admin/units/390/viewport.png)             |
+| public | academic     | 1440   | 100% | [Before](before/public/academic/1440/viewport.png)        | [After](images/public/academic/1440/viewport.png)        |
+| public | academic     | 390    | 100% | [Before](before/public/academic/390/viewport.png)         | [After](images/public/academic/390/viewport.png)         |
+| public | college      | 1440   | 100% | [Before](before/public/college/1440/viewport.png)         | [After](images/public/college/1440/viewport.png)         |
+| public | college      | 390    | 100% | [Before](before/public/college/390/viewport.png)          | [After](images/public/college/390/viewport.png)          |
+| public | dense-cards  | 1280   | 100% | [Before](before/public/dense-cards/1280/viewport.png)     | [After](images/public/dense-cards/1280/viewport.png)     |
+| public | dense-cards  | 1440   | 100% | [Before](before/public/dense-cards/1440/viewport.png)     | [After](images/public/dense-cards/1440/viewport.png)     |
+| public | dense-cards  | 360    | 100% | [Before](before/public/dense-cards/360/viewport.png)      | [After](images/public/dense-cards/360/viewport.png)      |
+| public | dense-cards  | 390    | 100% | [Before](before/public/dense-cards/390/long-name-100.png) | [After](images/public/dense-cards/390/long-name-100.png) |
+| public | dense-cards  | 390    | 200% | [Before](before/public/dense-cards/390/long-name-200.png) | [After](images/public/dense-cards/390/long-name-200.png) |
+| public | dense-cards  | 390    | 200% | [Before](before/public/dense-cards/390/resize-200.png)    | [After](images/public/dense-cards/390/resize-200.png)    |
+| public | dense-cards  | 390    | 100% | [Before](before/public/dense-cards/390/viewport.png)      | [After](images/public/dense-cards/390/viewport.png)      |
+| public | dense-cards  | 430    | 100% | [Before](before/public/dense-cards/430/viewport.png)      | [After](images/public/dense-cards/430/viewport.png)      |
+| public | dense-cards  | 630    | 100% | [Before](before/public/dense-cards/630/viewport.png)      | [After](images/public/dense-cards/630/viewport.png)      |
+| public | dense-cards  | 768    | 100% | [Before](before/public/dense-cards/768/viewport.png)      | [After](images/public/dense-cards/768/viewport.png)      |
+| public | dense-rows   | 1440   | 100% | [Before](before/public/dense-rows/1440/viewport.png)      | [After](images/public/dense-rows/1440/viewport.png)      |
+| public | dense-rows   | 390    | 100% | [Before](before/public/dense-rows/390/viewport.png)       | [After](images/public/dense-rows/390/viewport.png)       |
+| public | dense-tree   | 1440   | 100% | [Before](before/public/dense-tree/1440/viewport.png)      | [After](images/public/dense-tree/1440/viewport.png)      |
+| public | dense-tree   | 390    | 100% | [Before](before/public/dense-tree/390/viewport.png)       | [After](images/public/dense-tree/390/viewport.png)       |
+| public | department   | 1440   | 100% | [Before](before/public/department/1440/viewport.png)      | [After](images/public/department/1440/viewport.png)      |
+| public | department   | 390    | 100% | [Before](before/public/department/390/viewport.png)       | [After](images/public/department/390/viewport.png)       |
+| public | details      | 1440   | 100% | [Before](before/public/details/1440/viewport.png)         | [After](images/public/details/1440/viewport.png)         |
+| public | details      | 390    | 100% | [Before](before/public/details/390/viewport.png)          | [After](images/public/details/390/viewport.png)          |
+| public | operations   | 1440   | 100% | [Before](before/public/operations/1440/viewport.png)      | [After](images/public/operations/1440/viewport.png)      |
+| public | operations   | 390    | 100% | [Before](before/public/operations/390/viewport.png)       | [After](images/public/operations/390/viewport.png)       |
+| public | work         | 1440   | 100% | [Before](before/public/work/1440/viewport.png)            | [After](images/public/work/1440/viewport.png)            |
+| public | work         | 390    | 100% | [Before](before/public/work/390/viewport.png)             | [After](images/public/work/390/viewport.png)             |

@@ -1,0 +1,78 @@
+{
+  "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+  "baselineSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+  "applicationChanges": [
+    {
+      "path": "src/admin/components/OrganizationBuilder.tsx",
+      "added": 33,
+      "removed": 15
+    },
+    {
+      "path": "src/admin/components/OrganizationChartLayoutEditor.tsx",
+      "added": 36,
+      "removed": 13
+    },
+    {
+      "path": "src/admin/components/OrganizationPersonnelDirectory.tsx",
+      "added": 18,
+      "removed": 10
+    },
+    {
+      "path": "src/admin/components/OrganizationUnitContextPreview.tsx",
+      "added": 20,
+      "removed": 8
+    },
+    {
+      "path": "src/admin/pages/OrganizationPage.tsx",
+      "added": 14,
+      "removed": 5
+    },
+    {
+      "path": "src/features/public-organization/typography.ts",
+      "added": 42,
+      "removed": 0
+    },
+    {
+      "path": "src/public/components/OrganizationChartView.tsx",
+      "added": 2,
+      "removed": 4
+    },
+    {
+      "path": "src/public/components/OrganizationChartViewport.tsx",
+      "added": 10,
+      "removed": 7
+    },
+    {
+      "path": "src/public/components/OrganizationPersonCard.tsx",
+      "added": 10,
+      "removed": 42
+    },
+    {
+      "path": "src/public/components/OrganizationUnitHierarchyView.tsx",
+      "added": 23,
+      "removed": 11
+    },
+    {
+      "path": "src/public/pages/PublicOrganizationDetailPage.tsx",
+      "added": 9,
+      "removed": 3
+    },
+    {
+      "path": "tests/functional/organizationAccessibility.spec.ts",
+      "added": 101,
+      "removed": 4
+    },
+    {
+      "path": "tests/functional/organizationAssignmentTransfer.spec.ts",
+      "added": 34,
+      "removed": 0
+    },
+    {
+      "path": "tests/functional/organizationPositionGroupDnd.spec.ts",
+      "added": 21,
+      "removed": 0
+    }
+  ],
+  "protectedChanges": [],
+  "boundaries": "Only Organization components, scoped style values and Chromium tests. No changes to global theme, dependency files, API, Worker, database, permissions, privacy, layout persistence, CI or provider configuration. No production requests for fixture writes."
+}

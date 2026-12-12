@@ -1,0 +1,103 @@
+{
+  "sourceSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+  "checks": [
+    {
+      "conclusion": "success",
+      "head_sha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48928999304/job/150488088583",
+      "name": "quality",
+      "status": "completed"
+    },
+    {
+      "conclusion": "skipped",
+      "head_sha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48928999304/job/150486542191",
+      "name": "Worker",
+      "status": "completed"
+    },
+    {
+      "conclusion": "skipped",
+      "head_sha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48928999304/job/150486541976",
+      "name": "Dependencies",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48928999304/job/150486540266",
+      "name": "Functional E2E",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48928999304/job/150486540233",
+      "name": "Static Quality",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48928999304/job/150486540209",
+      "name": "Governance",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48928999304/job/150486540202",
+      "name": "Build",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48928999304/job/150486540195",
+      "name": "Unit Tests",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48928999304/job/150486540181",
+      "name": "Integration Tests",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/runs/150486518354",
+      "name": "CodeQL",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48928999304/job/150486365269",
+      "name": "Dependency Preflight",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48928999304/job/150486365049",
+      "name": "Change Impact",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48928994173/job/150486353322",
+      "name": "Analyze (javascript-typescript)",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "html_url": "https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/48928994173/job/150486353134",
+      "name": "Analyze (actions)",
+      "status": "completed"
+    }
+  ]
+}

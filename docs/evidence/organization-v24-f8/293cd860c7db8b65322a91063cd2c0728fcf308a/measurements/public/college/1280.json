@@ -1,0 +1,1192 @@
+{
+  "before": {
+    "normal": {
+      "exactSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+      "width": 1280,
+      "mode": "cards",
+      "id": "college",
+      "a11y": null,
+      "organizationGetCount": 1,
+      "readyMs": 5476,
+      "errors": 0,
+      "text": {
+        "lang": "th",
+        "fontFaces": [
+          {
+            "family": "Sarabun",
+            "weight": "400",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "500",
+            "status": "unloaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "700",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "800",
+            "status": "loaded"
+          }
+        ],
+        "fontReady": true,
+        "documentWidth": 1280,
+        "rootFont": "16px",
+        "text": [
+          {
+            "text": "โครงสร้างองค์กรวิทยาลัย",
+            "tag": "P",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "400",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 160,
+            "contentWidth": 160,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "โครงสร้างองค์กรวิทยาลัย",
+                "end": 23,
+                "width": 160.1
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "โครงสร้างองค์กรวิทยาลัย",
+            "tag": "H1",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 36,
+            "weight": "700",
+            "lineHeight": "46.8px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 374,
+            "contentWidth": 374,
+            "height": 47,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "โครงสร้างองค์กรวิทยาลัย",
+                "end": 23,
+                "width": 374.5
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ผังโครงสร้างหน่วยงาน",
+            "tag": "H2",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 20,
+            "weight": "700",
+            "lineHeight": "26.8px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 186,
+            "contentWidth": 186,
+            "height": 27,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ผังโครงสร้างหน่วยงาน",
+                "end": 20,
+                "width": 185.9
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "มุมมองผัง",
+            "tag": "SUMMARY",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14,
+            "weight": "600",
+            "lineHeight": "21px",
+            "wordBreak": "normal",
+            "wrap": "normal",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 92,
+            "contentWidth": 72,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "มุมมองผัง",
+                "end": 9,
+                "width": 83.3
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "โครงสร้างองค์กรวิทยาลัย",
+            "tag": "SPAN",
+            "card": 51,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14,
+            "weight": "700",
+            "lineHeight": "20.3px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 118,
+            "contentWidth": 118,
+            "height": 41,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "โครงสร้างองค์กร",
+                "end": 15,
+                "width": 107.3
+              },
+              {
+                "text": "วิทยาลัย",
+                "end": 23,
+                "width": 83.5
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ฝ่ายวิชาการ",
+            "tag": "SPAN",
+            "card": 46,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14,
+            "weight": "700",
+            "lineHeight": "20.3px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 71,
+            "contentWidth": 71,
+            "height": 20,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ฝ่ายวิชาการ",
+                "end": 11,
+                "width": 70.7
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "งานพัฒนาหลักสูตร",
+            "tag": "SPAN",
+            "card": 46,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14,
+            "weight": "700",
+            "lineHeight": "20.3px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 112,
+            "contentWidth": 112,
+            "height": 20,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "งานพัฒนาหลักสูตร",
+                "end": 16,
+                "width": 111.8
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ฝ่ายบริหารทรัพยากร",
+            "tag": "SPAN",
+            "card": 51,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14,
+            "weight": "700",
+            "lineHeight": "20.3px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 118,
+            "contentWidth": 118,
+            "height": 41,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ฝ่ายบริหาร",
+                "end": 10,
+                "width": 90.8
+              },
+              {
+                "text": "ทรัพยากร",
+                "end": 18,
+                "width": 87.8
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "งานการบัญชี",
+            "tag": "SPAN",
+            "card": 46,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 14,
+            "weight": "700",
+            "lineHeight": "20.3px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 76,
+            "contentWidth": 76,
+            "height": 20,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "งานการบัญชี",
+                "end": 11,
+                "width": 75.6
+              }
+            ],
+            "wordBoundaryDeviations": []
+          }
+        ],
+        "clickTargets": [
+          {
+            "label": "มุมมองผัง: ผังโครงสร้างหน่วยงาน โครงสร้างองค์กรวิทยาลัย",
+            "width": 94,
+            "height": 46
+          }
+        ],
+        "portraitBoxes": [],
+        "loadedPortraits": 0
+      },
+      "document": 1280,
+      "mainHeight": 508,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 1184,
+          "scrollWidth": 1184,
+          "intrinsic": 276
+        }
+      ],
+      "cards": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 86,
+        "domInteractiveMs": 159
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    "doubleText": {
+      "lang": "th",
+      "fontFaces": [
+        {
+          "family": "Sarabun",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "700",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "800",
+          "status": "loaded"
+        }
+      ],
+      "fontReady": true,
+      "documentWidth": 1280,
+      "rootFont": "32px",
+      "text": [
+        {
+          "text": "โครงสร้างองค์กรวิทยาลัย",
+          "tag": "P",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "400",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 320,
+          "contentWidth": 320,
+          "height": 48,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "โครงสร้างองค์กรวิทยาลัย",
+              "end": 23,
+              "width": 320.2
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "โครงสร้างองค์กรวิทยาลัย",
+          "tag": "H1",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 72,
+          "weight": "700",
+          "lineHeight": "93.6px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 749,
+          "contentWidth": 749,
+          "height": 94,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "โครงสร้างองค์กรวิทยาลัย",
+              "end": 23,
+              "width": 749
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ผังโครงสร้างหน่วยงาน",
+          "tag": "H2",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 40,
+          "weight": "700",
+          "lineHeight": "53.6px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 372,
+          "contentWidth": 372,
+          "height": 54,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ผังโครงสร้างหน่วยงาน",
+              "end": 20,
+              "width": 371.7
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "มุมมองผัง",
+          "tag": "SUMMARY",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28,
+          "weight": "600",
+          "lineHeight": "42px",
+          "wordBreak": "normal",
+          "wrap": "normal",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 165,
+          "contentWidth": 145,
+          "height": 44,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "มุมมองผัง",
+              "end": 9,
+              "width": 155.6
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "โครงสร้างองค์กรวิทยาลัย",
+          "tag": "SPAN",
+          "card": 132,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28,
+          "weight": "700",
+          "lineHeight": "40.6px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 118,
+          "contentWidth": 118,
+          "height": 122,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "โครงสร้าง",
+              "end": 9,
+              "width": 116.4
+            },
+            {
+              "text": "องค์กร",
+              "end": 15,
+              "width": 98.2
+            },
+            {
+              "text": "วิทยาลัย",
+              "end": 23,
+              "width": 108
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ฝ่ายวิชาการ",
+          "tag": "SPAN",
+          "card": 91,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28,
+          "weight": "700",
+          "lineHeight": "40.6px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 118,
+          "contentWidth": 118,
+          "height": 81,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ฝ่าย",
+              "end": 4,
+              "width": 83.4
+            },
+            {
+              "text": "วิชาการ",
+              "end": 11,
+              "width": 105.2
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "งานพัฒนาหลักสูตร",
+          "tag": "SPAN",
+          "card": 132,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28,
+          "weight": "700",
+          "lineHeight": "40.6px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 118,
+          "contentWidth": 118,
+          "height": 122,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "งาน",
+              "end": 3,
+              "width": 82
+            },
+            {
+              "text": "พัฒนา",
+              "end": 8,
+              "width": 97.8
+            },
+            {
+              "text": "หลักสูตร",
+              "end": 16,
+              "width": 109
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ฝ่ายบริหารทรัพยากร",
+          "tag": "SPAN",
+          "card": 132,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28,
+          "weight": "700",
+          "lineHeight": "40.6px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 118,
+          "contentWidth": 118,
+          "height": 122,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ฝ่าย",
+              "end": 4,
+              "width": 83.4
+            },
+            {
+              "text": "บริหาร",
+              "end": 10,
+              "width": 98.2
+            },
+            {
+              "text": "ทรัพยากร",
+              "end": 18,
+              "width": 116.5
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "งานการบัญชี",
+          "tag": "SPAN",
+          "card": 91,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 28,
+          "weight": "700",
+          "lineHeight": "40.6px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 118,
+          "contentWidth": 118,
+          "height": 81,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "งานการ",
+              "end": 6,
+              "width": 104.5
+            },
+            {
+              "text": "บัญชี",
+              "end": 11,
+              "width": 89.1
+            }
+          ],
+          "wordBoundaryDeviations": []
+        }
+      ],
+      "clickTargets": [
+        {
+          "label": "มุมมองผัง: ผังโครงสร้างหน่วยงาน โครงสร้างองค์กรวิทยาลัย",
+          "width": 167,
+          "height": 46
+        }
+      ],
+      "portraitBoxes": [],
+      "loadedPortraits": 0
+    }
+  },
+  "after": {
+    "normal": {
+      "exactSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "width": 1280,
+      "mode": "cards",
+      "id": "college",
+      "a11y": null,
+      "organizationGetCount": 1,
+      "readyMs": 4179,
+      "errors": 0,
+      "text": {
+        "lang": "th",
+        "fontFaces": [
+          {
+            "family": "Sarabun",
+            "weight": "400",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "500",
+            "status": "unloaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "700",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "800",
+            "status": "loaded"
+          }
+        ],
+        "fontReady": true,
+        "documentWidth": 1280,
+        "rootFont": "16px",
+        "fieldLabels": [],
+        "text": [
+          {
+            "text": "โครงสร้างองค์กรวิทยาลัย",
+            "tag": "P",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "400",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 160,
+            "contentWidth": 160,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "โครงสร้างองค์กรวิทยาลัย",
+                "end": 23,
+                "width": 160.1
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "โครงสร้างองค์กรวิทยาลัย",
+            "tag": "H1",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 30,
+            "weight": "600",
+            "lineHeight": "43.5px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 312,
+            "contentWidth": 312,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "โครงสร้างองค์กรวิทยาลัย",
+                "end": 23,
+                "width": 312.1
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ผังโครงสร้างหน่วยงาน",
+            "tag": "H2",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 18,
+            "weight": "600",
+            "lineHeight": "26.1px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 167,
+            "contentWidth": 167,
+            "height": 26,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ผังโครงสร้างหน่วยงาน",
+                "end": 20,
+                "width": 167.3
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "มุมมองผัง",
+            "tag": "SUMMARY",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "600",
+            "lineHeight": "18.85px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 87,
+            "contentWidth": 67,
+            "height": 44,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "มุมมองผัง",
+                "end": 9,
+                "width": 78.1
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "โครงสร้างองค์กรวิทยาลัย",
+            "tag": "SPAN",
+            "card": 48,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "600",
+            "lineHeight": "18.85px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 118,
+            "contentWidth": 118,
+            "height": 38,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "โครงสร้างองค์กร",
+                "end": 15,
+                "width": 103.9
+              },
+              {
+                "text": "วิทยาลัย",
+                "end": 23,
+                "width": 81.7
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ฝ่ายวิชาการ",
+            "tag": "SPAN",
+            "card": 46,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "600",
+            "lineHeight": "18.85px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 66,
+            "contentWidth": 66,
+            "height": 19,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ฝ่ายวิชาการ",
+                "end": 11,
+                "width": 65.6
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "งานพัฒนาหลักสูตร",
+            "tag": "SPAN",
+            "card": 46,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "600",
+            "lineHeight": "18.85px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 104,
+            "contentWidth": 104,
+            "height": 19,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "งานพัฒนาหลักสูตร",
+                "end": 16,
+                "width": 103.8
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ฝ่ายบริหารทรัพยากร",
+            "tag": "SPAN",
+            "card": 46,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "600",
+            "lineHeight": "18.85px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 113,
+            "contentWidth": 113,
+            "height": 19,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ฝ่ายบริหารทรัพยากร",
+                "end": 18,
+                "width": 112.5
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "งานการบัญชี",
+            "tag": "SPAN",
+            "card": 46,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 13,
+            "weight": "600",
+            "lineHeight": "18.85px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 70,
+            "contentWidth": 70,
+            "height": 19,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "งานการบัญชี",
+                "end": 11,
+                "width": 70.2
+              }
+            ],
+            "wordBoundaryDeviations": []
+          }
+        ],
+        "clickTargets": [
+          {
+            "label": "มุมมองผัง: ผังโครงสร้างหน่วยงาน โครงสร้างองค์กรวิทยาลัย",
+            "width": 89,
+            "height": 46
+          }
+        ],
+        "portraitBoxes": [],
+        "loadedPortraits": 0
+      },
+      "document": 1280,
+      "mainHeight": 497,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 1184,
+          "scrollWidth": 1184,
+          "intrinsic": 276
+        }
+      ],
+      "cards": [],
+      "edges": [],
+      "nav": {
+        "responseMs": 16,
+        "domInteractiveMs": 61
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    "doubleText": {
+      "lang": "th",
+      "fontFaces": [
+        {
+          "family": "Sarabun",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "700",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "800",
+          "status": "loaded"
+        }
+      ],
+      "fontReady": true,
+      "documentWidth": 1280,
+      "rootFont": "32px",
+      "fieldLabels": [],
+      "text": [
+        {
+          "text": "โครงสร้างองค์กรวิทยาลัย",
+          "tag": "P",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "400",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 320,
+          "contentWidth": 320,
+          "height": 48,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "โครงสร้างองค์กรวิทยาลัย",
+              "end": 23,
+              "width": 320.2
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "โครงสร้างองค์กรวิทยาลัย",
+          "tag": "H1",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 60,
+          "weight": "600",
+          "lineHeight": "87px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 624,
+          "contentWidth": 624,
+          "height": 87,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "โครงสร้างองค์กรวิทยาลัย",
+              "end": 23,
+              "width": 624.1
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ผังโครงสร้างหน่วยงาน",
+          "tag": "H2",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 36,
+          "weight": "600",
+          "lineHeight": "52.2px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 335,
+          "contentWidth": 335,
+          "height": 52,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ผังโครงสร้างหน่วยงาน",
+              "end": 20,
+              "width": 334.6
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "มุมมองผัง",
+          "tag": "SUMMARY",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "600",
+          "lineHeight": "37.7px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 154,
+          "contentWidth": 134,
+          "height": 44,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "มุมมองผัง",
+              "end": 9,
+              "width": 145.3
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "โครงสร้างองค์กรวิทยาลัย",
+          "tag": "SPAN",
+          "card": 85,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "600",
+          "lineHeight": "37.7px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 186,
+          "contentWidth": 186,
+          "height": 75,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "โครงสร้างองค์กร",
+              "end": 15,
+              "width": 182.8
+            },
+            {
+              "text": "วิทยาลัย",
+              "end": 23,
+              "width": 138.5
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ฝ่ายวิชาการ",
+          "tag": "SPAN",
+          "card": 48,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "600",
+          "lineHeight": "37.7px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 131,
+          "contentWidth": 131,
+          "height": 38,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ฝ่ายวิชาการ",
+              "end": 11,
+              "width": 131.2
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "งานพัฒนาหลักสูตร",
+          "tag": "SPAN",
+          "card": 85,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "600",
+          "lineHeight": "37.7px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 186,
+          "contentWidth": 186,
+          "height": 75,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "งานพัฒนา",
+              "end": 8,
+              "width": 150.4
+            },
+            {
+              "text": "หลักสูตร",
+              "end": 16,
+              "width": 139.4
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ฝ่ายบริหารทรัพยากร",
+          "tag": "SPAN",
+          "card": 85,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "600",
+          "lineHeight": "37.7px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 186,
+          "contentWidth": 186,
+          "height": 75,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ฝ่ายบริหาร",
+              "end": 10,
+              "width": 152.1
+            },
+            {
+              "text": "ทรัพยากร",
+              "end": 18,
+              "width": 146.4
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "งานการบัญชี",
+          "tag": "SPAN",
+          "card": 48,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 26,
+          "weight": "600",
+          "lineHeight": "37.7px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 140,
+          "contentWidth": 140,
+          "height": 38,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "งานการบัญชี",
+              "end": 11,
+              "width": 140.3
+            }
+          ],
+          "wordBoundaryDeviations": []
+        }
+      ],
+      "clickTargets": [
+        {
+          "label": "มุมมองผัง: ผังโครงสร้างหน่วยงาน โครงสร้างองค์กรวิทยาลัย",
+          "width": 156,
+          "height": 46
+        }
+      ],
+      "portraitBoxes": [],
+      "loadedPortraits": 0
+    }
+  }
+}

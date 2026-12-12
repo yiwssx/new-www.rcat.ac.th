@@ -1,0 +1,4486 @@
+{
+  "baseline": [
+    {
+      "exactSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+      "width": 1280,
+      "rows": [
+        {
+          "scale": 100,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 574,
+              "right": 706,
+              "scrollLeft": 178,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 32,
+              "right": 164,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 176,
+              "right": 308,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 176,
+              "right": 308,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 320,
+              "right": 452,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 464,
+              "right": 596,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 574,
+              "right": 706,
+              "scrollLeft": 34,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 574,
+              "right": 706,
+              "scrollLeft": 178,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 574,
+              "right": 706,
+              "scrollLeft": 322,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 678,
+              "right": 810,
+              "scrollLeft": 362,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 822,
+              "right": 954,
+              "scrollLeft": 362,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 966,
+              "right": 1098,
+              "scrollLeft": 362,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 1110,
+              "right": 1242,
+              "scrollLeft": 362,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 82,
+              "right": 258,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 270,
+              "right": 446,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 458,
+              "right": 634,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 646,
+              "right": 822,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 834,
+              "right": 1010,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 1022,
+              "right": 1198,
+              "scrollLeft": 0,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "scale": 200,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 574,
+              "right": 706,
+              "scrollLeft": 210,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 64,
+              "right": 196,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 208,
+              "right": 340,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 208,
+              "right": 340,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 352,
+              "right": 484,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 496,
+              "right": 628,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 574,
+              "right": 706,
+              "scrollLeft": 66,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 574,
+              "right": 706,
+              "scrollLeft": 210,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 574,
+              "right": 706,
+              "scrollLeft": 354,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 646,
+              "right": 778,
+              "scrollLeft": 426,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 790,
+              "right": 922,
+              "scrollLeft": 426,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 934,
+              "right": 1066,
+              "scrollLeft": 426,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 1078,
+              "right": 1210,
+              "scrollLeft": 426,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 82,
+              "right": 258,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 270,
+              "right": 446,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 458,
+              "right": 634,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 646,
+              "right": 822,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 834,
+              "right": 1010,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 1022,
+              "right": 1198,
+              "scrollLeft": 0,
+              "visible": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "exactSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+      "width": 1440,
+      "rows": [
+        {
+          "scale": 100,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 654,
+              "right": 786,
+              "scrollLeft": 98,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 32,
+              "right": 164,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 176,
+              "right": 308,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 176,
+              "right": 308,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 320,
+              "right": 452,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 464,
+              "right": 596,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 608,
+              "right": 740,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 654,
+              "right": 786,
+              "scrollLeft": 98,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 694,
+              "right": 826,
+              "scrollLeft": 202,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 838,
+              "right": 970,
+              "scrollLeft": 202,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 982,
+              "right": 1114,
+              "scrollLeft": 202,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 1126,
+              "right": 1258,
+              "scrollLeft": 202,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 1270,
+              "right": 1402,
+              "scrollLeft": 202,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 162,
+              "right": 338,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 350,
+              "right": 526,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 538,
+              "right": 714,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 726,
+              "right": 902,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 914,
+              "right": 1090,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 1102,
+              "right": 1278,
+              "scrollLeft": 0,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "scale": 200,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 654,
+              "right": 786,
+              "scrollLeft": 130,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 64,
+              "right": 196,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 208,
+              "right": 340,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 208,
+              "right": 340,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 352,
+              "right": 484,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 496,
+              "right": 628,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 640,
+              "right": 772,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 654,
+              "right": 786,
+              "scrollLeft": 130,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 662,
+              "right": 794,
+              "scrollLeft": 266,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 806,
+              "right": 938,
+              "scrollLeft": 266,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 950,
+              "right": 1082,
+              "scrollLeft": 266,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 1094,
+              "right": 1226,
+              "scrollLeft": 266,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 1238,
+              "right": 1370,
+              "scrollLeft": 266,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 162,
+              "right": 338,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 350,
+              "right": 526,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 538,
+              "right": 714,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 726,
+              "right": 902,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 914,
+              "right": 1090,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 1102,
+              "right": 1278,
+              "scrollLeft": 0,
+              "visible": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "exactSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+      "width": 360,
+      "rows": [
+        {
+          "scale": 100,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 479,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 16,
+              "right": 122,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 7,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 7,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 125,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 243,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 361,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 479,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 597,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 715,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 833,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 951,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 232,
+              "right": 338,
+              "scrollLeft": 964,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 150,
+              "left": 16,
+              "right": 166,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 150,
+              "left": 105,
+              "right": 255,
+              "scrollLeft": 73,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 150,
+              "left": 105,
+              "right": 255,
+              "scrollLeft": 235,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 150,
+              "left": 105,
+              "right": 255,
+              "scrollLeft": 397,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 150,
+              "left": 105,
+              "right": 255,
+              "scrollLeft": 559,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 150,
+              "left": 194,
+              "right": 344,
+              "scrollLeft": 632,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "scale": 200,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 495,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 32,
+              "right": 138,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 23,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 23,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 141,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 259,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 377,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 495,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 613,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 731,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 849,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 967,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 205,
+              "right": 311,
+              "scrollLeft": 996,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 150,
+              "left": 32,
+              "right": 182,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 150,
+              "left": 105,
+              "right": 255,
+              "scrollLeft": 89,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 150,
+              "left": 105,
+              "right": 255,
+              "scrollLeft": 251,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 150,
+              "left": 105,
+              "right": 255,
+              "scrollLeft": 413,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 150,
+              "left": 105,
+              "right": 255,
+              "scrollLeft": 575,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 150,
+              "left": 167,
+              "right": 317,
+              "scrollLeft": 664,
+              "visible": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "exactSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+      "width": 390,
+      "rows": [
+        {
+          "scale": 100,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 464,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 16,
+              "right": 122,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 134,
+              "right": 240,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 134,
+              "right": 240,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 110,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 228,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 346,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 464,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 582,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 700,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 818,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 144,
+              "right": 250,
+              "scrollLeft": 934,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 262,
+              "right": 368,
+              "scrollLeft": 934,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 16,
+              "right": 180,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 113,
+              "right": 277,
+              "scrollLeft": 79,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 113,
+              "right": 277,
+              "scrollLeft": 255,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 113,
+              "right": 277,
+              "scrollLeft": 431,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 113,
+              "right": 277,
+              "scrollLeft": 607,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 210,
+              "right": 374,
+              "scrollLeft": 686,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "scale": 200,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 480,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 32,
+              "right": 138,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 8,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 8,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 126,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 244,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 362,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 480,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 598,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 716,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 834,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 952,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 246,
+              "right": 352,
+              "scrollLeft": 966,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 32,
+              "right": 196,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 113,
+              "right": 277,
+              "scrollLeft": 95,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 113,
+              "right": 277,
+              "scrollLeft": 271,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 113,
+              "right": 277,
+              "scrollLeft": 447,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 113,
+              "right": 277,
+              "scrollLeft": 623,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 194,
+              "right": 358,
+              "scrollLeft": 718,
+              "visible": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "exactSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+      "width": 430,
+      "rows": [
+        {
+          "scale": 100,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 444,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 16,
+              "right": 122,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 134,
+              "right": 240,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 134,
+              "right": 240,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 90,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 208,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 326,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 444,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 562,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 680,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 798,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 184,
+              "right": 290,
+              "scrollLeft": 894,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 302,
+              "right": 408,
+              "scrollLeft": 894,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 16,
+              "right": 180,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 133,
+              "right": 297,
+              "scrollLeft": 59,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 133,
+              "right": 297,
+              "scrollLeft": 235,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 133,
+              "right": 297,
+              "scrollLeft": 411,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 133,
+              "right": 297,
+              "scrollLeft": 587,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 250,
+              "right": 414,
+              "scrollLeft": 646,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "scale": 200,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 460,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 32,
+              "right": 138,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 150,
+              "right": 256,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 150,
+              "right": 256,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 106,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 224,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 342,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 460,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 578,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 696,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 814,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 168,
+              "right": 274,
+              "scrollLeft": 926,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 286,
+              "right": 392,
+              "scrollLeft": 926,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 32,
+              "right": 196,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 133,
+              "right": 297,
+              "scrollLeft": 75,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 133,
+              "right": 297,
+              "scrollLeft": 251,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 133,
+              "right": 297,
+              "scrollLeft": 427,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 133,
+              "right": 297,
+              "scrollLeft": 603,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 234,
+              "right": 398,
+              "scrollLeft": 678,
+              "visible": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "exactSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+      "width": 630,
+      "rows": [
+        {
+          "scale": 100,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 487,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 16,
+              "right": 148,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 160,
+              "right": 292,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 160,
+              "right": 292,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 55,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 199,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 343,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 487,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 631,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 775,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 919,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 332,
+              "right": 464,
+              "scrollLeft": 980,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 476,
+              "right": 608,
+              "scrollLeft": 980,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 16,
+              "right": 192,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 204,
+              "right": 380,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 227,
+              "right": 403,
+              "scrollLeft": 165,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 227,
+              "right": 403,
+              "scrollLeft": 353,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 250,
+              "right": 426,
+              "scrollLeft": 518,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 438,
+              "right": 614,
+              "scrollLeft": 518,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "scale": 200,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 503,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 32,
+              "right": 164,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 176,
+              "right": 308,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 176,
+              "right": 308,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 71,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 215,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 359,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 503,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 647,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 791,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 935,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 316,
+              "right": 448,
+              "scrollLeft": 1012,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 460,
+              "right": 592,
+              "scrollLeft": 1012,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 32,
+              "right": 208,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 220,
+              "right": 396,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 227,
+              "right": 403,
+              "scrollLeft": 181,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 227,
+              "right": 403,
+              "scrollLeft": 369,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 234,
+              "right": 410,
+              "scrollLeft": 550,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 422,
+              "right": 598,
+              "scrollLeft": 550,
+              "visible": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "exactSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+      "width": 768,
+      "rows": [
+        {
+          "scale": 100,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 426,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 24,
+              "right": 156,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 168,
+              "right": 300,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 168,
+              "right": 300,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 312,
+              "right": 444,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 138,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 282,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 426,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 570,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 714,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 858,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 462,
+              "right": 594,
+              "scrollLeft": 858,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 606,
+              "right": 738,
+              "scrollLeft": 858,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 24,
+              "right": 200,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 212,
+              "right": 388,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 296,
+              "right": 472,
+              "scrollLeft": 104,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 296,
+              "right": 472,
+              "scrollLeft": 292,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 380,
+              "right": 556,
+              "scrollLeft": 396,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 568,
+              "right": 744,
+              "scrollLeft": 396,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "scale": 200,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 450,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 48,
+              "right": 180,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 192,
+              "right": 324,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 192,
+              "right": 324,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 18,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 162,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 306,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 450,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 594,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 738,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 882,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 438,
+              "right": 570,
+              "scrollLeft": 906,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 582,
+              "right": 714,
+              "scrollLeft": 906,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 48,
+              "right": 224,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 236,
+              "right": 412,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 296,
+              "right": 472,
+              "scrollLeft": 128,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 296,
+              "right": 472,
+              "scrollLeft": 316,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 356,
+              "right": 532,
+              "scrollLeft": 444,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 544,
+              "right": 720,
+              "scrollLeft": 444,
+              "visible": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "exactSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "width": 1280,
+      "rows": [
+        {
+          "scale": 100,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 574,
+              "right": 706,
+              "scrollLeft": 178,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 32,
+              "right": 164,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 176,
+              "right": 308,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 176,
+              "right": 308,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 320,
+              "right": 452,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 464,
+              "right": 596,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 574,
+              "right": 706,
+              "scrollLeft": 34,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 574,
+              "right": 706,
+              "scrollLeft": 178,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 574,
+              "right": 706,
+              "scrollLeft": 322,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 678,
+              "right": 810,
+              "scrollLeft": 362,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 822,
+              "right": 954,
+              "scrollLeft": 362,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 966,
+              "right": 1098,
+              "scrollLeft": 362,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 1110,
+              "right": 1242,
+              "scrollLeft": 362,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 82,
+              "right": 258,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 270,
+              "right": 446,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 458,
+              "right": 634,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 646,
+              "right": 822,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 834,
+              "right": 1010,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 1022,
+              "right": 1198,
+              "scrollLeft": 0,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "scale": 200,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 540,
+              "right": 740,
+              "scrollLeft": 584,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 64,
+              "right": 264,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 276,
+              "right": 476,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 276,
+              "right": 476,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 488,
+              "right": 688,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 540,
+              "right": 740,
+              "scrollLeft": 160,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 540,
+              "right": 740,
+              "scrollLeft": 372,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 540,
+              "right": 740,
+              "scrollLeft": 584,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 540,
+              "right": 740,
+              "scrollLeft": 796,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 540,
+              "right": 740,
+              "scrollLeft": 1008,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 586,
+              "right": 786,
+              "scrollLeft": 1174,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 798,
+              "right": 998,
+              "scrollLeft": 1174,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 1010,
+              "right": 1210,
+              "scrollLeft": 1174,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 64,
+              "right": 256,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 268,
+              "right": 460,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 472,
+              "right": 664,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 616,
+              "right": 808,
+              "scrollLeft": 60,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 820,
+              "right": 1012,
+              "scrollLeft": 60,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 1024,
+              "right": 1216,
+              "scrollLeft": 60,
+              "visible": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "exactSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "width": 1440,
+      "rows": [
+        {
+          "scale": 100,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 654,
+              "right": 786,
+              "scrollLeft": 98,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 32,
+              "right": 164,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 176,
+              "right": 308,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 176,
+              "right": 308,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 320,
+              "right": 452,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 464,
+              "right": 596,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 608,
+              "right": 740,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 654,
+              "right": 786,
+              "scrollLeft": 98,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 694,
+              "right": 826,
+              "scrollLeft": 202,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 838,
+              "right": 970,
+              "scrollLeft": 202,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 982,
+              "right": 1114,
+              "scrollLeft": 202,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 1126,
+              "right": 1258,
+              "scrollLeft": 202,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 1270,
+              "right": 1402,
+              "scrollLeft": 202,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 162,
+              "right": 338,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 350,
+              "right": 526,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 538,
+              "right": 714,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 726,
+              "right": 902,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 914,
+              "right": 1090,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 1102,
+              "right": 1278,
+              "scrollLeft": 0,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "scale": 200,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 620,
+              "right": 820,
+              "scrollLeft": 504,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 64,
+              "right": 264,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 276,
+              "right": 476,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 276,
+              "right": 476,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 488,
+              "right": 688,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 620,
+              "right": 820,
+              "scrollLeft": 80,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 620,
+              "right": 820,
+              "scrollLeft": 292,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 620,
+              "right": 820,
+              "scrollLeft": 504,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 620,
+              "right": 820,
+              "scrollLeft": 716,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 620,
+              "right": 820,
+              "scrollLeft": 928,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 746,
+              "right": 946,
+              "scrollLeft": 1014,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 958,
+              "right": 1158,
+              "scrollLeft": 1014,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 1170,
+              "right": 1370,
+              "scrollLeft": 1014,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 114,
+              "right": 306,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 318,
+              "right": 510,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 522,
+              "right": 714,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 726,
+              "right": 918,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 930,
+              "right": 1122,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 1134,
+              "right": 1326,
+              "scrollLeft": 0,
+              "visible": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "exactSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "width": 360,
+      "rows": [
+        {
+          "scale": 100,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 479,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 16,
+              "right": 122,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 7,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 7,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 125,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 243,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 361,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 479,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 597,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 715,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 833,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 127,
+              "right": 233,
+              "scrollLeft": 951,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 232,
+              "right": 338,
+              "scrollLeft": 964,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 150,
+              "left": 16,
+              "right": 166,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 150,
+              "left": 105,
+              "right": 255,
+              "scrollLeft": 73,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 150,
+              "left": 105,
+              "right": 255,
+              "scrollLeft": 235,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 150,
+              "left": 105,
+              "right": 255,
+              "scrollLeft": 397,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 150,
+              "left": 105,
+              "right": 255,
+              "scrollLeft": 559,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 150,
+              "left": 194,
+              "right": 344,
+              "scrollLeft": 632,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "scale": 200,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 80,
+              "right": 280,
+              "scrollLeft": 1012,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 32,
+              "right": 232,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 80,
+              "right": 280,
+              "scrollLeft": 164,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 80,
+              "right": 280,
+              "scrollLeft": 164,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 80,
+              "right": 280,
+              "scrollLeft": 376,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 80,
+              "right": 280,
+              "scrollLeft": 588,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 80,
+              "right": 280,
+              "scrollLeft": 800,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 80,
+              "right": 280,
+              "scrollLeft": 1012,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 80,
+              "right": 280,
+              "scrollLeft": 1224,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 80,
+              "right": 280,
+              "scrollLeft": 1436,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 80,
+              "right": 280,
+              "scrollLeft": 1648,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 80,
+              "right": 280,
+              "scrollLeft": 1860,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 122,
+              "right": 322,
+              "scrollLeft": 2030,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 32,
+              "right": 224,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 84,
+              "right": 276,
+              "scrollLeft": 152,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 84,
+              "right": 276,
+              "scrollLeft": 356,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 84,
+              "right": 276,
+              "scrollLeft": 560,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 84,
+              "right": 276,
+              "scrollLeft": 764,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 136,
+              "right": 328,
+              "scrollLeft": 916,
+              "visible": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "exactSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "width": 390,
+      "rows": [
+        {
+          "scale": 100,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 464,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 16,
+              "right": 122,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 134,
+              "right": 240,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 134,
+              "right": 240,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 110,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 228,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 346,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 464,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 582,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 700,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 142,
+              "right": 248,
+              "scrollLeft": 818,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 144,
+              "right": 250,
+              "scrollLeft": 934,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 262,
+              "right": 368,
+              "scrollLeft": 934,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 16,
+              "right": 180,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 113,
+              "right": 277,
+              "scrollLeft": 79,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 113,
+              "right": 277,
+              "scrollLeft": 255,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 113,
+              "right": 277,
+              "scrollLeft": 431,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 113,
+              "right": 277,
+              "scrollLeft": 607,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 210,
+              "right": 374,
+              "scrollLeft": 686,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "scale": 200,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 95,
+              "right": 295,
+              "scrollLeft": 997,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 32,
+              "right": 232,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 95,
+              "right": 295,
+              "scrollLeft": 149,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 95,
+              "right": 295,
+              "scrollLeft": 149,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 95,
+              "right": 295,
+              "scrollLeft": 361,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 95,
+              "right": 295,
+              "scrollLeft": 573,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 95,
+              "right": 295,
+              "scrollLeft": 785,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 95,
+              "right": 295,
+              "scrollLeft": 997,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 95,
+              "right": 295,
+              "scrollLeft": 1209,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 95,
+              "right": 295,
+              "scrollLeft": 1421,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 95,
+              "right": 295,
+              "scrollLeft": 1633,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 95,
+              "right": 295,
+              "scrollLeft": 1845,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 152,
+              "right": 352,
+              "scrollLeft": 2000,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 32,
+              "right": 224,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 99,
+              "right": 291,
+              "scrollLeft": 137,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 99,
+              "right": 291,
+              "scrollLeft": 341,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 99,
+              "right": 291,
+              "scrollLeft": 545,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 99,
+              "right": 291,
+              "scrollLeft": 749,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 166,
+              "right": 358,
+              "scrollLeft": 886,
+              "visible": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "exactSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "width": 430,
+      "rows": [
+        {
+          "scale": 100,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 444,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 16,
+              "right": 122,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 134,
+              "right": 240,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 134,
+              "right": 240,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 90,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 208,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 326,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 444,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 562,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 680,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 162,
+              "right": 268,
+              "scrollLeft": 798,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 184,
+              "right": 290,
+              "scrollLeft": 894,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 106,
+              "left": 302,
+              "right": 408,
+              "scrollLeft": 894,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 16,
+              "right": 180,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 133,
+              "right": 297,
+              "scrollLeft": 59,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 164,
+              "left": 133,
+              "right": 297,
+              "scrollLeft": 235,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 133,
+              "right": 297,
+              "scrollLeft": 411,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 133,
+              "right": 297,
+              "scrollLeft": 587,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 164,
+              "left": 250,
+              "right": 414,
+              "scrollLeft": 646,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "scale": 200,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 115,
+              "right": 315,
+              "scrollLeft": 977,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 32,
+              "right": 232,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 115,
+              "right": 315,
+              "scrollLeft": 129,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 115,
+              "right": 315,
+              "scrollLeft": 129,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 115,
+              "right": 315,
+              "scrollLeft": 341,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 115,
+              "right": 315,
+              "scrollLeft": 553,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 115,
+              "right": 315,
+              "scrollLeft": 765,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 115,
+              "right": 315,
+              "scrollLeft": 977,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 115,
+              "right": 315,
+              "scrollLeft": 1189,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 115,
+              "right": 315,
+              "scrollLeft": 1401,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 115,
+              "right": 315,
+              "scrollLeft": 1613,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 115,
+              "right": 315,
+              "scrollLeft": 1825,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 192,
+              "right": 392,
+              "scrollLeft": 1960,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 32,
+              "right": 224,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 119,
+              "right": 311,
+              "scrollLeft": 117,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 119,
+              "right": 311,
+              "scrollLeft": 321,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 119,
+              "right": 311,
+              "scrollLeft": 525,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 119,
+              "right": 311,
+              "scrollLeft": 729,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 206,
+              "right": 398,
+              "scrollLeft": 846,
+              "visible": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "exactSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "width": 630,
+      "rows": [
+        {
+          "scale": 100,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 487,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 16,
+              "right": 148,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 160,
+              "right": 292,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 160,
+              "right": 292,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 55,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 199,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 343,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 487,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 631,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 775,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 249,
+              "right": 381,
+              "scrollLeft": 919,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 332,
+              "right": 464,
+              "scrollLeft": 980,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 476,
+              "right": 608,
+              "scrollLeft": 980,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 16,
+              "right": 192,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 204,
+              "right": 380,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 227,
+              "right": 403,
+              "scrollLeft": 165,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 227,
+              "right": 403,
+              "scrollLeft": 353,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 250,
+              "right": 426,
+              "scrollLeft": 518,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 438,
+              "right": 614,
+              "scrollLeft": 518,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "scale": 200,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 215,
+              "right": 415,
+              "scrollLeft": 877,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 32,
+              "right": 232,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 215,
+              "right": 415,
+              "scrollLeft": 29,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 215,
+              "right": 415,
+              "scrollLeft": 29,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 215,
+              "right": 415,
+              "scrollLeft": 241,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 215,
+              "right": 415,
+              "scrollLeft": 453,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 215,
+              "right": 415,
+              "scrollLeft": 665,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 215,
+              "right": 415,
+              "scrollLeft": 877,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 215,
+              "right": 415,
+              "scrollLeft": 1089,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 215,
+              "right": 415,
+              "scrollLeft": 1301,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 215,
+              "right": 415,
+              "scrollLeft": 1513,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 215,
+              "right": 415,
+              "scrollLeft": 1725,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 392,
+              "right": 592,
+              "scrollLeft": 1760,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 32,
+              "right": 224,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 219,
+              "right": 411,
+              "scrollLeft": 17,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 219,
+              "right": 411,
+              "scrollLeft": 221,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 219,
+              "right": 411,
+              "scrollLeft": 425,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 219,
+              "right": 411,
+              "scrollLeft": 629,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 406,
+              "right": 598,
+              "scrollLeft": 646,
+              "visible": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "exactSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "width": 768,
+      "rows": [
+        {
+          "scale": 100,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 426,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 24,
+              "right": 156,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 168,
+              "right": 300,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 168,
+              "right": 300,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 312,
+              "right": 444,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 138,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 282,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 426,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 570,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 714,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 318,
+              "right": 450,
+              "scrollLeft": 858,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 462,
+              "right": 594,
+              "scrollLeft": 858,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 132,
+              "left": 606,
+              "right": 738,
+              "scrollLeft": 858,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 24,
+              "right": 200,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 212,
+              "right": 388,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 176,
+              "left": 296,
+              "right": 472,
+              "scrollLeft": 104,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 296,
+              "right": 472,
+              "scrollLeft": 292,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 380,
+              "right": 556,
+              "scrollLeft": 396,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 176,
+              "left": 568,
+              "right": 744,
+              "scrollLeft": 396,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "scale": 200,
+          "boxes": [
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 284,
+              "right": 484,
+              "scrollLeft": 824,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 48,
+              "right": 248,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 260,
+              "right": 460,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 260,
+              "right": 460,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 284,
+              "right": 484,
+              "scrollLeft": 188,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 284,
+              "right": 484,
+              "scrollLeft": 400,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 284,
+              "right": 484,
+              "scrollLeft": 612,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 284,
+              "right": 484,
+              "scrollLeft": 824,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 284,
+              "right": 484,
+              "scrollLeft": 1036,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 284,
+              "right": 484,
+              "scrollLeft": 1248,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 284,
+              "right": 484,
+              "scrollLeft": 1460,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 302,
+              "right": 502,
+              "scrollLeft": 1654,
+              "visible": true
+            },
+            {
+              "kind": "unit",
+              "width": 200,
+              "left": 514,
+              "right": 714,
+              "scrollLeft": 1654,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 48,
+              "right": 240,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 252,
+              "right": 444,
+              "scrollLeft": 0,
+              "visible": true
+            },
+            {
+              "kind": "person",
+              "width": 192,
+              "left": 288,
+              "right": 480,
+              "scrollLeft": 168,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 288,
+              "right": 480,
+              "scrollLeft": 372,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 324,
+              "right": 516,
+              "scrollLeft": 540,
+              "visible": true
+            },
+            {
+              "kind": "vacancy",
+              "width": 192,
+              "left": 528,
+              "right": 720,
+              "scrollLeft": 540,
+              "visible": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

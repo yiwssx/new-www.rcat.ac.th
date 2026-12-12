@@ -1,0 +1,770 @@
+{
+  "before": {
+    "normal": {
+      "exactSha": "16012fb50fb18653cb7afc581da6e561931a3fb9",
+      "width": 430,
+      "mode": "cards",
+      "id": "details",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 3118,
+      "errors": 0,
+      "text": {
+        "lang": "th",
+        "fontFaces": [
+          {
+            "family": "Sarabun",
+            "weight": "400",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "500",
+            "status": "unloaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "700",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "800",
+            "status": "loaded"
+          }
+        ],
+        "fontReady": true,
+        "documentWidth": 430,
+        "rootFont": "16px",
+        "text": [
+          {
+            "text": "บุคลากรทดสอบ",
+            "tag": "H2",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 20,
+            "weight": "800",
+            "lineHeight": "28px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 366,
+            "contentWidth": 334,
+            "height": 54,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรทดสอบ",
+                "end": 12,
+                "width": 149.8
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ตำแหน่งในองค์กร: หัวหน้าฝ่าย",
+            "tag": "P",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "400",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 334,
+            "contentWidth": 334,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ตำแหน่งในองค์กร: หัวหน้าฝ่าย",
+                "end": 28,
+                "width": 200.5
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ตำแหน่งงาน: ครู",
+            "tag": "P",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "400",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 334,
+            "contentWidth": 334,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ตำแหน่งงาน: ครู",
+                "end": 15,
+                "width": 108.7
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ประเภทบุคลากร: ครูผู้สอน",
+            "tag": "P",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "400",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 334,
+            "contentWidth": 334,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ประเภทบุคลากร: ครูผู้สอน",
+                "end": 24,
+                "width": 174
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "หน้าที่รับผิดชอบ: กำกับดูแลงาน",
+            "tag": "P",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "400",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "anywhere",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 334,
+            "contentWidth": 334,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "หน้าที่รับผิดชอบ: กำกับดูแลงาน",
+                "end": 30,
+                "width": 207.1
+              }
+            ],
+            "wordBoundaryDeviations": []
+          }
+        ],
+        "clickTargets": [],
+        "portraitBoxes": [],
+        "loadedPortraits": 0
+      },
+      "document": 430,
+      "mainHeight": 989,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 398,
+          "scrollWidth": 398,
+          "intrinsic": 342
+        },
+        {
+          "label": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "visible": 398,
+          "scrollWidth": 398,
+          "intrinsic": 340
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 301,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 301,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "edges": [],
+      "nav": {
+        "responseMs": 51,
+        "domInteractiveMs": 101
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    "doubleText": {
+      "lang": "th",
+      "fontFaces": [
+        {
+          "family": "Sarabun",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "500",
+          "status": "unloaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "700",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "800",
+          "status": "loaded"
+        }
+      ],
+      "fontReady": true,
+      "documentWidth": 430,
+      "rootFont": "32px",
+      "text": [
+        {
+          "text": "บุคลากรทดสอบ",
+          "tag": "H2",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 40,
+          "weight": "800",
+          "lineHeight": "56px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 366,
+          "contentWidth": 334,
+          "height": 82,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากรทดสอบ",
+              "end": 12,
+              "width": 283.5
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ตำแหน่งในองค์กร: หัวหน้าฝ่าย",
+          "tag": "P",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "400",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 334,
+          "contentWidth": 334,
+          "height": 96,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ตำแหน่งในองค์กร:",
+              "end": 16,
+              "width": 246.4
+            },
+            {
+              "text": "หัวหน้าฝ่าย",
+              "end": 28,
+              "width": 146.7
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ตำแหน่งงาน: ครู",
+          "tag": "P",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "400",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 334,
+          "contentWidth": 334,
+          "height": 48,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ตำแหน่งงาน: ครู",
+              "end": 15,
+              "width": 217.4
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ประเภทบุคลากร: ครูผู้สอน",
+          "tag": "P",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "400",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 334,
+          "contentWidth": 334,
+          "height": 96,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ประเภทบุคลากร: ครูผู้",
+              "end": 21,
+              "width": 290.3
+            },
+            {
+              "text": "สอน",
+              "end": 24,
+              "width": 57.7
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "หน้าที่รับผิดชอบ: กำกับดูแลงาน",
+          "tag": "P",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "400",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "anywhere",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 334,
+          "contentWidth": 334,
+          "height": 96,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "หน้าที่รับผิดชอบ: กำกับ",
+              "end": 23,
+              "width": 307.6
+            },
+            {
+              "text": "ดูแลงาน",
+              "end": 30,
+              "width": 106.5
+            }
+          ],
+          "wordBoundaryDeviations": []
+        }
+      ],
+      "clickTargets": [],
+      "portraitBoxes": [],
+      "loadedPortraits": 0
+    }
+  },
+  "after": {
+    "normal": {
+      "exactSha": "293cd860c7db8b65322a91063cd2c0728fcf308a",
+      "width": 430,
+      "mode": "cards",
+      "id": "details",
+      "a11y": null,
+      "organizationGetCount": 2,
+      "readyMs": 3116,
+      "errors": 0,
+      "text": {
+        "lang": "th",
+        "fontFaces": [
+          {
+            "family": "Sarabun",
+            "weight": "400",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "500",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "700",
+            "status": "loaded"
+          },
+          {
+            "family": "Sarabun",
+            "weight": "800",
+            "status": "loaded"
+          }
+        ],
+        "fontReady": true,
+        "documentWidth": 430,
+        "rootFont": "16px",
+        "fieldLabels": [],
+        "text": [
+          {
+            "text": "บุคลากรทดสอบ",
+            "tag": "H2",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 18,
+            "weight": "600",
+            "lineHeight": "26.1px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 366,
+            "contentWidth": 334,
+            "height": 52,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "บุคลากรทดสอบ",
+                "end": 12,
+                "width": 135.2
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ตำแหน่งในองค์กร: หัวหน้าฝ่าย",
+            "tag": "P",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "400",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 334,
+            "contentWidth": 334,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ตำแหน่งในองค์กร: หัวหน้าฝ่าย",
+                "end": 28,
+                "width": 200.5
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ตำแหน่งงาน: ครู",
+            "tag": "P",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "400",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 334,
+            "contentWidth": 334,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ตำแหน่งงาน: ครู",
+                "end": 15,
+                "width": 108.7
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "ประเภทบุคลากร: ครูผู้สอน",
+            "tag": "P",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "400",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 334,
+            "contentWidth": 334,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "ประเภทบุคลากร: ครูผู้สอน",
+                "end": 24,
+                "width": 174
+              }
+            ],
+            "wordBoundaryDeviations": []
+          },
+          {
+            "text": "หน้าที่รับผิดชอบ: กำกับดูแลงาน",
+            "tag": "P",
+            "card": null,
+            "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+            "size": 16,
+            "weight": "400",
+            "lineHeight": "24px",
+            "wordBreak": "normal",
+            "wrap": "break-word",
+            "clamp": "none",
+            "ellipsis": "clip",
+            "width": 334,
+            "contentWidth": 334,
+            "height": 24,
+            "clipped": false,
+            "lines": [
+              {
+                "text": "หน้าที่รับผิดชอบ: กำกับดูแลงาน",
+                "end": 30,
+                "width": 207.1
+              }
+            ],
+            "wordBoundaryDeviations": []
+          }
+        ],
+        "clickTargets": [],
+        "portraitBoxes": [],
+        "loadedPortraits": 0
+      },
+      "document": 430,
+      "mainHeight": 971,
+      "composition": "stacked",
+      "charts": [
+        {
+          "label": "ผังลำดับชั้นหน่วยงาน เลื่อนแนวนอนได้",
+          "visible": 398,
+          "scrollWidth": 398,
+          "intrinsic": 342
+        },
+        {
+          "label": "ตำแหน่งของฝ่ายวิชาการ เลื่อนแนวนอนได้",
+          "visible": 398,
+          "scrollWidth": 398,
+          "intrinsic": 340
+        }
+      ],
+      "cards": [
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 291,
+          "assignment": "assignment-1",
+          "textFits": true
+        },
+        {
+          "portrait": [120, 160],
+          "width": 162,
+          "height": 291,
+          "assignment": "assignment-2",
+          "textFits": true
+        }
+      ],
+      "edges": [],
+      "nav": {
+        "responseMs": 21,
+        "domInteractiveMs": 73
+      },
+      "previewCount": 0,
+      "selectedFields": 0
+    },
+    "doubleText": {
+      "lang": "th",
+      "fontFaces": [
+        {
+          "family": "Sarabun",
+          "weight": "400",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "500",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "700",
+          "status": "loaded"
+        },
+        {
+          "family": "Sarabun",
+          "weight": "800",
+          "status": "loaded"
+        }
+      ],
+      "fontReady": true,
+      "documentWidth": 430,
+      "rootFont": "32px",
+      "fieldLabels": [],
+      "text": [
+        {
+          "text": "บุคลากรทดสอบ",
+          "tag": "H2",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 36,
+          "weight": "600",
+          "lineHeight": "52.2px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 366,
+          "contentWidth": 334,
+          "height": 78,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "บุคลากรทดสอบ",
+              "end": 12,
+              "width": 254.5
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ตำแหน่งในองค์กร: หัวหน้าฝ่าย",
+          "tag": "P",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "400",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 334,
+          "contentWidth": 334,
+          "height": 96,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ตำแหน่งในองค์กร:",
+              "end": 16,
+              "width": 246.4
+            },
+            {
+              "text": "หัวหน้าฝ่าย",
+              "end": 28,
+              "width": 146.7
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ตำแหน่งงาน: ครู",
+          "tag": "P",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "400",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 334,
+          "contentWidth": 334,
+          "height": 48,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ตำแหน่งงาน: ครู",
+              "end": 15,
+              "width": 217.4
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "ประเภทบุคลากร: ครูผู้สอน",
+          "tag": "P",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "400",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 334,
+          "contentWidth": 334,
+          "height": 96,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "ประเภทบุคลากร: ครูผู้",
+              "end": 21,
+              "width": 290.3
+            },
+            {
+              "text": "สอน",
+              "end": 24,
+              "width": 57.7
+            }
+          ],
+          "wordBoundaryDeviations": []
+        },
+        {
+          "text": "หน้าที่รับผิดชอบ: กำกับดูแลงาน",
+          "tag": "P",
+          "card": null,
+          "font": "Sarabun, \"Noto Sans Thai\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\", \"Segoe UI\", sans-serif",
+          "size": 32,
+          "weight": "400",
+          "lineHeight": "48px",
+          "wordBreak": "normal",
+          "wrap": "break-word",
+          "clamp": "none",
+          "ellipsis": "clip",
+          "width": 334,
+          "contentWidth": 334,
+          "height": 96,
+          "clipped": false,
+          "lines": [
+            {
+              "text": "หน้าที่รับผิดชอบ: กำกับ",
+              "end": 23,
+              "width": 307.6
+            },
+            {
+              "text": "ดูแลงาน",
+              "end": 30,
+              "width": 106.5
+            }
+          ],
+          "wordBoundaryDeviations": []
+        }
+      ],
+      "clickTargets": [],
+      "portraitBoxes": [],
+      "loadedPortraits": 0
+    }
+  }
+}
