@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import IconButton from "@mui/material/IconButton";
@@ -53,6 +53,7 @@ function PublicMenuList({ items, nested = false }: { items: PublicMenuItem[]; ne
           className="public-menu-item"
           sx={{
             position: "relative",
+            anchorScope: "--menu-trigger",
             "&:hover > .public-submenu, &:focus-within > .public-submenu": {
               display: "block"
             }
@@ -62,6 +63,7 @@ function PublicMenuList({ items, nested = false }: { items: PublicMenuItem[]; ne
             component="a"
             href={normalizeSafeHref(item.href)}
             sx={(theme) => ({
+              anchorName: "--menu-trigger",
               minHeight: nested ? 42 : 48,
               px: nested ? 1.5 : { lg: 1.25, xl: 2 },
               py: nested ? 1 : 1.15,
@@ -97,7 +99,14 @@ function PublicMenuList({ items, nested = false }: { items: PublicMenuItem[]; ne
                 position: "absolute",
                 top: nested ? 0 : "100%",
                 left: nested ? "100%" : 0,
-                "&[data-align-end]": { left: "auto", right: nested ? "100%" : 0 },
+                // Use the viewport for collision checks, not the narrow parent link.
+                "@supports (anchor-scope: --menu-trigger) and (position-try-fallbacks: flip-inline)": {
+                  position: "fixed",
+                  positionAnchor: "--menu-trigger",
+                  top: nested ? "anchor(top)" : "anchor(bottom)",
+                  left: nested ? "anchor(right)" : "anchor(left)",
+                  positionTryFallbacks: "flip-inline, flip-block, flip-inline flip-block"
+                },
                 zIndex: 20,
                 width: "max-content",
                 minWidth: nested ? 300 : 310,
@@ -128,29 +137,6 @@ export default function PublicMainMenu({ preloadedMenu }: { preloadedMenu?: Publ
   const hasPreloadedMenu = preloadedMenu !== undefined;
   const { data } = usePublicCmsSnapshot({ enabled: !hasPreloadedMenu });
   const enabledItems = useMemo(() => getEnabledMenuItems(preloadedMenu ?? data?.menu ?? []), [data, preloadedMenu]);
-  const desktopMenu = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const menu = desktopMenu.current;
-    if (!menu || typeof ResizeObserver === "undefined") return;
-    const panels = menu.querySelectorAll<HTMLElement>(".public-submenu");
-    // Opening a panel changes its size from zero. Place parents before children
-    // so each flyout uses the final coordinates of its own trigger.
-    const placePanels = () => {
-      for (const panel of panels) {
-        const trigger = panel.parentElement;
-        if (!trigger || !panel.offsetWidth) continue;
-        const bounds = trigger.getBoundingClientRect();
-        const start = trigger.closest(".public-submenu") ? bounds.right : bounds.left;
-        panel.toggleAttribute("data-align-end", start + panel.offsetWidth > document.documentElement.clientWidth);
-      }
-    };
-    const observer = new ResizeObserver(placePanels);
-    observer.observe(menu);
-    panels.forEach((panel) => observer.observe(panel));
-    return () => observer.disconnect();
-  }, [enabledItems]);
-
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileOpenItems, setMobileOpenItems] = useState<Record<string, boolean>>({});
 
@@ -195,7 +181,6 @@ export default function PublicMainMenu({ preloadedMenu }: { preloadedMenu?: Publ
     >
       <Container maxWidth="xl" sx={{ position: "relative", minWidth: 0, minHeight: { xs: 44, lg: 48 }, py: 0 }}>
         <Box
-          ref={desktopMenu}
           data-testid="public-main-menu-desktop"
           sx={{
             display: { xs: "none", lg: "flex" },
