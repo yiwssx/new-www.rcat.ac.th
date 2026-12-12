@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import IconButton from "@mui/material/IconButton";
@@ -54,10 +54,7 @@ function PublicMenuList({ items, nested = false }: { items: PublicMenuItem[]; ne
           sx={{
             position: "relative",
             "&:hover > .public-submenu, &:focus-within > .public-submenu": {
-              opacity: 1,
-              visibility: "visible",
-              transform: nested ? "translateX(0)" : "translateY(0)",
-              pointerEvents: "auto"
+              display: "block"
             }
           }}
         >
@@ -75,7 +72,8 @@ function PublicMenuList({ items, nested = false }: { items: PublicMenuItem[]; ne
               color: nested ? "text.primary" : "white",
               fontWeight: 800,
               fontSize: nested ? "inherit" : { lg: "0.92rem", xl: "1rem" },
-              whiteSpace: "nowrap",
+              whiteSpace: nested ? "normal" : "nowrap",
+              overflowWrap: "anywhere",
               borderLeft: nested ? "3px solid transparent" : "none",
               "&:hover": {
                 bgcolor: nested ? "primary.light" : alpha(theme.palette.common.white, 0.14),
@@ -99,7 +97,9 @@ function PublicMenuList({ items, nested = false }: { items: PublicMenuItem[]; ne
                 position: "absolute",
                 top: nested ? 0 : "100%",
                 left: nested ? "100%" : 0,
+                "&[data-align-end]": { left: "auto", right: nested ? "100%" : 0 },
                 zIndex: 20,
+                width: "max-content",
                 minWidth: nested ? 300 : 310,
                 maxWidth: nested ? 380 : 420,
                 bgcolor: "background.paper",
@@ -109,11 +109,8 @@ function PublicMenuList({ items, nested = false }: { items: PublicMenuItem[]; ne
                 borderTopStyle: "solid",
                 borderTopColor: nested ? "divider" : "secondary.main",
                 boxShadow: designTokens.elevation.high,
-                opacity: 0,
-                visibility: "hidden",
-                transform: nested ? "translateX(-6px)" : "translateY(8px)",
-                transition: `opacity ${designTokens.motion.duration.standard}ms ${designTokens.motion.easing}, transform ${designTokens.motion.duration.standard}ms ${designTokens.motion.easing}, visibility ${designTokens.motion.duration.standard}ms ${designTokens.motion.easing}`,
-                pointerEvents: "none"
+                // Invisible absolute flyouts still contribute to document scrollWidth.
+                display: "none"
               }}
             >
               <PublicMenuList items={item.children ?? []} nested />
@@ -131,6 +128,29 @@ export default function PublicMainMenu({ preloadedMenu }: { preloadedMenu?: Publ
   const hasPreloadedMenu = preloadedMenu !== undefined;
   const { data } = usePublicCmsSnapshot({ enabled: !hasPreloadedMenu });
   const enabledItems = useMemo(() => getEnabledMenuItems(preloadedMenu ?? data?.menu ?? []), [data, preloadedMenu]);
+  const desktopMenu = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const menu = desktopMenu.current;
+    if (!menu || typeof ResizeObserver === "undefined") return;
+    const panels = menu.querySelectorAll<HTMLElement>(".public-submenu");
+    // Opening a panel changes its size from zero. Place parents before children
+    // so each flyout uses the final coordinates of its own trigger.
+    const placePanels = () => {
+      for (const panel of panels) {
+        const trigger = panel.parentElement;
+        if (!trigger || !panel.offsetWidth) continue;
+        const bounds = trigger.getBoundingClientRect();
+        const start = trigger.closest(".public-submenu") ? bounds.right : bounds.left;
+        panel.toggleAttribute("data-align-end", start + panel.offsetWidth > document.documentElement.clientWidth);
+      }
+    };
+    const observer = new ResizeObserver(placePanels);
+    observer.observe(menu);
+    panels.forEach((panel) => observer.observe(panel));
+    return () => observer.disconnect();
+  }, [enabledItems]);
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileOpenItems, setMobileOpenItems] = useState<Record<string, boolean>>({});
 
@@ -175,6 +195,7 @@ export default function PublicMainMenu({ preloadedMenu }: { preloadedMenu?: Publ
     >
       <Container maxWidth="xl" sx={{ position: "relative", minWidth: 0, minHeight: { xs: 44, lg: 48 }, py: 0 }}>
         <Box
+          ref={desktopMenu}
           data-testid="public-main-menu-desktop"
           sx={{
             display: { xs: "none", lg: "flex" },
