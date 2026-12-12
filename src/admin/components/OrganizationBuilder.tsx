@@ -952,12 +952,13 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                                         <Stack
                                           direction={{ xs: "column", sm: "row" }}
                                           spacing={1}
-                                          sx={{ justifyContent: "space-between" }}
+                                          useFlexGap
+                                          sx={{ flexWrap: "wrap", justifyContent: "space-between" }}
                                         >
                                           <Stack
                                             direction="row"
                                             spacing={0.5}
-                                            sx={{ minWidth: 0, alignItems: "center" }}
+                                            sx={{ minWidth: 0, flex: { sm: "1 1 12rem" }, alignItems: "center" }}
                                           >
                                             {positionHandle}
                                             <Box sx={{ minWidth: 0 }}>
@@ -998,7 +999,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                                                 display: "grid",
                                                 gridTemplateColumns: { xs: "1fr 1fr", sm: "auto auto auto" },
                                                 gap: 0.5,
-                                                flexShrink: 0
+                                                maxWidth: "100%"
                                               }}
                                             >
                                               <Button onClick={() => openPosition(position)} disabled={busy}>

@@ -210,3 +210,24 @@ test("dragging within one position group only reorders the group's positions", a
     ]
   });
 });
+
+test("F8 position titles retain space beside actions at 200% text size", async ({ page }) => {
+  const writes = await installGroupedPositionFixture(page);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  for (const width of [630, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const title = page.getByText("เจ้าหน้าที่การบัญชี", { exact: true });
+    await expect(title).toBeVisible();
+    await expect(title).toHaveCSS("font-size", "28px");
+    const titleBox = await title.boundingBox();
+    expect(titleBox!.width).toBeGreaterThan(150);
+    const move = page.getByRole("button", { name: "ย้ายตำแหน่งข้ามกลุ่ม", exact: true }).nth(1);
+    await expect(move).toBeEnabled();
+    const action = await move.boundingBox();
+    expect(action!.x >= titleBox!.x + titleBox!.width || action!.y >= titleBox!.y + titleBox!.height).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  expect(writes).toHaveLength(0);
+});
