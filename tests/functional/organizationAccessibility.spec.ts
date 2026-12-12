@@ -965,7 +965,7 @@ for (const width of [360, 1440]) {
       .poll(() => page.evaluate(async () => (await document.fonts.load("600 14px Sarabun", "เกื้อกูล")).length))
       .toBeGreaterThan(0);
 
-    for (const text of [name, title]) {
+    const checkThaiLines = async (text: typeof name) => {
       const lines = await text.evaluate((element) => {
         const source = element.firstChild!;
         const text = source.textContent!;
@@ -985,7 +985,9 @@ for (const width of [360, 1440]) {
       });
       expect(lines.length).toBeGreaterThan(1);
       expect(lines.every(({ atWordBoundary }) => atWordBoundary)).toBe(true);
-    }
+    };
+    await checkThaiLines(name);
+    await checkThaiLines(title);
 
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "200%";
@@ -999,6 +1001,7 @@ for (const width of [360, 1440]) {
     await expect(name).toHaveText(longThaiName);
     await expect(title).toHaveText(longThaiPosition);
     for (const text of [name, title]) {
+      await checkThaiLines(text);
       const visible = await text.evaluate((element) => {
         const style = getComputedStyle(element);
         return (

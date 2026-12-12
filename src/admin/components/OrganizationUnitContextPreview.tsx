@@ -39,7 +39,7 @@ function ContextNode({
   return (
     <Box
       component="li"
-      sx={{ listStyle: "none", flex: { xs: "0 0 104px", sm: "0 0 132px" }, minWidth: 0, position: "relative" }}
+      sx={{ listStyle: "none", flex: { xs: "0 0 104px", sm: "0 0 132px" }, minWidth: "6.25rem", position: "relative" }}
     >
       <Button
         fullWidth

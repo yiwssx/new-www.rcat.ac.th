@@ -62,6 +62,7 @@ function UnitBranch({ branch }: { branch: PublicOrganizationUnitBranch }) {
         data-org-unit-navigation-card="true"
         sx={{
           width: { xs: 106, sm: 132 },
+          minWidth: "6.25rem",
           minHeight: 48,
           borderRadius: 2,
           bgcolor: branch.level === 0 ? "action.hover" : "background.paper",

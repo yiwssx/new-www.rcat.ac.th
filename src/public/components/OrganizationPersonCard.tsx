@@ -68,6 +68,7 @@ export default function OrganizationPersonCard({
         data-org-assignment={assignment?.id}
         sx={{
           width: { xs: 164, sm: 176 },
+          minWidth: "6rem",
           "@media (max-width:375px)": { width: 150 },
           flexShrink: 0,
           alignSelf: compactVacancy && !person ? "flex-start" : undefined,

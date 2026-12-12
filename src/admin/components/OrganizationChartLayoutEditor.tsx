@@ -457,19 +457,25 @@ export default function OrganizationChartLayoutEditor({
                                   label="ขึ้นตรงต่อตำแหน่ง"
                                   value={placement.parentPositionId ?? ""}
                                   disabled={busy || !canManage || awaitingLatestRevision}
-                                  sx={{ gridColumn: "1 / -1", minWidth: 0 }}
+                                  sx={{ ...organizationSelectSx, gridColumn: "1 / -1", minWidth: 0 }}
                                   onChange={(event) =>
                                     patch(position.id, "parentPositionId", event.target.value || null)
                                   }
                                 >
-                                  <MenuItem value="">ไม่มี — ตำแหน่งหลัก</MenuItem>
+                                  <MenuItem sx={{ ...organizationTextFlow, whiteSpace: "normal" }} value="">
+                                    ไม่มี — ตำแหน่งหลัก
+                                  </MenuItem>
                                   {positions
                                     .filter(
                                       (parent) =>
                                         parent.id !== position.id && (layout[parent.id]?.level ?? 1) < placement.level
                                     )
                                     .map((parent) => (
-                                      <MenuItem key={parent.id} value={parent.id}>
+                                      <MenuItem
+                                        sx={{ ...organizationTextFlow, whiteSpace: "normal" }}
+                                        key={parent.id}
+                                        value={parent.id}
+                                      >
                                         {parent.title}
                                       </MenuItem>
                                     ))}
