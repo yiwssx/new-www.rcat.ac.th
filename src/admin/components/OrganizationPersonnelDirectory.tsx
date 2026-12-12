@@ -11,7 +11,11 @@ import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { organizationChipSx, organizationTypography } from "../../features/public-organization/typography";
+import {
+  organizationChipSx,
+  organizationSearchSx,
+  organizationTypography
+} from "../../features/public-organization/typography";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -151,8 +155,14 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
     <Card variant="outlined" sx={{ border: 0, bgcolor: "transparent" }}>
       <CardContent sx={{ p: 0, "&:last-child": { pb: 0 } }}>
         <Stack spacing={0.5}>
-          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25} sx={{ pb: 1, alignItems: { sm: "center" } }}>
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={1.25}
+            useFlexGap
+            sx={{ flexWrap: "wrap", pb: 1, alignItems: { sm: "center" } }}
+          >
             <TextField
+              sx={{ ...organizationSearchSx, flex: { sm: "1 1 17rem" } }}
               label="ค้นหาบุคลากรทั้งหมด"
               placeholder="ชื่อ ประเภทบุคลากร หรือตำแหน่ง"
               value={search}

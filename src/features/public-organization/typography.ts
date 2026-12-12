@@ -23,3 +23,20 @@ export const organizationChipSx = {
 export const organizationSelectSx = {
   "& .MuiSelect-select.MuiSelect-select": { ...organizationTextFlow, whiteSpace: "normal", textOverflow: "clip" }
 } as const;
+
+// Keep the label above the outline when enlarged Thai text cannot fit inside it.
+export const organizationSearchSx = {
+  containerType: "inline-size",
+  "@container (width < 17rem)": {
+    "& .MuiInputLabel-root": {
+      ...organizationTextFlow,
+      position: "static",
+      transform: "none",
+      maxWidth: "100%",
+      whiteSpace: "normal",
+      textOverflow: "clip",
+      mb: 0.5
+    },
+    "& .MuiOutlinedInput-notchedOutline legend": { maxWidth: 0 }
+  }
+} as const;

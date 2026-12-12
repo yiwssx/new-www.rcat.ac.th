@@ -9,7 +9,11 @@ import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { organizationChipSx, organizationTypography } from "../../features/public-organization/typography";
+import {
+  organizationChipSx,
+  organizationSearchSx,
+  organizationTypography
+} from "../../features/public-organization/typography";
 import AssignmentIndOutlinedIcon from "@mui/icons-material/AssignmentIndOutlined";
 import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
@@ -360,9 +364,11 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
               <Stack
                 direction={{ xs: "column", sm: "row" }}
                 spacing={2}
-                sx={{ justifyContent: "space-between", alignItems: { sm: "center" } }}
+                useFlexGap
+                sx={{ flexWrap: "wrap", justifyContent: "space-between", alignItems: { sm: "center" } }}
               >
                 <TextField
+                  sx={{ ...organizationSearchSx, flex: { sm: "1 1 17rem" } }}
                   label="ค้นหาชื่อ, Slug หรือประเภทหน่วยงาน"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}

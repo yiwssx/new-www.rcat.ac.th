@@ -362,7 +362,7 @@ export default function OrganizationChartLayoutEditor({
                               data-testid={`organization-position-layout-controls-${position.id}`}
                               sx={{
                                 display: "grid",
-                                gridTemplateColumns: "repeat(3,minmax(0,1fr))",
+                                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, max(5.75rem, 30%)), 1fr))",
                                 gap: 1,
                                 alignItems: "start",
                                 minWidth: 0

@@ -24,7 +24,11 @@ import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { organizationChipSx, organizationTypography } from "../../features/public-organization/typography";
+import {
+  organizationChipSx,
+  organizationSearchSx,
+  organizationTypography
+} from "../../features/public-organization/typography";
 import { RichTreeView } from "@mui/x-tree-view/RichTreeView";
 import { isAdminStaleRevisionError } from "../../features/admin-write/errors";
 import { CmsAuthError } from "../../features/cms-auth/errors";
@@ -638,6 +642,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
             sx={{ mb: 1.25, display: view === "charts" && !showUnitNavigator && selectedUnit ? "none" : "flex" }}
           >
             <TextField
+              sx={organizationSearchSx}
               label="ค้นหาหน่วยงานทั้งหมด"
               size="small"
               value={unitSearch}

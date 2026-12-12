@@ -347,6 +347,9 @@ test("F6-C02 and C03 Admin Charts expose one save revision and separate preview 
     document.documentElement.style.fontSize = "200%";
   });
   const mode = page.getByRole("combobox", { name: "รูปแบบผัง" });
+  const levelLabel = page.locator("label").filter({ hasText: "ระดับชั้น" }).first();
+  await expect(levelLabel).toBeVisible();
+  expect(await levelLabel.evaluate((label) => label.scrollWidth <= label.clientWidth + 1)).toBe(true);
   const parent = page.getByRole("combobox", { name: "ขึ้นตรงต่อตำแหน่ง" }).first();
   await expect(parent).toHaveCSS("white-space", "normal");
   await expect(parent).toHaveCSS("text-overflow", "clip");
