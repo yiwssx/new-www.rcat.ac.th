@@ -111,3 +111,17 @@ for (const business of [true, false]) {
     await checkPage(page);
   });
 }
+
+test("F8-C04 keeps the Thai ending together in the academic heading at 430px", async ({ page }) => {
+  await page.setViewportSize({ width: 430, height: 850 });
+  await openFixture(page, false);
+  const heading = page.getByRole("heading", { name: "งานพัฒนาหลักสูตรและการจัดการเรียนรู้", exact: true, level: 1 });
+  const endingLines = await heading.evaluate((element) => {
+    const text = element.firstChild!;
+    const range = document.createRange();
+    range.setStart(text, element.textContent!.indexOf("เรียนรู้"));
+    range.setEnd(text, element.textContent!.length);
+    return range.getClientRects().length;
+  });
+  expect(endingLines).toBe(1);
+});
