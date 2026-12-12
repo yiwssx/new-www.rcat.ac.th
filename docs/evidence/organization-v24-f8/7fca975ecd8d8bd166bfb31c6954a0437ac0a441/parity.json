@@ -1,0 +1,266 @@
+[
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 1280,
+    "mode": "cards",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 1280,
+    "mode": "rows",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 1280,
+    "mode": "tree",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [
+      ["position-1", "position-3"],
+      ["position-1", "position-4"]
+    ],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 1366,
+    "mode": "cards",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 1366,
+    "mode": "rows",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 1366,
+    "mode": "tree",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [
+      ["position-1", "position-3"],
+      ["position-1", "position-4"]
+    ],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 1440,
+    "mode": "cards",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 1440,
+    "mode": "rows",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 1440,
+    "mode": "tree",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [
+      ["position-1", "position-3"],
+      ["position-1", "position-4"]
+    ],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 360,
+    "mode": "cards",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 360,
+    "mode": "rows",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 360,
+    "mode": "tree",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [
+      ["position-1", "position-3"],
+      ["position-1", "position-4"]
+    ],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 390,
+    "mode": "cards",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 390,
+    "mode": "rows",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 390,
+    "mode": "tree",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [
+      ["position-1", "position-3"],
+      ["position-1", "position-4"]
+    ],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 430,
+    "mode": "cards",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 430,
+    "mode": "rows",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 430,
+    "mode": "tree",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [
+      ["position-1", "position-3"],
+      ["position-1", "position-4"]
+    ],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 630,
+    "mode": "cards",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 630,
+    "mode": "rows",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 630,
+    "mode": "tree",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [
+      ["position-1", "position-3"],
+      ["position-1", "position-4"]
+    ],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 768,
+    "mode": "cards",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 768,
+    "mode": "rows",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  },
+  {
+    "exactSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+    "width": 768,
+    "mode": "tree",
+    "assignmentCount": 3,
+    "portraitPx": [120, 160],
+    "treeEdges": [
+      ["position-1", "position-3"],
+      ["position-1", "position-4"]
+    ],
+    "matchedAssignmentOrder": true,
+    "matchedAccessibleNames": true
+  }
+]

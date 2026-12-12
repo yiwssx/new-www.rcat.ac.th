@@ -1,0 +1,32 @@
+{
+  "sourceSha": "7fca975ecd8d8bd166bfb31c6954a0437ac0a441",
+  "baselineSha": "331a42cb0e854e90baa78d706de1dabe6c36934b",
+  "baselineIsolation": [
+    {
+      "case": "business",
+      "baselineSha": "331a42cb0e854e90baa78d706de1dabe6c36934b",
+      "control": 1821,
+      "temporaryRemovalAndResultingDocumentWidth": [
+        ["[data-org-chart-content]", 1821],
+        ["main article", 1821],
+        ["main", 1821],
+        [".public-submenu .public-submenu", 1444],
+        [".public-submenu", 1366],
+        ["nav[aria-label=\"เมนูหลัก\"]", 1366]
+      ]
+    },
+    {
+      "case": "academic",
+      "baselineSha": "331a42cb0e854e90baa78d706de1dabe6c36934b",
+      "control": 1821,
+      "temporaryRemovalAndResultingDocumentWidth": [
+        ["[data-org-chart-content]", 1821],
+        ["main article", 1821],
+        ["main", 1821],
+        [".public-submenu .public-submenu", 1444],
+        [".public-submenu", 1366],
+        ["nav[aria-label=\"เมนูหลัก\"]", 1366]
+      ]
+    }
+  ]
+}
