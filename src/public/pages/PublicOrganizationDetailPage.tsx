@@ -86,6 +86,7 @@ export default function PublicOrganizationDetailPage({ slug }: Props) {
               ...organizationTextFlow,
               fontSize: { xs: "1.5rem", md: "1.875rem" },
               fontWeight: 600,
+              textWrap: "balance",
               lineHeight: 1.45
             }}
           >

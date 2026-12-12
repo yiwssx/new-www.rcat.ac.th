@@ -44,6 +44,8 @@ function PositionCards({
       aria-labelledby={grouped ? labelId : undefined}
       sx={{
         width: "max-content",
+        display: "flex",
+        flexDirection: "column",
         border: grouped ? "1px solid var(--rcat-color-border-strong)" : undefined,
         borderRadius: grouped ? 1 : undefined,
         bgcolor: grouped ? "action.hover" : undefined,
@@ -57,6 +59,7 @@ function PositionCards({
             mx: "auto",
             mb: 1,
             maxWidth: 310,
+            textWrap: "balance",
             textAlign: "center",
             ...organizationTypography.chartLabel
           }}
@@ -64,7 +67,7 @@ function PositionCards({
           {position.title}
         </Box>
       )}
-      <Stack direction="row" useFlexGap spacing={grouped ? 1 : 1.5} sx={{ alignItems: "stretch" }}>
+      <Stack direction="row" useFlexGap spacing={grouped ? 1 : 1.5} sx={{ alignItems: "stretch", flexGrow: 1 }}>
         {cards.map((assignment) => (
           <OrganizationPersonCard
             key={assignment?.id ?? position.id}

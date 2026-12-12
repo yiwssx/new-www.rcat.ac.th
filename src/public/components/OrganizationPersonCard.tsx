@@ -20,6 +20,8 @@ import {
   personnelTypeLabel
 } from "../../features/public-organization/personnelDisplay";
 
+const cardText = { width: "100%", textWrap: "balance" } as const;
+
 interface Props {
   position: PublicOrganizationPosition;
   assignment: PublicOrganizationAssignment | null;
@@ -67,17 +69,17 @@ export default function OrganizationPersonCard({
         variant="outlined"
         data-org-assignment={assignment?.id}
         sx={{
-          width: { xs: 164, sm: 176 },
+          width: { xs: 170, sm: 192 },
           minWidth: "6rem",
-          "@media (max-width:375px)": { width: 150 },
+          "@media (max-width:375px)": { width: 156 },
           flexShrink: 0,
           alignSelf: compactVacancy && !person ? "flex-start" : undefined,
           borderRadius: 1.5
         }}
       >
-        <CardContent sx={{ textAlign: "center", px: 1.125, pt: 1.25, "&:last-child": { pb: 0.5 } }}>
+        <CardContent sx={{ textAlign: "center", height: "100%", px: 0.75, pt: 1.25, "&:last-child": { pb: 0.5 } }}>
           {person ? (
-            <Stack spacing={0.5} sx={{ alignItems: "center", minWidth: 0 }}>
+            <Stack spacing={0.5} useFlexGap sx={{ alignItems: "center", minWidth: 0, height: "100%" }}>
               <Box
                 data-org-photo-ratio="3:4"
                 sx={{
@@ -106,19 +108,25 @@ export default function OrganizationPersonCard({
                   <BadgeOutlinedIcon color="disabled" sx={{ fontSize: 50 }} aria-hidden="true" />
                 )}
               </Box>
-              <Typography sx={{ ...organizationTypography.name, maxWidth: "100%" }}>{person.displayName}</Typography>
+              <Typography sx={{ ...organizationTypography.name, ...cardText }}>{person.displayName}</Typography>
               {!positionTitleInGroup && (
-                <Typography sx={{ ...organizationTypography.position, maxWidth: "100%" }}>{position.title}</Typography>
+                <Typography sx={{ ...organizationTypography.position, ...cardText }}>{position.title}</Typography>
               )}
               {secondaryTitle && (
-                <Typography color="text.secondary" sx={{ ...organizationTypography.secondary, maxWidth: "100%" }}>
+                <Typography color="text.secondary" sx={{ ...organizationTypography.secondary, ...cardText }}>
                   {secondaryTitle}
                 </Typography>
               )}
               <Button
                 variant="text"
                 size="small"
-                sx={{ ...organizationTypography.secondary, fontWeight: 600, minHeight: 44, maxWidth: "100%" }}
+                sx={{
+                  ...organizationTypography.secondary,
+                  fontWeight: 600,
+                  mt: "auto",
+                  minHeight: 44,
+                  maxWidth: "100%"
+                }}
                 onClick={(event) => {
                   const trigger = event.currentTarget;
                   const { body, fullscreenElement } = trigger.ownerDocument;
@@ -140,8 +148,8 @@ export default function OrganizationPersonCard({
           ) : (
             <Stack spacing={1} sx={{ alignItems: "center", py: 2 }}>
               <BadgeOutlinedIcon color="disabled" sx={{ fontSize: 50 }} />
-              <Typography sx={{ ...organizationTypography.position, maxWidth: "100%" }}>{position.title}</Typography>
-              <Typography color="text.secondary" sx={{ ...organizationTypography.secondary, maxWidth: "100%" }}>
+              <Typography sx={{ ...organizationTypography.position, ...cardText }}>{position.title}</Typography>
+              <Typography color="text.secondary" sx={{ ...organizationTypography.secondary, ...cardText }}>
                 ยังไม่มีผู้ดำรงตำแหน่ง
               </Typography>
             </Stack>
