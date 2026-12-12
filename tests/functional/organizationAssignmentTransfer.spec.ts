@@ -409,3 +409,19 @@ test.describe("touch drag to the compact assignment band", () => {
     expect(requests).toHaveLength(0);
   });
 });
+
+test("F8 enlarged assignment names have room for Thai words next to transfer controls", async ({ page }) => {
+  const requests = await installTransferFixture(page);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  const name = page.getByText("บุคลากรหนึ่งคน", { exact: true });
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(name).toHaveCSS("font-size", "28px");
+    expect((await name.boundingBox())!.width).toBeGreaterThan(150);
+    await expect(page.getByRole("button", { name: "ย้ายตำแหน่งหรือหน่วยงาน", exact: true })).toBeEnabled();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  expect(requests).toHaveLength(0);
+});

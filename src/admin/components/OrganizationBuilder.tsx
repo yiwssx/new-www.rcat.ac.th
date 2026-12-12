@@ -1074,12 +1074,17 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                                                   <Stack
                                                     direction={{ xs: "column", lg: "row" }}
                                                     spacing={1}
-                                                    sx={{ justifyContent: "space-between" }}
+                                                    useFlexGap
+                                                    sx={{ flexWrap: "wrap", justifyContent: "space-between" }}
                                                   >
                                                     <Stack
                                                       direction="row"
                                                       spacing={0.5}
-                                                      sx={{ minWidth: 0, alignItems: "center" }}
+                                                      sx={{
+                                                        minWidth: 0,
+                                                        flex: { lg: "1 1 12rem" },
+                                                        alignItems: "center"
+                                                      }}
                                                     >
                                                       {assignmentHandle}
                                                       <Box sx={{ minWidth: 0 }}>
@@ -1102,7 +1107,7 @@ export default function OrganizationBuilder({ units, allUnitsLoaded, canManage, 
                                                           display: "grid",
                                                           gridTemplateColumns: "1fr 1fr",
                                                           gap: 0.5,
-                                                          flexShrink: 0
+                                                          maxWidth: "100%"
                                                         }}
                                                       >
                                                         <Button
