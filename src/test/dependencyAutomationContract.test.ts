@@ -19,7 +19,7 @@ const muiFocusTrapPatch = read("patches/@mui__material@9.6.0.patch");
 
 describe("dependency automation contract", () => {
   it("bounds normal Renovate churn to the Bangkok maintenance window", () => {
-    expect(renovate.dependencyDashboard).toBe(true);
+    expect(renovate.dependencyDashboard).toEqual({ enabled: true });
     expect(renovate.timezone).toBe("Asia/Bangkok");
     expect(renovate.schedule).toEqual(["* 0-6 * * *"]);
     expect(renovate.updateNotScheduled).toBe(false);
