@@ -92,17 +92,6 @@ export default function FacebookPostEmbed({ postUrl, title, maxWidth = defaultEm
           maxWidth: embedMaxWidth
         }}
       >
-        {isReel ? (
-          <FacebookReelSdkEmbed href={reelEmbedUrl} preferredWidth={embedMaxWidth} mode="video" showText={false} />
-        ) : (
-          <ResponsiveFacebookPluginEmbed
-            href={normalizedPostUrl}
-            title={embedTitle}
-            preferredWidth={embedMaxWidth}
-            height={facebookPostHeight}
-            showText
-          />
-        )}
         <Button
           component="a"
           href={safeSourceHref}
@@ -114,6 +103,17 @@ export default function FacebookPostEmbed({ postUrl, title, maxWidth = defaultEm
         >
           {sourceLabel}
         </Button>
+        {isReel ? (
+          <FacebookReelSdkEmbed href={reelEmbedUrl} preferredWidth={embedMaxWidth} mode="video" showText={false} />
+        ) : (
+          <ResponsiveFacebookPluginEmbed
+            href={normalizedPostUrl}
+            title={embedTitle}
+            preferredWidth={embedMaxWidth}
+            height={facebookPostHeight}
+            showText
+          />
+        )}
       </Stack>
     </Box>
   );

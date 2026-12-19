@@ -383,6 +383,10 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
   const categoryList = normalizeCategoryList(item.category);
 
   if (contentTemplate === "facebook-embed") {
+    const cover = mediaAssets.find((asset) => asset.id === item.featuredMediaId && asset.type === "image");
+    const hasCover = Boolean(cover && resolvePublicImageSource(cover, "content-featured").src);
+    const summary = item.summary || item.seoDescription;
+
     return (
       <PublicSiteShell
         hidePageHeader
@@ -416,7 +420,7 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
                   <Typography variant="h2" sx={{ fontSize: { xs: "1.55rem", md: "2rem" } }}>
                     <FlagEmojiText text={item.seoTitle || item.title} />
                   </Typography>
-                  {(item.seoDescription || item.summary) && (
+                  {summary && (
                     <Typography
                       sx={{
                         color: "text.secondary",
@@ -424,10 +428,23 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
                         fontSize: "1.05rem"
                       }}
                     >
-                      <FlagEmojiText text={item.seoDescription || item.summary} />
+                      <FlagEmojiText text={summary} />
                     </Typography>
                   )}
                 </Box>
+                {hasCover && cover && (
+                  <PublicResponsiveImage
+                    source={cover}
+                    intent="content-featured"
+                    alt={cover.name || `ภาพปก: ${item.title}`}
+                    loadMode="near-viewport"
+                    aspectRatio={16 / 9}
+                    fill
+                    sizes="(max-width: 600px) 100vw, 560px"
+                    imageSx={{ objectFit: "contain" }}
+                    sx={{ alignSelf: "center", maxWidth: 560, borderRadius: 2, bgcolor: "background.default" }}
+                  />
+                )}
                 <Divider />
                 <FacebookPostEmbed postUrl={item.canonicalUrl || ""} title={`โพสต์ Facebook: ${item.title}`} />
               </Stack>

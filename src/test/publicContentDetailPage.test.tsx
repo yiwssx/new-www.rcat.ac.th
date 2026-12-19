@@ -453,6 +453,32 @@ describe("PublicContentDetailPage", () => {
     expect(screen.queryByText("ข้อความโพสต์ Facebook ต้นฉบับที่ไม่ควรถูกแสดงเป็นบทความยาว")).not.toBeInTheDocument();
   });
 
+  it("renders the Facebook Import summary, cover, and original link before the third-party embed", () => {
+    const cover = createFeaturedImage();
+    const summary = "สรุปจากระบบข่าวที่อ่านได้โดยไม่ต้องโหลด Facebook";
+    currentDetail = createContent({
+      type: "news",
+      template: "facebook-embed",
+      canonicalUrl: facebookPostUrl,
+      summary,
+      seoDescription: "คำอธิบายสำหรับการค้นหา",
+      featuredMediaId: cover.id
+    });
+    currentSnapshot = createSnapshot(currentDetail, [cover]);
+
+    render(<PublicContentDetailPage slug={currentDetail.slug} />);
+
+    const article = within(screen.getByRole("article"));
+    const iframe = article.getByTitle(`โพสต์ Facebook: ${currentDetail.title}`);
+    const coverImage = article.getByRole("img", { name: cover.name });
+    const sourceLink = article.getByRole("link", { name: "เปิดโพสต์ต้นทางบน Facebook" });
+    expect(coverImage).toHaveAttribute("src", cover.previewUrl);
+    expect(sourceLink).toHaveAttribute("href", facebookPostUrl);
+    for (const element of [article.getByText(summary), coverImage, sourceLink]) {
+      expect(element.compareDocumentPosition(iframe) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
   it("keeps explicit standard authoritative for a Facebook URL and preserves SEO metadata", () => {
     window.localStorage.setItem("rcat.cms.viewed.content-1", String(Date.now()));
     currentDetail = createContent({

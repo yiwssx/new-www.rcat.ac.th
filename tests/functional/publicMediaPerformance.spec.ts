@@ -667,6 +667,35 @@ test.describe("Public media request budgets", () => {
     console.log(`MEDIA_CORRECTED_DETAIL=${JSON.stringify({ before, afterFirstImage, afterVideo, afterAll })}`);
   });
 
+  test("Facebook Import news stays readable on mobile when the Facebook request fails", async ({ page }) => {
+    const origin = "https://www.facebook.com/rcat.fixture/posts/123456789";
+    await page.setViewportSize({ width: 390, height: 844 });
+    await installFixture(page, false);
+    await page.route(`**/api/public/content/${contentSlug}`, (route) =>
+      route.fulfill({
+        json: { item: { ...detailItem, template: "facebook-embed", canonicalUrl: origin }, media, generatedAt }
+      })
+    );
+    await page.route("https://www.facebook.com/plugins/post.php**", (route) => route.abort("blockedbyclient"));
+
+    const embedFailed = page.waitForEvent("requestfailed", (request) =>
+      request.url().startsWith("https://www.facebook.com/plugins/post.php?")
+    );
+    await page.goto(`/content/${contentSlug}`);
+    const article = page.getByRole("article");
+    const cover = article.getByRole("img", { name: "Featured content fixture" });
+    const source = article.getByRole("link", { name: "เปิดโพสต์ต้นทางบน Facebook" });
+
+    await cover.scrollIntoViewIfNeeded();
+    await expect(cover).toBeVisible();
+    await expect.poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    await expect(article.getByText(detailItem.summary, { exact: true })).toBeVisible();
+    await expect(source).toHaveAttribute("href", origin);
+    await article.locator("iframe").scrollIntoViewIfNeeded();
+    expect((await embedFailed).failure()?.errorText).toContain("ERR_BLOCKED_BY_CLIENT");
+    await expect(source).toBeVisible();
+  });
+
   test("event attachments remain absent until dialog open and do not duplicate on reopen", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const ledger = await installFixture(page, false);
