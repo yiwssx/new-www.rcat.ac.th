@@ -29,6 +29,7 @@ import { usePublicContentDetail } from "../hooks/usePublicContentDetail";
 import { PUBLIC_CONTENT_VIEW_STORAGE_PREFIX, readPublicCookieConsent } from "../cookies/publicCookieConsent";
 import { usePublicCookieConsent } from "../cookies/usePublicCookieConsent";
 import { MediaContentBlock, parseContentBodyToBlocks } from "../../utils/contentBlocks";
+import { normalizeFacebookPostUrl } from "../../utils/facebookEmbed";
 import { normalizeSafeHref, normalizeSafeResourceUrl } from "../../utils/safeUrl";
 import { CONTENT_TEMPLATE_LABELS, resolveContentTemplate } from "../../utils/contentTemplate";
 import { contentTypeLabels } from "../../utils/thaiLabels";
@@ -42,6 +43,14 @@ interface PublicContentDetailPageProps {
 }
 
 const viewCountDebounceTtlMs = 6 * 60 * 60 * 1000;
+
+// Four confirmed Meta embed failures. Use stable CMS IDs so existing redirects and slugs remain independent.
+const facebookImportsWithoutEmbed = new Set([
+  "facebook-post-100063746585360-pfbid02egrtnplthfvkkjmgndkqlfcnjh6fpoygqyzcg3u3jjtmcw5ljzn72tmsauo1cylyl",
+  "facebook-post-100063746585360-pfbid0qmsweymvlhh5w5bhxues975dvsjcx82rssx1sbkhwuzircvbz7gy1ygyptfjzkuol",
+  "facebook-post-100063746585360-pfbid0vcntze1m43rw7j2xgyb9y9v4b48y29kjk6akvslg8i5y4f3jncujjfkmvou2kydrl",
+  "facebook-post-100063746585360-pfbid02wpelcu6ubnkknkrttfv1q9yxj1pfpjvzuxapzjlen88cyihchpgmva4nztedg3sll"
+]);
 
 function normalizeTags(tags: string[] | undefined) {
   return Array.isArray(tags) ? tags.filter(Boolean) : [];
@@ -386,6 +395,10 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
     const cover = mediaAssets.find((asset) => asset.id === item.featuredMediaId && asset.type === "image");
     const hasCover = Boolean(cover && resolvePublicImageSource(cover, "content-featured").src);
     const summary = item.summary || item.seoDescription;
+    const renderSourceOnly =
+      item.type === "news" && item.owner === "facebook-import" && facebookImportsWithoutEmbed.has(item.id);
+    const sourceUrl = renderSourceOnly ? normalizeFacebookPostUrl(item.canonicalUrl || "") : "";
+    const sourceHref = sourceUrl ? normalizeSafeHref(sourceUrl) : "#";
 
     return (
       <PublicSiteShell
@@ -438,15 +451,32 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
                     intent="content-featured"
                     alt={cover.name || `ภาพปก: ${item.title}`}
                     loadMode="near-viewport"
-                    aspectRatio={16 / 9}
-                    fill
+                    aspectRatio={renderSourceOnly ? undefined : 16 / 9}
+                    fill={!renderSourceOnly}
                     sizes="(max-width: 600px) 100vw, 560px"
                     imageSx={{ objectFit: "contain" }}
                     sx={{ alignSelf: "center", maxWidth: 560, borderRadius: 2, bgcolor: "background.default" }}
                   />
                 )}
-                <Divider />
-                <FacebookPostEmbed postUrl={item.canonicalUrl || ""} title={`โพสต์ Facebook: ${item.title}`} />
+                {renderSourceOnly ? (
+                  sourceHref !== "#" && (
+                    <Button
+                      component="a"
+                      href={sourceHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      variant="outlined"
+                      sx={{ alignSelf: "center", ...focusVisibleSx }}
+                    >
+                      เปิดโพสต์ต้นทางบน Facebook
+                    </Button>
+                  )
+                ) : (
+                  <>
+                    <Divider />
+                    <FacebookPostEmbed postUrl={item.canonicalUrl || ""} title={`โพสต์ Facebook: ${item.title}`} />
+                  </>
+                )}
               </Stack>
             </CardContent>
           </Card>

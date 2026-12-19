@@ -460,6 +460,7 @@ describe("PublicContentDetailPage", () => {
       type: "news",
       template: "facebook-embed",
       canonicalUrl: facebookPostUrl,
+      owner: "facebook-import",
       summary,
       seoDescription: "คำอธิบายสำหรับการค้นหา",
       featuredMediaId: cover.id
@@ -477,6 +478,37 @@ describe("PublicContentDetailPage", () => {
     for (const element of [article.getByText(summary), coverImage, sourceLink]) {
       expect(element.compareDocumentPosition(iframe) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
+  });
+
+  it.each([
+    "facebook-post-100063746585360-pfbid02egrtnplthfvkkjmgndkqlfcnjh6fpoygqyzcg3u3jjtmcw5ljzn72tmsauo1cylyl",
+    "facebook-post-100063746585360-pfbid0qmsweymvlhh5w5bhxues975dvsjcx82rssx1sbkhwuzircvbz7gy1ygyptfjzkuol",
+    "facebook-post-100063746585360-pfbid0vcntze1m43rw7j2xgyb9y9v4b48y29kjk6akvslg8i5y4f3jncujjfkmvou2kydrl",
+    "facebook-post-100063746585360-pfbid02wpelcu6ubnkknkrttfv1q9yxj1pfpjvzuxapzjlen88cyihchpgmva4nztedg3sll"
+  ])("shows a local cover and original source without an iframe for %s", (id) => {
+    const cover = createFeaturedImage();
+    currentDetail = createContent({
+      id,
+      type: "news",
+      owner: "facebook-import",
+      slug: "facebook-news-scope-test",
+      template: "facebook-embed",
+      canonicalUrl: facebookPostUrl,
+      featuredMediaId: cover.id
+    });
+    currentSnapshot = createSnapshot(currentDetail, [cover]);
+
+    render(<PublicContentDetailPage slug={currentDetail.slug} />);
+
+    const article = within(screen.getByRole("article"));
+    expect(article.getByText(currentDetail.summary)).toBeInTheDocument();
+    const image = article.getByRole("img", { name: cover.name });
+    expect(image).toHaveAttribute("src", cover.previewUrl);
+    const imageFrame = image.closest("[data-public-responsive-image]");
+    expect(imageFrame).toHaveAttribute("data-public-image-fill", "false");
+    expect(imageFrame).not.toHaveAttribute("data-public-image-aspect-ratio");
+    expect(article.getByRole("link", { name: "เปิดโพสต์ต้นทางบน Facebook" })).toHaveAttribute("href", facebookPostUrl);
+    expect(screen.getByRole("article").querySelector("iframe")).toBeNull();
   });
 
   it("keeps explicit standard authoritative for a Facebook URL and preserves SEO metadata", () => {

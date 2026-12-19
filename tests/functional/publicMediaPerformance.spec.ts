@@ -696,6 +696,47 @@ test.describe("Public media request budgets", () => {
     await expect(source).toBeVisible();
   });
 
+  test("an affected Facebook Import displays its portrait cover without requesting the embed", async ({ page }) => {
+    const origin = "https://www.facebook.com/rcat.fixture/posts/123456789";
+    const id = "facebook-post-100063746585360-pfbid02wpelcu6ubnkknkrttfv1q9yxj1pfpjvzuxapzjlen88cyihchpgmva4nztedg3sll";
+    await page.setViewportSize({ width: 390, height: 844 });
+    const ledger = await installFixture(page, false);
+    await page.route(`https://drive.google.com/thumbnail?id=${ids.featuredContent}&**`, (route) =>
+      route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rect width="600" height="900" fill="#1f5a2c"/></svg>'
+      })
+    );
+    await page.route(`**/api/public/content/${contentSlug}`, (route) =>
+      route.fulfill({
+        json: {
+          item: { ...detailItem, id, owner: "facebook-import", template: "facebook-embed", canonicalUrl: origin },
+          media,
+          generatedAt
+        }
+      })
+    );
+
+    await page.goto(`/content/${contentSlug}`);
+    const article = page.getByRole("article");
+    const cover = article.getByRole("img", { name: "Featured content fixture" });
+    const source = article.getByRole("link", { name: "เปิดโพสต์ต้นทางบน Facebook" });
+
+    await cover.scrollIntoViewIfNeeded();
+    await expect.poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    await expect(article.getByText(detailItem.summary, { exact: true })).toBeVisible();
+    await expect(source).toHaveAttribute("href", origin);
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      const imageBox = await cover.boundingBox();
+      const articleBox = await article.boundingBox();
+      expect(imageBox!.width).toBeLessThanOrEqual(articleBox!.width);
+      expect(imageBox!.width / imageBox!.height).toBeCloseTo(600 / 900, 2);
+    }
+    await expect(article.locator("iframe")).toHaveCount(0);
+    expect(ledger.embeds.filter((url) => new URL(url).hostname === "www.facebook.com")).toHaveLength(0);
+  });
+
   test("event attachments remain absent until dialog open and do not duplicate on reopen", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const ledger = await installFixture(page, false);
