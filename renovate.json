@@ -1,9 +1,15 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", "security:minimumReleaseAgeNpm"],
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "enabledManagers": ["npm", "github-actions"],
-  "includePaths": ["package.json", ".github/workflows/**", ".github/actions/**"],
+  "includePaths": [
+    "package.json",
+    ".github/workflows/**",
+    ".github/actions/**"
+  ],
   "baseBranchPatterns": ["main"],
   "timezone": "Asia/Bangkok",
   "schedule": ["* 0-6 * * *"],
@@ -85,7 +91,12 @@
       "description": "Group otherwise-unclassified stable development patch and minor updates",
       "matchManagers": ["npm"],
       "matchDepTypes": ["devDependencies"],
-      "matchDepNames": ["!typescript", "!@rcat/typescript-native-cli", "!@types/node", "!jsdom"],
+      "matchDepNames": [
+        "!typescript",
+        "!@rcat/typescript-native-cli",
+        "!@types/node",
+        "!jsdom"
+      ],
       "matchCurrentVersion": "!/^0/",
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "other development dependencies"
@@ -147,7 +158,11 @@
       "description": "Group compatible TanStack runtime patch and minor updates",
       "matchManagers": ["npm"],
       "matchDepTypes": ["dependencies", "devDependencies"],
-      "matchPackageNames": ["@tanstack/react-query", "@tanstack/react-router", "@tanstack/react-table"],
+      "matchPackageNames": [
+        "@tanstack/react-query",
+        "@tanstack/react-router",
+        "@tanstack/react-table"
+      ],
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "tanstack runtime"
     },
@@ -155,7 +170,11 @@
       "description": "Group Vite build tooling patch and minor updates",
       "matchManagers": ["npm"],
       "matchDepTypes": ["devDependencies"],
-      "matchPackageNames": ["vite", "@vitejs/plugin-react", "vite-plugin-checker"],
+      "matchPackageNames": [
+        "vite",
+        "@vitejs/plugin-react",
+        "vite-plugin-checker"
+      ],
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "vite build tooling"
     },
@@ -163,7 +182,11 @@
       "description": "Group formatting tooling patch and minor updates",
       "matchManagers": ["npm"],
       "matchDepTypes": ["devDependencies"],
-      "matchPackageNames": ["prettier", "eslint-config-prettier", "lint-staged"],
+      "matchPackageNames": [
+        "prettier",
+        "eslint-config-prettier",
+        "lint-staged"
+      ],
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "formatting tooling"
     },
@@ -184,14 +207,23 @@
     {
       "description": "Update MUI component libraries as a compatible group",
       "matchManagers": ["npm"],
-      "matchPackageNames": ["@mui/material", "@mui/icons-material", "@mui/x-tree-view"],
+      "matchPackageNames": [
+        "@mui/material",
+        "@mui/icons-material",
+        "@mui/x-tree-view"
+      ],
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "mui components"
     },
     {
       "description": "Update Emotion styling packages together",
       "matchManagers": ["npm"],
-      "matchPackageNames": ["@emotion/cache", "@emotion/react", "@emotion/server", "@emotion/styled"],
+      "matchPackageNames": [
+        "@emotion/cache",
+        "@emotion/react",
+        "@emotion/server",
+        "@emotion/styled"
+      ],
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "emotion styling"
     },
@@ -205,7 +237,11 @@
     {
       "description": "Group Vercel runtime and observability integrations",
       "matchManagers": ["npm"],
-      "matchPackageNames": ["@vercel/analytics", "@vercel/functions", "@vercel/speed-insights"],
+      "matchPackageNames": [
+        "@vercel/analytics",
+        "@vercel/functions",
+        "@vercel/speed-insights"
+      ],
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "vercel runtime"
     },
@@ -221,7 +257,11 @@
       "description": "Group Testing Library utilities without coupling them to browser testing",
       "matchManagers": ["npm"],
       "matchDepTypes": ["devDependencies"],
-      "matchPackageNames": ["@testing-library/jest-dom", "@testing-library/react", "@testing-library/user-event"],
+      "matchPackageNames": [
+        "@testing-library/jest-dom",
+        "@testing-library/react",
+        "@testing-library/user-event"
+      ],
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "testing library"
     },
@@ -252,7 +292,10 @@
       "description": "Keep commitlint CLI and its conventional rule set aligned",
       "matchManagers": ["npm"],
       "matchDepTypes": ["devDependencies"],
-      "matchPackageNames": ["@commitlint/cli", "@commitlint/config-conventional"],
+      "matchPackageNames": [
+        "@commitlint/cli",
+        "@commitlint/config-conventional"
+      ],
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "commitlint tooling"
     },
