@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { publicContentDetail } from "../../cloudflare/public-api/src/routes/publicContent";
 import { createPublicHomeSnapshot } from "./fixtures/publicHomeCarouselFixture";
 
 const generatedAt = "2026-07-28T00:00:00.000Z";
@@ -665,6 +666,26 @@ test.describe("Public media request budgets", () => {
     };
 
     console.log(`MEDIA_CORRECTED_DETAIL=${JSON.stringify({ before, afterFirstImage, afterVideo, afterAll })}`);
+  });
+
+  test("missing content database returns 503 and does not render a published article", async ({ page }) => {
+    await installFixture(page, false);
+    const response = await publicContentDetail({}, contentSlug);
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Content-Type")).toContain("application/json");
+    const body = await response.json();
+    expect(body).toEqual({
+      error: "database binding is not configured",
+      resource: "content-detail",
+      phase: "M17-B"
+    });
+    await page.route(`**/api/public/content/${contentSlug}`, (route) =>
+      route.fulfill({ status: response.status, json: body })
+    );
+
+    await page.goto(`/content/${contentSlug}`);
+    await expect(page.getByRole("heading", { name: "ไม่พบเนื้อหา", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Public media detail fixture", exact: true })).toHaveCount(0);
   });
 
   test("Facebook Import news stays readable on mobile when the Facebook request fails", async ({ page }) => {

@@ -27,3 +27,8 @@ This is the repository-side checkpoint for [the single GitHub Master Tracker #87
 - P1/P2 real checkout historical path replay: 1,027 scanned modules, 89 opaque/unresolved, 27 reachable; candidate files 15/384 unit, 1/3 integration, 1/19 E2E, static test-like inventory only. Graph runtime locally ~0.9 s. No executable selection. Isolated Vitest regression tests: 14 files, 222 tests passed; pinned Prettier passed; full new PR CI pending.
 
 Next: verify new PR #874 head and required jobs; capture run ID in #873. Request merge approval only for exact passing head. After owner-approved merge, verify real source-plus-regression main push and exact-tree reuse; observe comparable source PR shadow coverage before any production selector expansion. No deployment authorized.
+
+## Post-merge acceptance checkpoint
+
+- PR #874 exact approved head `b96e65b36995c69800c32701135223cb7095a40e` merged to main `da2f47c424cf5088931972a58d17328758bfc9d0`; identical tree. [Main run 50568589993](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/50568589993) completed 11/11 successful; full CI expected for controller changes.
+- Canary branch `ci/dependency-aware-v2-canary`: comment-only Worker source and direct functional regression test for missing D1 binding; no runtime behavior change. Verify PR affected lanes, full E2E, shadow telemetry, then request exact-head merge approval. Expected scoped main 7/8 lanes before reuse, 6/8 after verified exact-tree E2E reuse; fail closed otherwise. Actual evidence pending; no production deployment authorized.
