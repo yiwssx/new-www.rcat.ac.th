@@ -53,7 +53,8 @@ const facebookImportsWithoutEmbed = new Set([
 ]);
 
 function normalizeTags(tags: string[] | undefined) {
-  return Array.isArray(tags) ? tags.filter(Boolean) : [];
+  // Imported content can repeat identical tags. Preserve the original filter value and order.
+  return Array.isArray(tags) ? [...new Set(tags.filter(Boolean))] : [];
 }
 
 function normalizeCategoryList(category: string | undefined) {
