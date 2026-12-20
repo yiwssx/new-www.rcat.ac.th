@@ -9,11 +9,15 @@ const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 32 * 1024 * 1024;
 const GRAPH_ROOTS = [
   "src",
+  "shared",
   "server",
   "api",
   "cloudflare/public-api/src",
   "cloudflare/public-api/test",
+  "cloudflare/public-api/scripts",
+  "cloudflare/web-parity",
   "scripts",
+  "tests/helpers",
   "tests/functional"
 ];
 const TEST_FILE = /\.(?:test|spec)\.(?:ts|tsx|js|jsx|mjs|cjs)$/;
@@ -31,12 +35,16 @@ export function testLane(path) {
 
 function modulePath(from, request, files) {
   if (!request.startsWith(".")) return null;
-  const prefix = posix.normalize(posix.join(posix.dirname(from), request));
+  // Vite raw imports of source still depend on the underlying exact file.
+  // Unknown query/fragment conventions remain unresolved.
+  const target = request.endsWith("?raw") ? request.slice(0, -4) : request;
+  if (/[?#]/.test(target)) return null;
+  const prefix = posix.normalize(posix.join(posix.dirname(from), target));
   if (prefix.startsWith("../") || prefix === ".." || prefix.startsWith("/")) return null;
   for (const candidate of [
     prefix,
-    ...[".ts", ".tsx", ".js", ".jsx", ".mjs", ".json"].map((ext) => prefix + ext),
-    ...["/index.ts", "/index.tsx", "/index.js", "/index.jsx"].map((ext) => prefix + ext)
+    ...[".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".json"].map((ext) => prefix + ext),
+    ...["/index.ts", "/index.tsx", "/index.js", "/index.jsx", "/index.mjs", "/index.cjs"].map((ext) => prefix + ext)
   ]) {
     if (files.has(candidate)) return candidate;
   }
@@ -47,10 +55,18 @@ export function scanModuleImports(file, source) {
   const kind = file.endsWith(".tsx") || file.endsWith(".jsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, kind);
   const requests = [];
+  const reasons = new Set();
   let opaqueImports = ast.parseDiagnostics?.length ?? 0;
+  if (opaqueImports) reasons.add("parse-diagnostic");
   function record(value) {
-    if (value && ts.isStringLiteralLike(value)) requests.push(value.text);
-    else opaqueImports += 1;
+    if (value && ts.isStringLiteralLike(value)) {
+      requests.push(value.text);
+      // Filesystem consumers can depend on arbitrary source/config paths without import edges.
+      if (["node:fs", "node:fs/promises", "fs", "fs/promises"].includes(value.text)) reasons.add("filesystem-consumer");
+    } else {
+      opaqueImports += 1;
+      reasons.add("dynamic-expression");
+    }
   }
   function visit(node) {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
@@ -66,7 +82,10 @@ export function scanModuleImports(file, source) {
         node.expression.expression.text === "vi" &&
         ["mock", "doMock", "importActual", "importMock", "unmock", "doUnmock"].includes(node.expression.name.text)
       ) {
-        record(node.arguments[0]);
+        const argument = node.arguments[0];
+        // Vitest's typed vi.mock(import("./module")) is visited as a literal import below.
+        if (!(argument && ts.isCallExpression(argument) && argument.expression.kind === ts.SyntaxKind.ImportKeyword))
+          record(argument);
       } else if (
         ts.isPropertyAccessExpression(node.expression) &&
         node.expression.expression.kind === ts.SyntaxKind.MetaProperty &&
@@ -74,12 +93,13 @@ export function scanModuleImports(file, source) {
       ) {
         // Vite import.meta.glob is a filesystem pattern, not an explicit import edge.
         opaqueImports += 1;
+        reasons.add("filesystem-glob");
       }
     }
     ts.forEachChild(node, visit);
   }
   visit(ast);
-  return { requests, opaqueImports };
+  return { requests, opaqueImports, reasons: [...reasons].sort() };
 }
 
 /**
@@ -93,31 +113,35 @@ export function auditSourceImportGraph(files, changedPaths, explicitOwners) {
   }
   const importers = new Map();
   const ambiguous = new Map();
+  const uncertaintyCounts = new Map();
   let scanned = 0;
   for (const [file, source] of files) {
     if (
-      !GRAPH_ROOTS.some((root) => file.startsWith(root + "/")) ||
+      !(file === "middleware.ts" || GRAPH_ROOTS.some((root) => file.startsWith(root + "/"))) ||
       !SCRIPT_FILE.test(file) ||
       typeof source !== "string"
     )
       continue;
     scanned += 1;
-    const { requests, opaqueImports } = scanModuleImports(file, source);
-    let unresolved = opaqueImports;
+    const { requests, reasons } = scanModuleImports(file, source);
+    const uncertainty = new Set(reasons);
     for (const request of requests) {
       if (!request.startsWith(".")) {
-        if (/^(?:[@~]\/|#|src\/|\/)/.test(request)) unresolved += 1;
+        if (/^(?:[@~]\/|#|src\/|\/)/.test(request)) uncertainty.add("repository-alias");
         continue;
       }
       const dependency = modulePath(file, request, files);
       if (!dependency) {
-        unresolved += 1;
+        uncertainty.add("unresolved-relative");
         continue;
       }
       if (!importers.has(dependency)) importers.set(dependency, new Set());
       importers.get(dependency).add(file);
     }
-    if (unresolved) ambiguous.set(file, unresolved);
+    if (uncertainty.size) {
+      ambiguous.set(file, [...uncertainty].sort());
+      for (const reason of uncertainty) uncertaintyCounts.set(reason, (uncertaintyCounts.get(reason) ?? 0) + 1);
+    }
   }
 
   const visited = new Set();
@@ -159,6 +183,8 @@ export function auditSourceImportGraph(files, changedPaths, explicitOwners) {
     candidateIntegrationTests: testCandidates.filter((path) => testLane(path) === "integration"),
     inventory: counts,
     opaqueGlobalCount: ambiguous.size,
+    uncertaintyCounts: Object.fromEntries([...uncertaintyCounts].sort(([a], [b]) => a.localeCompare(b))),
+    uncertaintyExamples: [...ambiguous].sort(([a], [b]) => a.localeCompare(b)).slice(0, 12),
     opaqueReachable: opaqueReachable.slice(0, 12),
     opaqueCount: opaqueReachable.length,
     // A graph is advisory even when every relative import resolves.
@@ -209,6 +235,15 @@ export function loadSourceModules(root = process.cwd(), { includeTests = false }
           throw new Error("Source graph byte budget exceeded");
         modules.set(path, readFileSync(full, "utf8"));
       }
+    }
+  }
+  if (includeTests) {
+    const middleware = resolve(root, "middleware.ts");
+    const stat = lstatSync(middleware, { throwIfNoEntry: false });
+    if (stat?.isFile() && !stat.isSymbolicLink()) {
+      if (modules.size >= MAX_FILES || stat.size > MAX_FILE_BYTES || totalBytes + stat.size > MAX_TOTAL_BYTES)
+        throw new Error("Source graph budget exceeded");
+      modules.set("middleware.ts", readFileSync(middleware, "utf8"));
     }
   }
   return modules;

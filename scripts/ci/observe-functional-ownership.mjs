@@ -179,6 +179,18 @@ export function formatDependencyOwnershipReport(observation) {
       "- Audited modules: " + graph.scanned,
       "- Opaque/unresolved modules (whole graph): " + graph.opaqueGlobalCount,
       "- Reachable modules: " + graph.reached,
+      "- Uncertainty categories (module counts, overlap possible): " +
+        Object.entries(graph.uncertaintyCounts ?? {})
+          .map(([reason, count]) => reason + "=" + count)
+          .join(", "),
+      ...((graph.uncertaintyExamples ?? []).length
+        ? [
+            "- Example uncertain modules: " +
+              graph.uncertaintyExamples
+                .map(([path, reasons]) => path.replace(/[^A-Za-z0-9_./-]/g, "?") + " (" + reasons.join(", ") + ")")
+                .join("; ")
+          ]
+        : []),
       "",
       "| Lane | Candidate files | Audited test-like inventory |",
       "| --- | ---: | ---: |"

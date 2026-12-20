@@ -94,3 +94,18 @@ it("recognizes mock edges and reports repository alias uncertainty", () => {
   expect(testLane("cloudflare/public-api/test/cmsUserLifecycleD1Integration.test.ts")).toBe("integration");
   expect(testLane("tests/production/smoke.spec.ts")).toBeNull();
 });
+
+it("connects raw source reads, shared modules and typed mock imports without claiming completeness", () => {
+  const fixture = new Map([
+    ["shared/model.ts", "export const value = 1;"],
+    ["src/public/source.ts", 'export { value } from "../../shared/model";'],
+    ["src/test/raw.test.ts", 'import source from "../public/source.ts?raw";'],
+    ["src/test/typed.test.ts", 'vi.mock(import("../public/source"));'],
+    ["src/test/fs.test.ts", 'import { readFileSync } from "node:fs"; readFileSync(path);'],
+    ["src/test/unknown.test.ts", 'import x from "../public/source.ts?unknown";']
+  ]);
+  const output = auditSourceImportGraph(fixture, ["shared/model.ts"], {});
+  expect(output.candidateUnitTests).toEqual(["src/test/raw.test.ts", "src/test/typed.test.ts"]);
+  expect(output.uncertaintyCounts).toEqual({ "filesystem-consumer": 1, "unresolved-relative": 1 });
+  expect(output.safeToSkipFullE2E).toBe(false);
+});
