@@ -62,7 +62,25 @@ export function scanModuleImports(file, source) {
     if (value && ts.isStringLiteralLike(value)) {
       requests.push(value.text);
       // Filesystem consumers can depend on arbitrary source/config paths without import edges.
-      if (["node:fs", "node:fs/promises", "fs", "fs/promises"].includes(value.text)) reasons.add("filesystem-consumer");
+      if (
+        ["node:fs", "node:fs/promises", "fs", "fs/promises", "fs-extra", "glob", "fast-glob", "globby"].includes(
+          value.text
+        )
+      )
+        reasons.add("filesystem-consumer");
+      if (
+        [
+          "node:child_process",
+          "child_process",
+          "node:worker_threads",
+          "worker_threads",
+          "node:module",
+          "module",
+          "typescript",
+          "vite"
+        ].includes(value.text)
+      )
+        reasons.add("external-execution-or-resolution");
     } else {
       opaqueImports += 1;
       reasons.add("dynamic-expression");
@@ -71,6 +89,9 @@ export function scanModuleImports(file, source) {
   function visit(node) {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
       if (node.moduleSpecifier) record(node.moduleSpecifier);
+    } else if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "URL") {
+      // URL constructors can be assets or runtime module resolution, not necessarily network.
+      if (node.arguments?.length > 1) reasons.add("url-relative-resource");
     } else if (ts.isCallExpression(node)) {
       if (node.expression.kind === ts.SyntaxKind.ImportKeyword) {
         record(node.arguments[0]);
@@ -183,6 +204,7 @@ export function auditSourceImportGraph(files, changedPaths, explicitOwners) {
     candidateIntegrationTests: testCandidates.filter((path) => testLane(path) === "integration"),
     inventory: counts,
     opaqueGlobalCount: ambiguous.size,
+    opaqueModules: [...ambiguous.keys()].sort(),
     uncertaintyCounts: Object.fromEntries([...uncertaintyCounts].sort(([a], [b]) => a.localeCompare(b))),
     uncertaintyExamples: [...ambiguous].sort(([a], [b]) => a.localeCompare(b)).slice(0, 12),
     opaqueReachable: opaqueReachable.slice(0, 12),
