@@ -7,9 +7,16 @@ import { isAllowlistedMainSource, isSafeMainDocument } from "./detect-impact.mjs
 // Explicit, reviewable *candidate* owners; this is not a transitive dependency graph.
 // A hit is useful for comparing outcomes against full E2E, never for skipping tests.
 export const FUNCTIONAL_OWNER_CANDIDATES = Object.freeze({
-  // #869: /content/:slug and mocked /api/public/content/:slug are exercised
-  // in publicMediaPerformance.spec.ts. This is not proof of real API coverage.
-  "src/public/pages/PublicContentDetailPage.tsx": ["tests/functional/publicMediaPerformance.spec.ts"],
+  // /content/:slug is reached by direct navigation and SPA transitions.
+  // Keep cross-domain auth isolation, responsive UI, CLS and telemetry
+  // contracts in the diagnostic owners, not just the media regression.
+  "src/public/pages/PublicContentDetailPage.tsx": [
+    "tests/functional/cms-auth.spec.ts",
+    "tests/functional/designSystemUiUx.spec.ts",
+    "tests/functional/publicMediaPerformance.spec.ts",
+    "tests/functional/publicShellClsStability.spec.ts",
+    "tests/functional/publicTelemetry.spec.ts"
+  ],
   "src/public/components/PublicHomeCarousel.tsx": [
     "tests/functional/carousel.spec.ts",
     "tests/functional/smoke.spec.ts"
