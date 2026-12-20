@@ -1,0 +1,29 @@
+# Dependency-aware CI V2 — Master Tracker #873
+
+Status: **ACTIVE**
+
+This is the repository-side checkpoint for [the single GitHub Master Tracker #873](https://github.com/yiwssx/new-www.rcat.ac.th/issues/873), not a separate workstream.
+
+## Scope and authority
+
+- Baseline: #739, #757, #782, #869; main `4d492e077498f3b76074eaceb0dfb052ea63c1d2`.
+- Implementation and task PRs authorized; merge and production deployment require explicit owner approval.
+- Preserve the required `quality` check, preflight, security and governance lanes, production workflows, and fail-closed rules. No new CI framework.
+
+## Ordered acceptance
+
+- P0 — implementation in `ci/dependency-aware-v2-p0`, PR #874; full CI 11/11 succeeded on `a3cb98e2e95ccd80fcc6b3c41f4fe8e367ac8c12` ([run 50566587774](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/50566587774)); merge and actual scoped main acceptance pending. Permit direct root-level unit `.test.*` and functional `.spec.*` paths only when accompanied by an already allowlisted source. Test-only, helper, integration, production, Worker, unclassified, destructive, and nonregular changes retain existing fallback. Reuse logic and PR full-source E2E execution unchanged.
+- P1 — implemented shadow-only extension of existing import audit/ownership for frontend, backend, tests, literal mock imports, reverse transitive reachability, changed-test union and reviewed #869 route/API anchors. Single observer per CI run; no changes to executable selection. Actual source-PR shadow evidence and canary false-negative validation pending.
+- P2 — implemented integration candidate inventory and timing telemetry for Unit, Integration, E2E, shadow overhead and critical coverage; skipped jobs do not enter timing totals. All existing auth/router, MFA D1 and lifecycle D1 integration tests remain required whenever their lane runs. No unproven selection or threshold change; actual comparable timings and acceptance pending.
+- Close only after required Actions and post-merge actual source-plus-regression evidence; do not close on replay alone.
+
+## Evidence checkpoint
+
+- [PR #869 Actions](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/50429698964): affected 5/8 lanes, full unit 3,054 passed (159.61s), full functional 192 passed (~5m).
+- [Main #869 Actions](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/50431268439): full 8/8, reason `non-allowlisted-main-push-file`.
+- Live GitHub API snapshots replayed locally with the unchanged reuse verifier: PR head `2ab2059562341f6f3dfa6f70bd3860727e95ef03`, synthetic merge `077223fb8bf4a52de62cae13e4db74a1897d3a39` and squash main share tree `afd4d09dad5b81918148788680cc94c13e2e4d1e`. Prior E2E job 155600097620 and quality job 155602226250 succeeded before merge. Replay: old 8/8 → scoped 5/8 → 4/8 with reuse; independent gate shape passes; API failure retains full Functional E2E. Not a new main execution.
+- Focused isolated Vitest 5.0.3 / Node 26.15.1: 6 files, 133 tests passed. Repository Prettier 3.9.8 used. P0 full PR CI subsequently passed 11/11.
+
+- P1/P2 real checkout historical path replay: 1,027 scanned modules, 89 opaque/unresolved, 27 reachable; candidate files 15/384 unit, 1/3 integration, 1/19 E2E, static test-like inventory only. Graph runtime locally ~0.9 s. No executable selection. Isolated Vitest regression tests: 14 files, 222 tests passed; pinned Prettier passed; full new PR CI pending.
+
+Next: verify new PR #874 head and required jobs; capture run ID in #873. Request merge approval only for exact passing head. After owner-approved merge, verify real source-plus-regression main push and exact-tree reuse; observe comparable source PR shadow coverage before any production selector expansion. No deployment authorized.

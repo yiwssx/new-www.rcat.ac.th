@@ -98,6 +98,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
+      - name: Observe test dependency graph (shadow only, execution unchanged)
+        env:
+          CI_PLAN: ${{ needs.impact.outputs.plan }}
+        run: node scripts/ci/observe-functional-ownership.mjs
       - name: Run changed unit test files when safe, or the full unit suite
         env:
           CI_PLAN: ${{ needs.impact.outputs.plan }}
@@ -125,6 +129,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
+      - name: Observe test dependency graph (shadow only, execution unchanged)
+        if: ${{ needs.impact.outputs.require_unit != 'true' && needs.impact.outputs.require_functional != 'true' }}
+        env:
+          CI_PLAN: ${{ needs.impact.outputs.plan }}
+        run: node scripts/ci/observe-functional-ownership.mjs
       - run: pnpm test:integration
 
   build:
@@ -214,7 +223,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
-      - name: Observe candidate source-to-E2E ownership (non-gating, full suite retained)
+      - name: Observe test dependency graph (shadow only, execution unchanged)
+        if: ${{ needs.impact.outputs.require_unit != 'true' }}
         env:
           CI_PLAN: ${{ needs.impact.outputs.plan }}
         run: node scripts/ci/observe-functional-ownership.mjs

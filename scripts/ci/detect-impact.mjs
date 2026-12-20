@@ -27,6 +27,20 @@ export function isAllowlistedMainSource(path) {
   return Boolean(rule && !rule.full && TRUSTED_MAIN_SOURCE_RULES.has(rule.id));
 }
 
+// ASVS 2.2.1: admit only direct, conventionally named regression files whose
+// first-match impact rule is the expected test lane. Helpers, setup, production,
+// integration and Worker tests do not inherit the source allowlist.
+export function isAllowlistedMainRegressionTest(path) {
+  if (typeof path !== "string" || path !== path.trim()) return false;
+  const unit = /^src\/test\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.test\.(?:ts|tsx|js|jsx|mjs)$/.test(path);
+  const functional = /^tests\/functional\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.spec\.(?:ts|tsx|js|jsx)$/.test(path);
+  if (!unit && !functional) return false;
+  const rule = defaultImpactMap.rules.find(
+    (candidate) => candidate.exact?.includes(path) || candidate.prefix?.some((prefix) => path.startsWith(prefix))
+  );
+  return Boolean(rule && !rule.full && rule.id === (unit ? "unit-tests" : "functional-tests"));
+}
+
 export function isSafeMainDocument(path) {
   return (
     typeof path === "string" &&
@@ -102,12 +116,17 @@ export function selectCIPlan({
       return allLanes("unverified-or-unbounded-main-push");
     }
 
+    const hasAllowlistedSource = changes.some((entry) => isAllowlistedMainSource(entry?.path));
     for (const entry of changes) {
       if (entry.status !== "modified" && entry.status !== "added") {
         return allLanes("destructive-main-push-requires-full");
       }
       if (!fileIsRegular(entry.path)) return allLanes("nonregular-main-push-file");
-      if (!isSafeMainDocument(entry.path) && !isAllowlistedMainSource(entry.path)) {
+      if (
+        !isSafeMainDocument(entry.path) &&
+        !isAllowlistedMainSource(entry.path) &&
+        !(hasAllowlistedSource && isAllowlistedMainRegressionTest(entry.path))
+      ) {
         return allLanes("non-allowlisted-main-push-file");
       }
     }

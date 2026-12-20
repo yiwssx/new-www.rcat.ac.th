@@ -4,8 +4,21 @@ import { formatWorkflowHistorySummary, readWorkflowHistory } from "./history-tre
 
 const OBSERVED_STEPS = new Map([
   [
+    "Unit Tests",
+    new Set([
+      "Observe test dependency graph (shadow only, execution unchanged)",
+      "Run changed unit test files when safe, or the full unit suite",
+      "Enforce critical coverage thresholds"
+    ])
+  ],
+  [
+    "Integration Tests",
+    new Set(["Observe test dependency graph (shadow only, execution unchanged)", "Run pnpm test:integration"])
+  ],
+  [
     "Functional E2E",
     new Set([
+      "Observe test dependency graph (shadow only, execution unchanged)",
       "Run ./.github/actions/setup-project",
       "Validate production Playwright suite discovery",
       "Run pnpm exec playwright install --with-deps chromium",
@@ -31,7 +44,7 @@ export function summarizeJobTimings(jobs) {
     .map((job) => {
       const start = Date.parse(job.started_at ?? "");
       const end = Date.parse(job.completed_at ?? "");
-      const timed = Number.isFinite(start) && Number.isFinite(end) && end >= start;
+      const timed = job.conclusion !== "skipped" && Number.isFinite(start) && Number.isFinite(end) && end >= start;
       return {
         name: safeLabel(job.name).slice(0, 80),
         conclusion: String(job.conclusion ?? job.status ?? "unknown"),
