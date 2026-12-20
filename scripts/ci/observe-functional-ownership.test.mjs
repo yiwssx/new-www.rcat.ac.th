@@ -101,12 +101,19 @@ describe("V2 dependency ownership shadow", () => {
   const page = "src/public/pages/PublicContentDetailPage.tsx";
   const unit = "src/test/publicContentDetailPage.test.tsx";
   const spec = "tests/functional/publicMediaPerformance.spec.ts";
+  const browserOwners = [
+    "tests/functional/cms-auth.spec.ts",
+    "tests/functional/designSystemUiUx.spec.ts",
+    spec,
+    "tests/functional/publicShellClsStability.spec.ts",
+    "tests/functional/publicTelemetry.spec.ts"
+  ];
   const api = "cloudflare/public-api/src/routes/publicContent.ts";
   const integration = "src/test/integration/router-auth.integration.test.tsx";
   const files = new Map([
     [page, "export const page = true;"],
     [unit, 'import "../public/pages/PublicContentDetailPage";'],
-    [spec, "export {};"],
+    ...browserOwners.map((owner) => [owner, "export {};"]),
     [api, "export {};"],
     [integration, 'import "../../public/pages/PublicContentDetailPage";'],
     ["src/test/opaque.test.ts", "vi.mock(getModulePath());"]
@@ -119,10 +126,17 @@ describe("V2 dependency ownership shadow", () => {
     expect(result.safeToSelect).toBe(false);
     expect(result.graph.candidateUnitTests).toEqual([unit]);
     expect(result.graph.candidateIntegrationTests).toEqual([integration]);
-    expect(result.graph.candidateSpecs).toEqual([spec]);
+    expect(result.graph.candidateSpecs).toEqual(browserOwners);
     expect(result.graph.opaqueGlobalCount).toBe(1);
     expect(selectFunctionalTestCommand(plan, "pull_request", exists).mode).toBe("full");
     expect(formatDependencyOwnershipReport(result)).toContain("safeToSelect=false");
+  });
+
+  it("refuses incomplete content-route ownership when a cross-domain witness is absent", () => {
+    const missingAuth = new Map(files);
+    missingAuth.delete(browserOwners[0]);
+    expect(observeDependencyOwnership(plan, "pull_request", exists, () => missingAuth).mode).toBe("unavailable");
+    expect(selectFunctionalTestCommand(plan, "pull_request", exists).mode).toBe("full");
   });
 
   it("recognizes reviewed API-to-browser contract as a diagnostic hint only", () => {
@@ -178,7 +192,17 @@ it("replays the #869 mixed regression paths through the real checked-out module 
   });
   expect(result.mode).toBe("candidate-only");
   expect(result.graph.candidateUnitTests).toContain(paths[1]);
-  expect(result.graph.candidateSpecs).toContain(paths[2]);
+  // Verified explicit cross-domain route witnesses; keep them as shadow
+  // candidates and deliberately retain full E2E for the source change.
+  for (const owner of [
+    "tests/functional/cms-auth.spec.ts",
+    "tests/functional/designSystemUiUx.spec.ts",
+    "tests/functional/publicMediaPerformance.spec.ts",
+    "tests/functional/publicShellClsStability.spec.ts",
+    "tests/functional/publicTelemetry.spec.ts"
+  ]) {
+    expect(result.graph.candidateSpecs).toContain(owner);
+  }
   expect(result.graph.inventory.integration).toBeGreaterThanOrEqual(3);
   expect(result.safeToSelect).toBe(false);
   expect(selectFunctionalTestCommand(plan, "pull_request", exists).mode).toBe("full");
