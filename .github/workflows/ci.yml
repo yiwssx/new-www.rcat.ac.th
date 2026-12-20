@@ -97,6 +97,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Reviewed Unit admission verifies the exact integrated first parent.
+          fetch-depth: 2
       - uses: ./.github/actions/setup-project
       - name: Observe test dependency graph (shadow only, execution unchanged)
         env:

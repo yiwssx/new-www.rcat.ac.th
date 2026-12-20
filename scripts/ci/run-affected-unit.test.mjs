@@ -1,10 +1,16 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { pathToFileURL } from "node:url";
 import {
   selectReviewedSourceUnitCommand,
   selectUnitShadowCanary,
-  selectUnitTestCommand
+  selectUnitTestCommand,
+  stableSourceImports
 } from "./run-affected-unit.mjs";
 
 const verifiedPlan = {
@@ -210,4 +216,46 @@ it("runs the reviewed admission comparison only on the explicit controller PR", 
   expect(selectUnitShadowCanary(plan, "push", "ci/dependency-aware-v2-unit-admission", exists, select)).toBeNull();
   expect(selectUnitShadowCanary(plan, "pull_request", "other", exists, select)).toBeNull();
   expect(selectUnitTestCommand(plan, "pull_request", exists).mode).toBe("full");
+});
+
+it("requires a real integrated first parent: depth one fails closed, depth two verifies the source contract", () => {
+  const scratch = mkdtempSync(join(tmpdir(), "rcat-unit-history-"));
+  const repository = join(scratch, "repo");
+  const git = (cwd, ...args) =>
+    execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  try {
+    mkdirSync(repository);
+    git(repository, "init", "-q");
+    git(repository, "config", "user.email", "ci-fixture@example.invalid");
+    git(repository, "config", "user.name", "CI fixture");
+    mkdirSync(dirname(join(repository, source)), { recursive: true });
+    writeFileSync(join(repository, source), 'import React from "react"; export const value = 1;\n');
+    git(repository, "add", ".");
+    git(repository, "commit", "-qm", "base");
+    const baseSha = git(repository, "rev-parse", "HEAD");
+    writeFileSync(join(repository, source), 'import React from "react"; export const value = 2;\n');
+    git(repository, "commit", "-qam", "reviewed change");
+    const checkoutSha = git(repository, "rev-parse", "HEAD");
+    const shallow = join(scratch, "depth1");
+    const withParent = join(scratch, "depth2");
+    git(scratch, "clone", "-q", "--depth=1", pathToFileURL(repository).href, shallow);
+    git(scratch, "clone", "-q", "--depth=2", pathToFileURL(repository).href, withParent);
+    const plan = { baseSha, checkoutSha };
+    expect(stableSourceImports(plan, shallow)).toBe(false);
+    expect(stableSourceImports(plan, withParent)).toBe(true);
+    expect(stableSourceImports({ ...plan, baseSha: checkoutSha }, withParent)).toBe(false);
+    expect(stableSourceImports({ ...plan, checkoutSha: baseSha }, withParent)).toBe(false);
+    writeFileSync(join(withParent, source), 'import React from "react"; export const value = 3;\n');
+    expect(stableSourceImports(plan, withParent)).toBe(false);
+    writeFileSync(
+      join(repository, source),
+      'import React from "react"; import x from "./newModule"; export const value = 3;\n'
+    );
+    git(repository, "commit", "-qam", "changed import");
+    expect(
+      stableSourceImports({ baseSha: checkoutSha, checkoutSha: git(repository, "rev-parse", "HEAD") }, repository)
+    ).toBe(false);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
 });

@@ -133,12 +133,25 @@ function mandatoryTest(path) {
   );
 }
 
-function stableSourceImports(plan) {
-  const before = execFileSync("git", ["show", plan.baseSha + ":" + REVIEWED_SOURCE], {
-    encoding: "utf8",
-    maxBuffer: 2 * 1024 * 1024
-  });
-  const after = readFileSync(REVIEWED_SOURCE, "utf8");
+export function stableSourceImports(plan, cwd = process.cwd()) {
+  if (!SHA.test(plan?.baseSha ?? "") || !SHA.test(plan?.checkoutSha ?? "")) return false;
+  const git = (...args) =>
+    execFileSync("git", args, {
+      cwd,
+      encoding: "utf8",
+      maxBuffer: 2 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "ignore"]
+    });
+  let before, after;
+  try {
+    const [head, firstParent] = git("rev-parse", "HEAD", "HEAD^1").trim().split(/\s+/);
+    if (head !== plan.checkoutSha || firstParent !== plan.baseSha) return false;
+    before = git("show", plan.baseSha + ":" + REVIEWED_SOURCE);
+    after = readFileSync(resolve(cwd, REVIEWED_SOURCE), "utf8");
+    if (after !== git("show", plan.checkoutSha + ":" + REVIEWED_SOURCE)) return false;
+  } catch {
+    return false;
+  }
   const signature = (source) => scanModuleImports(REVIEWED_SOURCE, source);
   const a = signature(before),
     b = signature(after);
