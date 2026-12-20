@@ -115,3 +115,29 @@ describe("CI job timing evidence", () => {
     expect(summary).not.toContain("Bad|name");
   });
 });
+
+it("excludes timestamped skipped jobs and measures shadow overhead and critical test steps", () => {
+  const time = { started_at: "2026-10-28T00:00:00Z", completed_at: "2026-10-28T00:00:02Z" };
+  const result = summarizeJobTimings([
+    { name: "Worker", conclusion: "skipped", ...time },
+    {
+      name: "Unit Tests",
+      conclusion: "success",
+      ...time,
+      steps: [
+        { name: "Observe test dependency graph (shadow only, execution unchanged)", conclusion: "success", ...time },
+        { name: "Enforce critical coverage thresholds", conclusion: "success", ...time }
+      ]
+    },
+    {
+      name: "Integration Tests",
+      conclusion: "success",
+      ...time,
+      steps: [{ name: "Run pnpm test:integration", conclusion: "success", ...time }]
+    }
+  ]);
+  expect(result.measuredJobs).toBe(2);
+  expect(result.jobSeconds).toBe(4);
+  expect(result.entries[0].seconds).toBeNull();
+  expect(result.stepEntries.map((entry) => entry.seconds)).toEqual([2, 2, 2]);
+});

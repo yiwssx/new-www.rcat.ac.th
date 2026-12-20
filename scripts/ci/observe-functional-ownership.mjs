@@ -1,11 +1,15 @@
 import { appendFileSync, lstatSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { auditSourceImportGraph, formatSourceGraphAudit, loadSourceModules } from "./audit-functional-imports.mjs";
+import { auditSourceImportGraph, loadSourceModules, testLane } from "./audit-functional-imports.mjs";
+import { isAllowlistedMainSource, isSafeMainDocument } from "./detect-impact.mjs";
 
 // Explicit, reviewable *candidate* owners; this is not a transitive dependency graph.
 // A hit is useful for comparing outcomes against full E2E, never for skipping tests.
 export const FUNCTIONAL_OWNER_CANDIDATES = Object.freeze({
+  // #869: /content/:slug and mocked /api/public/content/:slug are exercised
+  // in publicMediaPerformance.spec.ts. This is not proof of real API coverage.
+  "src/public/pages/PublicContentDetailPage.tsx": ["tests/functional/publicMediaPerformance.spec.ts"],
   "src/public/components/PublicHomeCarousel.tsx": [
     "tests/functional/carousel.spec.ts",
     "tests/functional/smoke.spec.ts"
@@ -29,12 +33,17 @@ export const FUNCTIONAL_OWNER_CANDIDATES = Object.freeze({
   ]
 });
 
+const API_OWNER_CANDIDATES = Object.freeze({
+  "cloudflare/public-api/src/routes/publicContent.ts": ["tests/functional/publicMediaPerformance.spec.ts"]
+});
+
 const DOC_PATH = /^(?:docs\/[A-Za-z0-9_./-]+|README\.md|CHANGELOG\.md|CONTRIBUTING\.md)$/;
 const SOURCE_PATH = /^(?:src\/|server\/|cloudflare\/public-api\/)/;
 
 function isSafePath(path) {
   return (
     typeof path === "string" &&
+    path === path.trim() &&
     /^[A-Za-z0-9_./-]+$/.test(path) &&
     !path.startsWith("/") &&
     !path.split("/").some((part) => part === "." || part === ".." || part === "")
@@ -107,6 +116,96 @@ export function formatFunctionalOwnershipReport(result) {
   return lines.join("\n") + "\n";
 }
 
+/**
+ * One bounded, read-only shadow graph for Unit / Integration / E2E.
+ * ASVS 2.2.1: validate plan shape, path, ownership and scan bounds before use.
+ * Candidate names are never consumed by runners or the required quality gate.
+ * A missing edge, mock or route can hide a dependency, so even zero candidates
+ * never means zero tests. Auth/MFA/user lifecycle integration remains mandatory.
+ */
+export function observeDependencyOwnership(
+  plan,
+  eventName,
+  isRegularFile,
+  load = () => loadSourceModules(process.cwd(), { includeTests: true })
+) {
+  const unavailable = (reason) => ({ mode: "unavailable", reason, safeToSelect: false });
+  if (
+    eventName !== "pull_request" ||
+    plan?.mode !== "affected" ||
+    plan.gateReady !== true ||
+    plan.verifiedIntegration !== true ||
+    !Array.isArray(plan.changedPaths) ||
+    plan.changedPaths.length === 0 ||
+    plan.changedPaths.length > 20 ||
+    new Set(plan.changedPaths).size !== plan.changedPaths.length ||
+    !Array.isArray(plan.requiredLanes) ||
+    !plan.requiredLanes.some((lane) => ["unit", "integration", "functional"].includes(lane))
+  ) {
+    return unavailable("unverified-or-broad-impact");
+  }
+  const changed = [];
+  for (const path of plan.changedPaths) {
+    if (!isSafePath(path)) return unavailable("unsafe-path");
+    if (isSafeMainDocument(path)) continue;
+    if ((!isAllowlistedMainSource(path) && !testLane(path)) || !isRegularFile(path)) {
+      return unavailable("unmapped-or-nonregular-change");
+    }
+    changed.push(path);
+  }
+  if (!changed.length) return unavailable("no-source-or-test-path");
+  try {
+    const files = load();
+    const graph = auditSourceImportGraph(files, changed, { ...FUNCTIONAL_OWNER_CANDIDATES, ...API_OWNER_CANDIDATES });
+    const allTests = [...graph.candidateUnitTests, ...graph.candidateIntegrationTests, ...graph.candidateSpecs];
+    if (allTests.some((path) => !files.has(path) || !isRegularFile(path))) return unavailable("missing-candidate");
+    return { mode: "candidate-only", reason: "static-and-explicit-edges-not-complete", safeToSelect: false, graph };
+  } catch {
+    return unavailable("dependency-graph-unavailable");
+  }
+}
+
+export function formatDependencyOwnershipReport(observation) {
+  const lines = [
+    "### Dependency-aware CI V2 shadow evidence",
+    "",
+    "- Observation: " + observation.mode + " (" + observation.reason + ")",
+    "- Execution: existing commands and required lanes unchanged; safeToSelect=false.",
+    "- Integration: retain all existing required auth/router, MFA D1 and lifecycle D1 tests."
+  ];
+  if (observation.graph) {
+    const graph = observation.graph;
+    lines.push(
+      "- Audited modules: " + graph.scanned,
+      "- Opaque/unresolved modules (whole graph): " + graph.opaqueGlobalCount,
+      "- Reachable modules: " + graph.reached,
+      "",
+      "| Lane | Candidate files | Audited test-like inventory |",
+      "| --- | ---: | ---: |"
+    );
+    for (const [lane, paths] of [
+      ["unit", graph.candidateUnitTests],
+      ["integration", graph.candidateIntegrationTests],
+      ["functional", graph.candidateSpecs]
+    ]) {
+      lines.push("| " + lane + " | " + paths.length + " | " + graph.inventory[lane] + " |");
+    }
+    lines.push(
+      "",
+      "Candidate paths (not a runner command):",
+      ...[...graph.candidateUnitTests, ...graph.candidateIntegrationTests, ...graph.candidateSpecs]
+        .slice(0, 60)
+        .map((path) => "- " + path.replace(/[^A-Za-z0-9_./-]/g, "?"))
+    );
+  }
+  lines.push(
+    "",
+    "Inventory is static file discovery, not executed test counts. Runtime routing, mocks, aliases, CSS, dynamic loading and non-import dependencies can hide effects. Full-suite outcomes and independent canaries are required before enabling selection.",
+    ""
+  );
+  return lines.join("\n");
+}
+
 function regularFile(path) {
   try {
     const stat = lstatSync(resolve(path));
@@ -123,18 +222,8 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   } catch {
     plan = null;
   }
-  const observation = observeFunctionalOwnership(plan, process.env.GITHUB_EVENT_NAME, regularFile);
-  let report = formatFunctionalOwnershipReport(observation);
-  if (observation.mode === "candidate-only") {
-    try {
-      const sources = plan.changedPaths.filter((path) => path.startsWith("src/"));
-      const graph = auditSourceImportGraph(loadSourceModules(), sources, FUNCTIONAL_OWNER_CANDIDATES);
-      report += "\n" + formatSourceGraphAudit(graph);
-    } catch (error) {
-      // Optional graph observations must never weaken or override mandatory full E2E.
-      console.warn("Non-blocking source import audit:", error instanceof Error ? error.message : String(error));
-    }
-  }
+  const observation = observeDependencyOwnership(plan, process.env.GITHUB_EVENT_NAME, regularFile);
+  const report = formatDependencyOwnershipReport(observation);
   console.log(report);
   if (process.env.GITHUB_STEP_SUMMARY) {
     try {

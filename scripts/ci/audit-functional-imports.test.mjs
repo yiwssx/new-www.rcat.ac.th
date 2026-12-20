@@ -1,7 +1,12 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import { auditSourceImportGraph, formatSourceGraphAudit, scanModuleImports } from "./audit-functional-imports.mjs";
+import {
+  auditSourceImportGraph,
+  formatSourceGraphAudit,
+  scanModuleImports,
+  testLane
+} from "./audit-functional-imports.mjs";
 
 const owners = {
   "src/public/Carousel.tsx": ["tests/functional/carousel.spec.ts"],
@@ -69,4 +74,23 @@ describe("source import graph shadow audit", () => {
     expect(output.candidateSpecs).toEqual(["tests/functional/carousel.spec.ts"]);
     expect(output.safeToSkipFullE2E).toBe(false);
   });
+});
+
+it("recognizes mock edges and reports repository alias uncertainty", () => {
+  const fixture = new Map([
+    ["src/public/source.ts", "export {};"],
+    ["src/test/source.test.ts", 'vi.mock("../public/source"); import "@/alias";'],
+    ["src/test/integration/router-auth.integration.test.tsx", 'import "../../public/source";'],
+    ["cloudflare/public-api/test/cmsMfaD1Integration.test.ts", 'import "../../../src/public/source";']
+  ]);
+  const output = auditSourceImportGraph(fixture, ["src/public/source.ts"], {});
+  expect(output.candidateUnitTests).toEqual(["src/test/source.test.ts"]);
+  expect(output.candidateIntegrationTests).toEqual([
+    "cloudflare/public-api/test/cmsMfaD1Integration.test.ts",
+    "src/test/integration/router-auth.integration.test.tsx"
+  ]);
+  expect(output.opaqueGlobalCount).toBe(1);
+  expect(output.safeToSkipFullE2E).toBe(false);
+  expect(testLane("cloudflare/public-api/test/cmsUserLifecycleD1Integration.test.ts")).toBe("integration");
+  expect(testLane("tests/production/smoke.spec.ts")).toBeNull();
 });
