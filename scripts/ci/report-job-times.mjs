@@ -28,6 +28,88 @@ const OBSERVED_STEPS = new Map([
   ["Governance", new Set(["Run pnpm perf:check"])]
 ]);
 
+// Initial warning budgets, intentionally generous: Main run 50576165180
+// executed 389 Unit files (106.01 s), all 3 Integration files (10.52 s),
+// and 193 Functional E2E cases (4.4 min). Step elapsed includes wrapper
+// overhead; these are review thresholds, not statistical SLAs.
+const FULL_MAIN_BUDGETS = [
+  { job: "Unit Tests", step: "Run changed unit test files when safe, or the full unit suite", limit: 180 },
+  { job: "Integration Tests", step: "Run pnpm test:integration", limit: 30 },
+  { job: "Functional E2E", step: "Run changed Playwright specs when safe, or full Functional E2E", limit: 390 }
+];
+const FULL_LANES = [
+  "dependencies",
+  "static-quality",
+  "unit",
+  "integration",
+  "build",
+  "governance",
+  "worker",
+  "functional"
+];
+
+export function assessFullMainBudgets(result, { plan, event, ref, attempt }) {
+  // Do not mix selected, reused, PR diagnostics, retries or unknown scope.
+  // Main selectors deliberately execute the full commands when required.
+  if (
+    event !== "push" ||
+    ref !== "refs/heads/main" ||
+    attempt !== "1" ||
+    plan?.version !== 1 ||
+    plan.mode !== "full" ||
+    !Array.isArray(plan.requiredLanes) ||
+    plan.requiredLanes.length !== FULL_LANES.length ||
+    !FULL_LANES.every((lane) => plan.requiredLanes.includes(lane)) ||
+    !Array.isArray(plan.skippedLanes) ||
+    plan.skippedLanes.length !== 0
+  ) {
+    return { status: "not-comparable", checks: [] };
+  }
+  const checks = FULL_MAIN_BUDGETS.map(({ job, step, limit }) => {
+    const jobs = result.entries.filter((entry) => entry.name === job);
+    const steps = result.stepEntries.filter((entry) => entry.job === job && entry.step === step);
+    const seconds =
+      jobs.length === 1 &&
+      jobs[0].conclusion === "success" &&
+      steps.length === 1 &&
+      steps[0].conclusion === "success" &&
+      Number.isFinite(steps[0].seconds) &&
+      steps[0].seconds > 0
+        ? steps[0].seconds
+        : null;
+    return { job, limit, seconds, status: seconds === null ? "unknown" : seconds > limit ? "review" : "within-budget" };
+  });
+  return {
+    status: checks.some((check) => check.status === "review")
+      ? "review"
+      : checks.some((check) => check.status === "unknown")
+        ? "incomplete"
+        : "within-budget",
+    checks
+  };
+}
+
+export function formatFullMainBudgets(result) {
+  const lines = [
+    "### Full main test duration regression signal",
+    "",
+    "First-attempt full main pushes only; selected, reused and PR runs are not compared.",
+    "Baseline: [main run 50576165180](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/50576165180). Initial absolute warning budgets include step overhead.",
+    "Review signal only; never changes required lanes or overrides quality.",
+    "",
+    "Status: " + result.status
+  ];
+  if (result.checks.length) {
+    lines.push("", "| Test job | Step elapsed | Review above | Signal |", "| --- | ---: | ---: | --- |");
+    for (const check of result.checks) {
+      lines.push(
+        `| ${check.job} | ${check.seconds === null ? "n/a" : check.seconds + " s"} | ${check.limit} s | ${check.status} |`
+      );
+    }
+  }
+  return lines.join("\n") + "\n";
+}
+
 function safeLabel(value) {
   return String(value ?? "unnamed")
     .replace(/[\r\n|<>`]/g, " ")
@@ -164,6 +246,26 @@ async function main() {
       wallSeconds: result.wallSeconds
     })
   );
+
+  let plan;
+  try {
+    plan = JSON.parse(process.env.CI_PLAN ?? "null");
+  } catch {
+    plan = null;
+  }
+  const budgets = assessFullMainBudgets(result, {
+    plan,
+    event: process.env.GITHUB_EVENT_NAME,
+    ref: process.env.GITHUB_REF,
+    attempt: process.env.GITHUB_RUN_ATTEMPT
+  });
+  appendFileSync(summaryFile, formatFullMainBudgets(budgets));
+  console.log("RCAT CI full main regression signal:", JSON.stringify(budgets));
+  for (const check of budgets.checks) {
+    if (check.status === "review") {
+      console.log(`::warning::RCAT CI ${check.job} test step took ${check.seconds}s (review budget ${check.limit}s)`);
+    }
+  }
 
   // Historical comparisons are optional telemetry; a GitHub API error must not
   // turn a passing/failing required quality gate into an unrelated verdict.
