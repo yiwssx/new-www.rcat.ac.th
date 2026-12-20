@@ -275,4 +275,5 @@ jobs:
         if: ${{ always() }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          CI_PLAN: ${{ needs.impact.outputs.plan }}
         run: node scripts/ci/report-job-times.mjs

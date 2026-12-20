@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatJobTimingSummary, summarizeJobTimings } from "./report-job-times.mjs";
+import {
+  assessFullMainBudgets,
+  formatFullMainBudgets,
+  formatJobTimingSummary,
+  summarizeJobTimings
+} from "./report-job-times.mjs";
 
 describe("CI job timing evidence", () => {
   it("calculates concurrent wall time separately from total job time", () => {
@@ -140,4 +145,92 @@ it("excludes timestamped skipped jobs and measures shadow overhead and critical 
   expect(result.jobSeconds).toBe(4);
   expect(result.entries[0].seconds).toBeNull();
   expect(result.stepEntries.map((entry) => entry.seconds)).toEqual([2, 2, 2]);
+});
+
+const fullMain = {
+  event: "push",
+  ref: "refs/heads/main",
+  attempt: "1",
+  plan: {
+    version: 1,
+    mode: "full",
+    requiredLanes: [
+      "dependencies",
+      "static-quality",
+      "unit",
+      "integration",
+      "build",
+      "governance",
+      "worker",
+      "functional"
+    ],
+    skippedLanes: []
+  }
+};
+
+function budgetFixture(unit = 110, integration = 12, e2e = 270) {
+  const timedJob = (name, step, elapsed) => ({
+    name,
+    conclusion: "success",
+    steps: [
+      {
+        name: step,
+        conclusion: "success",
+        started_at: "2026-12-20T03:00:00Z",
+        completed_at: new Date(Date.parse("2026-12-20T03:00:00Z") + elapsed * 1000).toISOString()
+      }
+    ]
+  });
+  return [
+    timedJob("Unit Tests", "Run changed unit test files when safe, or the full unit suite", unit),
+    timedJob("Integration Tests", "Run pnpm test:integration", integration),
+    timedJob("Functional E2E", "Run changed Playwright specs when safe, or full Functional E2E", e2e)
+  ];
+}
+
+describe("full main performance regression signal", () => {
+  it("recognizes baseline-like durations and treats exact budgets as within budget", () => {
+    expect(assessFullMainBudgets(summarizeJobTimings(budgetFixture()), fullMain).status).toBe("within-budget");
+    expect(assessFullMainBudgets(summarizeJobTimings(budgetFixture(180, 30, 390)), fullMain).status).toBe(
+      "within-budget"
+    );
+  });
+
+  it("flags independent overruns without changing quality verdict", () => {
+    const report = assessFullMainBudgets(summarizeJobTimings(budgetFixture(181, 31, 391)), fullMain);
+    expect(report.status).toBe("review");
+    expect(report.checks.map((check) => check.status)).toEqual(["review", "review", "review"]);
+    expect(formatFullMainBudgets(report)).toContain("| Unit Tests | 181 s | 180 s | review |");
+  });
+
+  it.each([
+    { event: "pull_request" },
+    { ref: "refs/heads/develop" },
+    { attempt: "2" },
+    { attempt: undefined },
+    { plan: null },
+    { plan: { ...fullMain.plan, mode: "affected" } },
+    { plan: { ...fullMain.plan, skippedLanes: ["functional"] } },
+    { plan: { ...fullMain.plan, requiredLanes: ["unit"] } }
+  ])("does not compare non-equivalent runs: %j", (override) => {
+    expect(
+      assessFullMainBudgets(summarizeJobTimings(budgetFixture(200, 40, 500)), {
+        ...fullMain,
+        ...override
+      })
+    ).toEqual({ status: "not-comparable", checks: [] });
+  });
+
+  it("reports missing, failed, skipped, or duplicate measurements as unknown", () => {
+    const jobs = budgetFixture();
+    jobs[0].steps[0].conclusion = "skipped";
+    jobs[1].conclusion = "failure";
+    jobs[2].steps.push({ ...jobs[2].steps[0] });
+    const report = assessFullMainBudgets(summarizeJobTimings(jobs), fullMain);
+    expect(report.status).toBe("incomplete");
+    expect(report.checks.map((check) => check.seconds)).toEqual([null, null, null]);
+    expect(formatFullMainBudgets(report)).toContain("| Integration Tests | n/a | 30 s | unknown |");
+    const missing = assessFullMainBudgets(summarizeJobTimings(budgetFixture().slice(0, 2)), fullMain);
+    expect(missing.status).toBe("incomplete");
+  });
 });
