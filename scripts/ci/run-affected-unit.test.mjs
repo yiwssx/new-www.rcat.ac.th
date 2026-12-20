@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
-import { selectUnitTestCommand } from "./run-affected-unit.mjs";
+import { selectUnitShadowCanary, selectUnitTestCommand } from "./run-affected-unit.mjs";
 
 const verifiedPlan = {
   mode: "affected",
@@ -104,4 +104,20 @@ describe("P3 CI unit test scope selection", () => {
   it("rejects malformed plans by using the full command", () => {
     expect(selectUnitTestCommand(null, "pull_request", exists).args).toEqual(["test:unit"]);
   });
+});
+
+it("executes the bounded historical candidate only on the explicit P1 controller PR", () => {
+  const plan = { mode: "full", changedPaths: ["scripts/ci/run-affected-unit.mjs"], requiredLanes: ["unit"] };
+  const anchor = "src/test/publicContentDetailPage.test.tsx";
+  const observe = () => ({ mode: "candidate-only", graph: { candidateUnitTests: [anchor, "src/test/other.test.ts"] } });
+  expect(selectUnitShadowCanary(plan, "pull_request", "ci/dependency-aware-v2-p1", exists, observe)).toEqual([
+    "src/test/other.test.ts",
+    anchor
+  ]);
+  expect(selectUnitShadowCanary(plan, "push", "ci/dependency-aware-v2-p1", exists, observe)).toEqual([]);
+  expect(selectUnitShadowCanary(plan, "pull_request", "other", exists, observe)).toEqual([]);
+  expect(selectUnitShadowCanary(plan, "pull_request", "ci/dependency-aware-v2-p1", () => false, observe)).toEqual([]);
+  expect(selectUnitTestCommand(plan, "pull_request", exists).mode).toBe("full");
+  const bad = () => ({ mode: "candidate-only", graph: { candidateUnitTests: [anchor, "../outside.test.ts"] } });
+  expect(selectUnitShadowCanary(plan, "pull_request", "ci/dependency-aware-v2-p1", exists, bad)).toEqual([]);
 });

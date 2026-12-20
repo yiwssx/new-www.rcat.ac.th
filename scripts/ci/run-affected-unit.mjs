@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { lstatSync } from "node:fs";
 import { resolve } from "node:path";
+import { observeDependencyOwnership } from "./observe-functional-ownership.mjs";
 
 const UNIT_TEST_PATH = /^src\/test\/(?!integration\/)[A-Za-z0-9_./-]+\.(?:test|spec)\.(?:ts|tsx|js|jsx|mjs)$/;
 const DOC_PATH = /^(?:docs\/[A-Za-z0-9_./-]+|README\.md|CHANGELOG\.md|CONTRIBUTING\.md)$/;
@@ -117,6 +118,61 @@ function isRegularFile(path) {
   }
 }
 
+// One bounded controller-PR replay of #869. This compares candidate execution
+// and the unchanged full suite on the same checkout, not coverage equivalence.
+// Ordinary source PRs/main never incur a duplicate run.
+const P1_CANARY_BRANCH = "ci/dependency-aware-v2-p1";
+const P1_HISTORY = [
+  "src/public/pages/PublicContentDetailPage.tsx",
+  "src/test/publicContentDetailPage.test.tsx",
+  "tests/functional/publicMediaPerformance.spec.ts"
+];
+
+export function selectUnitShadowCanary(plan, eventName, headRef, fileIsRegular, observe = observeDependencyOwnership) {
+  if (
+    eventName !== "pull_request" ||
+    headRef !== P1_CANARY_BRANCH ||
+    plan?.mode !== "full" ||
+    !Array.isArray(plan.changedPaths) ||
+    !plan.changedPaths.includes("scripts/ci/run-affected-unit.mjs") ||
+    !Array.isArray(plan.requiredLanes) ||
+    !plan.requiredLanes.includes("unit")
+  )
+    return [];
+  // The real full plan remains authoritative. Only the observer receives a
+  // historical fixture plan and its output cannot satisfy any required lane.
+  const observation = observe(
+    {
+      mode: "affected",
+      gateReady: true,
+      verifiedIntegration: true,
+      changedPaths: P1_HISTORY,
+      requiredLanes: ["unit", "integration", "functional"]
+    },
+    "pull_request",
+    fileIsRegular
+  );
+  const candidates = observation.graph?.candidateUnitTests;
+  if (
+    observation.mode !== "candidate-only" ||
+    !Array.isArray(candidates) ||
+    !candidates.includes(P1_HISTORY[1]) ||
+    candidates.length > MAX_SCOPED_FILES ||
+    new Set(candidates).size !== candidates.length ||
+    candidates.some(
+      (path) =>
+        typeof path !== "string" ||
+        !/^(?:src|shared|server|api|cloudflare\/public-api\/test|scripts)\/[A-Za-z0-9_./-]+\.(?:test|spec)\.(?:ts|tsx|js|jsx|mjs|cjs)$/.test(
+          path
+        ) ||
+        path.split("/").some((part) => !part || part === "." || part === "..") ||
+        !fileIsRegular(path)
+    )
+  )
+    return [];
+  return [...candidates].sort();
+}
+
 function runCIUnitTests(env = process.env) {
   let plan;
   try {
@@ -125,6 +181,31 @@ function runCIUnitTests(env = process.env) {
     plan = null;
   }
 
+  try {
+    const candidates = selectUnitShadowCanary(plan, env.GITHUB_EVENT_NAME, env.GITHUB_HEAD_REF, isRegularFile);
+    if (candidates.length) {
+      const started = Date.now();
+      const canary = spawnSync("node", [...BASE_ARGS, ...INTEGRATION_EXCLUDES, ...candidates], {
+        stdio: "inherit",
+        env,
+        shell: process.platform === "win32",
+        timeout: 180000
+      });
+      console.log(
+        "[CI Unit shadow #869] " +
+          JSON.stringify({
+            files: candidates.length,
+            elapsedMs: Date.now() - started,
+            exitCode: canary.status,
+            failedToExecute: Boolean(canary.error),
+            gating: false
+          })
+      );
+      console.log("[CI Unit shadow #869] Full suite follows independently.");
+    }
+  } catch {
+    console.warn("[CI Unit shadow #869] Diagnostic unavailable; original suite follows independently.");
+  }
   const choice = selectUnitTestCommand(plan, env.GITHUB_EVENT_NAME, isRegularFile);
   console.log("[CI Unit Tests] " + choice.mode + ": " + choice.reason);
 
