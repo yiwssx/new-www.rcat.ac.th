@@ -529,8 +529,7 @@ describe("PublicContentDetailPage", () => {
   it.each([
     "facebook-post-100063746585360-pfbid02egrtnplthfvkkjmgndkqlfcnjh6fpoygqyzcg3u3jjtmcw5ljzn72tmsauo1cylyl",
     "facebook-post-100063746585360-pfbid0qmsweymvlhh5w5bhxues975dvsjcx82rssx1sbkhwuzircvbz7gy1ygyptfjzkuol",
-    "facebook-post-100063746585360-pfbid0vcntze1m43rw7j2xgyb9y9v4b48y29kjk6akvslg8i5y4f3jncujjfkmvou2kydrl",
-    "facebook-post-100063746585360-pfbid02wpelcu6ubnkknkrttfv1q9yxj1pfpjvzuxapzjlen88cyihchpgmva4nztedg3sll"
+    "facebook-post-100063746585360-pfbid0vcntze1m43rw7j2xgyb9y9v4b48y29kjk6akvslg8i5y4f3jncujjfkmvou2kydrl"
   ])("shows a local cover and original source without an iframe for %s", (id) => {
     const cover = createFeaturedImage();
     currentDetail = createContent({
@@ -555,6 +554,28 @@ describe("PublicContentDetailPage", () => {
     expect(imageFrame).not.toHaveAttribute("data-public-image-aspect-ratio");
     expect(article.getByRole("link", { name: "เปิดโพสต์ต้นทางบน Facebook" })).toHaveAttribute("href", facebookPostUrl);
     expect(screen.getByRole("article").querySelector("iframe")).toBeNull();
+  });
+
+  it("retains the source-only link but omits the duplicate cover for the verified historical photo", () => {
+    const cover = createFeaturedImage();
+    currentDetail = createContent({
+      id: "facebook-post-100063746585360-pfbid02wpelcu6ubnkknkrttfv1q9yxj1pfpjvzuxapzjlen88cyihchpgmva4nztedg3sll",
+      type: "news",
+      owner: "facebook-import",
+      template: "facebook-embed",
+      canonicalUrl: facebookPostUrl,
+      featuredMediaId: cover.id
+    });
+    currentSnapshot = createSnapshot(currentDetail, [cover]);
+
+    render(<PublicContentDetailPage slug={currentDetail.slug} />);
+
+    const element = screen.getByRole("article");
+    const article = within(element);
+    expect(article.queryByRole("img", { name: cover.name })).not.toBeInTheDocument();
+    expect(article.getByRole("link", { name: "เปิดโพสต์ต้นทางบน Facebook" })).toHaveAttribute("href", facebookPostUrl);
+    expect(element.querySelector("iframe")).toBeNull();
+    expect(currentDetail.featuredMediaId).toBe(cover.id);
   });
 
   it("keeps explicit standard authoritative for a Facebook URL and preserves SEO metadata", () => {
