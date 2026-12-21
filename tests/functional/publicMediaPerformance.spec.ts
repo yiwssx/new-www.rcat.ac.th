@@ -717,9 +717,9 @@ test.describe("Public media request budgets", () => {
     await expect(source).toBeVisible();
   });
 
-  test("an affected Facebook Import displays its portrait cover without requesting the embed", async ({ page }) => {
+  test("a source-only Reel displays its portrait cover without requesting the embed", async ({ page }) => {
     const origin = "https://www.facebook.com/rcat.fixture/posts/123456789";
-    const id = "facebook-post-100063746585360-pfbid02wpelcu6ubnkknkrttfv1q9yxj1pfpjvzuxapzjlen88cyihchpgmva4nztedg3sll";
+    const id = "facebook-post-100063746585360-pfbid02egrtnplthfvkkjmgndkqlfcnjh6fpoygqyzcg3u3jjtmcw5ljzn72tmsauo1cylyl";
     await page.setViewportSize({ width: 390, height: 844 });
     const ledger = await installFixture(page, false);
     await page.route(`https://drive.google.com/thumbnail?id=${ids.featuredContent}&**`, (route) =>
@@ -755,6 +755,31 @@ test.describe("Public media request budgets", () => {
       expect(imageBox!.width / imageBox!.height).toBeCloseTo(600 / 900, 2);
     }
     await expect(article.locator("iframe")).toHaveCount(0);
+    expect(ledger.embeds.filter((url) => new URL(url).hostname === "www.facebook.com")).toHaveLength(0);
+  });
+
+  test("the verified historical photo keeps its source but requests no duplicate cover or embed", async ({ page }) => {
+    const origin = "https://www.facebook.com/rcat.fixture/posts/123456789";
+    const id = "facebook-post-100063746585360-pfbid02wpelcu6ubnkknkrttfv1q9yxj1pfpjvzuxapzjlen88cyihchpgmva4nztedg3sll";
+    await page.setViewportSize({ width: 390, height: 844 });
+    const ledger = await installFixture(page, false);
+    await page.route(`**/api/public/content/${contentSlug}`, (route) =>
+      route.fulfill({
+        json: {
+          item: { ...detailItem, id, owner: "facebook-import", template: "facebook-embed", canonicalUrl: origin },
+          media,
+          generatedAt
+        }
+      })
+    );
+
+    await page.goto(`/content/${contentSlug}`);
+    const article = page.getByRole("article");
+    await expect(article.getByText(detailItem.summary, { exact: true })).toBeVisible();
+    await expect(article.getByRole("link", { name: "เปิดโพสต์ต้นทางบน Facebook" })).toHaveAttribute("href", origin);
+    await expect(article.getByRole("img", { name: "Featured content fixture" })).toHaveCount(0);
+    await expect(article.locator("iframe")).toHaveCount(0);
+    expect(driveRequestsFor(ledger, ids.featuredContent)).toHaveLength(0);
     expect(ledger.embeds.filter((url) => new URL(url).hostname === "www.facebook.com")).toHaveLength(0);
   });
 
