@@ -496,8 +496,16 @@ describe("PublicContentDetailPage", () => {
   });
 
   it.each([
-    ["facebook-post-100063746585360-pfbid02lvexqo9i5fp93xsdum6cozxeub5irwm8vwxrfbwqcmv4qukdbcavu23hrpgkekwrl", facebookPostUrl, "เปิดโพสต์ต้นทางบน Facebook"],
-    ["facebook-post-100063746585360-pfbid0dwasejhtpmznhcuuxbrgvmtghzivhkhg7fqslhduqowlotbzmewrxdjsbgggtmdal", "https://www.facebook.com/reel/1861867118359343/", "เปิด Reels ต้นทางบน Facebook"]
+    [
+      "facebook-post-100063746585360-pfbid02lvexqo9i5fp93xsdum6cozxeub5irwm8vwxrfbwqcmv4qukdbcavu23hrpgkekwrl",
+      facebookPostUrl,
+      "เปิดโพสต์ต้นทางบน Facebook"
+    ],
+    [
+      "facebook-post-100063746585360-pfbid0dwasejhtpmznhcuuxbrgvmtghzivhkhg7fqslhduqowlotbzmewrxdjsbgggtmdal",
+      "https://www.facebook.com/reel/1861867118359343/",
+      "เปิด Reels ต้นทางบน Facebook"
+    ]
   ])("hides only the separate article cover for the reviewed import %s", (id, canonicalUrl, sourceLabel) => {
     const cover = createFeaturedImage();
     currentDetail = createContent({
