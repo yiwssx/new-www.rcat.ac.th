@@ -1,9 +1,12 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
+import { lstatSync } from "node:fs";
 import {
   FUNCTIONAL_OWNER_CANDIDATES,
   formatFunctionalOwnershipReport,
+  formatDependencyOwnershipReport,
+  observeDependencyOwnership,
   observeFunctionalOwnership
 } from "./observe-functional-ownership.mjs";
 import { selectFunctionalTestCommand } from "./run-affected-functional.mjs";
@@ -93,3 +96,114 @@ describe("source-to-E2E shadow-mode ownership canary", () => {
     expect(observeFunctionalOwnership(null, "pull_request", exists).mode).toBe("full-e2e-only");
   });
 });
+
+describe("V2 dependency ownership shadow", () => {
+  const page = "src/public/pages/PublicContentDetailPage.tsx";
+  const unit = "src/test/publicContentDetailPage.test.tsx";
+  const spec = "tests/functional/publicMediaPerformance.spec.ts";
+  const browserOwners = [
+    "tests/functional/cms-auth.spec.ts",
+    "tests/functional/designSystemUiUx.spec.ts",
+    spec,
+    "tests/functional/publicShellClsStability.spec.ts",
+    "tests/functional/publicTelemetry.spec.ts"
+  ];
+  const api = "cloudflare/public-api/src/routes/publicContent.ts";
+  const integration = "src/test/integration/router-auth.integration.test.tsx";
+  const files = new Map([
+    [page, "export const page = true;"],
+    [unit, 'import "../public/pages/PublicContentDetailPage";'],
+    ...browserOwners.map((owner) => [owner, "export {};"]),
+    [api, "export {};"],
+    [integration, 'import "../../public/pages/PublicContentDetailPage";'],
+    ["src/test/opaque.test.ts", "vi.mock(getModulePath());"]
+  ]);
+  const plan = { ...base, changedPaths: [page, unit, spec] };
+
+  it("unions direct regressions, reverse import candidates and explicit browser owners without narrowing execution", () => {
+    const result = observeDependencyOwnership(plan, "pull_request", exists, () => files);
+    expect(result.mode).toBe("candidate-only");
+    expect(result.safeToSelect).toBe(false);
+    expect(result.graph.candidateUnitTests).toEqual([unit]);
+    expect(result.graph.candidateIntegrationTests).toEqual([integration]);
+    expect(result.graph.candidateSpecs).toEqual(browserOwners);
+    expect(result.graph.opaqueGlobalCount).toBe(1);
+    expect(selectFunctionalTestCommand(plan, "pull_request", exists).mode).toBe("full");
+    expect(formatDependencyOwnershipReport(result)).toContain("safeToSelect=false");
+  });
+
+  it("refuses incomplete content-route ownership when a cross-domain witness is absent", () => {
+    const missingAuth = new Map(files);
+    missingAuth.delete(browserOwners[0]);
+    expect(observeDependencyOwnership(plan, "pull_request", exists, () => missingAuth).mode).toBe("unavailable");
+    expect(selectFunctionalTestCommand(plan, "pull_request", exists).mode).toBe("full");
+  });
+
+  it("recognizes reviewed API-to-browser contract as a diagnostic hint only", () => {
+    const result = observeDependencyOwnership({ ...plan, changedPaths: [api] }, "pull_request", exists, () => files);
+    expect(result.graph.candidateSpecs).toEqual([spec]);
+    expect(result.safeToSelect).toBe(false);
+  });
+
+  it.each([
+    { ...plan, mode: "full" },
+    { ...plan, changedPaths: [page, "src/test/setup.ts"] },
+    { ...plan, changedPaths: [page, page] },
+    { ...plan, changedPaths: [page, "tests/production/smoke.spec.ts"] },
+    { ...plan, changedPaths: [page, "src/test/../bad.test.ts"] },
+    { ...plan, verifiedIntegration: false }
+  ])("refuses uncertain ownership inputs: %j", (badPlan) => {
+    expect(observeDependencyOwnership(badPlan, "pull_request", exists, () => files).mode).toBe("unavailable");
+  });
+
+  it("fails closed on absent candidates, graph failures and unverified events", () => {
+    expect(
+      observeDependencyOwnership(
+        plan,
+        "pull_request",
+        (path) => path !== integration,
+        () => files
+      ).mode
+    ).toBe("unavailable");
+    expect(
+      observeDependencyOwnership(plan, "pull_request", exists, () => {
+        throw new Error("unavailable");
+      }).mode
+    ).toBe("unavailable");
+    expect(observeDependencyOwnership(plan, "push", exists, () => files).mode).toBe("unavailable");
+  });
+});
+
+// Run against the checked-out repository, not just fabricated graph vertices.
+// This is a historical #869 path replay, not a new real source PR or coverage proof.
+it("replays the #869 mixed regression paths through the real checked-out module graph", () => {
+  const paths = [
+    "src/public/pages/PublicContentDetailPage.tsx",
+    "src/test/publicContentDetailPage.test.tsx",
+    "tests/functional/publicMediaPerformance.spec.ts"
+  ];
+  const plan = { ...base, changedPaths: paths };
+  const result = observeDependencyOwnership(plan, "pull_request", (path) => {
+    try {
+      return lstatSync(path).isFile();
+    } catch {
+      return false;
+    }
+  });
+  expect(result.mode).toBe("candidate-only");
+  expect(result.graph.candidateUnitTests).toContain(paths[1]);
+  // Verified explicit cross-domain route witnesses; keep them as shadow
+  // candidates and deliberately retain full E2E for the source change.
+  for (const owner of [
+    "tests/functional/cms-auth.spec.ts",
+    "tests/functional/designSystemUiUx.spec.ts",
+    "tests/functional/publicMediaPerformance.spec.ts",
+    "tests/functional/publicShellClsStability.spec.ts",
+    "tests/functional/publicTelemetry.spec.ts"
+  ]) {
+    expect(result.graph.candidateSpecs).toContain(owner);
+  }
+  expect(result.graph.inventory.integration).toBeGreaterThanOrEqual(3);
+  expect(result.safeToSelect).toBe(false);
+  expect(selectFunctionalTestCommand(plan, "pull_request", exists).mode).toBe("full");
+}, 15000);

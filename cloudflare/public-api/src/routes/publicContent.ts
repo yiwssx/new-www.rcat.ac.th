@@ -160,6 +160,7 @@ function contentRedirectResponse(targetSlug: string) {
   });
 }
 
+// Missing D1 bindings are an availability failure (503), not an empty published-content result.
 export async function publicContentList(request: Request, env: Env) {
   if (!env.DB) {
     return jsonError("database binding is not configured", 503, {

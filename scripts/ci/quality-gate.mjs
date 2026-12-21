@@ -1,5 +1,5 @@
 import { createImpactPlan, defaultImpactMap } from "./impact-plan.mjs";
-import { isAllowlistedMainSource, isSafeMainDocument } from "./detect-impact.mjs";
+import { isAllowlistedMainRegressionTest, isAllowlistedMainSource, isSafeMainDocument } from "./detect-impact.mjs";
 import { makeReader, trustedPrE2E } from "./reuse-functional-e2e.mjs";
 
 export function validateQualityGate(plan, results, impactStatus, preflightStatus, eventName) {
@@ -33,11 +33,14 @@ export function validateQualityGate(plan, results, impactStatus, preflightStatus
     Array.isArray(sourceEntries) &&
     sourceEntries.length > 0 &&
     sourceEntries.length <= 60 &&
+    sourceEntries.some((entry) => isAllowlistedMainSource(entry?.path)) &&
     sourceEntries.every(
       (entry) =>
         (entry.status === "added" || entry.status === "modified") &&
         typeof entry.path === "string" &&
-        (isAllowlistedMainSource(entry.path) || isSafeMainDocument(entry.path))
+        (isAllowlistedMainSource(entry.path) ||
+          isSafeMainDocument(entry.path) ||
+          isAllowlistedMainRegressionTest(entry.path))
     );
 
   let verifiedScopedPush = false;

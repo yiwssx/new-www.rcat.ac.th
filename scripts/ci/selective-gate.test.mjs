@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { defaultImpactMap } from "./impact-plan.mjs";
 import { formatImpactOutputs, parseChangedFiles, selectCIPlan } from "./detect-impact.mjs";
 import { formatQualityGateSummary, validateQualityGate } from "./quality-gate.mjs";
+import { selectFunctionalTestCommand } from "./run-affected-functional.mjs";
 
 const BASE_SHA = "a".repeat(40);
 const EVENT_SHA = "b".repeat(40);
@@ -115,6 +116,72 @@ describe("verified CI impact detection", () => {
     expect(backend.requiredLanes).toContain("worker");
     expect(backend.requiredLanes).not.toContain("functional");
     expect(validateQualityGate(backend, laneResults(backend), "success", "success", "push")).toEqual([]);
+  });
+
+  it("keeps the #869 source plus regression-test push scoped without weakening PR Functional E2E", () => {
+    const changes = [
+      { status: "modified", path: "src/public/pages/PublicContentDetailPage.tsx" },
+      { status: "modified", path: "src/test/publicContentDetailPage.test.tsx" },
+      { status: "modified", path: "tests/functional/publicMediaPerformance.spec.ts" }
+    ];
+    const input = {
+      eventName: "push",
+      beforeSha: BASE_SHA,
+      eventSha: EVENT_SHA,
+      checkoutSha: EVENT_SHA,
+      pushRef: "refs/heads/main",
+      verifiedAncestor: true,
+      fileIsRegular: () => true
+    };
+    const main = selectCIPlan({ ...input, changes });
+    const pr = planFor(changes);
+    expect(main.mode).toBe("affected");
+    expect(main.requiredLanes).toEqual(["static-quality", "unit", "build", "governance", "functional"]);
+    expect(main.requiredLanes).toEqual(pr.requiredLanes);
+    expect(selectFunctionalTestCommand(pr, "pull_request", () => true).mode).toBe("full");
+    expect(validateQualityGate(main, laneResults(main), "success", "success", "push")).toEqual([]);
+
+    const evidence = {
+      mainSha: EVENT_SHA,
+      beforeSha: BASE_SHA,
+      treeSha: "c".repeat(40),
+      prNumber: 869,
+      prHeadSha: "d".repeat(40),
+      prRunId: 50429698964,
+      runAttempt: 1,
+      e2eJobId: 1001,
+      qualityJobId: 1002
+    };
+    const reused = {
+      ...main,
+      requiredLanes: main.requiredLanes.filter((lane) => lane !== "functional"),
+      skippedLanes: [...main.skippedLanes, "functional"],
+      reasons: [...main.reasons, "reused-pr-full-e2e-identical-tree"],
+      reuseFunctional: evidence
+    };
+    expect(validateQualityGate(reused, laneResults(reused), "success", "success", "push")).toEqual([]);
+    expect(selectCIPlan({ ...input, changes: changes.slice(1) }).mode).toBe("full");
+    for (const path of [
+      "src/test/setup.ts",
+      "src/test/fixtures/example.test.ts",
+      "src/test/integration/example.test.ts",
+      "tests/functional/helpers.ts",
+      "tests/production/example.spec.ts",
+      "tests/functional/../production/example.spec.ts",
+      "cloudflare/public-api/test/example.test.ts",
+      "playwright.config.ts",
+      "pnpm-lock.yaml"
+    ]) {
+      const unsafeChanges = [...changes, { status: "modified", path }];
+      expect(selectCIPlan({ ...input, changes: unsafeChanges }).mode).toBe("full");
+      expect(
+        validateQualityGate({ ...main, changedEntries: unsafeChanges }, laneResults(main), "success", "success", "push")
+      ).not.toEqual([]);
+    }
+    for (const status of ["deleted", "renamed"]) {
+      expect(selectCIPlan({ ...input, changes: [...changes, { ...changes[1], status }] }).mode).toBe("full");
+    }
+    expect(selectCIPlan({ ...input, changes, fileIsRegular: (path) => path !== changes[1].path }).mode).toBe("full");
   });
 
   it("expands backend API and mixed main source changes to frontend consumers", () => {
