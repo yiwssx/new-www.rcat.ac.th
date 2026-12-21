@@ -158,6 +158,38 @@ export function isFacebookReelUrl(value: string): boolean {
   return getFacebookEmbedKind(value) === "reel";
 }
 
+// These imports are confirmed Reels whose original Facebook permalink was
+// persisted as /{page}/posts/{id}. Only explicit identities belong here.
+// Every other /posts/ URL must remain a post and must never be promoted to a
+// Reel by runtime probing.
+const confirmedLegacyReelPosts = new Set<string>(["1609435494524655:1639846248150246"]);
+
+function facebookPostKey(normalizedPostUrl: string) {
+  try {
+    const parsed = new URL(normalizedPostUrl);
+    const segments = parsed.pathname.split("/").filter(Boolean);
+    if (segments.length < 3 || segments[1]?.toLowerCase() !== "posts") return "";
+    return `${segments[0]}:${segments[2]}`;
+  } catch {
+    return "";
+  }
+}
+
+function confirmedLegacyReelUrl(normalizedPostUrl: string) {
+  const key = facebookPostKey(normalizedPostUrl);
+  if (!key || !confirmedLegacyReelPosts.has(key)) return "";
+
+  const postId = key.split(":")[1];
+  return postId ? `https://www.facebook.com/reel/${encodeURIComponent(postId)}/` : "";
+}
+
+export function resolveFacebookReelEmbedUrl(normalizedPostUrl: string): string {
+  const legacyReelUrl = normalizedPostUrl ? confirmedLegacyReelUrl(normalizedPostUrl) : "";
+  // Preserve the PR #312 player contract for confirmed legacy Reels only.
+  // Ordinary /posts/ URLs stay permanently on the post-plugin path.
+  return legacyReelUrl || (normalizedPostUrl && isFacebookReelUrl(normalizedPostUrl) ? normalizedPostUrl : "");
+}
+
 /**
  * Checks if a URL is a valid but unsupported Facebook URL.
  * These URLs should render a fallback message instead of an embed.

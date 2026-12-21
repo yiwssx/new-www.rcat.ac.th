@@ -468,7 +468,7 @@ describe("PublicContentDetailPage", () => {
     expect(screen.queryByText("ข้อความโพสต์ Facebook ต้นฉบับที่ไม่ควรถูกแสดงเป็นบทความยาว")).not.toBeInTheDocument();
   });
 
-  it("renders the Facebook Import summary, cover, and original link before the third-party embed", () => {
+  it("keeps the imported photo post summary and original link before its embed without repeating the featured cover", () => {
     const cover = createFeaturedImage();
     const summary = "สรุปจากระบบข่าวที่อ่านได้โดยไม่ต้องโหลด Facebook";
     currentDetail = createContent({
@@ -486,11 +486,10 @@ describe("PublicContentDetailPage", () => {
 
     const article = within(screen.getByRole("article"));
     const iframe = article.getByTitle(`โพสต์ Facebook: ${currentDetail.title}`);
-    const coverImage = article.getByRole("img", { name: cover.name });
     const sourceLink = article.getByRole("link", { name: "เปิดโพสต์ต้นทางบน Facebook" });
-    expect(coverImage).toHaveAttribute("src", cover.previewUrl);
+    expect(article.queryByRole("img", { name: cover.name })).not.toBeInTheDocument();
     expect(sourceLink).toHaveAttribute("href", facebookPostUrl);
-    for (const element of [article.getByText(summary), coverImage, sourceLink]) {
+    for (const element of [article.getByText(summary), sourceLink]) {
       expect(element.compareDocumentPosition(iframe) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
   });
@@ -500,7 +499,7 @@ describe("PublicContentDetailPage", () => {
     "facebook-post-100063746585360-pfbid0qmsweymvlhh5w5bhxues975dvsjcx82rssx1sbkhwuzircvbz7gy1ygyptfjzkuol",
     "facebook-post-100063746585360-pfbid0vcntze1m43rw7j2xgyb9y9v4b48y29kjk6akvslg8i5y4f3jncujjfkmvou2kydrl",
     "facebook-post-100063746585360-pfbid02wpelcu6ubnkknkrttfv1q9yxj1pfpjvzuxapzjlen88cyihchpgmva4nztedg3sll"
-  ])("shows a local cover and original source without an iframe for %s", (id) => {
+  ])("keeps the original source without an iframe or a CMS cover for historical photo import %s", (id) => {
     const cover = createFeaturedImage();
     currentDetail = createContent({
       id,
@@ -517,13 +516,39 @@ describe("PublicContentDetailPage", () => {
 
     const article = within(screen.getByRole("article"));
     expect(article.getByText(currentDetail.summary)).toBeInTheDocument();
-    const image = article.getByRole("img", { name: cover.name });
-    expect(image).toHaveAttribute("src", cover.previewUrl);
-    const imageFrame = image.closest("[data-public-responsive-image]");
-    expect(imageFrame).toHaveAttribute("data-public-image-fill", "false");
-    expect(imageFrame).not.toHaveAttribute("data-public-image-aspect-ratio");
+    expect(article.queryByRole("img", { name: cover.name })).not.toBeInTheDocument();
     expect(article.getByRole("link", { name: "เปิดโพสต์ต้นทางบน Facebook" })).toHaveAttribute("href", facebookPostUrl);
     expect(screen.getByRole("article").querySelector("iframe")).toBeNull();
+  });
+
+  it.each([
+    { name: "an imported Reel", owner: "facebook-import", url: "https://www.facebook.com/reel/1505192151581134/", reel: true },
+    { name: "a confirmed legacy imported Reel", owner: "facebook-import", url: "https://www.facebook.com/1609435494524655/posts/1639846248150246", reel: true },
+    { name: "a hand-created Facebook news article", owner: "งานประชาสัมพันธ์", url: facebookPostUrl, reel: false }
+  ])("keeps the featured cover, original link and embed for $name", ({ owner, url, reel }) => {
+    const cover = createFeaturedImage();
+    currentDetail = createContent({
+      type: "news",
+      owner,
+      template: "facebook-embed",
+      canonicalUrl: url,
+      featuredMediaId: cover.id
+    });
+    currentSnapshot = createSnapshot(currentDetail, [cover]);
+
+    render(<PublicContentDetailPage slug={currentDetail.slug} />);
+
+    const element = screen.getByRole("article");
+    const article = within(element);
+    expect(article.getByRole("img", { name: cover.name })).toHaveAttribute("src", cover.previewUrl);
+    expect(article.getByRole("link", {
+      name: reel ? "เปิด Reels ต้นทางบน Facebook" : "เปิดโพสต์ต้นทางบน Facebook"
+    })).toHaveAttribute("href", url);
+    if (reel) {
+      expect(element.querySelector("[data-facebook-reel-sdk-embed]")).toBeInTheDocument();
+    } else {
+      expect(article.getByTitle(`โพสต์ Facebook: ${currentDetail.title}`)).toBeInTheDocument();
+    }
   });
 
   it("keeps explicit standard authoritative for a Facebook URL and preserves SEO metadata", () => {

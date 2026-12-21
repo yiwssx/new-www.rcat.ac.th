@@ -29,7 +29,7 @@ import { usePublicContentDetail } from "../hooks/usePublicContentDetail";
 import { PUBLIC_CONTENT_VIEW_STORAGE_PREFIX, readPublicCookieConsent } from "../cookies/publicCookieConsent";
 import { usePublicCookieConsent } from "../cookies/usePublicCookieConsent";
 import { MediaContentBlock, parseContentBodyToBlocks } from "../../utils/contentBlocks";
-import { normalizeFacebookPostUrl } from "../../utils/facebookEmbed";
+import { normalizeFacebookPostUrl, resolveFacebookReelEmbedUrl } from "../../utils/facebookEmbed";
 import { normalizeSafeHref, normalizeSafeResourceUrl } from "../../utils/safeUrl";
 import { CONTENT_TEMPLATE_LABELS, resolveContentTemplate } from "../../utils/contentTemplate";
 import { contentTypeLabels } from "../../utils/thaiLabels";
@@ -394,11 +394,15 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
 
   if (contentTemplate === "facebook-embed") {
     const cover = mediaAssets.find((asset) => asset.id === item.featuredMediaId && asset.type === "image");
-    const hasCover = Boolean(cover && resolvePublicImageSource(cover, "content-featured").src);
+    const importedFacebookNews = item.type === "news" && item.owner === "facebook-import";
+    const facebookPostUrl = normalizeFacebookPostUrl(item.canonicalUrl || "");
+    // Imported non-Reel news uses the source post rather than a separate featured cover.
+    // Keep Reel and hand-created covers; list/card thumbnails are a separate surface.
+    const showCover = !importedFacebookNews || Boolean(resolveFacebookReelEmbedUrl(facebookPostUrl));
+    const hasCover = Boolean(showCover && cover && resolvePublicImageSource(cover, "content-featured").src);
     const summary = item.summary || item.seoDescription;
-    const renderSourceOnly =
-      item.type === "news" && item.owner === "facebook-import" && facebookImportsWithoutEmbed.has(item.id);
-    const sourceUrl = renderSourceOnly ? normalizeFacebookPostUrl(item.canonicalUrl || "") : "";
+    const renderSourceOnly = importedFacebookNews && facebookImportsWithoutEmbed.has(item.id);
+    const sourceUrl = renderSourceOnly ? facebookPostUrl : "";
     const sourceHref = sourceUrl ? normalizeSafeHref(sourceUrl) : "#";
 
     return (
