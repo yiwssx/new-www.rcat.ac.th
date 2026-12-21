@@ -29,7 +29,7 @@ import { usePublicContentDetail } from "../hooks/usePublicContentDetail";
 import { PUBLIC_CONTENT_VIEW_STORAGE_PREFIX, readPublicCookieConsent } from "../cookies/publicCookieConsent";
 import { usePublicCookieConsent } from "../cookies/usePublicCookieConsent";
 import { MediaContentBlock, parseContentBodyToBlocks } from "../../utils/contentBlocks";
-import { normalizeFacebookPostUrl, resolveFacebookReelEmbedUrl } from "../../utils/facebookEmbed";
+import { normalizeFacebookPostUrl } from "../../utils/facebookEmbed";
 import { normalizeSafeHref, normalizeSafeResourceUrl } from "../../utils/safeUrl";
 import { CONTENT_TEMPLATE_LABELS, resolveContentTemplate } from "../../utils/contentTemplate";
 import { contentTypeLabels } from "../../utils/thaiLabels";
@@ -45,6 +45,24 @@ interface PublicContentDetailPageProps {
 const viewCountDebounceTtlMs = 6 * 60 * 60 * 1000;
 
 // Four confirmed Meta embed failures. Use stable CMS IDs so existing redirects and slugs remain independent.
+// Confirmed photo imports and the Reel verified to play on the college website.
+// This affects the article only; featuredMediaId still serves thumbnails.
+const facebookImportsWithoutArticleCover = new Set([
+  "facebook-post-100063746585360-pfbid02lvexqo9i5fp93xsdum6cozxeub5irwm8vwxrfbwqcmv4qukdbcavu23hrpgkekwrl",
+  "facebook-post-100063746585360-pfbid0zsn25nu6chugmdxavoodkgbmftejb4ktjsqnx9uyazotwinh4qnz3dhlizkn1uwvl",
+  "facebook-post-100063746585360-pfbid0frmwgxjshrxdeicsjosv7eueybx9jeedhnvzbw4pdyuakusgslgwlswebstgfranl",
+  "facebook-post-100063746585360-pfbid02byn1mn2tpyuu1zablbpiqwwgxmwc9apkmxkepgtwvbxatgyszpfb9cvstt5ywepel",
+  "facebook-post-100063746585360-pfbid021k9gud1grgjwkyc2grpua3cdbpn8no6jlk3hu8hmtmtbmcunuj16obadexdq6huzl",
+  "facebook-post-100063746585360-pfbid02c4d8ueo2urmaexmomp59u4mu6cad6fbkkuha4fgcgtwz69voep89bh3jjnxguh42l",
+  "facebook-post-100063746585360-pfbid02wpelcu6ubnkknkrttfv1q9yxj1pfpjvzuxapzjlen88cyihchpgmva4nztedg3sll",
+  "facebook-post-100063746585360-pfbid02hlqnpccgjrd85elegcryr4dgih5tsida4f2pfkfnwuafrc4owmsxaidwcscyen7ql",
+  "facebook-post-100063746585360-pfbid02i9ouzljmwuxump1k8fsxs5twzgn31oe7acnhgufbbs7htpvf7vrkvn7s6xg6tpgfl",
+  "facebook-post-100063746585360-pfbid02dndhzjaftw1qowzxreawtyw2n3g1c9b7jhiouqhhymhirgfifo3lkdvlivnqqx5nl",
+  "facebook-post-100063746585360-pfbid0jeyd1efgqv3kpgfrtsgxbbh6yzmqouucmyesruahayt6kpkubfqjaa2uvafe7j9al",
+  "facebook-post-100063746585360-pfbid02mnmo35sfqlmu9i9isbshdmlb5peajemwqpdvwsmcmmvc3swgexgevdxehik7ucazl",
+  "facebook-post-100063746585360-pfbid0dwasejhtpmznhcuuxbrgvmtghzivhkhg7fqslhduqowlotbzmewrxdjsbgggtmdal"
+]);
+
 const facebookImportsWithoutEmbed = new Set([
   "facebook-post-100063746585360-pfbid02egrtnplthfvkkjmgndkqlfcnjh6fpoygqyzcg3u3jjtmcw5ljzn72tmsauo1cylyl",
   "facebook-post-100063746585360-pfbid0qmsweymvlhh5w5bhxues975dvsjcx82rssx1sbkhwuzircvbz7gy1ygyptfjzkuol",
@@ -394,15 +412,13 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
 
   if (contentTemplate === "facebook-embed") {
     const cover = mediaAssets.find((asset) => asset.id === item.featuredMediaId && asset.type === "image");
-    const importedFacebookNews = item.type === "news" && item.owner === "facebook-import";
-    const facebookPostUrl = normalizeFacebookPostUrl(item.canonicalUrl || "");
-    // Imported non-Reel news uses the source post rather than a separate featured cover.
-    // Keep Reel and hand-created covers; list/card thumbnails are a separate surface.
-    const showCover = !importedFacebookNews || Boolean(resolveFacebookReelEmbedUrl(facebookPostUrl));
-    const hasCover = Boolean(showCover && cover && resolvePublicImageSource(cover, "content-featured").src);
+    const hideArticleCover =
+      item.type === "news" && item.owner === "facebook-import" && facebookImportsWithoutArticleCover.has(item.id);
+    const hasCover = Boolean(!hideArticleCover && cover && resolvePublicImageSource(cover, "content-featured").src);
     const summary = item.summary || item.seoDescription;
-    const renderSourceOnly = importedFacebookNews && facebookImportsWithoutEmbed.has(item.id);
-    const sourceUrl = renderSourceOnly ? facebookPostUrl : "";
+    const renderSourceOnly =
+      item.type === "news" && item.owner === "facebook-import" && facebookImportsWithoutEmbed.has(item.id);
+    const sourceUrl = renderSourceOnly ? normalizeFacebookPostUrl(item.canonicalUrl || "") : "";
     const sourceHref = sourceUrl ? normalizeSafeHref(sourceUrl) : "#";
 
     return (
