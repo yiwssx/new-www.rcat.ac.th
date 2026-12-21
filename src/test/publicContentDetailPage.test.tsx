@@ -526,6 +526,39 @@ describe("PublicContentDetailPage", () => {
     expect(screen.getByRole("article").querySelector("iframe")).toBeNull();
   });
 
+  it.each([
+    { slug: "facebook-1737015713245394-1789533976514805", hasPlayer: false },
+    { slug: "other-imported-reel-news", hasPlayer: true }
+  ])("preserves the cover and source and scopes the broken player fallback to one article: $slug", ({ slug, hasPlayer }) => {
+    const cover = createFeaturedImage();
+    const reelUrl = "https://www.facebook.com/reel/1505192151581134/";
+    currentDetail = createContent({
+      id: "facebook-post-1737015713245394-1789533976514805",
+      type: "news",
+      owner: "facebook-import",
+      slug,
+      title: "ลิน นักบัญชีดิจิทัล ตอนที่ 2 ภารกิจตามหา 50 บาท",
+      template: "facebook-embed",
+      canonicalUrl: reelUrl,
+      summary: "ขายสติกเกอร์ออนไลน์ได้ 500 บาท แต่เงินเข้าบัญชีเพียง 450 บาท",
+      featuredMediaId: cover.id
+    });
+    currentSnapshot = createSnapshot(currentDetail, [cover]);
+
+    render(<PublicContentDetailPage slug={currentDetail.slug} />);
+
+    const articleElement = screen.getByRole("article");
+    const article = within(articleElement);
+    expect(article.getByText(currentDetail.summary)).toBeInTheDocument();
+    expect(article.getByRole("img", { name: cover.name })).toHaveAttribute("src", cover.previewUrl);
+    expect(article.getByRole("link", { name: "เปิด Reels ต้นทางบน Facebook" })).toHaveAttribute("href", reelUrl);
+    if (hasPlayer) {
+      expect(articleElement.querySelector("[data-facebook-reel-sdk-embed]")).toBeInTheDocument();
+    } else {
+      expect(articleElement.querySelector("iframe, [data-facebook-reel-sdk-embed]")).toBeNull();
+    }
+  });
+
   it("keeps explicit standard authoritative for a Facebook URL and preserves SEO metadata", () => {
     window.localStorage.setItem("rcat.cms.viewed.content-1", String(Date.now()));
     currentDetail = createContent({

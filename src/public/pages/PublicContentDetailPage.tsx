@@ -396,9 +396,14 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
     const cover = mediaAssets.find((asset) => asset.id === item.featuredMediaId && asset.type === "image");
     const hasCover = Boolean(cover && resolvePublicImageSource(cover, "content-featured").src);
     const summary = item.summary || item.seoDescription;
+    const sourceUrl = normalizeFacebookPostUrl(item.canonicalUrl || "");
+    // The Lin episode 2 player is unavailable on Meta. Match only this imported article and its original Reel.
+    const isLinEpisode2 =
+      item.slug === "facebook-1737015713245394-1789533976514805" &&
+      /^\/reel\/1505192151581134\/?$/.test(sourceUrl ? new URL(sourceUrl).pathname : "");
     const renderSourceOnly =
-      item.type === "news" && item.owner === "facebook-import" && facebookImportsWithoutEmbed.has(item.id);
-    const sourceUrl = renderSourceOnly ? normalizeFacebookPostUrl(item.canonicalUrl || "") : "";
+      item.type === "news" && item.owner === "facebook-import" &&
+      (facebookImportsWithoutEmbed.has(item.id) || isLinEpisode2);
     const sourceHref = sourceUrl ? normalizeSafeHref(sourceUrl) : "#";
 
     return (
@@ -469,7 +474,7 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
                       variant="outlined"
                       sx={{ alignSelf: "center", ...focusVisibleSx }}
                     >
-                      เปิดโพสต์ต้นทางบน Facebook
+                      {isLinEpisode2 ? "เปิด Reels ต้นทางบน Facebook" : "เปิดโพสต์ต้นทางบน Facebook"}
                     </Button>
                   )
                 ) : (
