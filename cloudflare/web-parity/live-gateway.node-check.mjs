@@ -250,3 +250,116 @@ test("failed standby allows an early primary re-probe instead of masking recover
   assert.equal((await f.run("/documents")).status, 200);
   assert.deepEqual(f.calls, ["primary", "standby", "standby", "primary"]);
 });
+
+test("primary generated Vercel noindex is removed only from canonical public SSR reads", async () => {
+  const env = { PARITY_MODE: "auto", PARITY_INGRESS_SECRET: SECRET, PARITY: { fetch: () => assert.fail() } };
+  const automatic = createPublicFailover();
+  for (const mode of ["auto", "primary"]) {
+    env.PARITY_MODE = mode;
+    for (const path of ["/", "/news?page=2", "/announcements", "/content/rcat-data-part1", "/organization/ฝ่ายวิชาการ"]) {
+      for (const method of ["GET", "HEAD"]) {
+        const response = await handleLiveGateway(request(HOST + path, { method }), env, {
+          automatic,
+          async fetchOrigin(r) {
+            assert.equal(r.method, method);
+            assert.equal(new URL(r.url).hostname, "new-wwwrcatacth-rcat-it-dev-team.vercel.app");
+            const headers = {
+              "Content-Type": "text/html; charset=UTF-8",
+              "X-Robots-Tag": "noindex",
+              "Cache-Control": "public, max-age=0, must-revalidate",
+              "X-RCAT-Security-Baseline": "p6b-enforced-v1"
+            };
+            return new Response(method === "HEAD" ? null : "<html data-rcat-ssr='true'>RCAT</html>", {
+              status: 200,
+              headers
+            });
+          }
+        });
+        assert.equal(response.status, 200, mode + " " + path);
+        assert.equal(response.headers.get("X-Robots-Tag"), null, method + " " + path);
+        assert.equal(response.headers.get("Cache-Control"), "public, max-age=0, must-revalidate");
+        assert.equal(response.headers.get("X-RCAT-Security-Baseline"), "p6b-enforced-v1");
+        assert.equal(await response.text(), method === "HEAD" ? "" : "<html data-rcat-ssr='true'>RCAT</html>");
+      }
+    }
+  }
+});
+
+test("noindex normalization does not permit private, noncanonical, error, or other crawler directives", async () => {
+  const env = { PARITY_MODE: "primary", PARITY_INGRESS_SECRET: SECRET, PARITY: { fetch: () => assert.fail() } };
+  const cases = [
+    ...[
+      "/search",
+      "/complaint",
+      "/admin",
+      "/admin/users",
+      "/login",
+      "/activate-account",
+      "/reset-password",
+      "/api/public/home",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/rcat-release.json",
+      "/assets/file.js",
+      "/legacy-slug",
+      "/index",
+      "/content/%2Fadmin",
+      "/content/a/b",
+      "/news?_rcatPath=/admin",
+      "/news?_vercel_share=x"
+    ].map((path) => ({ path })),
+    { path: "/news", method: "POST" },
+    { path: "/news", requestHeaders: { Authorization: "Bearer fixture" } },
+    { path: "/news", requestHeaders: { Range: "bytes=0-10" } },
+    { path: "/news", status: 206 },
+    { path: "/news", status: 301 },
+    { path: "/news", status: 404 },
+    { path: "/news", status: 503 },
+    { path: "/news", media: "application/json" },
+    { path: "/news", robots: "noindex, follow" },
+    { path: "/news", robots: "noindex, nofollow" },
+    { path: "/news", robots: "googlebot: noindex" },
+    { path: "/news", robots: "noindex, nosnippet" },
+    { path: "/news", extra: { "X-Vercel-Error": "DEPLOYMENT_PAUSED" } },
+    { path: "/news", extra: { "X-RCAT-Failover": "primary-503" } }
+  ];
+  for (const c of cases) {
+    const robots = c.robots ?? "noindex";
+    const response = await handleLiveGateway(
+      request(HOST + c.path, { method: c.method, headers: c.requestHeaders }),
+      env,
+      {
+        async fetchOrigin() {
+          return new Response("fixture", {
+            status: c.status ?? 200,
+            headers: { "Content-Type": c.media ?? "text/html", "X-Robots-Tag": robots, ...c.extra }
+          });
+        }
+      }
+    );
+    assert.equal(response.status, c.status ?? 200, c.path);
+    assert.equal(response.headers.get("X-Robots-Tag"), robots, JSON.stringify(c));
+  }
+});
+
+test("standby response and automatic failover retain the origin's own indexing directives", async () => {
+  const env = {
+    PARITY_MODE: "standby",
+    PARITY_INGRESS_SECRET: SECRET,
+    PARITY: {
+      async fetch() {
+        return new Response("candidate", { headers: { "Content-Type": "text/html", "X-Robots-Tag": "noindex" } });
+      }
+    }
+  };
+  const r = request(HOST + "/news");
+  const standby = await handleLiveGateway(r, env, { fetchOrigin: () => assert.fail() });
+  assert.equal(standby.headers.get("X-Robots-Tag"), "noindex");
+  env.PARITY_MODE = "auto";
+  const fallback = await handleLiveGateway(r, env, {
+    automatic: createPublicFailover(),
+    fetchOrigin: async () => new Response(null, { status: 503, headers: { "X-Robots-Tag": "noindex, nofollow" } })
+  });
+  assert.equal(fallback.headers.get("X-RCAT-Failover"), "primary-503");
+  assert.equal(fallback.headers.get("X-Robots-Tag"), "noindex");
+});

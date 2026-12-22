@@ -5,6 +5,7 @@ import {
   resolveLiveGatewayOperation,
   validateLiveConfig,
   validateUploadedBindings,
+  validateIndexablePrimaryWitness,
   readVersionOutput,
   guardedTransition
 } from "./live-gateway-release.mjs";
@@ -18,7 +19,7 @@ const bindings = [
   { name: "PARITY", type: "service", service: "rcat-web-parity-candidate" }
 ];
 
-test("live primary refresh is separately allowlisted and cannot select standby", () => {
+test("live refresh is separately allowlisted and preserves primary or auto mode", () => {
   assert.deepEqual(resolveLiveGatewayOperation("ACTIVATE_CONTROLLED_GATEWAY_PRIMARY"), {
     oldMode: "legacy",
     mode: "primary",
@@ -27,6 +28,11 @@ test("live primary refresh is separately allowlisted and cannot select standby",
   assert.deepEqual(resolveLiveGatewayOperation("REFRESH_CONTROLLED_GATEWAY_PRIMARY"), {
     oldMode: "primary",
     mode: "primary",
+    returnToPrevious: false
+  });
+  assert.deepEqual(resolveLiveGatewayOperation("REFRESH_CONTROLLED_GATEWAY_AUTO"), {
+    oldMode: "auto",
+    mode: "auto",
     returnToPrevious: false
   });
   assert.deepEqual(resolveLiveGatewayOperation("ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER"), {
@@ -44,7 +50,8 @@ test("live primary refresh is separately allowlisted and cannot select standby",
     "primary",
     "REFRESH_CONTROLLED_GATEWAY_STANDBY",
     "",
-    "REFRESH_CONTROLLED_GATEWAY_PRIMARY "
+    "REFRESH_CONTROLLED_GATEWAY_PRIMARY ",
+    "REFRESH_CONTROLLED_GATEWAY_AUTO "
   ])
     assert.throws(() => resolveLiveGatewayOperation(value), /Protected exact-revision/);
 });
@@ -60,6 +67,12 @@ test("fixed live version upload cannot attach routes, public endpoints, D1 or un
   ])
     assert.throws(() => validateLiveConfig({ ...config, ...extra }), /Unsafe/);
   validateUploadedBindings(bindings, "primary");
+  const autoBindings = bindings.map((binding) =>
+    binding.name === "PARITY_MODE" ? { ...binding, text: "auto" } : binding
+  );
+  validateUploadedBindings(autoBindings, "auto");
+  assert.throws(() => validateUploadedBindings(bindings, "auto"), /Unexpected/);
+  assert.throws(() => validateUploadedBindings(autoBindings, "primary"), /Unexpected/);
   assert.throws(() => validateUploadedBindings(bindings, "standby"), /Unexpected/);
   assert.throws(() => validateUploadedBindings([...bindings, { name: "DB", type: "d1" }], "primary"), /Unexpected/);
   const output = {
@@ -93,10 +106,11 @@ function fixture({ fail = false, ambiguous = false, concurrent = false } = {}) {
   };
 }
 
-test("primary activation and refresh remain active; live A/B/A returns to exact prior version", async () => {
+test("primary and auto refresh remain active; live A/B/A returns to exact prior version", async () => {
   for (const action of [
     "ACTIVATE_CONTROLLED_GATEWAY_PRIMARY",
     "REFRESH_CONTROLLED_GATEWAY_PRIMARY",
+    "REFRESH_CONTROLLED_GATEWAY_AUTO",
     "LIVE_CONTROLLED_GATEWAY_ABA",
     "ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER"
   ]) {
@@ -124,4 +138,35 @@ test("stale or concurrent control plane never overwrites unrelated version", asy
   assert.deepEqual(f.calls, [B]);
   await assert.rejects(guardedTransition({ ...f, previous: A, next: B, returnToPrevious: false }), /changed before/);
   assert.deepEqual(f.calls, [B]);
+});
+
+test("auto refresh requires a healthy indexable primary after activation and rolls back on a failed witness", async () => {
+  const good = new Response("primary SSR", { headers: { "Content-Type": "text/html; charset=UTF-8" } });
+  validateIndexablePrimaryWitness(good);
+  for (const headers of [
+    { "X-Robots-Tag": "noindex" },
+    { "X-RCAT-SSR-Mode": "candidate" },
+    { "X-RCAT-Failover": "primary-503" },
+    { "Content-Type": "application/json" }
+  ]) {
+    const f = fixture();
+    const response = new Response("fixture", { headers: { "Content-Type": "text/html", ...headers } });
+    const { returnToPrevious } = resolveLiveGatewayOperation("REFRESH_CONTROLLED_GATEWAY_AUTO");
+    await assert.rejects(
+      guardedTransition({
+        ...f,
+        previous: A,
+        next: B,
+        returnToPrevious,
+        verify: async () => validateIndexablePrimaryWitness(response)
+      }),
+      /Canonical primary indexing witness failed/
+    );
+    assert.equal(await f.active(), A);
+    assert.deepEqual(f.calls, [B, A]);
+  }
+  assert.throws(
+    () => validateIndexablePrimaryWitness(new Response(null, { status: 503 })),
+    /Canonical primary indexing witness failed/
+  );
 });

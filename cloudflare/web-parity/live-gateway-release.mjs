@@ -18,14 +18,16 @@ const PRIMARY = "ACTIVATE_CONTROLLED_GATEWAY_PRIMARY";
 const ABA = "LIVE_CONTROLLED_GATEWAY_ABA";
 const AUTO = "ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER";
 const REFRESH = "REFRESH_CONTROLLED_GATEWAY_PRIMARY";
+const REFRESH_AUTO = "REFRESH_CONTROLLED_GATEWAY_AUTO";
 function requireCondition(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-// A normal code refresh must remain on primary; it is never a failover drill.
+// A normal code refresh must retain the exact live mode; it is never a failover drill.
 export function resolveLiveGatewayOperation(action) {
   if (action === PRIMARY) return { oldMode: "legacy", mode: "primary", returnToPrevious: false };
   if (action === REFRESH) return { oldMode: "primary", mode: "primary", returnToPrevious: false };
+  if (action === REFRESH_AUTO) return { oldMode: "auto", mode: "auto", returnToPrevious: false };
   if (action === AUTO) return { oldMode: "primary", mode: "auto", returnToPrevious: false };
   if (action === ABA) return { oldMode: "primary", mode: "standby", returnToPrevious: true };
   throw new Error("Protected exact-revision live operation required");
@@ -110,7 +112,20 @@ export async function guardedTransition({ previous, next, returnToPrevious, acti
   }
 }
 
-async function liveWitness(mode, { allowPrimaryOutage = false } = {}) {
+// The indexing repair must be witnessed on the newly activated healthy primary,
+// not a standby fallback. This is deliberately not required on rollback.
+export function validateIndexablePrimaryWitness(response) {
+  requireCondition(
+    response.status === 200 &&
+      /text\/html/i.test(response.headers.get("content-type") || "") &&
+      response.headers.get("x-rcat-ssr-mode") !== "candidate" &&
+      !response.headers.has("x-rcat-failover") &&
+      !response.headers.has("x-robots-tag"),
+    "Canonical primary indexing witness failed"
+  );
+}
+
+async function liveWitness(mode, { allowPrimaryOutage = false, requireIndexablePrimary = false } = {}) {
   // Operational readback only. No browser script, cookies, protected fixture or writes.
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -173,6 +188,7 @@ async function liveWitness(mode, { allowPrimaryOutage = false } = {}) {
           ),
           "Missing automatic fallback provenance"
         );
+      if (requireIndexablePrimary) validateIndexablePrimaryWitness(home);
       console.log("LIVE_GATEWAY_WITNESS=PASS " + mode);
       return;
     } catch {
@@ -264,10 +280,10 @@ async function main() {
   const baseline = await snapshot();
   requireCondition((await active()) === previous, "Expected live gateway version changed");
   const { oldMode, mode, returnToPrevious } = operation;
-  if (oldMode === "primary")
+  if (oldMode !== "legacy")
     validateUploadedBindings(
       (await get(script(GATEWAY) + "/versions/" + previous, "worker deployments")).result?.resources?.bindings,
-      "primary"
+      oldMode
     );
   await liveWitness(oldMode, { allowPrimaryOutage: action === AUTO });
   console.log("LIVE_GATEWAY_PREFLIGHT=PASS route, candidate, rollback and current gateway verified");
@@ -325,8 +341,11 @@ async function main() {
       });
       requireCondition(r.ok && (await r.json()).success === true, "Provider gateway deployment failed");
     };
-    const verify = async (expected) => {
-      await liveWitness(expected, { allowPrimaryOutage: action === AUTO && expected === oldMode });
+    const verify = async (expected, { requireIndexablePrimary = false } = {}) => {
+      await liveWitness(expected, {
+        allowPrimaryOutage: action === AUTO && expected === oldMode,
+        requireIndexablePrimary
+      });
       requireCondition((await snapshot()) === baseline, "Provider state changed during activation");
     };
     await guardedTransition({
@@ -335,7 +354,7 @@ async function main() {
       returnToPrevious,
       activate: deploy,
       active,
-      verify: () => verify(mode),
+      verify: () => verify(mode, { requireIndexablePrimary: action === REFRESH_AUTO }),
       restoreVerify: () => verify(oldMode)
     });
     console.log(
@@ -344,9 +363,11 @@ async function main() {
           ? "primary-standby-primary (read-only witnesses)"
           : action === REFRESH
             ? "primary refreshed"
-            : action === AUTO
-              ? "automatic public failover activated"
-              : "primary activated")
+            : action === REFRESH_AUTO
+              ? "automatic public failover refreshed; canonical primary indexing witness PASS"
+              : action === AUTO
+                ? "automatic public failover activated"
+                : "primary activated")
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });
