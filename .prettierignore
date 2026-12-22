@@ -24,3 +24,5 @@ pnpm-lock.yaml
 .agents/skills/frontend-accessibility-best-practices/**
 .agents/skills/security-audit/**
 .agents/skills/vercel-react-best-practices/**
+# Google-issued ownership verification file: preserve the exact downloaded bytes.
+public/google572a289a0037d6fd.html
