@@ -363,3 +363,107 @@ test("standby response and automatic failover retain the origin's own indexing d
   assert.equal(fallback.headers.get("X-RCAT-Failover"), "primary-503");
   assert.equal(fallback.headers.get("X-Robots-Tag"), "noindex");
 });
+
+test("canonical primary sitemap removes only the alias bare noindex and preserves XML bytes and cache headers", async () => {
+  const xml =
+    '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>';
+  for (const mode of ["auto", "primary"]) {
+    for (const method of ["GET", "HEAD"]) {
+      for (const sitemapMode of ["live", "memory-cache", "last-known-good", "static-fallback"]) {
+        const response = await handleLiveGateway(
+          request(HOST + "/sitemap.xml", { method }),
+          { PARITY_MODE: mode },
+          {
+            automatic: createPublicFailover(),
+            async fetchOrigin(r) {
+              assert.equal(r.method, method);
+              assert.equal(new URL(r.url).pathname, "/sitemap.xml");
+              return new Response(method === "HEAD" ? null : xml, {
+                headers: {
+                  "Content-Type": "application/xml; charset=utf-8",
+                  "X-RCAT-Sitemap-Mode": sitemapMode,
+                  "X-Robots-Tag": "noindex",
+                  "Cache-Control": "public, max-age=0, must-revalidate",
+                  "X-Content-Type-Options": "nosniff"
+                }
+              });
+            }
+          }
+        );
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get("X-Robots-Tag"), null);
+        assert.equal(response.headers.get("X-RCAT-Sitemap-Mode"), sitemapMode);
+        assert.equal(response.headers.get("Cache-Control"), "public, max-age=0, must-revalidate");
+        assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
+        assert.equal(await response.text(), method === "HEAD" ? "" : xml);
+      }
+    }
+  }
+});
+
+test("sitemap normalization retains noindex on all noncanonical, protected, error and other directive responses", async () => {
+  const cases = [
+    { path: "/api/sitemap" },
+    { path: "/robots.txt" },
+    { path: "/sitemap.xml?foo=bar" },
+    { path: "/sitemap.xml?_rcatPath=/admin" },
+    { path: "/sitemap.xml?_vercel_share=x" },
+    { method: "POST" },
+    { requestHeaders: { Authorization: "Bearer fixture" } },
+    { requestHeaders: { Range: "bytes=0-10" } },
+    { status: 206 },
+    { status: 301 },
+    { status: 404 },
+    { status: 503 },
+    { responseHeaders: { "Content-Type": "text/html" } },
+    { responseHeaders: { "X-RCAT-Sitemap-Mode": "unknown" } },
+    { responseHeaders: { "X-RCAT-Sitemap-Mode": "" } },
+    { responseHeaders: { "X-Robots-Tag": "noindex, nofollow" } },
+    { responseHeaders: { "X-Robots-Tag": "googlebot: noindex" } },
+    { responseHeaders: { "X-Vercel-Error": "DEPLOYMENT_PAUSED" } },
+    { responseHeaders: { "X-RCAT-Gateway": "fixture" } },
+    { responseHeaders: { "X-RCAT-Failover": "primary-503" } },
+    { responseHeaders: { "Set-Cookie": "fixture=value" } }
+  ];
+  for (const c of cases) {
+    const responseHeaders = {
+      "Content-Type": "application/xml",
+      "X-RCAT-Sitemap-Mode": "live",
+      "X-Robots-Tag": "noindex",
+      ...c.responseHeaders
+    };
+    const response = await handleLiveGateway(
+      request(HOST + (c.path ?? "/sitemap.xml"), { method: c.method, headers: c.requestHeaders }),
+      { PARITY_MODE: "primary" },
+      {
+        fetchOrigin: async () => new Response("fixture", { status: c.status ?? 200, headers: responseHeaders })
+      }
+    );
+    assert.equal(response.status, c.status ?? 200);
+    assert.equal(response.headers.get("X-Robots-Tag"), responseHeaders["X-Robots-Tag"], JSON.stringify(c));
+  }
+});
+
+test("standby and automatic sitemap fallback retain origin noindex", async () => {
+  const env = {
+    PARITY_MODE: "standby",
+    PARITY_INGRESS_SECRET: SECRET,
+    PARITY: {
+      async fetch() {
+        return new Response("<urlset/>", {
+          headers: { "Content-Type": "application/xml", "X-RCAT-Sitemap-Mode": "live", "X-Robots-Tag": "noindex" }
+        });
+      }
+    }
+  };
+  const r = request(HOST + "/sitemap.xml");
+  const standby = await handleLiveGateway(r, env, { fetchOrigin: () => assert.fail() });
+  assert.equal(standby.headers.get("X-Robots-Tag"), "noindex");
+  env.PARITY_MODE = "auto";
+  const fallback = await handleLiveGateway(r, env, {
+    automatic: createPublicFailover(),
+    fetchOrigin: async () => new Response(null, { status: 503 })
+  });
+  assert.equal(fallback.headers.get("X-RCAT-Failover"), "primary-503");
+  assert.equal(fallback.headers.get("X-Robots-Tag"), "noindex");
+});

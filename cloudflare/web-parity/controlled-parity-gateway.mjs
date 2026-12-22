@@ -30,13 +30,29 @@ function restorePublicIndexing(request, response) {
   // Vercel's generated project URL adds a bare noindex even on Production.
   // The same-host gateway must not leak this alias-only directive onto the
   // canonical public site. Preserve all application directives and all other
-  // responses; never normalize the standby path or read/buffer HTML.
-  const path = new URL(request.url).pathname;
+  // responses; never normalize the standby path or read/buffer a response body.
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const kind = publicFailoverKind(request);
+  const media = response.headers.get("Content-Type") || "";
+  const document =
+    kind === "document" &&
+    (INDEXABLE_STATIC_ROUTES.has(path) || /^\/(?:content|organization)\/[^/]+$/.test(path)) &&
+    /^text\/html(?:\s*;|$)/i.test(media);
+  // The public sitemap adapter emits this XML media type and runtime mode.
+  // Do not normalize a query variant, an API alias, or an unrelated XML body.
+  const sitemap =
+    kind === "sitemap" &&
+    path === "/sitemap.xml" &&
+    url.search === "" &&
+    /^application\/xml(?:\s*;|$)/i.test(media) &&
+    ["live", "memory-cache", "last-known-good", "static-fallback"].includes(
+      response.headers.get("X-RCAT-Sitemap-Mode")
+    ) &&
+    !response.headers.has("Set-Cookie");
   if (
     response.status !== 200 ||
-    publicFailoverKind(request) !== "document" ||
-    !(INDEXABLE_STATIC_ROUTES.has(path) || /^\/(?:content|organization)\/[^/]+$/.test(path)) ||
-    !/^text\/html(?:\s*;|$)/i.test(response.headers.get("Content-Type") || "") ||
+    !(document || sitemap) ||
     response.headers.get("X-Robots-Tag")?.trim().toLowerCase() !== "noindex" ||
     response.headers.has("X-Vercel-Error") ||
     response.headers.has("X-RCAT-Gateway") ||
