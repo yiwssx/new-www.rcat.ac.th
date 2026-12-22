@@ -125,6 +125,21 @@ export function validateIndexablePrimaryWitness(response) {
   );
 }
 
+export function validateSitemapPrimaryWitness(response) {
+  requireCondition(
+    response.status === 200 &&
+      /^application\/xml(?:\s*;|$)/i.test(response.headers.get("content-type") || "") &&
+      ["live", "memory-cache", "last-known-good", "static-fallback"].includes(
+        response.headers.get("x-rcat-sitemap-mode")
+      ) &&
+      !response.headers.has("x-rcat-failover") &&
+      !response.headers.has("x-rcat-gateway") &&
+      !response.headers.has("x-vercel-error") &&
+      !response.headers.has("x-robots-tag"),
+    "Canonical primary sitemap witness failed"
+  );
+}
+
 async function liveWitness(mode, { allowPrimaryOutage = false, requireIndexablePrimary = false } = {}) {
   // Operational readback only. No browser script, cookies, protected fixture or writes.
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -188,7 +203,19 @@ async function liveWitness(mode, { allowPrimaryOutage = false, requireIndexableP
           ),
           "Missing automatic fallback provenance"
         );
-      if (requireIndexablePrimary) validateIndexablePrimaryWitness(home);
+      if (requireIndexablePrimary) {
+        validateIndexablePrimaryWitness(home);
+        const sitemap = await fetch(SITE_ORIGIN + "/sitemap.xml", {
+          headers: { "Cache-Control": "no-cache" },
+          redirect: "error",
+          signal: AbortSignal.timeout(20000)
+        });
+        try {
+          validateSitemapPrimaryWitness(sitemap);
+        } finally {
+          await sitemap.body?.cancel().catch(() => undefined);
+        }
+      }
       console.log("LIVE_GATEWAY_WITNESS=PASS " + mode);
       return;
     } catch {

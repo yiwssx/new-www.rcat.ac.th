@@ -6,6 +6,7 @@ import {
   validateLiveConfig,
   validateUploadedBindings,
   validateIndexablePrimaryWitness,
+  validateSitemapPrimaryWitness,
   readVersionOutput,
   guardedTransition
 } from "./live-gateway-release.mjs";
@@ -168,5 +169,38 @@ test("auto refresh requires a healthy indexable primary after activation and rol
   assert.throws(
     () => validateIndexablePrimaryWitness(new Response(null, { status: 503 })),
     /Canonical primary indexing witness failed/
+  );
+});
+
+test("auto refresh requires a canonical primary XML sitemap and restores the previous version if it fails", async () => {
+  const goodHeaders = { "Content-Type": "application/xml; charset=utf-8", "X-RCAT-Sitemap-Mode": "live" };
+  validateSitemapPrimaryWitness(new Response("<urlset/>", { headers: goodHeaders }));
+  for (const headers of [
+    { "X-Robots-Tag": "noindex" },
+    { "X-Robots-Tag": "noindex, nofollow" },
+    { "X-RCAT-Sitemap-Mode": "unknown" },
+    { "X-RCAT-Failover": "primary-503" },
+    { "X-RCAT-Gateway": "fixture" },
+    { "X-Vercel-Error": "fixture" },
+    { "Content-Type": "text/html" }
+  ]) {
+    const f = fixture();
+    const response = new Response("fixture", { headers: { ...goodHeaders, ...headers } });
+    await assert.rejects(
+      guardedTransition({
+        ...f,
+        previous: A,
+        next: B,
+        returnToPrevious: false,
+        verify: async () => validateSitemapPrimaryWitness(response)
+      }),
+      /Canonical primary sitemap witness failed/
+    );
+    assert.equal(await f.active(), A);
+    assert.deepEqual(f.calls, [B, A]);
+  }
+  assert.throws(
+    () => validateSitemapPrimaryWitness(new Response(null, { status: 503 })),
+    /Canonical primary sitemap witness failed/
   );
 });
