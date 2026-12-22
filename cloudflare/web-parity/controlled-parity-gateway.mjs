@@ -1,5 +1,6 @@
 // Source-only controlled gateway. No active route, DNS or existing gateway config changes.
-import { createPublicFailover } from "./automatic-public-failover.mjs";
+import registry from "../../config/public-routes.json" with { type: "json" };
+import { createPublicFailover, publicFailoverKind } from "./automatic-public-failover.mjs";
 import { dispatchControlledParity } from "./controlled-parity-router.mjs";
 import {
   SITE_ORIGIN,
@@ -21,6 +22,33 @@ function unavailable(reason) {
 // SaaS gateway path triggers the existing main-push deployment workflow.
 // Manual modes never retry a selected request; auto mode only retries eligible public reads.
 const PRIMARY_ORIGIN = "https://new-wwwrcatacth-rcat-it-dev-team.vercel.app";
+const INDEXABLE_STATIC_ROUTES = new Set(
+  registry.routes.filter((route) => route.indexable === true).map(({ path }) => path)
+);
+
+function restorePublicIndexing(request, response) {
+  // Vercel's generated project URL adds a bare noindex even on Production.
+  // The same-host gateway must not leak this alias-only directive onto the
+  // canonical public site. Preserve all application directives and all other
+  // responses; never normalize the standby path or read/buffer HTML.
+  const path = new URL(request.url).pathname;
+  if (
+    response.status !== 200 ||
+    publicFailoverKind(request) !== "document" ||
+    !(INDEXABLE_STATIC_ROUTES.has(path) || /^\/(?:content|organization)\/[^/]+$/.test(path)) ||
+    !/^text\/html(?:\s*;|$)/i.test(response.headers.get("Content-Type") || "") ||
+    response.headers.get("X-Robots-Tag")?.trim().toLowerCase() !== "noindex" ||
+    response.headers.has("X-Vercel-Error") ||
+    response.headers.has("X-RCAT-Gateway") ||
+    response.headers.has("X-RCAT-Failover")
+  ) {
+    return response;
+  }
+
+  const headers = new Headers(response.headers);
+  headers.delete("X-Robots-Tag");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
 
 async function fetchPrimary(original, fetchOrigin, signal = original.signal) {
   const incoming = new URL(original.url);
@@ -61,7 +89,7 @@ async function fetchPrimary(original, fetchOrigin, signal = original.signal) {
       });
     }
   }
-  return response;
+  return restorePublicIndexing(original, response);
 }
 
 // Only the actual Cloudflare edge handler may supply the client IP. Caller
