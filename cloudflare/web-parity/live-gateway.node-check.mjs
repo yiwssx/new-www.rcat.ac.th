@@ -256,13 +256,7 @@ test("primary generated Vercel noindex is removed only from canonical public SSR
   const automatic = createPublicFailover();
   for (const mode of ["auto", "primary"]) {
     env.PARITY_MODE = mode;
-    for (const path of [
-      "/",
-      "/news?page=2",
-      "/announcements",
-      "/content/rcat-data-part1",
-      "/organization/ฝ่ายวิชาการ"
-    ]) {
+    for (const path of ["/", "/news?page=2", "/announcements", "/content/rcat-data-part1", "/organization/ฝ่ายวิชาการ"]) {
       for (const method of ["GET", "HEAD"]) {
         const response = await handleLiveGateway(request(HOST + path, { method }), env, {
           automatic,
