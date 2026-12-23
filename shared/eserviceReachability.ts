@@ -1,5 +1,6 @@
 // Only these reviewed public HTTPS origins/ports may be probed. Never fetch a
-// CMS-provided URL or follow an external redirect. The probe is reachability
+// CMS-provided URL. The Worker never follows a redirect; the browser fallback
+// uses reviewed entry pages and its enforcing CSP. The probe is reachability
 // (HTTP response), not application health or successful authentication.
 export const ESERVICE_PROBE_ORIGINS = [
   "https://std2018.vec.go.th",

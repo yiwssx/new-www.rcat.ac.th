@@ -284,7 +284,10 @@ export default function PublicHomePage() {
   const { data, dataUpdatedAt, isFetching } = homeQuery;
   const shellData = shellQuery.data;
   const [eserviceNearViewport, setEServiceNearViewport] = useState(false);
-  const eserviceStatus = useEServiceStatus(eserviceNearViewport && Boolean(data?.externalServices?.length));
+  const eserviceStatus = useEServiceStatus(
+    eserviceNearViewport && Boolean(data?.externalServices?.length),
+    data?.externalServices
+  );
   const missingRequiredData = !data || !shellData;
   const loadingRequiredData =
     (!data && (homeQuery.isLoading || homeQuery.isFetching)) ||

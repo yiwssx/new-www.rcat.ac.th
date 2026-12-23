@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import vercelConfig from "../../vercel.json";
+import { ESERVICE_PROBE_ORIGINS } from "../../shared/eserviceReachability";
+import { buildContentSecurityPolicy } from "../security/cspPolicy";
 
 describe("M21 Vercel security headers", () => {
   it("covers all frontend routes with baseline security headers and enforces the approved CSP", () => {
@@ -38,6 +40,31 @@ describe("M21 Vercel security headers", () => {
       source: "/api/csp-report",
       destination: "/api/complaint?_rcatComplaintRoute=csp-report"
     });
+  });
+
+  it("permits only reviewed E-Service connection origins in matching static and nonce-aware CSPs", () => {
+    const staticPolicy = vercelConfig.headers
+      .find((entry) => entry.source === "/(.*)")
+      ?.headers.find((header) => header.key === "Content-Security-Policy")?.value;
+    const connections = (policy: string | undefined) =>
+      policy
+        ?.split("; ")
+        .find((directive) => directive.startsWith("connect-src "))
+        ?.split(" ")
+        .slice(1);
+    const expected = [
+      "'self'",
+      "https://*.workers.dev",
+      "https://*.rcat.ac.th",
+      "https://www.google-analytics.com",
+      "https://region1.google-analytics.com",
+      "https://www.googletagmanager.com",
+      "https://connect.facebook.net",
+      "https://www.facebook.com",
+      ...ESERVICE_PROBE_ORIGINS
+    ];
+    expect(connections(staticPolicy)).toEqual(expected);
+    expect(connections(buildContentSecurityPolicy({ scriptNonce: "test-nonce" }))).toEqual(expected);
   });
 
   it("loads Sarabun locally and never depends on Google-hosted fonts", () => {

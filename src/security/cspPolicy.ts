@@ -1,3 +1,5 @@
+import { ESERVICE_PROBE_ORIGINS } from "../../shared/eserviceReachability";
+
 export const CSP_REPORT_PATH = "/api/csp-report";
 
 const SCRIPT_SOURCES = ["'self'", "https://www.googletagmanager.com", "https://connect.facebook.net"];
@@ -9,7 +11,9 @@ const CONNECT_SOURCES = [
   "https://region1.google-analytics.com",
   "https://www.googletagmanager.com",
   "https://connect.facebook.net",
-  "https://www.facebook.com"
+  "https://www.facebook.com",
+  // ASVS 3.4.3: exact reviewed HTTPS origins/ports only; no external wildcard.
+  ...ESERVICE_PROBE_ORIGINS
 ];
 const FRAME_SOURCES = [
   "https://www.facebook.com",
