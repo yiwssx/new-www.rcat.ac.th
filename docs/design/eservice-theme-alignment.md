@@ -67,3 +67,10 @@ The E-Service aliases in `src/styles.css` resolve to the shared design tokens in
 - Analytics and tracking behavior.
 - Admin business logic for creating, editing, deleting, validating, or publishing E-Service links.
 - Broad MUI theme or Tailwind token rewrites outside the scoped E-Service alignment.
+
+## E-Service V3 (approved design, implementation pending verification)
+
+- Single compact green/gold heading; responsive horizontal cards with unchanged service titles, descriptions, order, links, media icons and fallbacks. The layout follows the actual container width rather than the viewport. The existing homepage hash anchor and responsive placement remain unchanged.
+- The calendar's shared `SemanticStatusChip` displays Online/Offline at the top right. No summary count, polling cadence, legend or status explanation is shown. Unreviewed destinations and unavailable/stale data display a neutral state; the two homepage placeholders are not probed.
+- Reachability, not health: the existing public API Worker schedules a bounded anonymous HEAD to the fixed reviewed HTTPS origins/ports in `shared/eserviceReachability.ts`; the CMS never supplies an outbound URL. No redirects, credentials, body reads or application health checks. An HTTP response (including 401/403 or 404) is reached; connection and gateway errors are offline. Worker custom-port semantics are applicable to the DNS-only IoT host; final external reachability must be verified after approved release.
+- D1 contains a single latest snapshot, updated by the five-minute Cron; public GET returns only reviewed origin-to-status values and the timestamp, cached for 60 seconds. Requests never trigger probes. The browser reads only near the section and treats data older than 12 minutes as unknown. Existing Admin health and retention schedules stay independent. No production migrations, release or DNS changes are authorized by the design/CI approval.

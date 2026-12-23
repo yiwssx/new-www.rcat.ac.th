@@ -110,6 +110,31 @@ describe("public D1 read cache", () => {
     ).toBe(false);
   });
 
+  it("caches only one bounded E-Service snapshot key and never stores a failed read", async () => {
+    const entries = installFakeCache();
+    const path = "https://worker.test/api/public/eservice-status";
+    const request = new Request(path + "?bypass=1");
+    const pending: Promise<unknown>[] = [];
+    const context = {
+      waitUntil(promise: Promise<unknown>) {
+        pending.push(promise);
+      }
+    } as ExecutionContext;
+    storePublicReadCache(
+      request,
+      productionEnv,
+      new Response("{}", { headers: { "Cache-Control": "no-store" } }),
+      context
+    );
+    expect(entries.size).toBe(0);
+    storePublicReadCache(request, productionEnv, new Response('{"checkedAt":1,"statuses":{}}'), context);
+    await Promise.all(pending);
+    expect([...entries.keys()]).toEqual([path]);
+    const read = await readPublicReadCache(new Request(path + "?bypass=2"), productionEnv);
+    expect(read?.headers.get("Cache-Control")).toBe("public, s-maxage=60");
+    expect(await read?.text()).toBe('{"checkedAt":1,"statuses":{}}');
+  });
+
   it("stores a successful response and serves the next identical URL from cache", async () => {
     const entries = installFakeCache();
     const request = new Request("https://worker.test/api/public/home?locale=th");

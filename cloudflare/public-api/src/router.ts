@@ -1,3 +1,5 @@
+import { ESERVICE_STATUS_PATH } from "../../../shared/eserviceReachability";
+import { publicEServiceStatus } from "./routes/publicEServiceStatus";
 import { isPublicAnalyticsOriginAllowed } from "./cors";
 import type { Env } from "./env";
 import { invalidatePublicReadCacheAfterAdminMutation } from "./publicReadCacheInvalidation";
@@ -197,6 +199,10 @@ export async function routeRequest(request: Request, env: Env) {
       return jsonError("not found", 404, { resource: "organization" });
     }
     return publicOrganizationDetail(env, slug);
+  }
+
+  if (pathname === ESERVICE_STATUS_PATH) {
+    return publicEServiceStatus(env);
   }
 
   if (pathname === "/api/public/visitor-stats") {
