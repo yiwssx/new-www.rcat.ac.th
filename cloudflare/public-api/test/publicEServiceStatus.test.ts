@@ -101,7 +101,7 @@ describe("E-Service anonymous reachability snapshot", () => {
   it("runs only enabled reviewed destinations once, keeps one durable row, and GET never probes", async () => {
     const { db, env } = createEnv();
     const fetchMock = vi.fn(
-      async (url: string) => new Response(null, { status: url.startsWith(onlineOrigin) ? 403 : 502 })
+      async (url: string) => new Response(null, { status: url === onlineOrigin + "/" ? 403 : 502 })
     );
     vi.stubGlobal("fetch", fetchMock);
     const scheduled: Promise<unknown>[] = [];
