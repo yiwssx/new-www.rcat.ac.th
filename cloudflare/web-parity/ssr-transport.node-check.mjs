@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createSsrPublicReadTransport, handlePublicApiCandidate } from "./ssr-transport.ts";
+import { ESERVICE_STATUS_PATH } from "../../shared/eserviceReachability.ts";
 
 const EXPECTED_ORIGIN = "https://rcat-public-api-preview.rcat-digital.workers.dev";
 const signal = new AbortController().signal;
@@ -294,7 +295,7 @@ test("E-Service status is a public read only, using the existing canonical bindi
   const f = publicFixture(() => Response.json({ checkedAt: 123, statuses: {} }));
   const result = await handlePublicApiCandidate(publicRequest("eservice-status"), f.env, trustedIp);
   assert.equal(result.status, 200);
-  assert.equal(f.calls[0].url, EXPECTED_ORIGIN + "/api/public/eservice-status");
+  assert.equal(f.calls[0].url, EXPECTED_ORIGIN + ESERVICE_STATUS_PATH);
   assert.equal(f.calls[0].method, "GET");
   assert.equal((await handlePublicApiCandidate(writeRequest("eservice-status"), f.env, trustedIp)).status, 405);
   assert.equal(f.calls.length, 1);
