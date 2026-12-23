@@ -160,7 +160,8 @@ describe("E-Service anonymous reachability snapshot", () => {
     for (const origin of ESERVICE_PROBE_ORIGINS) insert.run(origin + "/", 1, 20);
     let active = 0;
     let peak = 0;
-    const fetchMock = vi.fn(async (_url: string) => {
+    const fetchMock = vi.fn(async (url: string) => {
+      expect(url).toMatch(/^https:\/\//);
       active++;
       peak = Math.max(peak, active);
       await Promise.resolve();
