@@ -11,64 +11,40 @@ import {
 import type { Env } from "../env";
 import { json } from "../responses";
 
-const TIMEOUT_MS = 10_000;
+const TIMEOUT_MS = 25_000;
 const MAX_PARALLEL_PROBES = 4;
 const emptySnapshot = { checkedAt: 0, statuses: {} };
 const gatewayErrors = new Set([502, 504, 520, 521, 522, 523, 524, 525, 526, 530]);
 
-type ProbeResult = number | "timeout" | "network_error";
-
-async function requestStatus(origin: string, method: "HEAD" | "GET"): Promise<ProbeResult> {
+// One anonymous HTTPS GET per fixed reviewed origin. Receiving a response
+// establishes reachability, not application health; a proxy failure alone
+// cannot establish origin reachability. Never follow redirects or consume bodies.
+export async function probeEServiceOrigin(origin: string): Promise<ServiceReachability> {
+  if (!ESERVICE_PROBE_ORIGINS.some((allowed) => allowed === origin)) return "unknown";
   const controller = new AbortController();
   const deadline = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
     const response = await fetch(origin + "/", {
-      method,
+      method: "GET",
       redirect: "manual",
       signal: controller.signal,
       cache: "no-store"
     });
-    // Headers establish reachability; never buffer or inspect the response body.
-    // A failure during stream cleanup must not discard a valid HTTP response.
     const status = response.status;
-    await response.body?.cancel().catch(() => undefined);
-    return status;
+    // Headers are enough; do not let stream cleanup delay a positive result.
+    void response.body?.cancel().catch(() => undefined);
+    if (status >= 100 && !gatewayErrors.has(status)) return "online";
+    console.warn("E-Service reachability not confirmed", { origin, result: status });
   } catch {
-    return controller.signal.aborted ? "timeout" : "network_error";
+    console.warn("E-Service reachability not confirmed", {
+      origin,
+      result: controller.signal.aborted ? "timeout" : "network_error"
+    });
   } finally {
     clearTimeout(deadline);
     controller.abort();
   }
-}
-
-function isReached(result: ProbeResult): boolean {
-  return typeof result === "number" && result >= 100 && !gatewayErrors.has(result);
-}
-
-function isExplicitOriginRefusal(result: ProbeResult): boolean {
-  // 521/523 explicitly indicate an unavailable/unreachable origin, unlike a
-  // generic gateway error, TLS failure or timeout at the monitoring vantage.
-  return result === 521 || result === 523;
-}
-
-// ASVS 1.3.6: only fixed reviewed HTTPS origins and ports; no CMS/request-
-// controlled paths, credentials or redirect following. HEAD first, at most
-// one GET fallback when transport/gateway evidence is inconclusive. Four
-// concurrent origins and 17 * 2 maximum HTTP subrequests per scheduled run.
-export async function probeEServiceOrigin(origin: string): Promise<ServiceReachability> {
-  if (!ESERVICE_PROBE_ORIGINS.some((allowed) => allowed === origin)) return "unknown";
-  const head = await requestStatus(origin, "HEAD");
-  if (isReached(head)) return "online";
-
-  const get = await requestStatus(origin, "GET");
-  if (isReached(get)) return "online";
-
-  // A single monitoring location cannot prove an outage from an exception,
-  // timeout or generic gateway response alone. Only consistent explicit
-  // origin refusal/unreachability supports Offline; otherwise remain neutral.
-  const status = isExplicitOriginRefusal(head) && isExplicitOriginRefusal(get) ? "offline" : "unknown";
-  console.warn("E-Service reachability not confirmed", { origin, head, get, status });
-  return status;
+  return "unknown";
 }
 
 export async function refreshEServiceStatus(env: Env, checkedAt: number) {
