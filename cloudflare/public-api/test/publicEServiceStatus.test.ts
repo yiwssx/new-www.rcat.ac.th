@@ -3,7 +3,11 @@ import { readFileSync } from "node:fs";
 import { URL as NodeURL } from "node:url";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ESERVICE_PROBE_CRON, ESERVICE_STATUS_PATH } from "../../../shared/eserviceReachability";
+import {
+  ESERVICE_PROBE_CRON,
+  ESERVICE_PROBE_ORIGINS,
+  ESERVICE_STATUS_PATH
+} from "../../../shared/eserviceReachability";
 import worker from "../src/index";
 import type { Env } from "../src/env";
 import { probeEServiceOrigin, refreshEServiceStatus } from "../src/routes/publicEServiceStatus";
@@ -51,6 +55,8 @@ function createEnv(withMigration = true) {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   for (const db of databases.splice(0)) db.close();
 });
@@ -80,28 +86,141 @@ describe("E-Service anonymous reachability snapshot", () => {
     expect(await probeEServiceOrigin(onlineOrigin)).toBe("online");
   });
 
-  it.each([502, 504, 521, 522, 523, 524, 530])("treats gateway failure HTTP %i as offline", async (status) => {
+  it.each([502, 504, 520, 521, 522, 523, 524, 525, 526, 530])(
+    "recovers from HEAD gateway HTTP %i with one fixed GET",
+    async (status) => {
+      const cancel = vi.fn();
+      const body = new ReadableStream({ cancel });
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(new Response(null, { status }))
+        .mockResolvedValueOnce(new Response(body, { status: 200 }));
+      vi.stubGlobal("fetch", fetchMock);
+      expect(await probeEServiceOrigin(onlineOrigin)).toBe("online");
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(fetchMock).toHaveBeenNthCalledWith(2, onlineOrigin + "/", {
+        method: "GET",
+        redirect: "manual",
+        cache: "no-store",
+        signal: expect.any(AbortSignal)
+      });
+      expect(cancel).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it("recovers after a slower successful HEAD, without attempting a GET", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(
+      () => new Promise<Response>((resolve) => setTimeout(() => resolve(new Response(null, { status: 200 })), 7_000))
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const pending = probeEServiceOrigin(onlineOrigin);
+    await vi.advanceTimersByTimeAsync(7_000);
+    expect(await pending).toBe("online");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("recovers when HEAD times out but GET responds", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(async (_url: string, options: RequestInit) => {
+      if (options.method === "GET") return new Response(null, { status: 302 });
+      return new Promise<Response>((_resolve, reject) => {
+        options.signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const pending = probeEServiceOrigin(onlineOrigin);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(await pending).toBe("online");
+    expect(fetchMock.mock.calls.map(([, options]) => options.method)).toEqual(["HEAD", "GET"]);
+  });
+
+  it("bounds two transport timeouts and leaves the status unknown", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(
+      (_url: string, options: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          options.signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+        })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const pending = probeEServiceOrigin(onlineOrigin);
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(await pending).toBe("unknown");
+    expect(fetchMock.mock.calls.map(([, options]) => options.method)).toEqual(["HEAD", "GET"]);
+  });
+
+  it("does not call an ambiguous failed connection an outage", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError("network failure"));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await probeEServiceOrigin(onlineOrigin)).toBe("unknown");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(warn).toHaveBeenCalledWith("E-Service reachability not confirmed", {
+      origin: onlineOrigin,
+      head: "network_error",
+      get: "network_error",
+      status: "unknown"
+    });
+  });
+
+  it.each([502, 504, 520, 522, 524, 525, 526, 530])("keeps ambiguous repeated HTTP %i neutral", async (status) => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => new Response(null, { status }))
     );
-    expect(await probeEServiceOrigin(onlineOrigin)).toBe("offline");
+    expect(await probeEServiceOrigin(onlineOrigin)).toBe("unknown");
   });
 
-  it("treats an actual failed connection as offline", async () => {
+  it.each([521, 523])("reports Offline only after consistent explicit origin HTTP %i", async (status) => {
+    const fetchMock = vi.fn(async () => new Response(null, { status }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await probeEServiceOrigin(onlineOrigin)).toBe("offline");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not report Offline from a mixed refusal and timeout", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => {
-        throw new TypeError("network failure");
-      })
+      vi
+        .fn()
+        .mockResolvedValueOnce(new Response(null, { status: 521 }))
+        .mockRejectedValueOnce(new TypeError("network"))
     );
-    expect(await probeEServiceOrigin(onlineOrigin)).toBe("offline");
+    expect(await probeEServiceOrigin(onlineOrigin)).toBe("unknown");
   });
 
-  it("runs only enabled reviewed destinations once, keeps one durable row, and GET never probes", async () => {
+  it("bounds all 17 reviewed origins and recovers all failures on the second attempt", async () => {
+    const { db, env } = createEnv();
+    const insert = db.prepare("INSERT INTO external_services VALUES (?, ?, ?)");
+    for (const origin of ESERVICE_PROBE_ORIGINS) insert.run(origin + "/", 1, 20);
+    let active = 0;
+    let peak = 0;
+    const fetchMock = vi.fn(async (_url: string, options: RequestInit) => {
+      active++;
+      peak = Math.max(peak, active);
+      await Promise.resolve();
+      active--;
+      return new Response(null, { status: options.method === "HEAD" ? 504 : 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    await refreshEServiceStatus(env, checkedAt);
+    expect(fetchMock).toHaveBeenCalledTimes(ESERVICE_PROBE_ORIGINS.length * 2);
+    expect(peak).toBeLessThanOrEqual(4);
+    expect(new Set(fetchMock.mock.calls.map(([url]) => url))).toEqual(
+      new Set(ESERVICE_PROBE_ORIGINS.map((origin) => origin + "/"))
+    );
+    const response = await worker.fetch(new Request("https://worker.example" + ESERVICE_STATUS_PATH), env);
+    expect(await response.json()).toEqual({
+      checkedAt,
+      statuses: Object.fromEntries(ESERVICE_PROBE_ORIGINS.map((origin) => [origin, "online"]))
+    });
+  });
+
+  it("runs only enabled reviewed destinations with bounded fallback, keeps one durable row, and public GET never probes", async () => {
     const { db, env } = createEnv();
     const fetchMock = vi.fn(
-      async (url: string) => new Response(null, { status: url === onlineOrigin + "/" ? 403 : 502 })
+      async (url: string) => new Response(null, { status: url === onlineOrigin + "/" ? 403 : 521 })
     );
     vi.stubGlobal("fetch", fetchMock);
     const scheduled: Promise<unknown>[] = [];
@@ -111,14 +230,16 @@ describe("E-Service anonymous reachability snapshot", () => {
       }
     } as ExecutionContext);
     await Promise.all(scheduled);
-    expect(fetchMock.mock.calls.map(([url]) => url).sort()).toEqual([offlineOrigin + "/", onlineOrigin + "/"].sort());
+    expect(fetchMock.mock.calls.map(([url]) => url).sort()).toEqual(
+      [offlineOrigin + "/", offlineOrigin + "/", onlineOrigin + "/"].sort()
+    );
     const response = await worker.fetch(new Request("https://worker.example" + ESERVICE_STATUS_PATH), env);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       checkedAt,
       statuses: { [onlineOrigin]: "online", [offlineOrigin]: "offline" }
     });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     await refreshEServiceStatus(env, checkedAt - 1);
     expect(db.prepare("SELECT count(*) AS count FROM eservice_reachability_snapshot").get()?.count).toEqual(1);
     expect(db.prepare("SELECT checked_at FROM eservice_reachability_snapshot").get()?.checked_at).toEqual(checkedAt);
@@ -127,7 +248,7 @@ describe("E-Service anonymous reachability snapshot", () => {
       env
     );
     expect(post.status).toBe(405);
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenCalledTimes(6);
   });
 
   it("fails to unknown before the first snapshot or migration rather than reporting a false outage", async () => {
