@@ -1,3 +1,4 @@
+import { ESERVICE_STATUS_PATH } from "../../../shared/eserviceReachability";
 import { getPublishedContentCacheIdentityBySlug, type PublishedContentCacheIdentity } from "./db/contentRepository";
 import { getContentRedirectTarget } from "./db/contentRedirectRepository";
 import type { Env } from "./env";
@@ -44,6 +45,8 @@ function getPublicReadCacheTtlSeconds(request: Request) {
     return HOME_PUBLIC_READ_TTL_SECONDS;
   }
 
+  if (pathname === ESERVICE_STATUS_PATH) return 60;
+
   if (pathname === "/api/public/visitor-stats") {
     return VISITOR_STATS_TTL_SECONDS;
   }
@@ -65,6 +68,8 @@ function getPublicReadCacheTtlSeconds(request: Request) {
 }
 
 function getStoredResponseTtlSeconds(request: Request, response: Response) {
+  if (new URL(request.url).pathname === ESERVICE_STATUS_PATH && response.headers.get("Cache-Control") === "no-store")
+    return 0;
   if (response.status === 200) {
     return getPublicReadCacheTtlSeconds(request);
   }
@@ -83,7 +88,7 @@ function getDefaultCache() {
 function createCacheKey(request: Request) {
   const url = new URL(request.url);
   // Content detail does not use query parameters; keep a single cache key per path.
-  if (getContentDetailSlug(request) !== null) url.search = "";
+  if (getContentDetailSlug(request) !== null || url.pathname === ESERVICE_STATUS_PATH) url.search = "";
   return new Request(url, {
     method: "GET",
     headers: {

@@ -17,6 +17,7 @@ import { LatestNewsSection } from "../components/home/LatestNewsSection";
 import { VisitorStatsCard } from "../components/home/VisitorStatsCard";
 import HomeSocialLinksCard from "../components/home/HomeSocialLinksCard";
 import { useLiveVisitorStats } from "../hooks/useLiveVisitorStats";
+import { useEServiceStatus } from "../hooks/useEServiceStatus";
 import { usePublicHomeSnapshot } from "../hooks/usePublicHomeSnapshot";
 import { usePublicShellSnapshot } from "../hooks/usePublicShellSnapshot";
 
@@ -42,7 +43,7 @@ const LazyEventListCard = lazy(() =>
 );
 const LazyExternalServicesSection = lazy(() =>
   import("../components/home/ExternalServicesSection").then((module) => ({
-    default: module.ExternalServicesSection
+    default: module.LiveExternalServicesSection
   }))
 );
 const LazyJobOpportunitiesSection = lazy(() =>
@@ -282,6 +283,8 @@ export default function PublicHomePage() {
   const shellQuery = usePublicShellSnapshot();
   const { data, dataUpdatedAt, isFetching } = homeQuery;
   const shellData = shellQuery.data;
+  const [eserviceNearViewport, setEServiceNearViewport] = useState(false);
+  const eserviceStatus = useEServiceStatus(eserviceNearViewport && Boolean(data?.externalServices?.length));
   const missingRequiredData = !data || !shellData;
   const loadingRequiredData =
     (!data && (homeQuery.isLoading || homeQuery.isFetching)) ||
@@ -401,7 +404,12 @@ export default function PublicHomePage() {
                     scrollMarginTop: { xs: 80, md: 96 }
                   }}
                 >
-                  <LazyExternalServicesSection items={externalServiceItems} mediaAssets={mediaAssets} />
+                  <LazyExternalServicesSection
+                    items={externalServiceItems}
+                    mediaAssets={mediaAssets}
+                    snapshot={eserviceStatus}
+                    onNearViewport={setEServiceNearViewport}
+                  />
                 </Box>
               </DeferredHomeSection>
             </Grid>
@@ -437,7 +445,12 @@ export default function PublicHomePage() {
                       scrollMarginTop: { xs: 80, md: 96 }
                     }}
                   >
-                    <LazyExternalServicesSection items={externalServiceItems} mediaAssets={mediaAssets} />
+                    <LazyExternalServicesSection
+                      items={externalServiceItems}
+                      mediaAssets={mediaAssets}
+                      snapshot={eserviceStatus}
+                      onNearViewport={setEServiceNearViewport}
+                    />
                   </Box>
                 </DeferredHomeSection>
                 <DeferredHomeSection minHeight={320}>

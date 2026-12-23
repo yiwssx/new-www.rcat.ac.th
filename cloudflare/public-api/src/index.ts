@@ -1,3 +1,5 @@
+import { ESERVICE_PROBE_CRON } from "../../../shared/eserviceReachability";
+import { refreshEServiceStatus } from "./routes/publicEServiceStatus";
 import { prunePublicAnalyticsData } from "./analyticsRetention";
 import type { Env } from "./env";
 import {
@@ -40,7 +42,11 @@ export default {
     }
   },
 
-  async scheduled(_controller: ScheduledController, env: Env, context: ExecutionContext) {
-    context.waitUntil(prunePublicAnalyticsData(env));
+  async scheduled(controller: ScheduledController, env: Env, context: ExecutionContext) {
+    if (controller.cron === ESERVICE_PROBE_CRON) {
+      context.waitUntil(refreshEServiceStatus(env, controller.scheduledTime));
+    } else if (controller.cron === "17 19 * * *") {
+      context.waitUntil(prunePublicAnalyticsData(env));
+    }
   }
 };

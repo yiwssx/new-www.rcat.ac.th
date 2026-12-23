@@ -124,6 +124,8 @@ vi.mock("../public/hooks/usePublicHomeSnapshot", () => ({
   })
 }));
 
+vi.mock("../public/hooks/useEServiceStatus", () => ({ useEServiceStatus: () => undefined }));
+
 vi.mock("../public/hooks/useLiveVisitorStats", () => ({
   useLiveVisitorStats: (stats: unknown) => stats
 }));
