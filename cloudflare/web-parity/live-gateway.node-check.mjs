@@ -153,8 +153,9 @@ test("auto routes only public canonical reads and candidate ingress strips crede
   assert.equal(home.headers.get("Set-Cookie"), null);
   assert.equal(home.headers.get("Cache-Control"), "no-store");
   assert.equal((await f.run("/api/public/shell")).headers.get("X-RCAT-Failover"), "circuit-open");
+  assert.equal((await f.run("/api/public/eservice-status")).headers.get("X-RCAT-Failover"), "circuit-open");
   assert.equal((await f.run("/_rcat/saas-health")).status, 200);
-  assert.deepEqual(f.calls, ["primary", "standby", "standby"]);
+  assert.deepEqual(f.calls, ["primary", "standby", "standby", "standby"]);
 });
 
 test("auto never replays protected routes, auth-bearing requests, mutations or rewrite markers even when circuit is open", async () => {
@@ -173,6 +174,9 @@ test("auto never replays protected routes, auth-bearing requests, mutations or r
     ["/complaint"],
     ["/api/public/site-view", { method: "POST", body: "{}" }],
     ["/api/public/presence"],
+    ["/api/public/eservice-status", { method: "POST", body: "{}" }],
+    ["/api/public/eservice-status", { headers: { Authorization: "Bearer private" } }],
+    ["/api/public/eservice-status", { headers: { Origin: "https://external.example" } }],
     ["/api/public/shell", { headers: { Origin: "https://external.example" } }],
     ["/news", { headers: { Authorization: "Bearer private" } }],
     ["/news?_rcatPath=/admin"],

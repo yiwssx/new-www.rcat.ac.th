@@ -43,7 +43,7 @@ export function buildFieldRequest(path, secret, { method = "GET", ingress = true
   });
 }
 
-async function readBounded(response) {
+export async function readBounded(response) {
   if (!response.body) return Buffer.alloc(0);
   const reader = response.body.getReader();
   let length = 0;
@@ -62,7 +62,7 @@ async function readBounded(response) {
   }
 }
 
-function documentWitness(response, html) {
+export function documentWitness(response, html) {
   requireCondition(response.headers.get("x-rcat-ssr-mode") === "candidate", "SSR provenance missing");
   requireCondition(
     response.headers.get("cache-control") === "no-store" && !response.headers.has("set-cookie"),
@@ -84,7 +84,7 @@ function documentWitness(response, html) {
   return nonce;
 }
 
-function extractAsset(html, tag, marker, attr) {
+export function extractAsset(html, tag, marker, attr) {
   const match = [...html.matchAll(tag)].find(([value]) => value.includes(marker))?.[0];
   const path = match?.match(attr)?.[1];
   requireCondition(path && ASSET.test(path), "SSR build asset reference invalid");
@@ -223,7 +223,7 @@ export async function runPrivateFieldChecks({ candidate, gateway, secret, emit }
   );
 }
 
-async function providerSnapshot(account, token) {
+export async function providerSnapshot(account, token) {
   const get = createProviderReader(token);
   const api = async (path, operation) => (await get("/accounts/" + account + path, operation)).result;
   const scripts = await api("/workers/scripts", "worker inventory");

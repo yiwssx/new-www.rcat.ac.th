@@ -56,7 +56,7 @@ jobs:
       - name: Verify isolated SSR public read transport (no runtime activation)
         run: node --experimental-strip-types --test cloudflare/web-parity/ssr-transport.node-check.mjs cloudflare/web-parity/ssr-html-budget.node-check.mjs
       - name: Verify protected candidate contracts against synthetic upstreams (no runtime activation)
-        run: node --test cloudflare/web-parity/protected-candidate.node-check.mjs cloudflare/web-parity/controlled-parity-router.node-check.mjs cloudflare/web-parity/production-boundary.node-check.mjs cloudflare/web-parity/private-release.node-check.mjs cloudflare/web-parity/private-field.node-check.mjs cloudflare/web-parity/live-gateway.node-check.mjs cloudflare/web-parity/live-gateway-release.node-check.mjs
+        run: node --test cloudflare/web-parity/protected-candidate.node-check.mjs cloudflare/web-parity/controlled-parity-router.node-check.mjs cloudflare/web-parity/production-boundary.node-check.mjs cloudflare/web-parity/private-release.node-check.mjs cloudflare/web-parity/private-field.node-check.mjs cloudflare/web-parity/live-gateway.node-check.mjs cloudflare/web-parity/live-gateway-release.node-check.mjs cloudflare/web-parity/candidate-refresh.node-check.mjs
       - name: Syntax-check isolated live smoke without network access
         run: |
           node --check cloudflare/web-failover/standby-smoke.mjs
@@ -74,6 +74,10 @@ jobs:
           CLOUDFLARE_SEND_METRICS: "false"
           CLOUDFLARE_CF_FETCH_ENABLED: "false"
         run: node --experimental-strip-types --test cloudflare/web-parity/ssr-workerd.node-check.mjs
+      - name: Check Candidate version upload without deployment
+        run: |
+          pnpm exec vite build --ssr cloudflare/web-parity/ssr-workerd-entry.ts --outDir server-build/parity-candidate
+          pnpm exec wrangler versions upload --config cloudflare/web-parity/wrangler.candidate.json --dry-run
       - name: Rebuild legacy standby client for its unchanged dry-run gate
         env:
           VITE_CLOUDFLARE_PUBLIC_API_URL: https://rcat-web-standby.rcat-digital.workers.dev

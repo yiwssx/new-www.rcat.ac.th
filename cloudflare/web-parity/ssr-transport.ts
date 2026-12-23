@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { ESERVICE_STATUS_PATH } from "../../shared/eserviceReachability.ts";
 import type { PublicReadTransport } from "../../src/features/public-read/request";
 
 const PUBLIC_API_ORIGIN = "https://rcat-public-api-preview.rcat-digital.workers.dev";
@@ -12,7 +13,8 @@ const STATIC_READ_PATHS = new Set([
   "/api/public/documents",
   "/api/public/events",
   "/api/public/organization",
-  "/api/public/visitor-stats"
+  "/api/public/visitor-stats",
+  ESERVICE_STATUS_PATH
 ]);
 const MAX_READS = 16;
 const MAX_SNAPSHOT_BYTES = 2 * 1024 * 1024;

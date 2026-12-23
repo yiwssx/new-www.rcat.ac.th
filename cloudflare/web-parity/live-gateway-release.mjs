@@ -7,6 +7,12 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createProviderReader, validatePrivateReadback } from "./private-release.mjs";
 import { validIngressSecret, SITE_ORIGIN } from "./production-boundary.mjs";
+import {
+  ESERVICE_STATUS_PATH,
+  ESERVICE_STATUS_MAX_AGE_MS,
+  parseEServiceStatusSnapshot
+} from "../../shared/eserviceReachability.ts";
+import { readBounded } from "./private-field.mjs";
 
 const GATEWAY = "rcat-saas-gateway";
 const CANDIDATE = "rcat-web-parity-candidate";
@@ -19,6 +25,7 @@ const ABA = "LIVE_CONTROLLED_GATEWAY_ABA";
 const AUTO = "ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER";
 const REFRESH = "REFRESH_CONTROLLED_GATEWAY_PRIMARY";
 const REFRESH_AUTO = "REFRESH_CONTROLLED_GATEWAY_AUTO";
+const REFRESH_AUTO_OUTAGE = "REFRESH_CONTROLLED_GATEWAY_AUTO_OUTAGE";
 function requireCondition(condition, message) {
   if (!condition) throw new Error(message);
 }
@@ -27,7 +34,8 @@ function requireCondition(condition, message) {
 export function resolveLiveGatewayOperation(action) {
   if (action === PRIMARY) return { oldMode: "legacy", mode: "primary", returnToPrevious: false };
   if (action === REFRESH) return { oldMode: "primary", mode: "primary", returnToPrevious: false };
-  if (action === REFRESH_AUTO) return { oldMode: "auto", mode: "auto", returnToPrevious: false };
+  if (action === REFRESH_AUTO || action === REFRESH_AUTO_OUTAGE)
+    return { oldMode: "auto", mode: "auto", returnToPrevious: false };
   if (action === AUTO) return { oldMode: "primary", mode: "auto", returnToPrevious: false };
   if (action === ABA) return { oldMode: "primary", mode: "standby", returnToPrevious: true };
   throw new Error("Protected exact-revision live operation required");
@@ -68,7 +76,7 @@ export function validateUploadedBindings(bindings, mode) {
   );
 }
 
-export function readVersionOutput(output) {
+export function readVersionOutput(output, expectedWorker = GATEWAY) {
   const entries = output
     .trim()
     .split("\n")
@@ -78,7 +86,7 @@ export function readVersionOutput(output) {
   requireCondition(
     uploads.length === 1 &&
       uploads[0].version === 1 &&
-      uploads[0].worker_name === GATEWAY &&
+      uploads[0].worker_name === expectedWorker &&
       uploads[0].worker_name_overridden === false &&
       UUID.test(uploads[0].version_id),
     "Unexpected Wrangler version output"
@@ -140,7 +148,40 @@ export function validateSitemapPrimaryWitness(response) {
   );
 }
 
-async function liveWitness(mode, { allowPrimaryOutage = false, requireIndexablePrimary = false } = {}) {
+const FALLBACK_REASONS = [
+  "primary-402",
+  "primary-502",
+  "primary-503",
+  "primary-504",
+  "primary-network",
+  "circuit-open"
+];
+export async function validateEServiceFallbackWitness(response, now = Date.now()) {
+  requireCondition(
+    response.status === 200 &&
+      /^application\/json(?:\s*;|$)/i.test(response.headers.get("content-type") || "") &&
+      FALLBACK_REASONS.includes(response.headers.get("x-rcat-failover")),
+    "E-Service fallback response unavailable"
+  );
+  const snapshot = parseEServiceStatusSnapshot(JSON.parse((await readBounded(response)).toString("utf8")));
+  requireCondition(
+    snapshot &&
+      now - snapshot.checkedAt <= ESERVICE_STATUS_MAX_AGE_MS &&
+      snapshot.checkedAt <= now + 60000 &&
+      Object.keys(snapshot.statuses).length > 0,
+    "E-Service fallback snapshot missing or stale"
+  );
+}
+
+async function liveWitness(
+  mode,
+  {
+    allowPrimaryOutage = false,
+    requireIndexablePrimary = false,
+    requireCandidateOutage = false,
+    requireEServiceFallback = false
+  } = {}
+) {
   // Operational readback only. No browser script, cookies, protected fixture or writes.
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -203,6 +244,25 @@ async function liveWitness(mode, { allowPrimaryOutage = false, requireIndexableP
           ),
           "Missing automatic fallback provenance"
         );
+      if (requireCandidateOutage)
+        requireCondition(
+          mode === "auto" &&
+            home.headers.get("x-rcat-ssr-mode") === "candidate" &&
+            FALLBACK_REASONS.includes(home.headers.get("x-rcat-failover")),
+          "Natural outage Candidate witness required"
+        );
+      if (requireEServiceFallback) {
+        const status = await fetch(SITE_ORIGIN + ESERVICE_STATUS_PATH, {
+          headers: { "Cache-Control": "no-cache" },
+          redirect: "error",
+          signal: AbortSignal.timeout(20000)
+        });
+        try {
+          await validateEServiceFallbackWitness(status);
+        } finally {
+          if (!status.bodyUsed) await status.body?.cancel().catch(() => undefined);
+        }
+      }
       if (requireIndexablePrimary) {
         validateIndexablePrimaryWitness(home);
         const sitemap = await fetch(SITE_ORIGIN + "/sitemap.xml", {
@@ -312,7 +372,10 @@ async function main() {
       (await get(script(GATEWAY) + "/versions/" + previous, "worker deployments")).result?.resources?.bindings,
       oldMode
     );
-  await liveWitness(oldMode, { allowPrimaryOutage: action === AUTO });
+  await liveWitness(oldMode, {
+    allowPrimaryOutage: action === AUTO,
+    requireCandidateOutage: action === REFRESH_AUTO_OUTAGE
+  });
   console.log("LIVE_GATEWAY_PREFLIGHT=PASS route, candidate, rollback and current gateway verified");
   console.log("LIVE_GATEWAY_ROLLBACK_VERSION " + previous);
 
@@ -368,10 +431,12 @@ async function main() {
       });
       requireCondition(r.ok && (await r.json()).success === true, "Provider gateway deployment failed");
     };
-    const verify = async (expected, { requireIndexablePrimary = false } = {}) => {
+    const verify = async (expected, { requireIndexablePrimary = false, requireOutage = false } = {}) => {
       await liveWitness(expected, {
         allowPrimaryOutage: action === AUTO && expected === oldMode,
-        requireIndexablePrimary
+        requireIndexablePrimary,
+        requireCandidateOutage: requireOutage,
+        requireEServiceFallback: requireOutage
       });
       requireCondition((await snapshot()) === baseline, "Provider state changed during activation");
     };
@@ -381,7 +446,11 @@ async function main() {
       returnToPrevious,
       activate: deploy,
       active,
-      verify: () => verify(mode, { requireIndexablePrimary: action === REFRESH_AUTO }),
+      verify: () =>
+        verify(mode, {
+          requireIndexablePrimary: action === REFRESH_AUTO,
+          requireOutage: action === REFRESH_AUTO_OUTAGE
+        }),
       restoreVerify: () => verify(oldMode)
     });
     console.log(
@@ -392,9 +461,11 @@ async function main() {
             ? "primary refreshed"
             : action === REFRESH_AUTO
               ? "automatic public failover refreshed; canonical primary indexing witness PASS"
-              : action === AUTO
-                ? "automatic public failover activated"
-                : "primary activated")
+              : action === REFRESH_AUTO_OUTAGE
+                ? "automatic public failover refreshed during natural outage; E-Service snapshot PASS"
+                : action === AUTO
+                  ? "automatic public failover activated"
+                  : "primary activated")
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });

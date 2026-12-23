@@ -79,9 +79,22 @@ describe("workflow inventory governance", () => {
       /wrangler\s+(?:deploy|delete|d1)|CMS_AUTH_PROXY_SECRET|GOOGLE_APPS_SCRIPT_URL|APPS_SCRIPT_BRIDGE_TOKEN|COMPLAINT_API_URI/
     );
     expect(field).toContain("PRIVATE_FIELD_GATE=PASS");
-    const [liveGuard = "", liveRelease = ""] = live.split(
+    const [liveGuard = "", releaseAndRefresh = ""] = live.split(
       "      - name: Apply explicitly approved live gateway version and verify rollback"
     );
+    const [liveRelease = "", refresh = ""] = releaseAndRefresh.split(
+      "      - name: Refresh only the existing approved private Candidate and verify rollback"
+    );
+    expect(refresh).toContain("if: inputs.confirmation == 'REFRESH_PRIVATE_PARITY_CANDIDATE'");
+    expect(refresh).toContain("EXPECTED_CANDIDATE_VERSION:");
+    expect(refresh).toContain("EXPECTED_GATEWAY_VERSION:");
+    expect(refresh).toContain("candidate-refresh.mjs");
+    expect(refresh).toContain("CANDIDATE_REFRESH=PASS;");
+    expect(refresh).not.toMatch(
+      /wrangler\s+(?:deploy|triggers|d1|delete)|CMS_AUTH_PROXY_SECRET|GOOGLE_APPS_SCRIPT_URL|APPS_SCRIPT_BRIDGE_TOKEN|COMPLAINT_API_URI/
+    );
+    expect(build).toContain("inputs.confirmation == 'REFRESH_PRIVATE_PARITY_CANDIDATE'");
+    expect(build).toContain("candidate-refresh.node-check.mjs");
     expect(liveGuard).toContain("live-gateway-release.node-check.mjs");
     expect(liveGuard).toContain(
       "wrangler versions upload --config cloudflare/web-parity/wrangler.live-gateway.json --dry-run"
@@ -92,6 +105,7 @@ describe("workflow inventory governance", () => {
     expect(liveRelease).toContain("ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER");
     expect(liveGuard).toContain("inputs.confirmation == 'REFRESH_CONTROLLED_GATEWAY_AUTO'");
     expect(liveRelease).toContain("inputs.confirmation == 'REFRESH_CONTROLLED_GATEWAY_AUTO'");
+    expect(liveRelease).toContain("inputs.confirmation == 'REFRESH_CONTROLLED_GATEWAY_AUTO_OUTAGE'");
     expect(candidate).toContain("REFRESH_CONTROLLED_GATEWAY_PRIMARY|REFRESH_CONTROLLED_GATEWAY_AUTO|");
     expect(liveRelease).toContain("EXPECTED_GATEWAY_VERSION:");
     expect(liveRelease).toContain("EXPECTED_CANDIDATE_VERSION:");

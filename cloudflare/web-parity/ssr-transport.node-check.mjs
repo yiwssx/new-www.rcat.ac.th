@@ -34,6 +34,7 @@ test("read transport uses only bound, fixed-origin canonical GETs and strips ups
     "/api/public/search?q=rice",
     "/api/public/organization?view=index",
     "/api/public/visitor-stats",
+    "/api/public/eservice-status",
     `/api/public/organization/${encodeURIComponent("ฝ่ายวิชาการ")}`,
     "/api/public/content/published-news"
   ]) {
@@ -287,4 +288,14 @@ test("public API preserves canonical rate-limit failures and never retries redir
     assert.equal(response.headers.get("location"), null);
     assert.equal(fixture.calls.length, 1);
   }
+});
+
+test("E-Service status is a public read only, using the existing canonical binding", async () => {
+  const f = publicFixture(() => Response.json({ checkedAt: 123, statuses: {} }));
+  const result = await handlePublicApiCandidate(publicRequest("eservice-status"), f.env, trustedIp);
+  assert.equal(result.status, 200);
+  assert.equal(f.calls[0].url, EXPECTED_ORIGIN + "/api/public/eservice-status");
+  assert.equal(f.calls[0].method, "GET");
+  assert.equal((await handlePublicApiCandidate(writeRequest("eservice-status"), f.env, trustedIp)).status, 405);
+  assert.equal(f.calls.length, 1);
 });

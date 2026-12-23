@@ -9,7 +9,7 @@ on:
         type: string
         required: true
       confirmation:
-        description: "Owner-approved operation: DEPLOY_PRIVATE_PARITY_ONLY, VERIFY_PRIVATE_PARITY_READ_ONLY, ACTIVATE_CONTROLLED_GATEWAY_PRIMARY, REFRESH_CONTROLLED_GATEWAY_PRIMARY, REFRESH_CONTROLLED_GATEWAY_AUTO, ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER, LIVE_CONTROLLED_GATEWAY_ABA"
+        description: "Owner-approved operation: DEPLOY_PRIVATE_PARITY_ONLY, REFRESH_PRIVATE_PARITY_CANDIDATE, VERIFY_PRIVATE_PARITY_READ_ONLY, ACTIVATE_CONTROLLED_GATEWAY_PRIMARY, REFRESH_CONTROLLED_GATEWAY_PRIMARY, REFRESH_CONTROLLED_GATEWAY_AUTO, REFRESH_CONTROLLED_GATEWAY_AUTO_OUTAGE, ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER, LIVE_CONTROLLED_GATEWAY_ABA"
         type: string
         required: true
       expected_gateway_version:
@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$CONFIRMATION" in
-            VERIFY_PRIVATE_PARITY_READ_ONLY|ACTIVATE_CONTROLLED_GATEWAY_PRIMARY|REFRESH_CONTROLLED_GATEWAY_PRIMARY|REFRESH_CONTROLLED_GATEWAY_AUTO|ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER|LIVE_CONTROLLED_GATEWAY_ABA) ;;
+            REFRESH_PRIVATE_PARITY_CANDIDATE|VERIFY_PRIVATE_PARITY_READ_ONLY|ACTIVATE_CONTROLLED_GATEWAY_PRIMARY|REFRESH_CONTROLLED_GATEWAY_PRIMARY|REFRESH_CONTROLLED_GATEWAY_AUTO|REFRESH_CONTROLLED_GATEWAY_AUTO_OUTAGE|ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER|LIVE_CONTROLLED_GATEWAY_ABA) ;;
             *) test "$CONFIRMATION" = "DEPLOY_PRIVATE_PARITY_ONLY" ;;
           esac
           test "$EXPECTED_SHA" = "$GITHUB_SHA"
@@ -64,7 +64,7 @@ jobs:
         run: pnpm install --frozen-lockfile --strict-peer-dependencies
 
       - name: Build and verify isolated Candidate without provider secrets
-        if: inputs.confirmation == 'DEPLOY_PRIVATE_PARITY_ONLY'
+        if: inputs.confirmation == 'DEPLOY_PRIVATE_PARITY_ONLY' || inputs.confirmation == 'REFRESH_PRIVATE_PARITY_CANDIDATE'
         env:
           VITE_CLOUDFLARE_PUBLIC_API_URL: https://www.rcat.ac.th
           VITE_PUBLIC_IMAGE_DELIVERY_BASE_URL: https://rcat-image-production.rcat-digital.workers.dev
@@ -73,7 +73,7 @@ jobs:
           CLOUDFLARE_CF_FETCH_ENABLED: "false"
         run: |
           set -euo pipefail
-          node --test cloudflare/web-parity/production-boundary.node-check.mjs cloudflare/web-parity/private-release.node-check.mjs
+          node --test cloudflare/web-parity/production-boundary.node-check.mjs cloudflare/web-parity/private-release.node-check.mjs cloudflare/web-parity/candidate-refresh.node-check.mjs
           pnpm build
           pnpm exec playwright install --with-deps chromium
           node --experimental-strip-types --test cloudflare/web-parity/ssr-workerd.node-check.mjs
@@ -132,13 +132,13 @@ jobs:
           grep -q '^PRIVATE_FIELD_GATE=PASS ' "$evidence"
 
       - name: Verify live gateway release guards without provider secrets
-        if: inputs.confirmation == 'ACTIVATE_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'REFRESH_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'REFRESH_CONTROLLED_GATEWAY_AUTO' || inputs.confirmation == 'LIVE_CONTROLLED_GATEWAY_ABA' || inputs.confirmation == 'ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER'
+        if: inputs.confirmation == 'ACTIVATE_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'REFRESH_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'REFRESH_CONTROLLED_GATEWAY_AUTO' || inputs.confirmation == 'REFRESH_CONTROLLED_GATEWAY_AUTO_OUTAGE' || inputs.confirmation == 'LIVE_CONTROLLED_GATEWAY_ABA' || inputs.confirmation == 'ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER'
         run: |
           node --test cloudflare/web-parity/live-gateway.node-check.mjs cloudflare/web-parity/live-gateway-release.node-check.mjs
           pnpm exec wrangler versions upload --config cloudflare/web-parity/wrangler.live-gateway.json --dry-run
 
       - name: Apply explicitly approved live gateway version and verify rollback
-        if: inputs.confirmation == 'ACTIVATE_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'REFRESH_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'REFRESH_CONTROLLED_GATEWAY_AUTO' || inputs.confirmation == 'LIVE_CONTROLLED_GATEWAY_ABA' || inputs.confirmation == 'ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER'
+        if: inputs.confirmation == 'ACTIVATE_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'REFRESH_CONTROLLED_GATEWAY_PRIMARY' || inputs.confirmation == 'REFRESH_CONTROLLED_GATEWAY_AUTO' || inputs.confirmation == 'REFRESH_CONTROLLED_GATEWAY_AUTO_OUTAGE' || inputs.confirmation == 'LIVE_CONTROLLED_GATEWAY_ABA' || inputs.confirmation == 'ACTIVATE_AUTOMATIC_PUBLIC_FAILOVER'
         env:
           CONFIRMATION: ${{ inputs.confirmation }}
           EXPECTED_SHA: ${{ inputs.expected_sha }}
@@ -150,3 +150,26 @@ jobs:
           CLOUDFLARE_SEND_METRICS: "false"
           WRANGLER_LOG: "none"
         run: node cloudflare/web-parity/live-gateway-release.mjs
+
+      - name: Refresh only the existing approved private Candidate and verify rollback
+        if: inputs.confirmation == 'REFRESH_PRIVATE_PARITY_CANDIDATE'
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          EXPECTED_GATEWAY_VERSION: ${{ inputs.expected_gateway_version }}
+          EXPECTED_CANDIDATE_VERSION: ${{ inputs.expected_candidate_version }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PARITY_INGRESS_SECRET: ${{ secrets.PARITY_INGRESS_SECRET }}
+          CLOUDFLARE_SEND_METRICS: "false"
+          WRANGLER_LOG: "none"
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          evidence="$(mktemp "$RUNNER_TEMP/rcat-candidate-refresh.XXXXXXXX")"
+          trap 'rm -f "$evidence"' EXIT
+          RCAT_CANDIDATE_EVIDENCE_PATH="$evidence" node cloudflare/web-parity/candidate-refresh.mjs >/dev/null 2>&1 || status=$?
+          cat "$evidence" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "${status:-0}" = "0"
+          grep -q '^CANDIDATE_REFRESH=PASS;' "$evidence"

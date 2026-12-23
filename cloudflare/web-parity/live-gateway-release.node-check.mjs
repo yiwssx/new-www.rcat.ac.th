@@ -7,9 +7,12 @@ import {
   validateUploadedBindings,
   validateIndexablePrimaryWitness,
   validateSitemapPrimaryWitness,
+  validateEServiceFallbackWitness,
   readVersionOutput,
   guardedTransition
 } from "./live-gateway-release.mjs";
+
+import { ESERVICE_PROBE_ORIGINS } from "../../shared/eserviceReachability.ts";
 
 const A = "11111111-1111-1111-1111-111111111111";
 const B = "22222222-2222-2222-2222-222222222222";
@@ -32,6 +35,11 @@ test("live refresh is separately allowlisted and preserves primary or auto mode"
     returnToPrevious: false
   });
   assert.deepEqual(resolveLiveGatewayOperation("REFRESH_CONTROLLED_GATEWAY_AUTO"), {
+    oldMode: "auto",
+    mode: "auto",
+    returnToPrevious: false
+  });
+  assert.deepEqual(resolveLiveGatewayOperation("REFRESH_CONTROLLED_GATEWAY_AUTO_OUTAGE"), {
     oldMode: "auto",
     mode: "auto",
     returnToPrevious: false
@@ -203,4 +211,18 @@ test("auto refresh requires a canonical primary XML sitemap and restores the pre
     () => validateSitemapPrimaryWitness(new Response(null, { status: 503 })),
     /Canonical primary sitemap witness failed/
   );
+});
+
+test("outage refresh requires a fresh E-Service snapshot from automatic fallback, not a primary response", async () => {
+  const now = Date.now();
+  const statuses = Object.fromEntries(ESERVICE_PROBE_ORIGINS.map((origin) => [origin, "unknown"]));
+  const headers = { "X-RCAT-Failover": "circuit-open" };
+  await validateEServiceFallbackWitness(Response.json({ checkedAt: now, statuses }, { headers }), now);
+  for (const response of [
+    Response.json({ checkedAt: now, statuses }),
+    Response.json({ checkedAt: now - 900000, statuses }, { headers }),
+    Response.json({ checkedAt: now, statuses: {} }, { headers }),
+    new Response("Payment required", { status: 402 })
+  ])
+    await assert.rejects(validateEServiceFallbackWitness(response, now));
 });
