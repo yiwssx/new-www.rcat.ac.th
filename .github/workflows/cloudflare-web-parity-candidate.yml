@@ -1,7 +1,11 @@
 name: Private Cloudflare Parity Candidate
 
-# Manual-only private provisioning, read-only field checks or separately authorized live gateway versions. No DNS/routes.
+# Manual protected gateway/provisioning; owner-authorized Candidate-only refresh after successful trusted main CI. No DNS/routes.
 on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       expected_sha:
@@ -30,15 +34,23 @@ concurrency:
 
 jobs:
   private-parity-operation:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_sha == github.sha))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: cloudflare-web-standby
     steps:
       - name: Require explicit approval and exact reviewed revision
         env:
-          EXPECTED_SHA: ${{ inputs.expected_sha }}
-          CONFIRMATION: ${{ inputs.confirmation }}
+          EXPECTED_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.expected_sha }}
+          CONFIRMATION: ${{ github.event_name == 'workflow_run' && 'REFRESH_PRIVATE_PARITY_CANDIDATE' || inputs.confirmation }}
         run: |
           set -euo pipefail
           case "$CONFIRMATION" in
@@ -51,6 +63,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: pnpm/action-setup@v6
         with:
@@ -64,7 +77,7 @@ jobs:
         run: pnpm install --frozen-lockfile --strict-peer-dependencies
 
       - name: Build and verify isolated Candidate without provider secrets
-        if: inputs.confirmation == 'DEPLOY_PRIVATE_PARITY_ONLY' || inputs.confirmation == 'REFRESH_PRIVATE_PARITY_CANDIDATE'
+        if: github.event_name == 'workflow_run' || inputs.confirmation == 'DEPLOY_PRIVATE_PARITY_ONLY' || inputs.confirmation == 'REFRESH_PRIVATE_PARITY_CANDIDATE'
         env:
           VITE_CLOUDFLARE_PUBLIC_API_URL: https://www.rcat.ac.th
           VITE_PUBLIC_IMAGE_DELIVERY_BASE_URL: https://rcat-image-production.rcat-digital.workers.dev
@@ -73,8 +86,9 @@ jobs:
           CLOUDFLARE_CF_FETCH_ENABLED: "false"
         run: |
           set -euo pipefail
-          node --test cloudflare/web-parity/production-boundary.node-check.mjs cloudflare/web-parity/private-release.node-check.mjs cloudflare/web-parity/candidate-refresh.node-check.mjs
+          node --test cloudflare/web-parity/production-boundary.node-check.mjs cloudflare/web-parity/private-release.node-check.mjs cloudflare/web-parity/candidate-refresh.node-check.mjs cloudflare/web-parity/release-parity.node-check.mjs
           pnpm build
+          node scripts/public-release-fingerprint.mjs --candidate
           pnpm exec playwright install --with-deps chromium
           node --experimental-strip-types --test cloudflare/web-parity/ssr-workerd.node-check.mjs
           pnpm exec vite build --ssr cloudflare/web-parity/ssr-workerd-entry.ts --outDir server-build/parity-candidate
@@ -152,10 +166,10 @@ jobs:
         run: node cloudflare/web-parity/live-gateway-release.mjs
 
       - name: Refresh only the existing approved private Candidate and verify rollback
-        if: inputs.confirmation == 'REFRESH_PRIVATE_PARITY_CANDIDATE'
+        if: github.event_name == 'workflow_run' || inputs.confirmation == 'REFRESH_PRIVATE_PARITY_CANDIDATE'
         env:
-          CONFIRMATION: ${{ inputs.confirmation }}
-          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          CONFIRMATION: ${{ github.event_name == 'workflow_run' && 'REFRESH_PRIVATE_PARITY_CANDIDATE' || inputs.confirmation }}
+          EXPECTED_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.expected_sha }}
           EXPECTED_GATEWAY_VERSION: ${{ inputs.expected_gateway_version }}
           EXPECTED_CANDIDATE_VERSION: ${{ inputs.expected_candidate_version }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -172,4 +186,8 @@ jobs:
           RCAT_CANDIDATE_EVIDENCE_PATH="$evidence" node cloudflare/web-parity/candidate-refresh.mjs >/dev/null 2>&1 || status=$?
           cat "$evidence" | tee -a "$GITHUB_STEP_SUMMARY"
           test "${status:-0}" = "0"
-          grep -q '^CANDIDATE_REFRESH=PASS;' "$evidence"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then
+            grep -Eq '^CANDIDATE_REFRESH=(PASS|SKIP);' "$evidence"
+          else
+            grep -q '^CANDIDATE_REFRESH=PASS;' "$evidence"
+          fi

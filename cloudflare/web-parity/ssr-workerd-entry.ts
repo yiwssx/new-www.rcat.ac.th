@@ -66,6 +66,10 @@ export default {
     headers.delete("Set-Cookie");
     headers.set("X-RCAT-SSR-Asset", "candidate");
     headers.set("X-Content-Type-Options", "nosniff");
+    if (url.pathname === "/assets/rcat-parity-release.json") {
+      headers.set("Cache-Control", "no-store");
+      headers.set("X-Robots-Tag", "noindex, nofollow");
+    }
     return new Response(request.method === "HEAD" ? null : asset.body, { status: 200, headers });
   }
 };

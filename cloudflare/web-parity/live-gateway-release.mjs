@@ -239,9 +239,15 @@ async function liveWitness(
         requireCondition(home.headers.get("x-rcat-ssr-mode") !== "candidate", "Unexpected standby provenance");
       else if (mode === "auto" && home.headers.get("x-rcat-ssr-mode") === "candidate")
         requireCondition(
-          ["primary-402", "primary-502", "primary-503", "primary-504", "primary-network", "circuit-open"].includes(
-            home.headers.get("x-rcat-failover")
-          ),
+          [
+            "primary-402",
+            "primary-502",
+            "primary-503",
+            "primary-504",
+            "primary-network",
+            "primary-version-mismatch",
+            "circuit-open"
+          ].includes(home.headers.get("x-rcat-failover")),
           "Missing automatic fallback provenance"
         );
       if (requireCandidateOutage)

@@ -1,6 +1,7 @@
 // Source-only controlled gateway. No active route, DNS or existing gateway config changes.
 import registry from "../../config/public-routes.json" with { type: "json" };
 import { createPublicFailover, publicFailoverKind } from "./automatic-public-failover.mjs";
+import { verifyPrimaryRelease } from "./release-parity.mjs";
 import { dispatchControlledParity } from "./controlled-parity-router.mjs";
 import {
   SITE_ORIGIN,
@@ -111,7 +112,7 @@ async function fetchPrimary(original, fetchOrigin, signal = original.signal) {
 // Only the actual Cloudflare edge handler may supply the client IP. Caller
 // forwarding and mode headers are not trusted. The provider field gate must
 // confirm CF-Connecting-IP survives the actual SaaS/O2O ingress topology.
-const auto = createPublicFailover();
+const auto = createPublicFailover({ verifyRelease: verifyPrimaryRelease });
 
 export function handleControlledParityGateway(
   request,

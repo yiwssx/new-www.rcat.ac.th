@@ -3,6 +3,8 @@ import test from "node:test";
 import {
   awaitCandidateWitness,
   candidateFailureCode,
+  candidateRuntimeImpact,
+  isTrustedMainCI,
   candidateWitness,
   validateRefreshBindings,
   validateRefreshEnvironment,
@@ -165,4 +167,68 @@ test("unexpected source and failed security or asset witnesses are not retried",
     (error) => candidateFailureCode(error) === "SSR_PROVENANCE"
   );
   assert.equal(candidateFailureCode(new Error("secret=fixture-secret")), "UNCLASSIFIED");
+});
+
+test("only same-repository successful main push CI can initiate automatic Candidate refresh", () => {
+  const repo = "yiwssx/new-www.rcat.ac.th";
+  const automaticEnv = {
+    ...env,
+    GITHUB_EVENT_NAME: "workflow_run",
+    GITHUB_REPOSITORY: repo,
+    EXPECTED_GATEWAY_VERSION: "",
+    EXPECTED_CANDIDATE_VERSION: ""
+  };
+  const run = {
+    name: "CI",
+    event: "push",
+    conclusion: "success",
+    head_branch: "main",
+    head_sha: sha,
+    head_repository: { full_name: repo }
+  };
+  const event = { repository: { full_name: repo }, workflow_run: run };
+  assert.equal(isTrustedMainCI(event, automaticEnv), true);
+  assert.doesNotThrow(() => validateRefreshEnvironment(automaticEnv, event));
+  for (const change of [
+    { event: "pull_request" },
+    { conclusion: "failure" },
+    { head_branch: "dev" },
+    { head_sha: "b".repeat(40) },
+    { name: "other" },
+    { head_repository: { full_name: "fork/repo" } }
+  ]) {
+    assert.throws(() => validateRefreshEnvironment(automaticEnv, { ...event, workflow_run: { ...run, ...change } }));
+  }
+  assert.throws(() => validateRefreshEnvironment(automaticEnv, null));
+  assert.equal(candidateRuntimeImpact("src/components/Home.tsx"), true);
+  assert.equal(candidateRuntimeImpact("cloudflare/web-parity/ssr-workerd-entry.ts"), true);
+  assert.equal(candidateRuntimeImpact("cloudflare/public-api/src/worker.ts"), false);
+  assert.equal(candidateRuntimeImpact("docs/readme.md"), false);
+});
+
+test("post-activation witness checks exact Candidate marker even when the client entry is unchanged", async () => {
+  const expected = { sha, runtimeFingerprint: "1".repeat(64) };
+  const oldSha = "b".repeat(40);
+  const request = (marker) => async (path) =>
+    path === "/assets/rcat-parity-release.json"
+      ? Response.json(marker, { headers: { "X-RCAT-SSR-Asset": "candidate" } })
+      : new Response("asset", {
+          headers: { "Content-Type": path === entry ? "text/javascript" : "text/css", "X-RCAT-SSR-Asset": "candidate" }
+        });
+  assert.equal(await candidateWitness(document(), request(expected), entry, entry, expected, oldSha), entry);
+  await assert.rejects(
+    candidateWitness(document(), request({ ...expected, sha: oldSha }), entry, entry, expected, oldSha),
+    (error) => candidateFailureCode(error) === "PROPAGATION_TIMEOUT"
+  );
+  await assert.rejects(
+    candidateWitness(
+      document(),
+      request({ ...expected, runtimeFingerprint: "2".repeat(64) }),
+      entry,
+      entry,
+      expected,
+      oldSha
+    ),
+    (error) => candidateFailureCode(error) === "RELEASE_MARKER_MISMATCH"
+  );
 });
