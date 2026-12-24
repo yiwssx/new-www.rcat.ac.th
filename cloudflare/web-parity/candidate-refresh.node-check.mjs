@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  awaitCandidateWitness,
+  candidateFailureCode,
   candidateWitness,
   validateRefreshBindings,
   validateRefreshEnvironment,
@@ -86,9 +88,9 @@ test("only an upload for the exact Candidate can be promoted", () => {
 const entry = "/assets/index-123456.js";
 const css = "/assets/index-123456.css";
 const nonce = "a".repeat(32);
-const document = () =>
+const document = (buildEntry = entry) =>
   new Response(
-    `<html data-rcat-ssr="true"><script nonce="${nonce}" data-rcat-client-entry="true" src="${entry}"></script><link data-rcat-client-stylesheet="true" href="${css}"></html>`,
+    `<html data-rcat-ssr="true"><script nonce="${nonce}" data-rcat-client-entry="true" src="${buildEntry}"></script><link data-rcat-client-stylesheet="true" href="${css}"></html>`,
     {
       headers: {
         "Content-Type": "text/html",
@@ -111,4 +113,56 @@ test("refresh witnesses exact SSR entry and both candidate assets, rejecting sta
   await assert.rejects(candidateWitness(document(), request, "/assets/other-123456.js"));
   await assert.rejects(candidateWitness(document(), async () => new Response("missing", { status: 404 }), entry));
   await assert.rejects(candidateWitness(new Response("primary"), request, entry));
+});
+
+test("known old entry can converge within a strict four-attempt read-only budget", async () => {
+  const old = "/assets/index-previous.js";
+  let attempts = 0;
+  const waits = [];
+  const request = async (path) =>
+    new Response("asset", {
+      headers: { "Content-Type": path === css ? "text/css" : "text/javascript", "X-RCAT-SSR-Asset": "candidate" }
+    });
+  assert.equal(
+    await awaitCandidateWitness(
+      () => candidateWitness(document(++attempts === 1 ? old : entry), request, entry, old),
+      async (ms) => waits.push(ms)
+    ),
+    entry
+  );
+  assert.equal(attempts, 2);
+  assert.deepEqual(waits, [5000]);
+  attempts = 0;
+  waits.length = 0;
+  await assert.rejects(
+    awaitCandidateWitness(
+      () => {
+        attempts++;
+        return candidateWitness(document(old), request, entry, old);
+      },
+      async (ms) => waits.push(ms)
+    ),
+    (error) => candidateFailureCode(error) === "PROPAGATION_TIMEOUT"
+  );
+  assert.equal(attempts, 4);
+  assert.deepEqual(waits, [5000, 5000, 5000]);
+});
+
+test("unexpected source and failed security or asset witnesses are not retried", async () => {
+  const wait = async () => assert.fail("unapproved retry");
+  const old = "/assets/index-previous.js";
+  const request = async () => new Response("", { status: 404 });
+  await assert.rejects(
+    awaitCandidateWitness(() => candidateWitness(document("/assets/index-unexpected.js"), request, entry, old), wait),
+    (error) => candidateFailureCode(error) === "ENTRY_MISMATCH"
+  );
+  await assert.rejects(
+    awaitCandidateWitness(() => candidateWitness(document(), request, entry, old), wait),
+    (error) => candidateFailureCode(error) === "ASSET_WITNESS"
+  );
+  await assert.rejects(
+    awaitCandidateWitness(() => candidateWitness(new Response("invalid"), request, entry, old), wait),
+    (error) => candidateFailureCode(error) === "SSR_PROVENANCE"
+  );
+  assert.equal(candidateFailureCode(new Error("secret=fixture-secret")), "UNCLASSIFIED");
 });
