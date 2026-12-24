@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import { createProviderReader, validatePrivateReleaseConfigs } from "./private-release.mjs";
 import { guardedTransition, readVersionOutput } from "./live-gateway-release.mjs";
 import { buildFieldRequest, documentWitness, extractAsset, providerSnapshot, readBounded } from "./private-field.mjs";
@@ -68,12 +69,17 @@ export function validateRefreshBindings(oldBindings, newBindings) {
   describe(newBindings);
 }
 
-export async function candidateWitness(home, request, expectedEntry) {
+class CandidatePropagationPending extends Error {}
+
+export async function candidateWitness(home, request, expectedEntry, previousEntry) {
   need(home.status === 200, "Candidate document unavailable");
   const html = (await readBounded(home)).toString("utf8");
   documentWitness(home, html);
   const entry = extractAsset(html, /<script\b[^>]*>/gi, 'data-rcat-client-entry="true"', /\bsrc="([^"]+)"/);
   const css = extractAsset(html, /<link\b[^>]*>/gi, 'data-rcat-client-stylesheet="true"', /\bhref="([^"]+)"/);
+  if (expectedEntry && expectedEntry !== entry && entry === previousEntry) {
+    throw new CandidatePropagationPending("Known previous Candidate still visible");
+  }
   need(!expectedEntry || entry === expectedEntry, "Candidate build asset does not match reviewed source");
   for (const [path, media] of [
     [entry, /javascript/i],
@@ -95,7 +101,49 @@ export async function candidateWitness(home, request, expectedEntry) {
   return entry;
 }
 
-async function witness(secret, expectedEntry) {
+// Only retry a fully validated SSR document carrying the exact known alternate
+// release entry. Unexpected content, CSP, ingress, provider drift and asset
+// failures are never retried or accepted. The same bound applies to rollback.
+export async function awaitCandidateWitness(check, sleep = delay, onPending = () => {}) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      return await check();
+    } catch (error) {
+      if (!(error instanceof CandidatePropagationPending) || attempt === 3) throw error;
+      onPending();
+      await sleep(5000);
+    }
+  }
+}
+
+const witnessFailureCodes = new Map([
+  ["Known previous Candidate still visible", "PROPAGATION_TIMEOUT"],
+  ["Candidate document unavailable", "DOCUMENT_HTTP"],
+  ["Candidate build asset does not match reviewed source", "ENTRY_MISMATCH"],
+  ["Candidate asset witness failed", "ASSET_WITNESS"],
+  ["Candidate asset is empty", "ASSET_EMPTY"],
+  ["SSR provenance missing", "SSR_PROVENANCE"],
+  ["SSR cache/cookie policy mismatch", "SSR_CACHE_COOKIE"],
+  ["SSR document witness missing", "SSR_DOCUMENT"],
+  ["SSR document exceeds budget", "SSR_BUDGET"],
+  ["SSR CSP nonce missing", "SSR_CSP"],
+  ["SSR build asset reference invalid", "SSR_ASSET_REFERENCE"],
+  ["Live gateway unavailable", "GATEWAY_HTTP"],
+  ["Gateway is not in trusted auto mode", "GATEWAY_MODE"],
+  ["Missing automatic fallback provenance", "FAILOVER_PROVENANCE"],
+  ["Canonical site unavailable", "CANONICAL_HTTP"],
+  ["Provider state changed outside reviewed Candidate", "PROVIDER_DRIFT"],
+  ["Candidate deployment failed", "DEPLOY_HTTP"],
+  ["Gateway activation readback mismatch", "ACTIVATION_READBACK"],
+  ["Active gateway changed during verification", "ACTIVE_CHANGED"],
+  ["Rollback readback mismatch", "ROLLBACK_READBACK"]
+]);
+
+export function candidateFailureCode(error) {
+  return witnessFailureCodes.get(error?.message) ?? "UNCLASSIFIED";
+}
+
+async function witness(secret, expectedEntry, previousEntry) {
   const request = (path) =>
     fetch(SITE_ORIGIN + path, {
       headers: { "Cache-Control": "no-cache" },
@@ -117,7 +165,7 @@ async function witness(secret, expectedEntry) {
       ),
       "Missing automatic fallback provenance"
     );
-    return candidateWitness(home, request, expectedEntry);
+    return candidateWitness(home, request, expectedEntry, previousEntry);
   }
   // When Vercel has recovered, do not force it offline. Use the same temporary remote
   // Service Binding mechanism as the existing private-field check; no persistent preview.
@@ -151,7 +199,7 @@ async function witness(secret, expectedEntry) {
         signal: r.signal
       });
     };
-    return await candidateWitness(await direct("/"), direct, expectedEntry);
+    return await candidateWitness(await direct("/"), direct, expectedEntry, previousEntry);
   } finally {
     try {
       await platform?.dispose();
@@ -250,13 +298,31 @@ async function main() {
       activate: deploy,
       active,
       verify: async () => {
-        await witness(secret, expectedEntry);
-        validateRefreshSnapshot(baseline, await snapshot(), next);
+        try {
+          await awaitCandidateWitness(
+            () => witness(secret, expectedEntry, oldEntry),
+            delay,
+            () => emit("CANDIDATE_REFRESH_PROPAGATION=PENDING")
+          );
+          validateRefreshSnapshot(baseline, await snapshot(), next);
+        } catch (error) {
+          emit("CANDIDATE_REFRESH_VERIFY=FAIL; reason " + candidateFailureCode(error));
+          throw error;
+        }
       },
       restoreVerify: async () => {
-        await witness(secret, oldEntry);
-        validateRefreshSnapshot(baseline, await snapshot(), previous);
-        emit("CANDIDATE_REFRESH_ROLLBACK=PASS");
+        try {
+          await awaitCandidateWitness(
+            () => witness(secret, oldEntry, expectedEntry),
+            delay,
+            () => emit("CANDIDATE_REFRESH_ROLLBACK_PROPAGATION=PENDING")
+          );
+          validateRefreshSnapshot(baseline, await snapshot(), previous);
+          emit("CANDIDATE_REFRESH_ROLLBACK=PASS");
+        } catch (error) {
+          emit("CANDIDATE_REFRESH_ROLLBACK=FAIL; reason " + candidateFailureCode(error));
+          throw error;
+        }
       }
     });
     emit("CANDIDATE_REFRESH=PASS; source " + sha + "; active " + next);
@@ -266,7 +332,8 @@ async function main() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  main().catch(() => {
+  main().catch((error) => {
+    emit("CANDIDATE_REFRESH_FAILURE_REASON=" + candidateFailureCode(error));
     emit("CANDIDATE_REFRESH=FAIL; inspect active version and rollback witness before further changes");
     process.exitCode = 1;
   });
