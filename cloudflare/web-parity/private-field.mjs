@@ -23,6 +23,7 @@ const FIXED_PATHS = new Set([
   "/login",
   "/admin/content",
   "/home",
+  "/assets/rcat-parity-release.json",
   "/assets/not-a-real-build-asset.js"
 ]);
 const ASSET = /^\/assets\/[\w.-]+-[\w-]+\.(?:js|css)$/;

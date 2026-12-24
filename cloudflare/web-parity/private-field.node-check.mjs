@@ -21,6 +21,10 @@ test("field requests only allow fixed read paths and hashed build assets, never 
   }
   for (const method of ["POST", "PATCH", "PUT", "DELETE", "OPTIONS"])
     assert.throws(() => buildFieldRequest("/", SECRET, { method }), /method rejected/);
+  const marker = buildFieldRequest("/assets/rcat-parity-release.json", SECRET);
+  assert.equal(marker.url, ORIGIN + "/assets/rcat-parity-release.json");
+  assert.throws(() => buildFieldRequest("/assets/another.json", SECRET), /path rejected/);
+  assert.throws(() => buildFieldRequest("/assets/rcat-parity-release.json?x=1", SECRET), /path rejected/);
   const approved = buildFieldRequest("/assets/index-file123.js", SECRET, { method: "HEAD" });
   assert.equal(approved.url, ORIGIN + "/assets/index-file123.js");
   assert.equal(approved.method, "HEAD");
