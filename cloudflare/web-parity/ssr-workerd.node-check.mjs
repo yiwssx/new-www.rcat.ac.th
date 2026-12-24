@@ -713,6 +713,17 @@ test(
         assert.equal(headAsset.status, 200);
         assert.equal(await headAsset.text(), "");
       }
+      // CI builds the exact source marker before launching this actual Workerd gate.
+      if (process.env.GITHUB_ACTIONS === "true") {
+        const marker = await dispatch("/assets/rcat-parity-release.json");
+        assert.equal(marker.status, 200);
+        assert.equal(marker.headers.get("cache-control"), "no-store");
+        assert.equal(marker.headers.get("x-rcat-ssr-asset"), "candidate");
+        const expected = JSON.parse(readFileSync("dist/assets/rcat-parity-release.json", "utf8"));
+        assert.equal(expected.sha, process.env.GITHUB_SHA);
+        assert.match(expected.runtimeFingerprint, /^[a-f0-9]{64}$/);
+        assert.deepEqual(await marker.json(), expected);
+      }
       const missingAsset = await dispatch("/assets/not-a-real-build-asset.js");
       assert.equal(missingAsset.status, 404);
       assert.equal(await missingAsset.text(), "");

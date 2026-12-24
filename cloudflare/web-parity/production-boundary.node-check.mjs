@@ -140,11 +140,26 @@ test("Facebook redirects stay on approved HTTPS hosts, no arbitrary redirects or
 test("controlled gateway preserves single dispatch A/B/A and never replays on failure", async () => {
   const primary = [];
   const standby = [];
+  const releaseProbes = [];
+  const release = (provider, environment) =>
+    Response.json({
+      schemaVersion: 1,
+      provider,
+      environment,
+      repository: "yiwssx/new-www.rcat.ac.th",
+      ref: "main",
+      sha: "a".repeat(40),
+      runtimeFingerprint: "b".repeat(64)
+    });
   const env = {
     PARITY_INGRESS_SECRET: secret,
     PARITY: {
       fetch: async (request) => {
         assert.equal(trustedCandidateIp(request, secret), IP);
+        if (new URL(request.url).pathname === "/assets/rcat-parity-release.json") {
+          releaseProbes.push("candidate");
+          return release("cloudflare", "candidate");
+        }
         const body = await request.text();
         standby.push(body);
         if (body === "lost") throw new Error("outcome lost");
@@ -156,6 +171,10 @@ test("controlled gateway preserves single dispatch A/B/A and never replays on fa
     assert.equal(new URL(request.url).origin, "https://new-wwwrcatacth-rcat-it-dev-team.vercel.app");
     assert.equal(request.headers.get("X-RCAT-Parity-Ingress"), null);
     assert.equal(request.headers.get("X-RCAT-Parity-Client-IP"), null);
+    if (new URL(request.url).pathname === "/rcat-release.json") {
+      releaseProbes.push("primary");
+      return release("vercel", "production");
+    }
     primary.push(await request.text());
     return Response.json({ mode: "primary" });
   };
@@ -223,6 +242,7 @@ test("controlled gateway preserves single dispatch A/B/A and never replays on fa
   assert.equal(auto.headers.has("X-RCAT-Failover"), false);
   assert.deepEqual(primary, ["primary", "primary", ""]);
   assert.deepEqual(standby, ["standby", "lost"]);
+  assert.deepEqual(releaseProbes.sort(), ["candidate", "primary"]);
 
   // An ambiguous protected write in auto mode must still never be replayed.
   const write = await handleControlledParityGateway(

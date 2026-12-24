@@ -34,13 +34,21 @@ describe("workflow inventory governance", () => {
     expect(workflowFiles).toHaveLength(15);
   });
 
-  it("permits private parity and controlled live gateway only as protected exact-SHA manual operations", () => {
-    // #800: one narrowly scoped release workflow, never a new automatic deploy lane.
+  it("permits only trusted successful main CI Candidate refresh and protected exact-SHA manual operations", () => {
+    // One existing release workflow; only Candidate refresh is automatic.
     const candidate = readWorkflow("cloudflare-web-parity-candidate.yml");
     const triggerBlock = candidate.match(/^on:\n([\s\S]*?)\npermissions:/m)?.[1] ?? "";
-    expect(triggerBlock.match(/^ {2}[a-z_]+:\s*$/gm)).toEqual(["  workflow_dispatch:"]);
+    expect(triggerBlock.match(/^ {2}[a-z_]+:\s*$/gm)).toEqual(["  workflow_run:", "  workflow_dispatch:"]);
     expect(candidate).toContain("permissions:\n  contents: read");
-    expect(candidate).toContain("if: github.ref == 'refs/heads/main'");
+    expect(candidate).toContain("github.ref == 'refs/heads/main'");
+    expect(triggerBlock).toContain('workflows: ["CI"]');
+    expect(triggerBlock).toContain("types: [completed]");
+    expect(triggerBlock).toContain("branches: [main]");
+    expect(candidate).toContain("github.event.workflow_run.event == 'push'");
+    expect(candidate).toContain("github.event.workflow_run.conclusion == 'success'");
+    expect(candidate).toContain("github.event.workflow_run.head_branch == 'main'");
+    expect(candidate).toContain("github.event.workflow_run.head_repository.full_name == github.repository");
+    expect(candidate).toContain("github.event.workflow_run.head_sha == github.sha");
     expect(candidate).toContain("environment: cloudflare-web-standby");
     expect(candidate).toContain("group: rcat-cloudflare-web-standby");
     expect(candidate).toContain('test "$CONFIRMATION" = "DEPLOY_PRIVATE_PARITY_ONLY"');
@@ -85,7 +93,9 @@ describe("workflow inventory governance", () => {
     const [liveRelease = "", refresh = ""] = releaseAndRefresh.split(
       "      - name: Refresh only the existing approved private Candidate and verify rollback"
     );
-    expect(refresh).toContain("if: inputs.confirmation == 'REFRESH_PRIVATE_PARITY_CANDIDATE'");
+    expect(refresh).toContain(
+      "if: github.event_name == 'workflow_run' || inputs.confirmation == 'REFRESH_PRIVATE_PARITY_CANDIDATE'"
+    );
     expect(refresh).toContain("EXPECTED_CANDIDATE_VERSION:");
     expect(refresh).toContain("EXPECTED_GATEWAY_VERSION:");
     expect(refresh).toContain("candidate-refresh.mjs");

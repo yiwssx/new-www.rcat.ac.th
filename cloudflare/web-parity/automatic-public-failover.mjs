@@ -135,9 +135,16 @@ async function fallback(request, kind, standby, primary, reason) {
 // request/response/Promise or identity shared across requests. Not a global SLA.
 // A path-specific failure must not open the circuit for an entire site;
 // only an explicit provider pause/disable or root-document failure does.
-export function createPublicFailover({ now = Date.now, cooldown = COOLDOWN_MS, timeout = PRIMARY_TIMEOUT_MS } = {}) {
+export function createPublicFailover({
+  now = Date.now,
+  cooldown = COOLDOWN_MS,
+  timeout = PRIMARY_TIMEOUT_MS,
+  verifyRelease
+} = {}) {
   let retryAt = 0;
   let probing = false;
+  let releaseVerifiedUntil = 0;
+  let releaseProbe = false;
   return async (request, { primary, standby }) => {
     const kind = publicFailoverKind(request);
     if (!kind) return primary(request, request.signal);
@@ -156,6 +163,7 @@ export function createPublicFailover({ now = Date.now, cooldown = COOLDOWN_MS, t
       try {
         response = await primary(request, signal);
       } catch {
+        releaseVerifiedUntil = 0;
         if (request.signal.aborted) return unavailable();
         const result = await fallback(request, kind, standby, undefined, "primary-network");
         if ((isProbe || new URL(request.url).pathname === "/") && result.headers.has("X-RCAT-Failover"))
@@ -163,12 +171,35 @@ export function createPublicFailover({ now = Date.now, cooldown = COOLDOWN_MS, t
         return result;
       }
       if (providerPaused(response) || RETRYABLE.has(response.status)) {
+        releaseVerifiedUntil = 0;
         const paused = providerPaused(response);
         if (paused) retryAt = now() + cooldown;
         const result = await fallback(request, kind, standby, response, "primary-" + response.status);
         if ((isProbe || new URL(request.url).pathname === "/") && result.headers.has("X-RCAT-Failover"))
           retryAt = now() + cooldown;
         return result;
+      }
+      // Never replay an explicit authorization or rate-limit denial.
+      // Release identity is required before returning an eligible primary response.
+      // Keep only a short scalar witness; never share a request, promise or user data.
+      if (verifyRelease && ![401, 403, 429].includes(response.status) && now() >= releaseVerifiedUntil) {
+        let matched = false;
+        if (!releaseProbe) {
+          releaseProbe = true;
+          try {
+            matched = await verifyRelease({ primary, standby }, request.signal);
+            if (matched) releaseVerifiedUntil = now() + cooldown;
+          } finally {
+            releaseProbe = false;
+          }
+        }
+        if (!matched) {
+          await cancel(response);
+          // Do not return a stale primary if the Candidate also fails.
+          const result = await fallback(request, kind, standby, undefined, "primary-version-mismatch");
+          retryAt = now() + cooldown;
+          return result;
+        }
       }
       if (isProbe) retryAt = 0;
       // A document served by the older standby may still request its exact
