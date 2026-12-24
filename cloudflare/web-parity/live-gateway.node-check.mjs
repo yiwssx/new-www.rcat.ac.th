@@ -260,7 +260,13 @@ test("primary generated Vercel noindex is removed only from canonical public SSR
   const automatic = createPublicFailover();
   for (const mode of ["auto", "primary"]) {
     env.PARITY_MODE = mode;
-    for (const path of ["/", "/news?page=2", "/announcements", "/content/rcat-data-part1", "/organization/ฝ่ายวิชาการ"]) {
+    for (const path of [
+      "/",
+      "/news?page=2",
+      "/announcements",
+      "/content/rcat-data-part1",
+      "/organization/ฝ่ายวิชาการ"
+    ]) {
       for (const method of ["GET", "HEAD"]) {
         const response = await handleLiveGateway(request(HOST + path, { method }), env, {
           automatic,
@@ -470,4 +476,78 @@ test("standby and automatic sitemap fallback retain origin noindex", async () =>
   });
   assert.equal(fallback.headers.get("X-RCAT-Failover"), "primary-503");
   assert.equal(fallback.headers.get("X-Robots-Tag"), "noindex");
+});
+
+test("auto CMS Candidate dispatch retains protected headers and trusted ingress without replay", async () => {
+  let primaryReady = false;
+  let status = 201;
+  let now = 100;
+  const calls = [];
+  const automatic = createPublicFailover({ now: () => now, cooldown: 100, verifyRelease: async () => primaryReady });
+  const env = {
+    PARITY_MODE: "auto",
+    PARITY_INGRESS_SECRET: SECRET,
+    PARITY: {
+      async fetch(r) {
+        calls.push("standby");
+        assert.equal(r.headers.get("X-RCAT-Parity-Ingress"), SECRET);
+        assert.equal(r.headers.get("X-RCAT-Parity-Client-IP"), "192.0.2.17");
+        assert.equal(r.headers.get("X-Forwarded-For"), null);
+        assert.equal(r.headers.get("origin"), HOST);
+        assert.equal(r.headers.get("cookie"), "session=fixture");
+        assert.equal(r.headers.get("x-rcat-csrf-token"), "csrf-fixture");
+        assert.equal(r.headers.get("x-rcat-expected-revision"), "7");
+        assert.equal(await r.text(), "fixture");
+        return new Response(null, {
+          status,
+          headers: { "Set-Cookie": "fixture=1; Secure", "Cache-Control": "no-store" }
+        });
+      }
+    }
+  };
+  const options = {
+    automatic,
+    async fetchOrigin(r) {
+      calls.push("primary");
+      assert.equal(new URL(r.url).hostname, "new-wwwrcatacth-rcat-it-dev-team.vercel.app");
+      assert.equal(await r.text(), "fixture");
+      return new Response(null, { status });
+    }
+  };
+  const make = (cf = {}) =>
+    request(
+      HOST + "/api/admin-proxy?path=%2Fapi%2Fadmin%2Fcontent",
+      {
+        method: "POST",
+        body: "fixture",
+        headers: {
+          Origin: HOST,
+          Cookie: "session=fixture",
+          "X-RCAT-CSRF-Token": "csrf-fixture",
+          "X-RCAT-Expected-Revision": "7",
+          "X-Forwarded-For": "198.51.100.7",
+          "X-RCAT-Parity-Ingress": "forged",
+          "X-RCAT-Parity-Client-IP": "198.51.100.8"
+        }
+      },
+      cf
+    );
+  let result = await handleLiveGateway(make(), env, options);
+  assert.equal(result.status, 201);
+  assert.equal(result.headers.get("Set-Cookie"), "fixture=1; Secure");
+  assert.equal(result.headers.get("Cache-Control"), "no-store");
+  assert.deepEqual(calls, ["standby"]);
+  status = 502;
+  result = await handleLiveGateway(make(), env, options);
+  assert.equal(result.status, 502);
+  assert.deepEqual(calls, ["standby", "standby"]);
+  result = await handleLiveGateway(make({ worker: { name: "untrusted" } }), env, options);
+  assert.equal(result.status, 503);
+  assert.equal(result.headers.get("x-rcat-gateway"), "standby-ingress-rejected");
+  assert.deepEqual(calls, ["standby", "standby"]);
+  primaryReady = true;
+  now += 101;
+  result = await handleLiveGateway(make(), env, options);
+  assert.equal(result.status, 502);
+  assert.deepEqual(calls, ["standby", "standby", "primary"]);
 });
