@@ -2,6 +2,14 @@
 
 **Status: ACTIVE verification — #847 merged and guarded automatic public failover activation PASS (2026-12-04). Vercel remains primary when healthy. Natural outage/recovery observation, full F4 and residual F3 protected field/resource acceptance remain open. #800 and #810 remain owner-closed.**
 
+## 2026-12-24 ICT — natural outage and stale backup refresh (ACTIVE)
+
+- Vercel naturally returned HTTP 402 `DEPLOYMENT_DISABLED`; live canonical home/calendar/news and entry JS/CSS returned 200 with Candidate provenance and automatic failover; sitemap returned static-fallback XML. Gateway remained Auto. Natural failover observed, recovery and protected parity remain unverified.
+- Provider metadata: Candidate source `c4069b73e7cbecd117306781ffde3df39294fc22` (30 Nov, 73 commits behind reviewed main); Standby source `c9cadca0a5183789b1648e7f600021894727fb51` (29 Nov, 80 behind); main `3244617fda7c65b9aca0756e8987d90a6268f6cc` includes E-Service #892. API/D1 shared; no data rollback or repeat migrations.
+- Owner authorized code and CI only: reuse existing protected Candidate workflow, add one exact-main `REFRESH_PRIVATE_PARITY_CANDIDATE` option. Build/offline Workerd/Chromium gates retained; upload only the existing Candidate version, verify provider identity/bindings, retain previous version and roll back on failed witness. Existing Standby workflow can refresh its own read-only CSR build separately after approval. Never rerun initial provisioning or gateway activation. No production mutation under this PR.
+- Confirmed canonical `/api/public/eservice-status` returns Vercel 402 during natural failover; the shared positive GET/HEAD allowlist omitted this exact public path. Add that one read route with protected/writes denied. Existing gateway refresh gets a separate natural-outage option retaining Auto mode and requiring a fresh status snapshot via Candidate, with unchanged healthy-primary indexing gate.
+- Branch `fix/cloudflare-backup-refresh`: 56 focused Node 26.14.0 release/guard tests passed, pinned Prettier and diff check passed; Initial PR #893 offline check 51467580537 passed all Node gates but build failed TS5097 on explicit .ts import in source. Use exact literal public route, cross-checked by the existing shared route constant test; do not change TypeScript config. Required new exact-head CI and offline Worker/browser/dry-run checks pending. Next: review PR CI, then request separately scoped merge and Candidate/Standby release approval. Do not claim complete source/runtime parity until exact-source provider and live witnesses pass.
+
 ## Latest verified checkpoint — 2026-12-04 ICT
 
 - PR [#847](https://github.com/yiwssx/new-www.rcat.ac.th/pull/847) squash merged at `84fbe7d646288d38fdd923e670cc5c4894148426`; exact-head CI 47348938371 and offline/Workerd/Chromium/Wrangler 47348938359 passed; exact main CI 47353842421 and CodeQL passed before activation.

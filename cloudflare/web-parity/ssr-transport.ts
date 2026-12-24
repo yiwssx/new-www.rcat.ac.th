@@ -12,7 +12,8 @@ const STATIC_READ_PATHS = new Set([
   "/api/public/documents",
   "/api/public/events",
   "/api/public/organization",
-  "/api/public/visitor-stats"
+  "/api/public/visitor-stats",
+  "/api/public/eservice-status"
 ]);
 const MAX_READS = 16;
 const MAX_SNAPSHOT_BYTES = 2 * 1024 * 1024;

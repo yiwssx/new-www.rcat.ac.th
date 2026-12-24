@@ -1,0 +1,273 @@
+// Refresh only the existing private SSR Candidate, using the protected main checkout.
+// No gateway mode/route, D1, secret, standby or Vercel changes.
+import { execFileSync } from "node:child_process";
+import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { randomUUID } from "node:crypto";
+import { createProviderReader, validatePrivateReleaseConfigs } from "./private-release.mjs";
+import { guardedTransition, readVersionOutput } from "./live-gateway-release.mjs";
+import { buildFieldRequest, documentWitness, extractAsset, providerSnapshot, readBounded } from "./private-field.mjs";
+import { SITE_ORIGIN, validIngressSecret } from "./production-boundary.mjs";
+import { standbyEntryPath } from "../web-failover/standby-release.mjs";
+
+const CANDIDATE = "rcat-web-parity-candidate";
+const GATEWAY = "rcat-saas-gateway";
+const CONFIG = "cloudflare/web-parity/wrangler.candidate.json";
+const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+const ACTION = "REFRESH_PRIVATE_PARITY_CANDIDATE";
+function need(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+export function validateRefreshEnvironment(env) {
+  need(
+    env.CONFIRMATION === ACTION &&
+      env.GITHUB_ACTIONS === "true" &&
+      env.GITHUB_REF === "refs/heads/main" &&
+      env.GITHUB_EVENT_NAME === "workflow_dispatch" &&
+      /^[a-f0-9]{40}$/.test(env.GITHUB_SHA || "") &&
+      env.GITHUB_SHA === env.EXPECTED_SHA &&
+      UUID.test(env.EXPECTED_CANDIDATE_VERSION || "") &&
+      UUID.test(env.EXPECTED_GATEWAY_VERSION || "") &&
+      /^[a-f0-9]{32}$/.test(env.CLOUDFLARE_ACCOUNT_ID || "") &&
+      env.CLOUDFLARE_API_TOKEN &&
+      validIngressSecret(env.PARITY_INGRESS_SECRET),
+    "Protected exact-revision Candidate refresh required"
+  );
+}
+
+export function validateRefreshSnapshot(baseline, current, candidateVersion) {
+  const before = JSON.parse(baseline);
+  const after = JSON.parse(current);
+  before.versions[CANDIDATE] = candidateVersion;
+  need(JSON.stringify(before) === JSON.stringify(after), "Provider state changed outside reviewed Candidate");
+}
+
+export function validateRefreshBindings(oldBindings, newBindings) {
+  const describe = (bindings) => {
+    need(Array.isArray(bindings) && bindings.length === 8, "Unexpected Candidate binding inventory");
+    const rows = bindings.map(({ name, type, service }) => [name, type, service || ""]).sort();
+    const expected = [
+      ["ASSETS", "assets", ""],
+      ["CANONICAL_API", "service", "rcat-public-api-preview"],
+      ["PUBLIC_API", "service", "rcat-public-api-preview"],
+      ...[
+        "APPS_SCRIPT_BRIDGE_TOKEN",
+        "CMS_AUTH_PROXY_SECRET",
+        "COMPLAINT_API_URI",
+        "GOOGLE_APPS_SCRIPT_URL",
+        "PARITY_INGRESS_SECRET"
+      ].map((name) => [name, "secret_text", ""])
+    ].sort();
+    need(JSON.stringify(rows) === JSON.stringify(expected), "Unexpected Candidate bindings or secret metadata");
+    return rows;
+  };
+  describe(oldBindings);
+  describe(newBindings);
+}
+
+export async function candidateWitness(home, request, expectedEntry) {
+  need(home.status === 200, "Candidate document unavailable");
+  const html = (await readBounded(home)).toString("utf8");
+  documentWitness(home, html);
+  const entry = extractAsset(html, /<script\b[^>]*>/gi, 'data-rcat-client-entry="true"', /\bsrc="([^"]+)"/);
+  const css = extractAsset(html, /<link\b[^>]*>/gi, 'data-rcat-client-stylesheet="true"', /\bhref="([^"]+)"/);
+  need(!expectedEntry || entry === expectedEntry, "Candidate build asset does not match reviewed source");
+  for (const [path, media] of [
+    [entry, /javascript/i],
+    [css, /text\/css/i]
+  ]) {
+    const r = await request(path);
+    try {
+      need(
+        r.status === 200 &&
+          r.headers.get("x-rcat-ssr-asset") === "candidate" &&
+          media.test(r.headers.get("content-type") || ""),
+        "Candidate asset witness failed"
+      );
+      need((await readBounded(r)).length > 0, "Candidate asset is empty");
+    } finally {
+      if (!r.bodyUsed) await r.body?.cancel().catch(() => undefined);
+    }
+  }
+  return entry;
+}
+
+async function witness(secret, expectedEntry) {
+  const request = (path) =>
+    fetch(SITE_ORIGIN + path, {
+      headers: { "Cache-Control": "no-cache" },
+      redirect: "error",
+      signal: AbortSignal.timeout(30000)
+    });
+  const health = await request("/_rcat/saas-health");
+  need(health.ok, "Live gateway unavailable");
+  const state = await health.json();
+  need(
+    state.service === GATEWAY && state.configured === true && state.mode === "auto" && state.trustedIngress === true,
+    "Gateway is not in trusted auto mode"
+  );
+  const home = await request("/");
+  if (home.headers.get("x-rcat-ssr-mode") === "candidate") {
+    need(
+      ["primary-402", "primary-502", "primary-503", "primary-504", "primary-network", "circuit-open"].includes(
+        home.headers.get("x-rcat-failover")
+      ),
+      "Missing automatic fallback provenance"
+    );
+    return candidateWitness(home, request, expectedEntry);
+  }
+  // When Vercel has recovered, do not force it offline. Use the same temporary remote
+  // Service Binding mechanism as the existing private-field check; no persistent preview.
+  await home.body?.cancel().catch(() => undefined);
+  need(home.ok, "Canonical site unavailable");
+  const directory = mkdtempSync(join(tmpdir(), "rcat-refresh-field-"));
+  let platform;
+  try {
+    const configPath = join(directory, "wrangler.json");
+    writeFileSync(
+      configPath,
+      JSON.stringify({
+        name: "rcat-field-" + randomUUID(),
+        compatibility_date: "2026-10-29",
+        workers_dev: false,
+        preview_urls: false,
+        routes: [],
+        send_metrics: false,
+        services: [{ binding: "CANDIDATE", service: CANDIDATE, remote: true }]
+      }),
+      { mode: 0o600 }
+    );
+    const { getPlatformProxy } = await import("wrangler");
+    platform = await getPlatformProxy({ configPath, persist: false, remoteBindings: true });
+    const direct = (path) => {
+      const r = buildFieldRequest(path, secret);
+      return platform.env.CANDIDATE.fetch(r.url, {
+        method: r.method,
+        headers: r.headers,
+        redirect: "manual",
+        signal: r.signal
+      });
+    };
+    return await candidateWitness(await direct("/"), direct, expectedEntry);
+  } finally {
+    try {
+      await platform?.dispose();
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }
+}
+
+function emit(line) {
+  const path = process.env.RCAT_CANDIDATE_EVIDENCE_PATH;
+  need(path, "Missing evidence destination");
+  appendFileSync(path, line + "\n", { mode: 0o600 });
+}
+
+async function main() {
+  const env = process.env;
+  validateRefreshEnvironment(env);
+  validatePrivateReleaseConfigs();
+  const previous = env.EXPECTED_CANDIDATE_VERSION;
+  const sha = env.GITHUB_SHA;
+  const account = env.CLOUDFLARE_ACCOUNT_ID;
+  const token = env.CLOUDFLARE_API_TOKEN;
+  const secret = env.PARITY_INGRESS_SECRET;
+  const checkedOut = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  need(checkedOut === sha, "Checkout is not the reviewed main revision");
+  const expectedEntry = standbyEntryPath(readFileSync("dist/index.html", "utf8"));
+  const get = createProviderReader(token);
+  const script = "/accounts/" + account + "/workers/scripts/" + CANDIDATE;
+  const version = async (id) => (await get(script + "/versions/" + id, "worker deployments")).result;
+  const active = async () => {
+    const result = (await get(script + "/deployments", "worker deployments")).result?.deployments?.[0]?.versions;
+    need(
+      result?.length === 1 && result[0].percentage === 100 && UUID.test(result[0].version_id),
+      "Candidate active version is ambiguous"
+    );
+    return result[0].version_id;
+  };
+  const snapshot = () => providerSnapshot(account, token);
+  const baseline = await snapshot();
+  const versions = JSON.parse(baseline).versions;
+  need(
+    versions[CANDIDATE] === previous && versions[GATEWAY] === env.EXPECTED_GATEWAY_VERSION,
+    "Active versions differ from reviewed values"
+  );
+  const old = await version(previous);
+  need(old.id === previous, "Rollback version missing");
+  validateRefreshBindings(old.resources?.bindings, old.resources?.bindings);
+  const oldEntry = await witness(secret);
+  emit("CANDIDATE_REFRESH_PREFLIGHT=PASS; previous version " + previous);
+
+  const dir = mkdtempSync(join(tmpdir(), "rcat-candidate-refresh-"));
+  try {
+    const outputFile = join(dir, "version.jsonl");
+    const childEnv = {
+      ...env,
+      WRANGLER_OUTPUT_FILE_PATH: outputFile,
+      WRANGLER_LOG: "none",
+      CLOUDFLARE_SEND_METRICS: "false"
+    };
+    delete childEnv.PARITY_INGRESS_SECRET;
+    // Version upload retains existing secrets; do not re-supply or mutate their values.
+    execFileSync(
+      "pnpm",
+      ["exec", "wrangler", "versions", "upload", "--config", CONFIG, "--message", "Private parity candidate " + sha],
+      {
+        env: childEnv,
+        stdio: "ignore",
+        timeout: 180000
+      }
+    );
+    const next = readVersionOutput(readFileSync(outputFile, "utf8"), CANDIDATE);
+    const uploaded = await version(next);
+    need(
+      uploaded.id === next && uploaded.annotations?.["workers/message"] === "Private parity candidate " + sha,
+      "Uploaded Candidate source identity mismatch"
+    );
+    validateRefreshBindings(old.resources?.bindings, uploaded.resources?.bindings);
+    validateRefreshSnapshot(baseline, await snapshot(), previous);
+    emit("CANDIDATE_REFRESH_UPLOADED=" + next);
+    const deploy = async (id) => {
+      need([previous, next].includes(id), "Unexpected deployment version");
+      const r = await fetch("https://api.cloudflare.com/client/v4" + script + "/deployments", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ strategy: "percentage", versions: [{ version_id: id, percentage: 100 }] }),
+        redirect: "error",
+        signal: AbortSignal.timeout(30000)
+      });
+      need(r.ok && (await r.json()).success === true, "Candidate deployment failed");
+    };
+    await guardedTransition({
+      previous,
+      next,
+      returnToPrevious: false,
+      activate: deploy,
+      active,
+      verify: async () => {
+        await witness(secret, expectedEntry);
+        validateRefreshSnapshot(baseline, await snapshot(), next);
+      },
+      restoreVerify: async () => {
+        await witness(secret, oldEntry);
+        validateRefreshSnapshot(baseline, await snapshot(), previous);
+        emit("CANDIDATE_REFRESH_ROLLBACK=PASS");
+      }
+    });
+    emit("CANDIDATE_REFRESH=PASS; source " + sha + "; active " + next);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  main().catch(() => {
+    emit("CANDIDATE_REFRESH=FAIL; inspect active version and rollback witness before further changes");
+    process.exitCode = 1;
+  });
+}

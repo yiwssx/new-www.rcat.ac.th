@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  candidateWitness,
+  validateRefreshBindings,
+  validateRefreshEnvironment,
+  validateRefreshSnapshot
+} from "./candidate-refresh.mjs";
+import { readVersionOutput } from "./live-gateway-release.mjs";
+
+const candidate = "rcat-web-parity-candidate";
+const gateway = "rcat-saas-gateway";
+const previous = "00000000-0000-0000-0000-000000000001";
+const next = "00000000-0000-0000-0000-000000000002";
+const sha = "a".repeat(40);
+const env = {
+  CONFIRMATION: "REFRESH_PRIVATE_PARITY_CANDIDATE",
+  GITHUB_ACTIONS: "true",
+  GITHUB_REF: "refs/heads/main",
+  GITHUB_EVENT_NAME: "workflow_dispatch",
+  GITHUB_SHA: sha,
+  EXPECTED_SHA: sha,
+  EXPECTED_CANDIDATE_VERSION: previous,
+  EXPECTED_GATEWAY_VERSION: next,
+  CLOUDFLARE_ACCOUNT_ID: "a".repeat(32),
+  CLOUDFLARE_API_TOKEN: "fixture-token",
+  PARITY_INGRESS_SECRET: "private-fixture-ingress".repeat(3)
+};
+test("refresh requires explicit manual approval, exact main SHA and both existing versions", () => {
+  assert.doesNotThrow(() => validateRefreshEnvironment(env));
+  for (const key of Object.keys(env)) assert.throws(() => validateRefreshEnvironment({ ...env, [key]: "" }));
+  assert.throws(() => validateRefreshEnvironment({ ...env, EXPECTED_SHA: "b".repeat(40) }));
+  assert.throws(() => validateRefreshEnvironment({ ...env, GITHUB_REF: "refs/heads/other" }));
+  assert.throws(() => validateRefreshEnvironment({ ...env, CONFIRMATION: "DEPLOY_PRIVATE_PARITY_ONLY" }));
+});
+test("only Candidate version may change; gateway, standby, API and inventory retained", () => {
+  const old = {
+    names: [candidate, gateway, "standby", "api"],
+    versions: { [candidate]: previous, [gateway]: next, standby: previous, api: previous }
+  };
+  const current = { ...old, versions: { ...old.versions, [candidate]: next } };
+  assert.doesNotThrow(() => validateRefreshSnapshot(JSON.stringify(old), JSON.stringify(current), next));
+  for (const resource of [gateway, "standby", "api"]) {
+    const altered = { ...current, versions: { ...current.versions, [resource]: "unexpected" } };
+    assert.throws(() => validateRefreshSnapshot(JSON.stringify(old), JSON.stringify(altered), next));
+  }
+  assert.throws(() =>
+    validateRefreshSnapshot(JSON.stringify(old), JSON.stringify({ ...current, names: [...old.names, "extra"] }), next)
+  );
+});
+const bindings = [
+  { name: "ASSETS", type: "assets" },
+  { name: "PUBLIC_API", type: "service", service: "rcat-public-api-preview" },
+  { name: "CANONICAL_API", type: "service", service: "rcat-public-api-preview" },
+  ...[
+    "APPS_SCRIPT_BRIDGE_TOKEN",
+    "CMS_AUTH_PROXY_SECRET",
+    "COMPLAINT_API_URI",
+    "GOOGLE_APPS_SCRIPT_URL",
+    "PARITY_INGRESS_SECRET"
+  ].map((name) => ({ name, type: "secret_text" }))
+];
+test("candidate versions must have exactly the canonical bindings and five existing secret names", () => {
+  assert.doesNotThrow(() => validateRefreshBindings(bindings, [...bindings].reverse()));
+  assert.throws(() => validateRefreshBindings(bindings, bindings.slice(1)));
+  assert.throws(() => validateRefreshBindings(bindings, [...bindings.slice(0, -1), { name: "D1", type: "d1" }]));
+  assert.throws(() =>
+    validateRefreshBindings(
+      bindings,
+      bindings.map((b) => (b.type === "service" ? { ...b, service: "other" } : b))
+    )
+  );
+});
+test("only an upload for the exact Candidate can be promoted", () => {
+  const record = {
+    type: "version-upload",
+    version: 1,
+    worker_name: candidate,
+    worker_name_overridden: false,
+    version_id: next
+  };
+  assert.equal(readVersionOutput(JSON.stringify(record), candidate), next);
+  assert.throws(() => readVersionOutput(JSON.stringify({ ...record, worker_name: gateway }), candidate));
+  assert.throws(() => readVersionOutput(JSON.stringify(record), gateway));
+});
+const entry = "/assets/index-123456.js";
+const css = "/assets/index-123456.css";
+const nonce = "a".repeat(32);
+const document = () =>
+  new Response(
+    `<html data-rcat-ssr="true"><script nonce="${nonce}" data-rcat-client-entry="true" src="${entry}"></script><link data-rcat-client-stylesheet="true" href="${css}"></html>`,
+    {
+      headers: {
+        "Content-Type": "text/html",
+        "Cache-Control": "no-store",
+        "X-RCAT-SSR-Mode": "candidate",
+        "Content-Security-Policy": "script-src 'nonce-" + nonce + "'"
+      }
+    }
+  );
+test("refresh witnesses exact SSR entry and both candidate assets, rejecting stale source or asset failures", async () => {
+  const paths = [];
+  const request = async (path) => {
+    paths.push(path);
+    return new Response("asset", {
+      headers: { "Content-Type": path === entry ? "text/javascript" : "text/css", "X-RCAT-SSR-Asset": "candidate" }
+    });
+  };
+  assert.equal(await candidateWitness(document(), request, entry), entry);
+  assert.deepEqual(paths, [entry, css]);
+  await assert.rejects(candidateWitness(document(), request, "/assets/other-123456.js"));
+  await assert.rejects(candidateWitness(document(), async () => new Response("missing", { status: 404 }), entry));
+  await assert.rejects(candidateWitness(new Response("primary"), request, entry));
+});
