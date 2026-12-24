@@ -6,6 +6,7 @@ import {
   candidateRuntimeImpact,
   isTrustedMainCI,
   candidateWitness,
+  publicWitnessRequest,
   validateRefreshBindings,
   validateRefreshEnvironment,
   validateRefreshSnapshot
@@ -231,4 +232,59 @@ test("post-activation witness checks exact Candidate marker even when the client
     ),
     (error) => candidateFailureCode(error) === "RELEASE_MARKER_MISMATCH"
   );
+});
+
+test("public asset witnesses use fresh cache keys without relaxing provenance or media checks", async () => {
+  const marker = "/assets/rcat-parity-release.json";
+  const expected = { sha, runtimeFingerprint: "1".repeat(64) };
+  const seen = [];
+  const fetcher = async (url, options) => {
+    const parsed = new URL(url);
+    seen.push(parsed);
+    assert.equal(parsed.origin, "https://www.rcat.ac.th");
+    assert.equal(options.redirect, "error");
+    assert.equal(options.headers["Cache-Control"], "no-cache");
+    const media = parsed.pathname === entry ? "text/javascript" : "text/css";
+    // CDN HIT can return identical bytes but omit the worker provenance header.
+    if (!parsed.searchParams.has("rcat_verify"))
+      return new Response("asset", { headers: { "Content-Type": media, "CF-Cache-Status": "HIT" } });
+    const headers = { "X-RCAT-SSR-Asset": "candidate", "CF-Cache-Status": "MISS" };
+    return parsed.pathname === marker
+      ? Response.json(expected, { headers })
+      : new Response("asset", { headers: { ...headers, "Content-Type": media } });
+  };
+  const request = (path) => publicWitnessRequest(path, fetcher);
+  for (let attempt = 0; attempt < 2; attempt++)
+    assert.equal(await candidateWitness(document(), request, entry, entry, expected), entry);
+  assert.deepEqual(
+    seen.map((url) => url.pathname),
+    [entry, css, marker, entry, css, marker]
+  );
+  assert.equal(new Set(seen.map((url) => url.searchParams.get("rcat_verify"))).size, 6);
+  await request("/");
+  await request("/_rcat/saas-health");
+  assert.ok(seen.slice(-2).every((url) => !url.search));
+  for (const headers of [
+    { "Content-Type": "text/javascript" },
+    { "Content-Type": "text/html", "X-RCAT-SSR-Asset": "candidate" }
+  ]) {
+    let calls = 0;
+    await assert.rejects(
+      awaitCandidateWitness(
+        () =>
+          candidateWitness(
+            document(),
+            (path) =>
+              publicWitnessRequest(path, async () => {
+                calls++;
+                return new Response("asset", { headers });
+              }),
+            entry
+          ),
+        async () => assert.fail("unexpected retry")
+      ),
+      (error) => candidateFailureCode(error) === "ASSET_WITNESS"
+    );
+    assert.equal(calls, 1);
+  }
 });

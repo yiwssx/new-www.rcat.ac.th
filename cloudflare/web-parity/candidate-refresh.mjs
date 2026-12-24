@@ -193,13 +193,23 @@ export function candidateFailureCode(error) {
   return witnessFailureCodes.get(error?.message) ?? "UNCLASSIFIED";
 }
 
+export function publicWitnessRequest(path, fetcher = fetch) {
+  // A normal CDN HIT may omit the Candidate provenance header even when
+  // the bytes match. Use a unique cache key only for the reviewed assets and
+  // release marker; all HTTP, provenance and content checks remain strict.
+  const url = new URL(SITE_ORIGIN + path);
+  if (path === "/assets/rcat-parity-release.json" || /^\/assets\/[\w.-]+-[\w-]+\.(?:js|css)$/.test(path)) {
+    url.searchParams.set("rcat_verify", randomUUID());
+  }
+  return fetcher(url.href, {
+    headers: { "Cache-Control": "no-cache" },
+    redirect: "error",
+    signal: AbortSignal.timeout(30000)
+  });
+}
+
 async function witness(secret, expectedEntry, previousEntry, expectedRelease, previousSha) {
-  const request = (path) =>
-    fetch(SITE_ORIGIN + path, {
-      headers: { "Cache-Control": "no-cache" },
-      redirect: "error",
-      signal: AbortSignal.timeout(30000)
-    });
+  const request = (path) => publicWitnessRequest(path);
   const health = await request("/_rcat/saas-health");
   need(health.ok, "Live gateway unavailable");
   const state = await health.json();
