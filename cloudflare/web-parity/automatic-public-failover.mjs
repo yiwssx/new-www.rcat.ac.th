@@ -1,6 +1,7 @@
-// Automatic recovery is deliberately restricted to public reads. Explicit
-// primary/standby modes remain operator-owned and never replay requests.
+// Public reads may recover after a failed dispatch. CMS selects the runtime
+// before dispatch and never replays a protected request.
 import registry from "../../config/public-routes.json" with { type: "json" };
+import vercel from "../../vercel.json" with { type: "json" };
 import { SITE_ORIGIN } from "./production-boundary.mjs";
 import { isPublicReadPath } from "./ssr-transport.ts";
 
@@ -16,6 +17,18 @@ const RESERVED = new Set([
   "undefined"
 ]);
 const ROOT_ASSETS = new Set(["/rcat-logo-128.png", "/mourning-ribbon.svg", "/favicon.ico", "/robots.txt"]);
+// Reuse the existing deployed private CSR and canonical CMS auth route tables.
+const CMS_DOCUMENTS = new Set(
+  vercel.rewrites.filter(({ destination }) => destination === "/csr.html").map(({ source }) => source)
+);
+const CMS_APIS = new Set([
+  ...vercel.rewrites
+    .filter(({ destination }) => destination.startsWith("/api/cms-auth?_rcatCmsRoute="))
+    .map(({ source }) => source),
+  "/api/admin-proxy",
+  "/api/apps-script-proxy",
+  "/api/health-aggregation"
+]);
 const RETRYABLE = new Set([502, 503, 504]);
 const COOLDOWN_MS = 30_000;
 const PRIMARY_TIMEOUT_MS = 10_000;
@@ -57,6 +70,27 @@ export function publicFailoverKind(request) {
   const legacy = /^\/([^/]+)$/.exec(path);
   if (legacy && safeSlug(legacy[1]) && !RESERVED.has(decodeURIComponent(legacy[1]).toLowerCase())) return "document";
   return null;
+}
+
+// Never classify a protected route as replayable public traffic. The original
+// credential-bearing request goes to exactly one existing canonical handler.
+export function isCmsRuntimePath(request) {
+  const url = new URL(request.url);
+  if (
+    url.origin !== SITE_ORIGIN ||
+    url.pathname.length + url.search.length > 4096 ||
+    request.headers.has("Range") ||
+    [...url.searchParams.keys()].some(
+      (key) => key.toLowerCase().startsWith("_rcat") || key.toLowerCase() === "_vercel_share"
+    )
+  )
+    return false;
+  if (CMS_APIS.has(url.pathname)) return true;
+  return (
+    ["GET", "HEAD"].includes(request.method) &&
+    ((CMS_DOCUMENTS.has(url.pathname) && !url.pathname.includes(":")) ||
+      /^\/admin(?:\/[A-Za-z0-9_-]+)+\/?$/.test(url.pathname))
+  );
 }
 
 function providerPaused(response) {
@@ -147,7 +181,42 @@ export function createPublicFailover({
   let releaseProbe = false;
   return async (request, { primary, standby }) => {
     const kind = publicFailoverKind(request);
-    if (!kind) return primary(request, request.signal);
+    if (!kind) {
+      if (!verifyRelease || !isCmsRuntimePath(request)) return primary(request, request.signal);
+      if (request.signal.aborted) return unavailable();
+      // Reuse the public release witness and cooldown. Probe only anonymous,
+      // fixed metadata endpoints, BEFORE forwarding cookies, CSRF or a body.
+      // Never retry a selected CMS operation, even on a provider pause.
+      if (retryAt !== 0 && now() < retryAt) return standby(request);
+      if (now() >= releaseVerifiedUntil) {
+        let matched = false;
+        try {
+          matched = await verifyRelease({ primary, standby }, request.signal);
+        } catch {
+          // No trusted readiness witness: prefer the existing Candidate.
+        }
+        if (request.signal.aborted) return unavailable();
+        if (!matched) {
+          releaseVerifiedUntil = 0;
+          retryAt = now() + cooldown;
+          return standby(request);
+        }
+        releaseVerifiedUntil = now() + cooldown;
+        retryAt = 0;
+      }
+      try {
+        const response = await primary(request, request.signal);
+        if (providerPaused(response) || RETRYABLE.has(response.status)) {
+          releaseVerifiedUntil = 0;
+          retryAt = now() + cooldown;
+        }
+        return response; // The mutation might have executed; never replay.
+      } catch (error) {
+        releaseVerifiedUntil = 0;
+        retryAt = now() + cooldown;
+        throw error;
+      }
+    }
     if (request.signal.aborted) return unavailable();
     const isProbe = retryAt !== 0;
     if (isProbe && (now() < retryAt || probing)) {
