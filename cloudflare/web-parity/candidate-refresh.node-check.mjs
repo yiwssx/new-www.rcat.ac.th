@@ -314,8 +314,7 @@ test("asset diagnostics distinguish JS and CSS HTTP, provenance and media failur
           async () => assert.fail("asset failure must never retry")
         ),
         (error) =>
-          candidateFailureCode(error) === `ASSET_${kind}_${category}` &&
-          !error.message.includes("private-fixture")
+          candidateFailureCode(error) === `ASSET_${kind}_${category}` && !error.message.includes("private-fixture")
       );
       assert.deepEqual(paths, kind === "JS" ? [entry] : [entry, css]);
     }
