@@ -104,18 +104,17 @@ export async function candidateWitness(home, request, expectedEntry, previousEnt
     throw new CandidatePropagationPending("Known previous Candidate still visible");
   }
   need(!expectedEntry || entry === expectedEntry, "Candidate build asset does not match reviewed source");
-  for (const [path, media] of [
-    [entry, /javascript/i],
-    [css, /text\/css/i]
+  for (const [kind, path, media] of [
+    ["JS", entry, /javascript/i],
+    ["CSS", css, /text\/css/i]
   ]) {
     const r = await request(path);
     try {
-      need(
-        r.status === 200 &&
-          r.headers.get("x-rcat-ssr-asset") === "candidate" &&
-          media.test(r.headers.get("content-type") || ""),
-        "Candidate asset witness failed"
-      );
+      // Report only fixed kinds and failure categories; never response payloads
+      // or raw headers. These remain strict, non-retryable asset checks.
+      need(r.status === 200, `Candidate ${kind} asset HTTP witness failed`);
+      need(r.headers.get("x-rcat-ssr-asset") === "candidate", `Candidate ${kind} asset provenance witness failed`);
+      need(media.test(r.headers.get("content-type") || ""), `Candidate ${kind} asset media witness failed`);
       need((await readBounded(r)).length > 0, "Candidate asset is empty");
     } finally {
       if (!r.bodyUsed) await r.body?.cancel().catch(() => undefined);
@@ -168,7 +167,12 @@ const witnessFailureCodes = new Map([
   ["Known previous Candidate still visible", "PROPAGATION_TIMEOUT"],
   ["Candidate document unavailable", "DOCUMENT_HTTP"],
   ["Candidate build asset does not match reviewed source", "ENTRY_MISMATCH"],
-  ["Candidate asset witness failed", "ASSET_WITNESS"],
+  ["Candidate JS asset HTTP witness failed", "ASSET_JS_HTTP"],
+  ["Candidate JS asset provenance witness failed", "ASSET_JS_PROVENANCE"],
+  ["Candidate JS asset media witness failed", "ASSET_JS_MEDIA"],
+  ["Candidate CSS asset HTTP witness failed", "ASSET_CSS_HTTP"],
+  ["Candidate CSS asset provenance witness failed", "ASSET_CSS_PROVENANCE"],
+  ["Candidate CSS asset media witness failed", "ASSET_CSS_MEDIA"],
   ["Candidate asset is empty", "ASSET_EMPTY"],
   ["Candidate release marker unavailable", "RELEASE_MARKER_HTTP"],
   ["Candidate release marker mismatch", "RELEASE_MARKER_MISMATCH"],
