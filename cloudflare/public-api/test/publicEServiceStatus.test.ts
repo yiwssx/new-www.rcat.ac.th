@@ -154,7 +154,11 @@ describe("E-Service anonymous reachability snapshot", () => {
     }
   );
 
-  it("bounds all 17 reviewed origins to one request each and four parallel probes", async () => {
+  it("bounds all 19 reviewed origins to one request each and four parallel probes", async () => {
+    expect(ESERVICE_PROBE_ORIGINS).toHaveLength(19);
+    expect(ESERVICE_PROBE_ORIGINS).toEqual(
+      expect.arrayContaining(["https://radio.rcat.ac.th", "https://pos.rcat.ac.th"])
+    );
     const { db, env } = createEnv();
     const insert = db.prepare("INSERT INTO external_services VALUES (?, ?, ?)");
     for (const origin of ESERVICE_PROBE_ORIGINS) insert.run(origin + "/", 1, 20);
