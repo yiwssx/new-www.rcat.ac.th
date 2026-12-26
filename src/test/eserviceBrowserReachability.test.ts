@@ -72,6 +72,27 @@ describe("E-Service browser fallback", () => {
     expect(fetchMock).toHaveBeenCalledWith(student + "/web/Login.htm?mode=indexStudent", expect.any(Object));
   });
 
+  it("probes enabled POS and Radio root entries only on an explicit current Worker unknown", async () => {
+    const radio = "https://radio.rcat.ac.th";
+    const pos = "https://pos.rcat.ac.th";
+    const current = { checkedAt: now, statuses: { [radio]: "unknown", [pos]: "unknown" } } as const;
+    expect(
+      browserFallbackOrigins([radio + "/", pos + "/", "https://pos.rcat.ac.th.evil.example"], current, now)
+    ).toEqual([radio, pos]);
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue({ type: "opaque", status: 0 } as Response);
+    vi.stubGlobal("fetch", fetchMock);
+    const reached = await probeBrowserFallbacks([radio, pos], new AbortController().signal);
+    expect(reached.sort()).toEqual([pos, radio].sort());
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    for (const origin of [radio, pos]) {
+      expect(fetchMock).toHaveBeenCalledWith(
+        origin + "/",
+        expect.objectContaining({ method: "HEAD", mode: "no-cors", credentials: "omit", referrerPolicy: "no-referrer" })
+      );
+    }
+    expect(mergeBrowserFallback(current, reached)?.statuses).toEqual({ [radio]: "online", [pos]: "online" });
+  });
+
   it("does not turn browser rejection, error response or timeout into offline", async () => {
     vi.useFakeTimers();
     const fetchMock = vi

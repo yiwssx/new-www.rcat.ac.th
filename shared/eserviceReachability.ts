@@ -19,7 +19,9 @@ export const ESERVICE_PROBE_ORIGINS = [
   "https://iot.rcat.ac.th:1880",
   "https://iot.rcat.ac.th:3000",
   "https://pdf.rcat.ac.th",
-  "https://anyflip.rcat.ac.th"
+  "https://anyflip.rcat.ac.th",
+  "https://radio.rcat.ac.th",
+  "https://pos.rcat.ac.th"
 ] as const;
 
 export const ESERVICE_STATUS_PATH = "/api/public/eservice-status";

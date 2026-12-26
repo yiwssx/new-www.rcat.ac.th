@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 import { ESERVICE_PROBE_ORIGINS, ESERVICE_STATUS_PATH } from "../../shared/eserviceReachability";
 import { createPublicHomeSnapshot, installPublicHomeFixture } from "./fixtures/publicHomeCarouselFixture";
 
-const services = [...ESERVICE_PROBE_ORIGINS, "https://www.rcat.ac.th", "https://www.rcat.ac.th"].map((href, i) => ({
+const radio = "https://radio.rcat.ac.th";
+const pos = "https://pos.rcat.ac.th";
+const services = ESERVICE_PROBE_ORIGINS.map((href, i) => ({
   id: `service-${i}`,
   title: i === 0 ? "ระบบบริหารสถานศึกษาและการติดตามประเมินผลนักเรียนนักศึกษาระดับสถานศึกษา" : `บริการ RCAT ${i + 1}`,
   description: "คำอธิบายบริการสำหรับนักเรียน นักศึกษา ผู้ปกครอง ครู และบุคลากร ไม่ตัดข้อความ",
@@ -33,6 +35,9 @@ for (const width of [320, 390, 1199, 1200, 1363]) {
         if (new URL(request.url()).origin === ESERVICE_PROBE_ORIGINS[2]) {
           expect(new URL(request.url()).pathname).toBe("/web/Login.htm");
           await route.fulfill({ status: 200 });
+        } else if (new URL(request.url()).origin === pos) {
+          expect(new URL(request.url()).pathname).toBe("/");
+          await route.fulfill({ status: 200 });
         } else {
           await route.abort();
         }
@@ -51,7 +56,9 @@ for (const width of [320, 390, 1199, 1200, 1363]) {
             [ESERVICE_PROBE_ORIGINS[0]]: "online",
             [ESERVICE_PROBE_ORIGINS[1]]: "offline",
             [ESERVICE_PROBE_ORIGINS[2]]: "unknown",
-            [ESERVICE_PROBE_ORIGINS[3]]: "unknown"
+            [ESERVICE_PROBE_ORIGINS[3]]: "unknown",
+            [radio]: "online",
+            [pos]: "unknown"
           }
         })
       });
@@ -66,8 +73,11 @@ for (const width of [320, 390, 1199, 1200, 1363]) {
     await expect(cards.nth(1).getByText("Offline", { exact: true })).toBeVisible();
     await expect(cards.nth(2).getByText("Online", { exact: true })).toBeVisible();
     await expect(cards.nth(3).getByText("ไม่ทราบ", { exact: true })).toBeVisible();
-    expect(probes.sort()).toEqual([ESERVICE_PROBE_ORIGINS[2], ESERVICE_PROBE_ORIGINS[3]].sort());
-    await expect(cards.nth(17).getByText("ไม่ระบุ", { exact: true })).toBeVisible();
+    await expect(cards.nth(17)).toHaveAttribute("href", radio);
+    await expect(cards.nth(17).getByText("Online", { exact: true })).toBeVisible();
+    await expect(cards.nth(18)).toHaveAttribute("href", pos);
+    await expect(cards.nth(18).getByText("Online", { exact: true })).toBeVisible();
+    expect(probes.sort()).toEqual([ESERVICE_PROBE_ORIGINS[2], ESERVICE_PROBE_ORIGINS[3], pos].sort());
     await expect(visible.getByRole("heading", { level: 2 })).toHaveCount(1);
     expect(reads).toBe(1);
     const geometry = await cards.evaluateAll((links) => {
