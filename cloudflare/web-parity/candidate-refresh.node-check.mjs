@@ -161,7 +161,7 @@ test("unexpected source and failed security or asset witnesses are not retried",
   );
   await assert.rejects(
     awaitCandidateWitness(() => candidateWitness(document(), request, entry, old), wait),
-    (error) => candidateFailureCode(error) === "ASSET_WITNESS"
+    (error) => candidateFailureCode(error) === "ASSET_JS_HTTP"
   );
   await assert.rejects(
     awaitCandidateWitness(() => candidateWitness(new Response("invalid"), request, entry, old), wait),
@@ -264,9 +264,9 @@ test("public asset witnesses use fresh cache keys without relaxing provenance or
   await request("/");
   await request("/_rcat/saas-health");
   assert.ok(seen.slice(-2).every((url) => !url.search));
-  for (const headers of [
-    { "Content-Type": "text/javascript" },
-    { "Content-Type": "text/html", "X-RCAT-SSR-Asset": "candidate" }
+  for (const [headers, code] of [
+    [{ "Content-Type": "text/javascript" }, "ASSET_JS_PROVENANCE"],
+    [{ "Content-Type": "text/html", "X-RCAT-SSR-Asset": "candidate" }, "ASSET_JS_MEDIA"]
   ]) {
     let calls = 0;
     await assert.rejects(
@@ -283,8 +283,41 @@ test("public asset witnesses use fresh cache keys without relaxing provenance or
           ),
         async () => assert.fail("unexpected retry")
       ),
-      (error) => candidateFailureCode(error) === "ASSET_WITNESS"
+      (error) => candidateFailureCode(error) === code
     );
     assert.equal(calls, 1);
+  }
+});
+
+test("asset diagnostics distinguish JS and CSS HTTP, provenance and media failures without retry or leaking values", async () => {
+  for (const [kind, target] of [
+    ["JS", entry],
+    ["CSS", css]
+  ]) {
+    for (const category of ["HTTP", "PROVENANCE", "MEDIA"]) {
+      const paths = [];
+      const body = "private-fixture-body";
+      const request = async (path) => {
+        paths.push(path);
+        const media = path === entry ? "text/javascript" : "text/css";
+        return new Response(body, {
+          status: path === target && category === "HTTP" ? 404 : 200,
+          headers: {
+            "Content-Type": path === target && category === "MEDIA" ? "text/private-fixture-media" : media,
+            "X-RCAT-SSR-Asset": path === target && category === "PROVENANCE" ? "private-fixture-header" : "candidate"
+          }
+        });
+      };
+      await assert.rejects(
+        awaitCandidateWitness(
+          () => candidateWitness(document(), request, entry),
+          async () => assert.fail("asset failure must never retry")
+        ),
+        (error) =>
+          candidateFailureCode(error) === `ASSET_${kind}_${category}` &&
+          !error.message.includes("private-fixture")
+      );
+      assert.deepEqual(paths, kind === "JS" ? [entry] : [entry, css]);
+    }
   }
 });
