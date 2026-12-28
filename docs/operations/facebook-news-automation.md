@@ -84,3 +84,41 @@ the operation. A failed or partial provisioning is not an invitation to retry:
 keep the route disabled, inspect exact name/version metadata and request an
 explicit scoped recovery decision. Rotation/revocation, enablement, publication
 and any Gateway route are separate operations.
+
+## Exact award access and publication test
+
+A separate, path-specific Cloudflare Access Service Auth application must first
+be authorized for the exact Worker import endpoint. Use only a dedicated
+short-lived service token, no Access bypass and no changes to the existing
+worker-wide policies. Store its Client ID and secret as protected GitHub
+Production environment secrets `FACEBOOK_IMPORT_ACCESS_CLIENT_ID` and
+`FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET`. Do not display either value or reuse
+the credential for another route.
+
+After provisioning with the import feature still disabled, the same workflow
+accepts `operation=verify-disabled`. It uses the two Access secrets only,
+verifies unauthenticated Access denial, tests a different protected path with
+the same Access credential to prove scope isolation, and independently expects
+the actual import Worker to reject the request with its exact disabled
+503 response. It does not have the bearer or Graph token and cannot publish.
+
+After separate owner authorization to enable the import flag, dispatch
+`operation=publish-one` using the same reviewed exact main and at most 24 hours
+remaining on the service-token expiry. The protected Production job accepts no
+post ID, category, arbitrary URL or body inputs: the single test source is
+1737015713245394_1797916425676560, category ผลงานและความภาคภูมิใจ. It first proves
+Access isolation and Worker 401 denial without the bearer, validates the exact
+public Graph source and confirms no existing published slug. Only then does it
+attempt one import. It requires a 201 exact receipt, independent public Worker
+source/body/media identity, then a second identical request must return the
+exact 409 duplicate refusal with unchanged public row metadata. The public
+website is checked for the published award. No Graph text, bearer, Access
+credential, response payload, headers or other secrets are logged or uploaded
+as artifacts.
+
+**Stop on any ambiguous write or readback failure; do not replay.** If the
+publication receipt was received but a later verification fails, check
+database/public evidence read-only and request a scoped recovery decision.
+The workflow cannot enable the import feature or modify Access, D1, DNS, or
+any other system directly. Future post selection and scheduled publication
+require a separate approved caller design.

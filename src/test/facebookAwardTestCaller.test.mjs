@@ -1,0 +1,158 @@
+// @vitest-environment node
+/* global URL, Response */
+import { describe, expect, it, vi } from "vitest";
+import { runAwardTest } from "../../scripts/facebook/verify-publish-award.mjs";
+const ORIGIN = "https://rcat-public-api-preview.rcat-digital.workers.dev";
+const PAGE = "1737015713245394";
+const POST = "1797916425676560";
+const CATEGORY = "ผลงานและความภาคภูมิใจ";
+const SLUG = `facebook-${PAGE}-${POST}`;
+const ID = `facebook-post-${PAGE}-${POST}`;
+const CANONICAL = `https://www.facebook.com/1609435494524655/posts/${POST}`;
+const originalMessage = "ตัวอย่างข้อความต้นฉบับของผู้ได้รับรางวัล นายอดิศร โนนนอก";
+const timestamp = "2026-12-28T02:00:00.000Z";
+const mediaId = `facebook-graph-${POST}-${"a".repeat(32)}`;
+const now = Date.parse("2026-12-28T05:00:00Z");
+const env = {
+  GITHUB_REF: "refs/heads/main",
+  GITHUB_SHA: "a".repeat(40),
+  EXPECTED_SHA: "a".repeat(40),
+  FACEBOOK_IMPORT_ACCESS_CLIENT_ID: "fixture-client",
+  FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET: "fixture-access",
+  FACEBOOK_IMPORT_AUTOMATION_TOKEN: "A".repeat(43),
+  FACEBOOK_IMPORT_GRAPH_TOKEN: "fixture-graph",
+  FACEBOOK_IMPORT_EXPIRY: "2026-12-29T05:00:00Z"
+};
+const options = { now, pause: async () => {} };
+function fixture(overrides = {}) {
+  let published = Boolean(overrides.existing);
+  const mutations = [];
+  const markers = [];
+  const denied = () =>
+    new Response(null, {
+      status: 302,
+      headers: { Location: "https://rcat-101.cloudflareaccess.com/cdn-cgi/access/login/fixture" }
+    });
+  const fetcher = vi.fn(async (raw, init) => {
+    const url = new URL(raw);
+    expect(init.redirect).toBe("manual");
+    const headers = init.headers || {};
+    if (url.hostname === "graph.facebook.com") {
+      expect(headers).toEqual({ Authorization: "Bearer fixture-graph" });
+      expect(url.pathname).toBe(`/v25.0/${PAGE}_${POST}`);
+      return Response.json({
+        id: `${PAGE}_${POST}`,
+        from: { id: PAGE },
+        message: originalMessage,
+        created_time: timestamp,
+        permalink_url: CANONICAL,
+        is_published: true,
+        privacy: { value: "EVERYONE" },
+        ...overrides.graph
+      });
+    }
+    if (url.hostname === "www.rcat.ac.th") {
+      expect(headers.Authorization).toBeUndefined();
+      expect(url.pathname).toBe(`/content/${SLUG}`);
+      return new Response("<html>นายอดิศร โนนนอก</html>", { headers: { "Content-Type": "text/html" } });
+    }
+    expect(url.origin).toBe(ORIGIN);
+    if (url.pathname === "/api/automation/rcat-boundary-probe") {
+      expect(headers["CF-Access-Client-Id"]).toBe(env.FACEBOOK_IMPORT_ACCESS_CLIENT_ID);
+      expect(headers.Authorization).toBeUndefined();
+      return overrides.siblingOpen ? Response.json({ notFound: true }, { status: 404 }) : denied();
+    }
+    if (url.pathname === `/api/public/content/${SLUG}`) {
+      expect(headers.Authorization).toBeUndefined();
+      expect(headers["CF-Access-Client-Secret"]).toBeUndefined();
+      if (!published) return Response.json({ error: "not found" }, { status: 404 });
+      return Response.json({
+        item: {
+          id: ID,
+          slug: SLUG,
+          type: "news",
+          status: "published",
+          owner: "facebook-import",
+          template: "facebook-embed",
+          category: CATEGORY,
+          canonicalUrl: CANONICAL,
+          body: originalMessage,
+          publishAt: timestamp,
+          featuredMediaId: mediaId,
+          mediaIds: [mediaId],
+          updatedAt: timestamp,
+          ...overrides.publicItem
+        },
+        media: [
+          { id: mediaId, type: "image", owner: "facebook-import", mimeType: "image/jpeg", fileId: "fixtureFileId12345" }
+        ]
+      });
+    }
+    expect(url.pathname).toBe("/api/automation/facebook-import");
+    expect(init.method).toBe("POST");
+    if (!headers["CF-Access-Client-Id"])
+      return overrides.unauthOpen ? Response.json({ error: "Facebook import unavailable" }, { status: 503 }) : denied();
+    expect(headers["CF-Access-Client-Secret"]).toBe(env.FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET);
+    if (!headers.Authorization)
+      return overrides.disabled
+        ? Response.json({ error: "Facebook import unavailable" }, { status: 503 })
+        : Response.json({ error: "invalid service authorization" }, { status: 401 });
+    expect(headers.Authorization).toBe(`Bearer ${env.FACEBOOK_IMPORT_AUTOMATION_TOKEN}`);
+    expect(JSON.parse(init.body)).toEqual({ pageId: PAGE, postId: POST, category: CATEGORY });
+    mutations.push(JSON.parse(init.body));
+    if (overrides.networkFail) throw new Error("sensitive fixture");
+    if (published) return Response.json({ error: "source already exists or conflicts" }, { status: 409 });
+    published = true;
+    return Response.json({ id: ID, slug: SLUG, revision: 1 }, { status: 201 });
+  });
+  return { fetcher, mutations, markers, opts: { ...options, report: (marker) => markers.push(marker) } };
+}
+describe("exact one-award protected caller test", () => {
+  it("verifies no Access bypass, unrelated protected route, and disabled Worker with no authorized import mutation", async () => {
+    const f = fixture({ disabled: true });
+    expect(await runAwardTest("verify-disabled", env, f.fetcher, f.opts)).toBe("ACCESS_EXACT_AND_IMPORT_DISABLED");
+    expect(f.mutations).toHaveLength(0);
+    expect(f.fetcher).toHaveBeenCalledTimes(3);
+  });
+  it("publishes only the fixed source, independently matches Graph body/media, then confirms dedup and unchanged row", async () => {
+    const f = fixture();
+    expect(await runAwardTest("publish-one", env, f.fetcher, f.opts)).toBe(
+      "EXACT_AWARD_PUBLISHED; PUBLIC_SOURCE_MEDIA_AND_DEDUPE_PASS"
+    );
+    expect(f.mutations).toEqual(Array.from({ length: 2 }, () => ({ pageId: PAGE, postId: POST, category: CATEGORY })));
+    expect(f.markers).toEqual(["PUBLISH_REQUEST_STARTED; DO_NOT_REPLAY_IF_UNCERTAIN", "PUBLISH_RECEIPT_EXACT"]);
+  });
+  it("blocks incorrect source, expiry, operation, or missing token before provider calls", async () => {
+    const f = fixture();
+    for (const overrides of [
+      { GITHUB_REF: "refs/heads/not-main" },
+      { EXPECTED_SHA: "b".repeat(40) },
+      { FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET: "" },
+      { FACEBOOK_IMPORT_AUTOMATION_TOKEN: "" },
+      { FACEBOOK_IMPORT_EXPIRY: "2027-01-01T05:00:00Z" }
+    ])
+      await expect(runAwardTest("publish-one", { ...env, ...overrides }, f.fetcher, f.opts)).rejects.toThrow();
+    await expect(runAwardTest("wrong", env, f.fetcher, f.opts)).rejects.toThrow("OPERATION_REFUSED");
+    expect(f.fetcher).not.toHaveBeenCalled();
+  });
+  it("does not publish if Access scope, source proof, or public absence is not exact", async () => {
+    for (const overrides of [
+      { siblingOpen: true },
+      { unauthOpen: true },
+      { graph: { is_published: false } },
+      { existing: true }
+    ]) {
+      const f = fixture(overrides);
+      await expect(runAwardTest("publish-one", env, f.fetcher, f.opts)).rejects.toThrow();
+      expect(f.mutations).toHaveLength(0);
+    }
+  });
+  it("never automatically retries ambiguous publication or duplicate-tests a mismatched public source", async () => {
+    for (const overrides of [{ networkFail: true }, { publicItem: { body: "wrong" } }]) {
+      const f = fixture(overrides);
+      await expect(runAwardTest("publish-one", env, f.fetcher, f.opts)).rejects.toThrow();
+      expect(f.mutations).toHaveLength(1);
+      expect(f.markers[0]).toContain("DO_NOT_REPLAY");
+    }
+  });
+});
