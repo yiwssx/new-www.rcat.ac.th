@@ -1,0 +1,351 @@
+// @vitest-environment node
+import { DatabaseSync } from "node:sqlite";
+import { deflateSync } from "node:zlib";
+import { readFileSync, readdirSync } from "node:fs";
+import { URL as NodeURL } from "node:url";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import worker from "../src/index";
+import type { Env } from "../src/env";
+
+const path = "https://worker.example/api/automation/facebook-import";
+const pageId = "1737015713245394";
+const alias = "100063746585360";
+const postId = "1234567890123456";
+const category = "ผลงานและความภาคภูมิใจ";
+const message = "ตัวอย่างข่าวการได้รับรางวัล\nข้อความต้นฉบับ";
+const token = "A".repeat(43);
+const permalink = `https://www.facebook.com/${pageId}/posts/${postId}`;
+const source = {
+  id: pageId + "_" + postId,
+  from: { id: alias },
+  message,
+  created_time: "2026-12-28T02:09:00Z",
+  permalink_url: permalink,
+  full_picture: "https://scontent.fbcdn.net/source.png",
+  is_published: true,
+  privacy: { value: "EVERYONE" },
+  attachments: { data: [{ type: "photo", media: { image: { src: "https://scontent.fbcdn.net/source.png" } } }] }
+};
+const databases: DatabaseSync[] = [];
+function createDb() {
+  const db = new DatabaseSync(":memory:");
+  databases.push(db);
+  const dir = new NodeURL("../migrations/", import.meta.url);
+  for (const file of readdirSync(dir)
+    .filter((name) => /^\d+.*\.sql$/.test(name))
+    .sort())
+    db.exec(readFileSync(new NodeURL(file, dir), "utf8"));
+  function wrap(sql: string, params: (string | number | null)[] = []) {
+    return {
+      bind: (...next: (string | number | null)[]) => wrap(sql, next),
+      first: async () => db.prepare(sql).get(...params) ?? null,
+      run: async () => ({ meta: { changes: db.prepare(sql).run(...params).changes } }),
+      all: async () => ({ results: db.prepare(sql).all(...params) }),
+      execute: () => ({ meta: { changes: db.prepare(sql).run(...params).changes } })
+    };
+  }
+  const binding = {
+    prepare: (sql: string) => wrap(sql),
+    batch: async (statements: ReturnType<typeof wrap>[]) => {
+      db.exec("BEGIN");
+      try {
+        const out = statements.map((s) => s.execute());
+        db.exec("COMMIT");
+        return out;
+      } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+      }
+    }
+  } as unknown as D1Database;
+  return { db, binding };
+}
+async function makeEnv(overrides: Partial<Env> = {}) {
+  const { db, binding } = createDb();
+  const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)))]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  return {
+    db,
+    env: {
+      DB: binding,
+      FACEBOOK_IMPORT_ENABLED: "true",
+      FACEBOOK_IMPORT_TOKEN_SHA256: hash,
+      FACEBOOK_IMPORT_EXPIRES_AT: "2099-01-01T00:00:00Z",
+      FACEBOOK_IMPORT_GRAPH_TOKEN: "fixture-graph",
+      FACEBOOK_IMPORT_MEDIA_BRIDGE_URL: "https://script.google.com/macros/s/fixture/exec",
+      FACEBOOK_IMPORT_MEDIA_BRIDGE_TOKEN: "fixture-bridge",
+      FACEBOOK_IMPORT_RATE_LIMITER: { limit: async () => ({ success: true }) },
+      ...overrides
+    } satisfies Env
+  };
+}
+function request(body: unknown = { pageId, postId, category }, headers: Record<string, string> = {}, method = "POST") {
+  return new Request(path, {
+    method,
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...headers },
+    ...(method === "POST" ? { body: JSON.stringify(body) } : {})
+  });
+}
+function pngChunk(type: string, data: Buffer) {
+  const name = Buffer.from(type);
+  const payload = Buffer.concat([name, data]);
+  let crc = 0xffffffff;
+  for (const byte of payload) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+  }
+  const header = Buffer.alloc(4);
+  header.writeUInt32BE(data.length);
+  const trailer = Buffer.alloc(4);
+  trailer.writeUInt32BE((crc ^ 0xffffffff) >>> 0);
+  return Buffer.concat([header, payload, trailer]);
+}
+const ihdr = Buffer.alloc(13);
+ihdr.writeUInt32BE(240, 0);
+ihdr.writeUInt32BE(120, 4);
+ihdr[8] = 8;
+ihdr[9] = 2;
+const raster = Buffer.alloc((240 * 3 + 1) * 120);
+const image = new Uint8Array(
+  Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    pngChunk("IHDR", ihdr),
+    pngChunk("IDAT", deflateSync(raster)),
+    pngChunk("IEND", Buffer.alloc(0))
+  ])
+);
+function mockedFetch(overrides: Record<string, unknown> = {}, badReceipt = false) {
+  return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input));
+    if (url.hostname === "graph.facebook.com") {
+      expect(url.pathname).toMatch(new RegExp("_" + postId + "$"));
+      expect(init?.headers).toMatchObject({ Authorization: "Bearer fixture-graph" });
+      expect(url.searchParams.has("access_token")).toBe(false);
+      return Response.json({ ...source, ...overrides });
+    }
+    if (url.hostname === "scontent.fbcdn.net") {
+      expect(init?.headers).toBeUndefined();
+      expect(init?.redirect).toBe("error");
+      return new Response(image, { headers: { "Content-Type": "image/png" } });
+    }
+    if (url.hostname === "script.google.com") {
+      const payload = JSON.parse(String(init?.body));
+      expect(payload.appsScriptBridgeToken).toBe("fixture-bridge");
+      expect(url.searchParams.get("resource")).toBe("media-upload-start");
+      return Response.json({
+        uploadComplete: true,
+        asset: {
+          id: badReceipt ? "wrong" : payload.id,
+          type: "image",
+          mimeType: "image/png",
+          fileId: "fixtureFileId12345"
+        }
+      });
+    }
+    throw new Error("unexpected network destination");
+  });
+}
+function count(db: DatabaseSync, table: string) {
+  return Number(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()?.n);
+}
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+  for (const db of databases.splice(0)) db.close();
+});
+describe("isolated news-only Facebook automation", () => {
+  it("fails closed for missing config, disabled, expired, missing and wrong bearer, other methods and CORS", async () => {
+    const fetch = mockedFetch();
+    vi.stubGlobal("fetch", fetch);
+    const { env, db } = await makeEnv();
+    for (const override of [
+      { FACEBOOK_IMPORT_ENABLED: "false" },
+      { FACEBOOK_IMPORT_EXPIRES_AT: "2000-01-01" },
+      { FACEBOOK_IMPORT_GRAPH_TOKEN: undefined },
+      { FACEBOOK_IMPORT_MEDIA_BRIDGE_TOKEN: undefined },
+      { FACEBOOK_IMPORT_RATE_LIMITER: undefined }
+    ])
+      expect((await worker.fetch(request(), { ...env, ...override })).status).toBe(503);
+    for (const headers of [{ Authorization: "" }, { Authorization: "Bearer " + "B".repeat(43) }])
+      expect((await worker.fetch(request(undefined, headers), env)).status).toBe(401);
+    expect((await worker.fetch(request(undefined, {}, "OPTIONS"), env)).status).toBe(405);
+    const cross = await worker.fetch(request(undefined, { Origin: "https://www.rcat.ac.th" }), env);
+    expect(cross.status).toBe(403);
+    expect(cross.headers.get("Access-Control-Allow-Origin")).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(count(db, "contents")).toBe(0);
+  });
+  it("rejects caller-supplied content, category/account injection, unsupported method and oversized body", async () => {
+    const fetch = mockedFetch();
+    vi.stubGlobal("fetch", fetch);
+    const { env, db } = await makeEnv();
+    for (const invalid of [
+      { pageId, postId, category, title: "fake" },
+      { pageId, postId, category: "ประกาศ" },
+      { pageId: "123", postId, category },
+      { pageId, postId: "../../private", category },
+      { pageId, postId, category, imageUrl: "https://127.0.0.1" }
+    ])
+      expect((await worker.fetch(request(invalid), env)).status).toBe(422);
+    expect((await worker.fetch(request({ pageId, postId: "1".repeat(2000), category }), env)).status).toBe(413);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(count(db, "contents")).toBe(0);
+  });
+  it("refuses unverified private/foreign/mismatched source, SSRF and media receipt mismatch without D1 writes", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-28T03:00:00Z"), toFake: ["Date"] });
+    const { env, db } = await makeEnv();
+    for (const invalid of [
+      { is_published: false },
+      { privacy: { value: "SELF" } },
+      { from: { id: "987" } },
+      { id: pageId + "_123" },
+      { permalink_url: "https://www.facebook.com/123/posts/" + postId },
+      {
+        attachments: { data: [{ type: "photo", media: { image: { src: "https://fbcdn.net.evil.test/image.png" } } }] }
+      },
+      { attachments: { data: [{ type: "share", media: { image: { src: "https://scontent.fbcdn.net/source.png" } } }] } }
+    ]) {
+      const fetch = mockedFetch(invalid);
+      vi.stubGlobal("fetch", fetch);
+      expect((await worker.fetch(request(), env)).status).toBe(422);
+      expect(fetch).toHaveBeenCalledTimes(1);
+    }
+    vi.stubGlobal("fetch", mockedFetch({}, true));
+    expect((await worker.fetch(request(), env)).status).toBe(422);
+    expect(count(db, "contents")).toBe(0);
+    expect(count(db, "media_assets")).toBe(0);
+  });
+  it("publishes exact source once, stores verified media and audit/revision, refuses all aliases afterwards", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-28T03:00:00Z"), toFake: ["Date"] });
+    const { env, db } = await makeEnv();
+    const fetch = mockedFetch();
+    vi.stubGlobal("fetch", fetch);
+    const response = await worker.fetch(request(), env);
+    expect(response.status).toBe(201);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    const row = db.prepare("SELECT * FROM contents").get();
+    expect(row).toMatchObject({
+      type: "news",
+      status: "published",
+      owner: "facebook-import",
+      template: "facebook-embed",
+      category,
+      canonical_url: permalink,
+      body_snapshot: message,
+      revision: 1,
+      created_by: "automation:facebook-import"
+    });
+    expect(row?.featured_media_id).toMatch(/^facebook-graph-/);
+    expect(count(db, "media_assets")).toBe(1);
+    expect(count(db, "content_revisions")).toBe(1);
+    expect(count(db, "admin_audit_log")).toBe(1);
+    expect((await worker.fetch(request({ pageId: alias, postId, category }), env)).status).toBe(409);
+    db.prepare("UPDATE contents SET status='draft',deleted_at='2026-12-28'").run();
+    expect((await worker.fetch(request(), env)).status).toBe(409);
+    expect(count(db, "contents")).toBe(1);
+    expect(count(db, "media_assets")).toBe(1);
+    expect(fetch.mock.calls.filter(([url]) => new URL(String(url)).hostname === "script.google.com")).toHaveLength(1);
+  });
+  it("uploads only verified photo bytes through the bounded existing resumable bridge, and never forwards credentials on redirect", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-28T03:00:00Z"), toFake: ["Date"] });
+    const { env, db } = await makeEnv();
+    const calls: string[] = [];
+    const fallback = mockedFetch();
+    const uploadUrl = "https://www.googleapis.com/upload/drive/v3/files?upload_id=fixture";
+    let metadata: Record<string, unknown> | undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(String(input));
+        calls.push(url.hostname);
+        if (url.hostname === "script.google.com") {
+          const p = JSON.parse(String(init?.body));
+          if (url.searchParams.get("resource") === "media-upload-start") {
+            metadata = p;
+            return new Response(null, {
+              status: 302,
+              headers: { Location: "https://script.googleusercontent.com/result" }
+            });
+          }
+          expect(url.searchParams.get("resource")).toBe("media-upload-chunk");
+          expect(p.uploadUrl).toBe(uploadUrl);
+          expect(Buffer.from(p.chunkBase64, "base64")).toEqual(Buffer.from(image));
+          expect(p.startByte).toBe(0);
+          expect(p.endByte).toBe(image.length - 1);
+          return Response.json({
+            uploadComplete: true,
+            asset: { id: p.id, type: "image", mimeType: "image/png", fileId: "fixtureFileId12345" }
+          });
+        }
+        if (url.hostname === "script.googleusercontent.com") {
+          expect(init?.method).toBeUndefined();
+          expect(init?.headers).toBeUndefined();
+          expect(init?.body).toBeUndefined();
+          expect(metadata).toBeDefined();
+          return Response.json({ uploadComplete: false, uploadUrl, nextByte: 0, chunkSizeBytes: 1536 * 1024 });
+        }
+        return fallback(input, init);
+      })
+    );
+    expect((await worker.fetch(request(), env)).status).toBe(201);
+    expect(count(db, "contents")).toBe(1);
+    expect(calls.filter((host) => host === "script.google.com")).toHaveLength(2);
+  });
+  it("does not write content or media when image bytes or bridge destination are invalid", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-28T03:00:00Z"), toFake: ["Date"] });
+    const { env, db } = await makeEnv();
+    const fallback = mockedFetch();
+    const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input));
+      if (url.hostname === "scontent.fbcdn.net")
+        return new Response(image.subarray(0, 24), { headers: { "Content-Type": "image/png" } });
+      return fallback(input, init);
+    });
+    vi.stubGlobal("fetch", fetch);
+    expect((await worker.fetch(request(), env)).status).toBe(422);
+    expect(count(db, "contents")).toBe(0);
+    vi.stubGlobal("fetch", mockedFetch());
+    expect(
+      (
+        await worker.fetch(request(), {
+          ...env,
+          FACEBOOK_IMPORT_MEDIA_BRIDGE_URL: "https://evil.test/macros/s/fixture/exec"
+        })
+      ).status
+    ).toBe(422);
+    expect(count(db, "media_assets")).toBe(0);
+    expect(count(db, "admin_audit_log")).toBe(0);
+  });
+  it("blocks an alias draft/deleted collision that arrives during external media preparation", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-28T03:00:00Z"), toFake: ["Date"] });
+    const { env, db } = await makeEnv();
+    const fallback = mockedFetch();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (new URL(String(input)).hostname === "script.google.com") {
+          db.prepare(
+            "INSERT INTO contents (id,slug,type,status,title,canonical_url,deleted_at) VALUES (?,?,?,?,?,?,?)"
+          ).run(
+            "legacy-facebook-id-fixture",
+            "legacy-archived-fixture",
+            "news",
+            "draft",
+            "existing fixture",
+            "https://m.facebook.com/story.php?legacy_source=" + postId + "&id=" + alias,
+            "2026-12-28"
+          );
+        }
+        return fallback(input, init);
+      })
+    );
+    const result = await worker.fetch(request(), env);
+    expect(result.status).toBe(409);
+    expect(count(db, "contents")).toBe(1);
+    expect(count(db, "media_assets")).toBe(0);
+    expect(count(db, "admin_audit_log")).toBe(1);
+    expect(count(db, "content_revisions")).toBe(1);
+    expect(db.prepare("SELECT status FROM contents").get()?.status).toBe("draft");
+  });
+});

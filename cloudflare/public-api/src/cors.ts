@@ -108,6 +108,7 @@ export function isPublicAnalyticsOriginAllowed(request: Request, env: Env) {
 }
 
 export function getCorsHeaders(request: Request, env: Env) {
+  if (getRequestPathname(request) === "/api/automation/facebook-import") return new Headers();
   const isAdmin = isAdminWriteRequest(request);
   const isPublicAnalytics = isPublicAnalyticsRequest(request);
   const headers = new Headers({

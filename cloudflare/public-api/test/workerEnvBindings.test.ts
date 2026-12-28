@@ -24,6 +24,7 @@ describe("Worker Wrangler-to-Env platform binding contract", () => {
     const expected = [
       "ADMIN_API_RATE_LIMITER",
       "CMS_AUTH_RATE_LIMITER",
+      "FACEBOOK_IMPORT_RATE_LIMITER",
       "PUBLIC_CONTENT_VIEW_RATE_LIMITER",
       "PUBLIC_PRESENCE_RATE_LIMITER",
       "PUBLIC_SITE_VIEW_RATE_LIMITER",

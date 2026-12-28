@@ -62,6 +62,14 @@ namespace_id = "2690105"
 limit = 120
 period = 60
 
+[[ratelimits]]
+name = "FACEBOOK_IMPORT_RATE_LIMITER"
+namespace_id = "2690107"
+
+[ratelimits.simple]
+limit = 2
+period = 60
+
 # Canonical production runtime promoted in place.
 # Both the existing Worker and data-bearing D1 retain their historical physical
 # Cloudflare name `rcat-public-api-preview`, while their canonical role is now
@@ -131,4 +139,14 @@ namespace_id = "2690205"
 
 [env.production.ratelimits.simple]
 limit = 120
+period = 60
+
+# Dedicated server-to-server Facebook import quota; the route stays disabled
+# until separately approved credentials and an expiring enablement are provisioned.
+[[env.production.ratelimits]]
+name = "FACEBOOK_IMPORT_RATE_LIMITER"
+namespace_id = "2690207"
+
+[env.production.ratelimits.simple]
+limit = 2
 period = 60
