@@ -11,8 +11,51 @@ const ALL_KEYS = [...GRAPH_KEYS, ...MEDIA_KEYS];
 const GRAPH = "https://graph.facebook.com/v25.0";
 const MAX_TTL = 30 * 24 * 60 * 60 * 1000;
 
+const SAFE_FAILURE_CODES = new Set([
+  "BRIDGE_TOKEN_MISSING",
+  "BRIDGE_URL_INVALID",
+  "CF_PROVISION_REQUEST_REFUSED",
+  "CF_SECRETS_REQUEST_REFUSED",
+  "CF_SETTINGS_REQUEST_REFUSED",
+  "CLOUDFLARE_IDENTITY_REFUSED",
+  "CLOUDFLARE_REFUSED",
+  "D1_IDENTITY_REFUSED",
+  "EXPIRY_INVALID",
+  "EXPIRY_OUT_OF_BOUNDS",
+  "GRAPH_ME_REQUEST_REFUSED",
+  "GRAPH_PAGE_IDENTITY_REFUSED",
+  "GRAPH_POST_CONTRACT_REFUSED",
+  "GRAPH_POST_IDENTITY_REFUSED",
+  "GRAPH_POST_MEDIA_REFUSED",
+  "GRAPH_POST_PERMALINK_REFUSED",
+  "GRAPH_POST_REQUEST_REFUSED",
+  "GRAPH_POST_VISIBILITY_REFUSED",
+  "GRAPH_TOKEN_MISSING",
+  "IMPORT_NOT_DISABLED",
+  "IMPORT_RELEASE_REQUIRED",
+  "IMPORT_SECRET_READBACK_REFUSED",
+  "IMPORT_SECRET_STATE_REFUSED",
+  "MEDIA_MUTATION_REFUSED",
+  "OPERATION_REFUSED",
+  "PROVIDER_REQUEST_REFUSED",
+  "PROVIDER_RESPONSE_INVALID",
+  "SECRET_METADATA_MISSING",
+  "SERVICE_TOKEN_INVALID",
+  "SOURCE_IDENTITY_REFUSED",
+  "STAGE_REFUSED",
+  "UNRELATED_SECRET_STATE_CHANGED",
+  "WORKER_BINDINGS_MISSING",
+  "WORKER_ENVIRONMENT_REFUSED"
+]);
+
+class ProvisioningRefusal extends Error {}
+
+export function safeProvisioningFailure(error) {
+  return error instanceof ProvisioningRefusal && SAFE_FAILURE_CODES.has(error.message) ? error.message : "UNCLASSIFIED";
+}
+
 function need(value, code) {
-  if (!value) throw new Error(code);
+  if (!value) throw new ProvisioningRefusal(code);
 }
 
 function defined(value) {
@@ -24,7 +67,7 @@ function secureBridge(value) {
   try {
     url = new URL(value);
   } catch {
-    throw new Error("BRIDGE_URL_INVALID");
+    throw new ProvisioningRefusal("BRIDGE_URL_INVALID");
   }
   need(
     url.protocol === "https:" &&
@@ -40,7 +83,7 @@ function secureBridge(value) {
   return url.href;
 }
 
-async function request(fetcher, url, token, method = "GET", body) {
+async function request(fetcher, url, token, failureCode, method = "GET", body) {
   try {
     const response = await fetcher(url, {
       method,
@@ -58,7 +101,7 @@ async function request(fetcher, url, token, method = "GET", body) {
     need(result && typeof result === "object", "PROVIDER_RESPONSE_INVALID");
     return result;
   } catch {
-    throw new Error("PROVIDER_REQUEST_REFUSED");
+    throw new ProvisioningRefusal(failureCode);
   }
 }
 
@@ -67,7 +110,13 @@ function cfClient(env, fetcher) {
   need(/^[a-f0-9-]{36}$/.test(env.RCAT_PRODUCTION_D1_DATABASE_ID || ""), "D1_IDENTITY_REFUSED");
   const base = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/workers/scripts/${WORKER}`;
   return async (path, method, body) => {
-    const response = await request(fetcher, base + path, env.CLOUDFLARE_API_TOKEN, method, body);
+    const failureCode =
+      path === "/settings"
+        ? "CF_SETTINGS_REQUEST_REFUSED"
+        : path === "/secrets"
+          ? "CF_SECRETS_REQUEST_REFUSED"
+          : "CF_PROVISION_REQUEST_REFUSED";
+    const response = await request(fetcher, base + path, env.CLOUDFLARE_API_TOKEN, failureCode, method, body);
     need(response.success === true, "CLOUDFLARE_REFUSED");
     return response.result;
   };
@@ -100,24 +149,29 @@ async function workerGuard(cf, env) {
 }
 
 async function graphVerify(fetcher, token) {
-  const me = await request(fetcher, GRAPH + "/me?fields=id", token);
+  const me = await request(fetcher, GRAPH + "/me?fields=id", token, "GRAPH_ME_REQUEST_REFUSED");
   need(me.id === PAGE_ID, "GRAPH_PAGE_IDENTITY_REFUSED");
   const url = new URL(`${GRAPH}/${PAGE_ID}_${POST_ID}`);
   url.searchParams.set(
     "fields",
     "id,from{id},is_published,privacy,targeting,permalink_url,attachments{type,media,subattachments{type,media}}"
   );
-  const post = await request(fetcher, url.href, token);
+  const post = await request(fetcher, url.href, token, "GRAPH_POST_REQUEST_REFUSED");
+  need(post.id === `${PAGE_ID}_${POST_ID}` && post.from?.id === PAGE_ID, "GRAPH_POST_IDENTITY_REFUSED");
   need(
-    post.id === `${PAGE_ID}_${POST_ID}` &&
-      post.from?.id === PAGE_ID &&
-      post.is_published === true &&
+    post.is_published === true &&
       post.privacy?.value === "EVERYONE" &&
-      (!post.targeting || Object.keys(post.targeting).length === 0) &&
-      post.permalink_url === `https://www.facebook.com/1609435494524655/posts/${POST_ID}` &&
-      Array.isArray(post.attachments?.data) &&
+      (!post.targeting || Object.keys(post.targeting).length === 0),
+    "GRAPH_POST_VISIBILITY_REFUSED"
+  );
+  need(
+    post.permalink_url === `https://www.facebook.com/1609435494524655/posts/${POST_ID}`,
+    "GRAPH_POST_PERMALINK_REFUSED"
+  );
+  need(
+    Array.isArray(post.attachments?.data) &&
       post.attachments.data.some((a) => a.type === "photo" || a.type === "album"),
-    "GRAPH_POST_CONTRACT_REFUSED"
+    "GRAPH_POST_MEDIA_REFUSED"
   );
 }
 
@@ -203,9 +257,11 @@ export async function runProvisioning(stage, operation, env, fetcher = fetch, no
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     console.log(await runProvisioning(process.argv[2], process.env.FACEBOOK_IMPORT_OPERATION, process.env));
-  } catch {
-    // Provider responses or exception details could include secrets; never print them.
-    console.error("FACEBOOK_IMPORT_PROVISIONING_REFUSED; no enablement; inspect restricted metadata before any retry");
+  } catch (error) {
+    // Only an internal, static refusal identifier is safe. Never print provider responses or exception details.
+    console.error(
+      `FACEBOOK_IMPORT_PROVISIONING_REFUSED: ${safeProvisioningFailure(error)}; no enablement; inspect restricted metadata before any retry`
+    );
     process.exitCode = 1;
   }
 }
