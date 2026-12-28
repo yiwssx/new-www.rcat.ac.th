@@ -606,6 +606,10 @@ test(
         const html = await response.text();
         assert.ok(html.startsWith("<!DOCTYPE html>"), pathname);
         assert.ok(html.includes(witness), "missing fixture content: " + pathname);
+        if (pathname === "/complaint") {
+          assert.equal(response.headers.get("x-robots-tag"), "noindex, follow");
+          assert.match(html, /<meta\b(?=[^>]*\bname="robots")(?=[^>]*\bcontent="noindex,\s*follow")[^>]*>/);
+        }
         assert.ok(html.includes(ORIGIN + pathname), "missing canonical URL: " + pathname);
         assert.ok(html.includes('data-rcat-client-entry="true"'));
         assert.ok(html.includes('data-rcat-client-stylesheet="true"'));
