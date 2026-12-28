@@ -1,14 +1,16 @@
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 
-const PAGE_ID = "1737015713245394";
-const POST_ID = "1797916425676560";
-const WORKER = "rcat-public-api-preview";
-const ACCOUNT = "c2536d1093fd8a43002f514754bf02e7";
+import {
+  canonicalFacebookPermalink,
+  FACEBOOK_ID,
+  FACEBOOK_IMPORT_GRAPH,
+  parseFacebookImportScope
+} from "../../shared/facebookImportScope.ts";
 const GRAPH_KEYS = ["FACEBOOK_IMPORT_GRAPH_TOKEN", "FACEBOOK_IMPORT_TOKEN_SHA256", "FACEBOOK_IMPORT_EXPIRES_AT"];
 const MEDIA_KEYS = ["FACEBOOK_IMPORT_MEDIA_BRIDGE_URL", "FACEBOOK_IMPORT_MEDIA_BRIDGE_TOKEN"];
 const ALL_KEYS = [...GRAPH_KEYS, ...MEDIA_KEYS];
-const GRAPH = "https://graph.facebook.com/v25.0";
+const GRAPH = FACEBOOK_IMPORT_GRAPH;
 const MAX_TTL = 30 * 24 * 60 * 60 * 1000;
 
 const SAFE_FAILURE_CODES = new Set([
@@ -32,6 +34,9 @@ const SAFE_FAILURE_CODES = new Set([
   "GRAPH_POST_VISIBILITY_REFUSED",
   "GRAPH_TOKEN_MISSING",
   "IMPORT_NOT_DISABLED",
+  "IMPORT_SCOPE_INVALID",
+  "IMPORT_SCOPE_READBACK_REFUSED",
+  "IMPORT_SELECTION_REFUSED",
   "IMPORT_RELEASE_REQUIRED",
   "IMPORT_SECRET_READBACK_REFUSED",
   "IMPORT_SECRET_STATE_REFUSED",
@@ -158,9 +163,17 @@ async function request(fetcher, url, token, failureCode, method = "GET", body) {
 }
 
 function cfClient(env, fetcher) {
-  need(env.CLOUDFLARE_ACCOUNT_ID === ACCOUNT && defined(env.CLOUDFLARE_API_TOKEN), "CLOUDFLARE_IDENTITY_REFUSED");
+  const account = env.FACEBOOK_IMPORT_ACCOUNT_ID;
+  const worker = env.FACEBOOK_IMPORT_WORKER_NAME;
+  need(
+    /^[a-f0-9]{32}$/.test(account || "") &&
+      env.CLOUDFLARE_ACCOUNT_ID === account &&
+      /^[a-z0-9][a-z0-9-]{0,62}$/.test(worker || "") &&
+      defined(env.CLOUDFLARE_API_TOKEN),
+    "CLOUDFLARE_IDENTITY_REFUSED"
+  );
   need(/^[a-f0-9-]{36}$/.test(env.RCAT_PRODUCTION_D1_DATABASE_ID || ""), "D1_IDENTITY_REFUSED");
-  const base = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/workers/scripts/${WORKER}`;
+  const base = `https://api.cloudflare.com/client/v4/accounts/${account}/workers/scripts/${worker}`;
   return async (path, method, body) => {
     const failureCode =
       path === "/settings"
@@ -190,6 +203,13 @@ async function workerGuard(cf, env) {
     bindings.some((b) => b.name === "FACEBOOK_IMPORT_RATE_LIMITER" && b.type === "ratelimit"),
     "IMPORT_RELEASE_REQUIRED"
   );
+  const scopeBindings = bindings.filter((b) => b.name === "FACEBOOK_IMPORT_SCOPE");
+  need(
+    scopeBindings.length === 1 &&
+      scopeBindings[0].type === "plain_text" &&
+      scopeBindings[0].text === env.FACEBOOK_IMPORT_SCOPE,
+    "IMPORT_SCOPE_READBACK_REFUSED"
+  );
   const enabled = bindings.filter((b) => b.name === "FACEBOOK_IMPORT_ENABLED");
   need(
     enabled.length === 0 || (enabled.length === 1 && enabled[0].type === "plain_text" && enabled[0].text === "false"),
@@ -200,26 +220,27 @@ async function workerGuard(cf, env) {
   return new Set(secretNames.map((b) => b.name));
 }
 
-async function graphVerify(fetcher, token) {
+async function graphVerify(fetcher, token, scope, postId) {
   const me = await request(fetcher, GRAPH + "/me?fields=id", token, "GRAPH_ME_REQUEST_REFUSED");
-  need(me.id === PAGE_ID, "GRAPH_PAGE_IDENTITY_REFUSED");
-  const url = new URL(`${GRAPH}/${PAGE_ID}_${POST_ID}`);
+  need(me.id === scope.pageId, "GRAPH_PAGE_IDENTITY_REFUSED");
+  const url = new URL(`${GRAPH}/${scope.pageId}_${postId}`);
   url.searchParams.set(
     "fields",
     "id,from{id},is_published,privacy,targeting,permalink_url,attachments{type,media,subattachments{type,media}}"
   );
   const post = await request(fetcher, url.href, token, "GRAPH_POST_REQUEST_REFUSED");
-  need(post.id === `${PAGE_ID}_${POST_ID}` && post.from?.id === PAGE_ID, "GRAPH_POST_IDENTITY_REFUSED");
+  need(post.id === `${scope.pageId}_${postId}` && scope.pageIds.has(post.from?.id), "GRAPH_POST_IDENTITY_REFUSED");
   need(
     post.is_published === true &&
       post.privacy?.value === "EVERYONE" &&
       (!post.targeting || Object.keys(post.targeting).length === 0),
     "GRAPH_POST_VISIBILITY_REFUSED"
   );
-  need(
-    post.permalink_url === `https://www.facebook.com/1609435494524655/posts/${POST_ID}`,
-    "GRAPH_POST_PERMALINK_REFUSED"
-  );
+  try {
+    canonicalFacebookPermalink(scope, postId, post.permalink_url);
+  } catch {
+    throw new ProvisioningRefusal("GRAPH_POST_PERMALINK_REFUSED");
+  }
   need(
     Array.isArray(post.attachments?.data) &&
       post.attachments.data.some((a) => a.type === "photo" || a.type === "album"),
@@ -280,6 +301,12 @@ export async function runProvisioning(stage, operation, env, fetcher = fetch, no
       env.GITHUB_SHA === env.EXPECTED_SHA,
     "SOURCE_IDENTITY_REFUSED"
   );
+  let scope;
+  try {
+    scope = parseFacebookImportScope(env.FACEBOOK_IMPORT_SCOPE);
+  } catch {
+    throw new ProvisioningRefusal("IMPORT_SCOPE_INVALID");
+  }
   const cf = cfClient(env, fetcher);
   if (stage === "media-preflight") {
     mediaValues(env);
@@ -297,7 +324,9 @@ export async function runProvisioning(stage, operation, env, fetcher = fetch, no
       ALL_KEYS.every((name) => !existing.has(name)),
       "IMPORT_SECRET_STATE_REFUSED"
     );
-    await graphVerify(fetcher, values.FACEBOOK_IMPORT_GRAPH_TOKEN);
+    const postId = env.FACEBOOK_IMPORT_POST_ID;
+    need(typeof postId === "string" && FACEBOOK_ID.test(postId), "IMPORT_SELECTION_REFUSED");
+    await graphVerify(fetcher, values.FACEBOOK_IMPORT_GRAPH_TOKEN, scope, postId);
     if (operation === "provision-disabled") await provision(cf, env, values, []);
     return operation === "preflight" ? "GRAPH_PREFLIGHT_PASS" : "GRAPH_SECRETS_PROVISIONED_DISABLED";
   }

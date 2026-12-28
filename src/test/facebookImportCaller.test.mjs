@@ -1,22 +1,30 @@
 // @vitest-environment node
 /* global URL, Response */
 import { describe, expect, it, vi } from "vitest";
-import { runAwardTest, safeAwardFailure } from "../../scripts/facebook/verify-publish-award.mjs";
-const ORIGIN = "https://rcat-public-api-preview.rcat-digital.workers.dev";
-const PAGE = "1737015713245394";
-const POST = "1797916425676560";
+import { runImportTest, safeImportFailure } from "../../scripts/facebook/verify-publish-post.mjs";
+const ORIGIN = "https://fixture-worker.fixture-team.workers.dev";
+const PAGE = "1111111111111111";
+const POST = "2222222222222222";
 const CATEGORY = "ผลงานและความภาคภูมิใจ";
-const SLUG = `facebook-${PAGE}-${POST}`;
-const ID = `facebook-post-${PAGE}-${POST}`;
-const CANONICAL = `https://www.facebook.com/1609435494524655/posts/${POST}`;
-const originalMessage = "ตัวอย่างข้อความต้นฉบับของผู้ได้รับรางวัล นายอดิศร โนนนอก";
+const originalMessage = "ตัวอย่างข้อความต้นฉบับจากเพจทางการ";
 const timestamp = "2026-12-28T02:00:00.000Z";
-const mediaId = `facebook-graph-${POST}-${"a".repeat(32)}`;
 const now = Date.parse("2026-12-28T05:00:00Z");
 const env = {
   GITHUB_REF: "refs/heads/main",
   GITHUB_SHA: "a".repeat(40),
   EXPECTED_SHA: "a".repeat(40),
+  FACEBOOK_IMPORT_SCOPE: JSON.stringify({
+    accessAud: "a".repeat(64),
+    pageId: PAGE,
+    sourceAliases: [],
+    permalinkAliases: ["3333333333333333"]
+  }),
+  FACEBOOK_IMPORT_WORKER_ORIGIN: ORIGIN,
+  FACEBOOK_IMPORT_WORKER_NAME: "fixture-worker",
+  FACEBOOK_IMPORT_ACCESS_ORIGIN: "https://fixture-team.cloudflareaccess.com",
+  FACEBOOK_IMPORT_PUBLIC_ORIGIN: "https://example.edu",
+  FACEBOOK_IMPORT_POST_ID: POST,
+  FACEBOOK_IMPORT_CATEGORY: CATEGORY,
   FACEBOOK_IMPORT_ACCESS_CLIENT_ID: "fixture-client",
   FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET: "fixture-access",
   FACEBOOK_IMPORT_AUTOMATION_TOKEN: "A".repeat(43),
@@ -25,13 +33,19 @@ const env = {
 };
 const options = { now, pause: async () => {} };
 function fixture(overrides = {}) {
+  const POST = overrides.post || env.FACEBOOK_IMPORT_POST_ID;
+  const CATEGORY = overrides.category || env.FACEBOOK_IMPORT_CATEGORY;
+  const SLUG = `facebook-${PAGE}-${POST}`,
+    ID = `facebook-post-${PAGE}-${POST}`;
+  const CANONICAL = `https://www.facebook.com/3333333333333333/posts/${POST}`;
+  const mediaId = `facebook-graph-${POST}-${"a".repeat(32)}`;
   let published = Boolean(overrides.existing);
   const mutations = [];
   const markers = [];
   const denied = () =>
     new Response(null, {
       status: 302,
-      headers: { Location: "https://rcat-101.cloudflareaccess.com/cdn-cgi/access/login/fixture" }
+      headers: { Location: "https://fixture-team.cloudflareaccess.com/cdn-cgi/access/login/fixture" }
     });
   const fetcher = vi.fn(async (raw, init) => {
     const url = new URL(raw);
@@ -51,10 +65,10 @@ function fixture(overrides = {}) {
         ...overrides.graph
       });
     }
-    if (url.hostname === "www.rcat.ac.th") {
+    if (url.hostname === "example.edu") {
       expect(headers.Authorization).toBeUndefined();
       expect(url.pathname).toBe(`/content/${SLUG}`);
-      return new Response("<html>นายอดิศร โนนนอก</html>", { headers: { "Content-Type": "text/html" } });
+      return new Response(`<html>${originalMessage}</html>`, { headers: { "Content-Type": "text/html" } });
     }
     expect(url.origin).toBe(ORIGIN);
     if (url.pathname === "/api/automation/rcat-boundary-probe") {
@@ -108,10 +122,10 @@ function fixture(overrides = {}) {
   });
   return { fetcher, mutations, markers, opts: { ...options, report: (marker) => markers.push(marker) } };
 }
-describe("exact one-award protected caller test", () => {
+describe("reusable protected one-post caller test", () => {
   it("verifies no Access bypass, unrelated protected route, and disabled Worker with no authorized import mutation", async () => {
     const f = fixture({ disabled: true });
-    expect(await runAwardTest("verify-disabled", env, f.fetcher, f.opts)).toBe("ACCESS_EXACT_AND_IMPORT_DISABLED");
+    expect(await runImportTest("verify-disabled", env, f.fetcher, f.opts)).toBe("ACCESS_EXACT_AND_IMPORT_DISABLED");
     expect(f.mutations).toHaveLength(0);
     expect(f.fetcher).toHaveBeenCalledTimes(3);
   });
@@ -120,7 +134,7 @@ describe("exact one-award protected caller test", () => {
       [
         new Response(null, {
           status: 302,
-          headers: { Location: "https://rcat-101.cloudflareaccess.com/cdn-cgi/access/login/private" }
+          headers: { Location: "https://fixture-team.cloudflareaccess.com/cdn-cgi/access/login/private" }
         }),
         "HTTP=302; KIND=ACCESS_LOGIN_REDIRECT"
       ],
@@ -143,27 +157,28 @@ describe("exact one-award protected caller test", () => {
       ]
     ]) {
       const f = fixture({ disabled: true, boundaryResponse: response });
-      const error = await runAwardTest("verify-disabled", env, f.fetcher, f.opts).catch((reason) => reason);
-      expect(safeAwardFailure(error)).toBe(`WORKER_AUTH_BOUNDARY_REFUSED; ${diagnostic}`);
-      expect(safeAwardFailure(error)).not.toContain("private");
+      const error = await runImportTest("verify-disabled", env, f.fetcher, f.opts).catch((reason) => reason);
+      expect(safeImportFailure(error)).toBe(`WORKER_AUTH_BOUNDARY_REFUSED; ${diagnostic}`);
+      expect(safeImportFailure(error)).not.toContain("private");
       expect(f.mutations).toHaveLength(0);
       expect(f.markers).toEqual([]);
       expect(f.fetcher).toHaveBeenCalledTimes(3);
     }
-    expect(safeAwardFailure(new Error("private credential fixture"))).toBe("AWARD_TEST_REFUSED");
+    expect(safeImportFailure(new Error("private credential fixture"))).toBe("IMPORT_TEST_REFUSED");
   });
   it("classifies each new exact static worker transport guard without exposing metadata", async () => {
     for (const [error, kind] of [
       ["request origin forbidden", "WORKER_ORIGIN_GUARD"],
       ["query authentication forbidden", "WORKER_QUERY_GUARD"],
       ["interactive cookie forbidden", "WORKER_COOKIE_GUARD"],
+      ["Access context refused", "WORKER_ACCESS_CONTEXT_GUARD"],
       ["Access cookie context refused", "WORKER_ACCESS_CONTEXT_GUARD"],
       ["Access cookie assertion refused", "WORKER_ACCESS_ASSERTION_GUARD"],
       ["Access cookie identity refused", "WORKER_ACCESS_IDENTITY_GUARD"]
     ]) {
       const f = fixture({ disabled: true, boundaryResponse: Response.json({ error }, { status: 403 }) });
-      const failure = await runAwardTest("verify-disabled", env, f.fetcher, f.opts).catch((reason) => reason);
-      expect(safeAwardFailure(failure)).toBe(`WORKER_AUTH_BOUNDARY_REFUSED; HTTP=403; KIND=${kind}`);
+      const failure = await runImportTest("verify-disabled", env, f.fetcher, f.opts).catch((reason) => reason);
+      expect(safeImportFailure(failure)).toBe(`WORKER_AUTH_BOUNDARY_REFUSED; HTTP=403; KIND=${kind}`);
       expect(f.mutations).toEqual([]);
     }
   });
@@ -184,19 +199,34 @@ describe("exact one-award protected caller test", () => {
         disabled: true,
         boundaryResponse: Response.json({ error: "Access cookie identity refused", diagnostic }, { status: 403 })
       });
-      const error = await runAwardTest("verify-disabled", env, f.fetcher, f.opts).catch((reason) => reason);
+      const error = await runImportTest("verify-disabled", env, f.fetcher, f.opts).catch((reason) => reason);
       const expected = diagnostic === "private fixture" ? "WORKER_ACCESS_IDENTITY_GUARD" : "WORKER_" + diagnostic;
-      expect(safeAwardFailure(error)).toBe("WORKER_AUTH_BOUNDARY_REFUSED; HTTP=403; KIND=" + expected);
+      expect(safeImportFailure(error)).toBe("WORKER_AUTH_BOUNDARY_REFUSED; HTTP=403; KIND=" + expected);
       expect(f.mutations).toEqual([]);
     }
   });
-  it("publishes only the fixed source, independently matches Graph body/media, then confirms dedup and unchanged row", async () => {
+  it("publishes only the explicitly selected source, independently matches Graph body/media, then confirms dedup and unchanged row", async () => {
     const f = fixture();
-    expect(await runAwardTest("publish-one", env, f.fetcher, f.opts)).toBe(
-      "EXACT_AWARD_PUBLISHED; PUBLIC_SOURCE_MEDIA_AND_DEDUPE_PASS"
+    expect(await runImportTest("publish-one", env, f.fetcher, f.opts)).toBe(
+      "EXACT_POST_PUBLISHED; PUBLIC_SOURCE_MEDIA_AND_DEDUPE_PASS"
     );
     expect(f.mutations).toEqual(Array.from({ length: 2 }, () => ({ pageId: PAGE, postId: POST, category: CATEGORY })));
     expect(f.markers).toEqual(["PUBLISH_REQUEST_STARTED; DO_NOT_REPLAY_IF_UNCERTAIN", "PUBLISH_RECEIPT_EXACT"]);
+  });
+  it("uses a second explicit numeric post and category, not the first fixture", async () => {
+    const selection = { post: "4444444444444444", category: "กิจกรรม" };
+    const f = fixture(selection);
+    expect(
+      await runImportTest(
+        "publish-one",
+        { ...env, FACEBOOK_IMPORT_POST_ID: selection.post, FACEBOOK_IMPORT_CATEGORY: selection.category },
+        f.fetcher,
+        f.opts
+      )
+    ).toBe("EXACT_POST_PUBLISHED; PUBLIC_SOURCE_MEDIA_AND_DEDUPE_PASS");
+    expect(f.mutations).toEqual(
+      Array.from({ length: 2 }, () => ({ pageId: PAGE, postId: selection.post, category: selection.category }))
+    );
   });
   it("blocks incorrect source, expiry, operation, or missing token before provider calls", async () => {
     const f = fixture();
@@ -205,10 +235,18 @@ describe("exact one-award protected caller test", () => {
       { EXPECTED_SHA: "b".repeat(40) },
       { FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET: "" },
       { FACEBOOK_IMPORT_AUTOMATION_TOKEN: "" },
+      { FACEBOOK_IMPORT_SCOPE: "{}" },
+      { FACEBOOK_IMPORT_POST_ID: "1/../../evil" },
+      { FACEBOOK_IMPORT_POST_ID: "" },
+      { FACEBOOK_IMPORT_CATEGORY: "" },
+      { FACEBOOK_IMPORT_CATEGORY: "arbitrary" },
+      { FACEBOOK_IMPORT_WORKER_ORIGIN: "https://evil.fixture-team.workers.dev" },
+      { FACEBOOK_IMPORT_ACCESS_ORIGIN: "https://evil.example" },
+      { FACEBOOK_IMPORT_PUBLIC_ORIGIN: "https://example.edu/path" },
       { FACEBOOK_IMPORT_EXPIRY: "2027-01-01T05:00:00Z" }
     ])
-      await expect(runAwardTest("publish-one", { ...env, ...overrides }, f.fetcher, f.opts)).rejects.toThrow();
-    await expect(runAwardTest("wrong", env, f.fetcher, f.opts)).rejects.toThrow("OPERATION_REFUSED");
+      await expect(runImportTest("publish-one", { ...env, ...overrides }, f.fetcher, f.opts)).rejects.toThrow();
+    await expect(runImportTest("wrong", env, f.fetcher, f.opts)).rejects.toThrow("OPERATION_REFUSED");
     expect(f.fetcher).not.toHaveBeenCalled();
   });
   it("does not publish if Access scope, source proof, or public absence is not exact", async () => {
@@ -216,17 +254,18 @@ describe("exact one-award protected caller test", () => {
       { siblingOpen: true },
       { unauthOpen: true },
       { graph: { is_published: false } },
+      { graph: { permalink_url: "https://www.facebook.com/55555555/posts/2222222222222222" } },
       { existing: true }
     ]) {
       const f = fixture(overrides);
-      await expect(runAwardTest("publish-one", env, f.fetcher, f.opts)).rejects.toThrow();
+      await expect(runImportTest("publish-one", env, f.fetcher, f.opts)).rejects.toThrow();
       expect(f.mutations).toHaveLength(0);
     }
   });
   it("never automatically retries ambiguous publication or duplicate-tests a mismatched public source", async () => {
     for (const overrides of [{ networkFail: true }, { publicItem: { body: "wrong" } }]) {
       const f = fixture(overrides);
-      await expect(runAwardTest("publish-one", env, f.fetcher, f.opts)).rejects.toThrow();
+      await expect(runImportTest("publish-one", env, f.fetcher, f.opts)).rejects.toThrow();
       expect(f.mutations).toHaveLength(1);
       expect(f.markers[0]).toContain("DO_NOT_REPLAY");
     }

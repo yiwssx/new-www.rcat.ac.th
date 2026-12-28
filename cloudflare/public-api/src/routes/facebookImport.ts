@@ -1,15 +1,20 @@
+import {
+  canonicalFacebookPermalink,
+  facebookImportTitle,
+  FACEBOOK_ID,
+  FACEBOOK_IMPORT_CATEGORIES,
+  FACEBOOK_IMPORT_GRAPH,
+  FACEBOOK_IMPORT_PATH,
+  parseFacebookImportScope,
+  type FacebookImportScope
+} from "../../../../shared/facebookImportScope.ts";
 import { constantTimeTextEqual } from "../auth/cmsSessionCrypto";
-import { FACEBOOK_IMPORT_ACCESS_AUD, verifyFacebookImportAccessAssertion } from "../auth/facebookImportAccessJwt";
 import { CONTENT_ADMIN_ROW_COLUMNS, MEDIA_ASSET_ROW_COLUMNS } from "../db/schema";
 import type { Env } from "../env";
 import { json, jsonError } from "../responses";
 import { invalidatePublicReadCacheAfterAdminMutation } from "../publicReadCacheInvalidation";
 
-export const FACEBOOK_IMPORT_PATH = "/api/automation/facebook-import";
-const PAGE_IDS = new Set(["100063746585360", "1737015713245394"]);
-// Graph may return the verified legacy Page alias in its permalink, not in source identity or request scope.
-const PERMALINK_PAGE_IDS = new Set([...PAGE_IDS, "1609435494524655"]);
-const CATEGORIES = new Set(["ข่าวประชาสัมพันธ์", "กิจกรรม", "อบรม/โครงการ", "ผลงานและรางวัล", "ผลงานและความภาคภูมิใจ"]);
+export { FACEBOOK_IMPORT_PATH };
 const ACTOR = "automation:facebook-import";
 const OWNER = "facebook-import";
 const MAX_IMAGE = 1536 * 1024;
@@ -18,8 +23,7 @@ type RecordValue = Record<string, unknown>;
 class Refused extends Error {
   constructor(
     readonly status: number,
-    message: string,
-    readonly diagnostic?: string
+    message: string
   ) {
     super(message);
   }
@@ -90,31 +94,23 @@ const duplicate = `(id = ? OR slug = ? OR substr(id, -length(?)-1) = '-' || ? OR
 function duplicateBindings(id: string, slug: string, postId: string, canonical: string, alternative: string) {
   return [id, slug, postId, postId, postId, postId, canonical, alternative, postId];
 }
-function canonicalIdentity(pageId: string, postId: string, raw: unknown) {
-  const url = secureUrl(raw, (host) =>
-    ["www.facebook.com", "facebook.com", "m.facebook.com", "web.facebook.com"].includes(host)
-  );
-  const postPath = url.pathname.split("/").filter(Boolean);
-  const hasExactPath =
-    postPath.length === 3 && postPath[1] === "posts" && postPath[2] === postId && PERMALINK_PAGE_IDS.has(postPath[0]);
-  const hasExactQuery =
-    ["/permalink.php", "/story.php"].includes(url.pathname) &&
-    url.searchParams.get("story_fbid") === postId &&
-    PERMALINK_PAGE_IDS.has(url.searchParams.get("id") || "");
-  need(hasExactPath || hasExactQuery, 422, "post permalink does not match college source");
-  return { canonical: url.href, alternative: `https://www.facebook.com/${pageId}/posts/${postId}` };
+function canonicalIdentity(scope: FacebookImportScope, pageId: string, postId: string, raw: unknown) {
+  try {
+    return {
+      canonical: canonicalFacebookPermalink(scope, postId, raw),
+      alternative: `https://www.facebook.com/${pageId}/posts/${postId}`
+    };
+  } catch {
+    throw new Refused(422, "post permalink does not match college source");
+  }
 }
 function titleFromMessage(message: string) {
-  const line =
-    message
-      .split(/\r?\n/)
-      .map((part) => part.trim())
-      .find(Boolean) || "";
-  need(line.length > 0, 422, "source has no text");
-  return [...line].slice(0, 160).join("");
+  const title = facebookImportTitle(message);
+  need(title.length > 0, 422, "source has no text");
+  return title;
 }
-async function graphSource(env: Env, pageId: string, postId: string) {
-  const url = new URL(`https://graph.facebook.com/v25.0/${pageId}_${postId}`);
+async function graphSource(env: Env, scope: FacebookImportScope, pageId: string, postId: string) {
+  const url = new URL(`${FACEBOOK_IMPORT_GRAPH}/${pageId}_${postId}`);
   url.searchParams.set(
     "fields",
     "id,from{id},message,created_time,permalink_url,full_picture,is_published,privacy,targeting,attachments{type,media,subattachments{type,media}}"
@@ -132,16 +128,16 @@ async function graphSource(env: Env, pageId: string, postId: string) {
   need(
     typeof source.id === "string" &&
       source.id.split("_").length === 2 &&
-      PAGE_IDS.has(source.id.split("_")[0]) &&
+      scope.pageIds.has(source.id.split("_")[0]) &&
       source.id.split("_")[1] === postId &&
-      PAGE_IDS.has(String(author.id)) &&
+      scope.pageIds.has(String(author.id)) &&
       source.is_published === true &&
       privacy.value === "EVERYONE" &&
       (source.targeting == null || Object.keys(object(source.targeting)).length === 0),
     422,
     "source is not a verified public college post"
   );
-  const { canonical, alternative } = canonicalIdentity(pageId, postId, source.permalink_url);
+  const { canonical, alternative } = canonicalIdentity(scope, pageId, postId, source.permalink_url);
   need(
     typeof source.message === "string" && source.message.trim().length > 0 && source.message.length <= 12000,
     422,
@@ -313,12 +309,11 @@ async function prepareMedia(env: Env, imageUrl: URL, postId: string, title: stri
 }
 function replyError(error: unknown) {
   return error instanceof Refused
-    ? jsonError(error.message, error.status, error.diagnostic ? { diagnostic: error.diagnostic } : undefined)
+    ? jsonError(error.message, error.status)
     : jsonError("Facebook import unavailable", 502);
 }
-async function rejectInteractiveAuth(request: Request, access?: CloudflareAccessContext) {
-  need(!request.headers.has("Origin"), 403, "request origin forbidden");
-  need(!new URL(request.url).search, 403, "query authentication forbidden");
+function requireNativeAccess(request: Request, scope: FacebookImportScope, access?: CloudflareAccessContext) {
+  need(access?.aud === scope.accessAud, 403, "Access context refused");
   const cookie = request.headers.get("Cookie");
   if (cookie === null || cookie === "") return;
 
@@ -326,7 +321,6 @@ async function rejectInteractiveAuth(request: Request, access?: CloudflareAccess
   // application token, and only when the Worker runtime authenticated this invocation.
   const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
   need(cookie.startsWith("CF_Authorization=") && !cookie.includes(";"), 403, "interactive cookie forbidden");
-  need(access?.aud === FACEBOOK_IMPORT_ACCESS_AUD, 403, "Access cookie context refused");
   need(
     assertion &&
       assertion.length <= 8192 &&
@@ -335,10 +329,6 @@ async function rejectInteractiveAuth(request: Request, access?: CloudflareAccess
     403,
     "Access cookie assertion refused"
   );
-  // Service Auth has no interactive user identity. Verify the separately signed
-  // assertion as a machine token; the cookie itself never authorizes an import.
-  const result = await verifyFacebookImportAccessAssertion(assertion);
-  if (result !== "PASS") throw new Refused(403, "Access cookie identity refused", result);
 }
 
 export async function handleFacebookImport(
@@ -348,7 +338,17 @@ export async function handleFacebookImport(
 ): Promise<Response> {
   const execute = async () => {
     need(request.method === "POST", 405, "method not allowed");
-    await rejectInteractiveAuth(request, access);
+    need(!request.headers.has("Origin"), 403, "request origin forbidden");
+    need(!new URL(request.url).search, 403, "query authentication forbidden");
+    let scope: FacebookImportScope;
+    try {
+      scope = parseFacebookImportScope(env.FACEBOOK_IMPORT_SCOPE);
+    } catch {
+      throw new Refused(503, "Facebook import scope unavailable");
+    }
+    // Cloudflare native context is the authoritative exact application proof (Service Auth).
+    // https://developers.cloudflare.com/workers/configuration/cloudflare-access/
+    requireNativeAccess(request, scope, access);
     const configured = env.FACEBOOK_IMPORT_TOKEN_SHA256 || "";
     const expiry = Date.parse(env.FACEBOOK_IMPORT_EXPIRES_AT || "");
     need(
@@ -379,17 +379,17 @@ export async function handleFacebookImport(
     need(
       Object.keys(body).sort().join(",") === "category,pageId,postId" &&
         typeof body.pageId === "string" &&
-        PAGE_IDS.has(body.pageId) &&
+        scope.pageIds.has(body.pageId) &&
         typeof body.postId === "string" &&
-        /^\d{8,25}$/.test(body.postId) &&
+        FACEBOOK_ID.test(body.postId) &&
         typeof body.category === "string" &&
-        CATEGORIES.has(body.category),
+        FACEBOOK_IMPORT_CATEGORIES.has(body.category),
       422,
       "unsupported import scope"
     );
     const { pageId, postId, category } = body;
-    const source = await graphSource(env, pageId, postId);
-    const canonicalPage = "1737015713245394";
+    const source = await graphSource(env, scope, pageId, postId);
+    const canonicalPage = scope.pageId;
     const id = `facebook-post-${canonicalPage}-${postId}`;
     const slug = `facebook-${canonicalPage}-${postId}`;
     const bindings = duplicateBindings(id, slug, postId, source.canonical, source.alternative);
