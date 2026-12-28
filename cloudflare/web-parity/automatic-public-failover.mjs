@@ -5,7 +5,7 @@ import vercel from "../../vercel.json" with { type: "json" };
 import { SITE_ORIGIN } from "./production-boundary.mjs";
 import { isPublicReadPath } from "./ssr-transport.ts";
 
-const STATIC_ROUTES = new Set(registry.routes.filter((route) => route.path !== "/complaint").map(({ path }) => path));
+const STATIC_ROUTES = new Set(registry.routes.map(({ path }) => path));
 const RESERVED = new Set([
   ...registry.systemReservedRootSlugs,
   "assets",
@@ -90,6 +90,22 @@ export function isCmsRuntimePath(request) {
     ["GET", "HEAD"].includes(request.method) &&
     ((CMS_DOCUMENTS.has(url.pathname) && !url.pathname.includes(":")) ||
       /^\/admin(?:\/[A-Za-z0-9_-]+)+\/?$/.test(url.pathname))
+  );
+}
+
+// Complaint mutations are never public failover reads. Use the existing
+// anonymous release witness BEFORE a single dispatch to the existing handler.
+export function isComplaintRuntimePath(request) {
+  const url = new URL(request.url);
+  const origin = request.headers.get("Origin");
+  return (
+    url.origin === SITE_ORIGIN &&
+    url.pathname === "/api/complaint" &&
+    !url.search &&
+    request.method === "POST" &&
+    !request.headers.has("Range") &&
+    !request.headers.has("Authorization") &&
+    (origin === null || origin === SITE_ORIGIN)
   );
 }
 
@@ -182,11 +198,12 @@ export function createPublicFailover({
   return async (request, { primary, standby }) => {
     const kind = publicFailoverKind(request);
     if (!kind) {
-      if (!verifyRelease || !isCmsRuntimePath(request)) return primary(request, request.signal);
+      if (!verifyRelease || !(isCmsRuntimePath(request) || isComplaintRuntimePath(request)))
+        return primary(request, request.signal);
       if (request.signal.aborted) return unavailable();
       // Reuse the public release witness and cooldown. Probe only anonymous,
       // fixed metadata endpoints, BEFORE forwarding cookies, CSRF or a body.
-      // Never retry a selected CMS operation, even on a provider pause.
+      // Never retry a selected operation, even on a provider pause.
       if (retryAt !== 0 && now() < retryAt) return standby(request);
       if (now() >= releaseVerifiedUntil) {
         let matched = false;

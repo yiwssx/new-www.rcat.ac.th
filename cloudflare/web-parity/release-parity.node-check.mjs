@@ -218,7 +218,7 @@ test("CMS auto selection remains a positive allowlist, not public replay or a ca
     "/admin/%2Fprivate",
     "/api/admin/content",
     "/api/cms-auth/unknown",
-    "/api/complaint",
+    "/api/complaint?unexpected=1",
     "/complaint",
     "/api/admin-proxy?_rcatPath=/admin",
     "/api/cms-auth/login?_vercel_share=secret",
