@@ -138,16 +138,18 @@ describe("workflow inventory governance", () => {
     expect(trigger).toContain("- provision-disabled");
     expect(trigger).toContain("- verify-disabled");
     expect(trigger).toContain("- publish-one");
+    expect(trigger).toContain("- graph-probe");
     expect(trigger).toContain("post_id:");
     expect(trigger).toContain("category:");
-    expect(workflow.match(/github\.ref == 'refs\/heads\/main'/g)).toHaveLength(5);
-    expect(workflow.match(/persist-credentials: false/g)).toHaveLength(5);
-    expect(workflow.match(/test "\$GITHUB_SHA" = "\$EXPECTED_SHA"/g)).toHaveLength(5);
-    expect(workflow.match(/git ls-remote --exit-code origin refs\/heads\/main/g)).toHaveLength(5);
+    expect(workflow.match(/github\.ref == 'refs\/heads\/main'/g)).toHaveLength(6);
+    expect(workflow.match(/persist-credentials: false/g)).toHaveLength(6);
+    expect(workflow.match(/test "\$GITHUB_SHA" = "\$EXPECTED_SHA"/g)).toHaveLength(6);
+    expect(workflow.match(/git ls-remote --exit-code origin refs\/heads\/main/g)).toHaveLength(6);
     const [mediaPreflight = "", remaining = ""] = workflow.split("\n  graph:\n");
     const [graph = "", mediaAndTests = ""] = remaining.split("\n  media:\n");
     const [media = "", testJobs = ""] = mediaAndTests.split("\n  verify-disabled:\n");
-    const [disabled = "", publish = ""] = testJobs.split("\n  publish-one:\n");
+    const [disabled = "", publishAndProbe = ""] = testJobs.split("\n  publish-one:\n");
+    const [publish = "", probe = ""] = publishAndProbe.split("\n  graph-probe:\n");
     expect(mediaPreflight).toContain("environment: cloudflare-web-standby");
     expect(mediaPreflight).toContain("inputs.operation == 'preflight' || inputs.operation == 'provision-disabled'");
     expect(mediaPreflight).toContain("provision-automation-secrets.mjs media-preflight");
@@ -187,6 +189,10 @@ describe("workflow inventory governance", () => {
     expect(disabled + publish).not.toMatch(
       /secrets\.(?:CLOUDFLARE_|RCAT_PRODUCTION_D1|GOOGLE_APPS_SCRIPT_URL|APPS_SCRIPT_BRIDGE_TOKEN)/
     );
+    expect(probe).toContain("inputs.operation == 'graph-probe'");
+    expect(probe).toContain("environment: production");
+    expect(probe.match(/secrets\.[A-Z_]+/g)).toEqual(["secrets.FACEBOOK_IMPORT_GRAPH_TOKEN"]);
+    expect(probe).toContain("graph-read-probe.mjs");
     expect(workflow).not.toContain("FACEBOOK_IMPORT_ENABLED");
     expect(workflow).not.toMatch(
       /continue-on-error:|actions\/upload-artifact|outputs:|wrangler\s+(?:deploy|d1|delete)|clasp\s+(?:push|deploy)|vercel\s+--prod/
