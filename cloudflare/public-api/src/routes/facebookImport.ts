@@ -82,10 +82,9 @@ async function sha256(value: Uint8Array) {
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 const duplicate = `(id = ? OR slug = ? OR substr(id, -length(?)-1) = '-' || ? OR substr(slug,-length(?)-1) = '-' || ?
-  OR canonical_url IN (?, ?) OR instr(lower(canonical_url), '/posts/' || ?) > 0
-  OR instr(lower(canonical_url), 'story_fbid=' || ?) > 0 OR instr(lower(canonical_url), '/reel/' || ?) > 0)`;
+  OR canonical_url IN (?, ?) OR instr(canonical_url, ?) > 0)`;
 function duplicateBindings(id: string, slug: string, postId: string, canonical: string, alternative: string) {
-  return [id, slug, postId, postId, postId, postId, canonical, alternative, postId, postId, postId];
+  return [id, slug, postId, postId, postId, postId, canonical, alternative, postId];
 }
 function canonicalIdentity(pageId: string, postId: string, raw: unknown) {
   const url = secureUrl(raw, (host) =>
@@ -95,7 +94,7 @@ function canonicalIdentity(pageId: string, postId: string, raw: unknown) {
   const hasExactPath =
     postPath.length === 3 && postPath[1] === "posts" && postPath[2] === postId && PAGE_IDS.has(postPath[0]);
   const hasExactQuery =
-    url.pathname === "/permalink.php" &&
+    ["/permalink.php", "/story.php"].includes(url.pathname) &&
     url.searchParams.get("story_fbid") === postId &&
     PAGE_IDS.has(url.searchParams.get("id") || "");
   need(hasExactPath || hasExactQuery, 422, "post permalink does not match college source");

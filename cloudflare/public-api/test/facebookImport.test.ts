@@ -328,12 +328,12 @@ describe("isolated news-only Facebook automation", () => {
           db.prepare(
             "INSERT INTO contents (id,slug,type,status,title,canonical_url,deleted_at) VALUES (?,?,?,?,?,?,?)"
           ).run(
-            "facebook-post-" + alias + "-" + postId,
-            "legacy-archived-" + postId,
+            "legacy-facebook-id-fixture",
+            "legacy-archived-fixture",
             "news",
             "draft",
             "existing fixture",
-            "https://m.facebook.com/permalink.php?story_fbid=" + postId + "&id=" + alias,
+            "https://m.facebook.com/story.php?legacy_source=" + postId + "&id=" + alias,
             "2026-12-28"
           );
         }
