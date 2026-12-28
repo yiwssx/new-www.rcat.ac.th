@@ -1,0 +1,169 @@
+// @vitest-environment node
+/* global URL, Response */
+import { createHash } from "node:crypto";
+import { describe, expect, it, vi } from "vitest";
+import { runProvisioning } from "../../scripts/facebook/provision-automation-secrets.mjs";
+
+const page = "1737015713245394";
+const post = "1797916425676560";
+const now = Date.parse("2026-12-28T05:00:00Z");
+const env = {
+  GITHUB_REF: "refs/heads/main",
+  GITHUB_SHA: "a".repeat(40),
+  EXPECTED_SHA: "a".repeat(40),
+  CLOUDFLARE_ACCOUNT_ID: "c2536d1093fd8a43002f514754bf02e7",
+  CLOUDFLARE_API_TOKEN: "fixture-cf",
+  RCAT_PRODUCTION_D1_DATABASE_ID: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+  FACEBOOK_IMPORT_GRAPH_TOKEN: "fixture-graph",
+  FACEBOOK_IMPORT_AUTOMATION_TOKEN: "A".repeat(43),
+  FACEBOOK_IMPORT_EXPIRY: "2027-01-01T05:00:00Z",
+  GOOGLE_APPS_SCRIPT_URL: "https://script.google.com/macros/s/fixture/exec",
+  APPS_SCRIPT_BRIDGE_TOKEN: "fixture-bridge"
+};
+const graphKeys = ["FACEBOOK_IMPORT_GRAPH_TOKEN", "FACEBOOK_IMPORT_TOKEN_SHA256", "FACEBOOK_IMPORT_EXPIRES_AT"];
+const mediaKeys = ["FACEBOOK_IMPORT_MEDIA_BRIDGE_URL", "FACEBOOK_IMPORT_MEDIA_BRIDGE_TOKEN"];
+const base = `/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/workers/scripts/rcat-public-api-preview`;
+
+function fixture(options = {}) {
+  const writes = [];
+  const names = new Set(["CMS_AUTH_PROXY_SECRET", ...(options.names || [])]);
+  const settings = {
+    bindings: [
+      { name: "DB", type: "d1", database_id: env.RCAT_PRODUCTION_D1_DATABASE_ID },
+      { name: "ENVIRONMENT", type: "plain_text", text: "production" },
+      { name: "FACEBOOK_IMPORT_RATE_LIMITER", type: "ratelimit" },
+      ...(options.bindings || [])
+    ]
+  };
+  const fetcher = vi.fn(async (raw, init) => {
+    const url = new URL(raw);
+    expect(init.redirect).toBe("error");
+    expect(url.searchParams.has("access_token")).toBe(false);
+    if (url.hostname === "graph.facebook.com") {
+      expect(init.method).toBe("GET");
+      expect(init.headers.Authorization).toBe("Bearer fixture-graph");
+      if (url.pathname === "/v25.0/me") return Response.json({ id: options.me || page });
+      expect(url.pathname).toBe(`/v25.0/${page}_${post}`);
+      return Response.json({
+        id: `${page}_${post}`,
+        from: { id: page },
+        is_published: true,
+        privacy: { value: "EVERYONE" },
+        permalink_url: `https://www.facebook.com/1609435494524655/posts/${post}`,
+        attachments: { data: [{ type: "photo" }] },
+        ...options.graph
+      });
+    }
+    expect(url.hostname).toBe("api.cloudflare.com");
+    expect(init.headers.Authorization).toBe("Bearer fixture-cf");
+    if (url.pathname === base + "/settings") return Response.json({ success: true, result: settings });
+    if (url.pathname === base + "/secrets")
+      return Response.json({ success: true, result: [...names].map((name) => ({ name, type: "secret_text" })) });
+    expect(url.pathname).toBe(base + "/secrets-bulk");
+    expect(init.method).toBe("PATCH");
+    const payload = JSON.parse(init.body);
+    writes.push(payload);
+    if (options.failWrite)
+      return Response.json({ success: false, errors: [{ message: "sensitive fixture" }] }, { status: 403 });
+    for (const name of Object.keys(payload.secrets)) names.add(name);
+    return Response.json({ success: true, result: {} });
+  });
+  return { fetcher, writes, names };
+}
+
+describe("Facebook initial disabled secret provisioning", () => {
+  it("performs both read-only stages without any writes and does not invoke media bridge", async () => {
+    const { fetcher, writes } = fixture();
+    expect(await runProvisioning("media-preflight", "preflight", env, fetcher, now)).toBe("MEDIA_PREFLIGHT_PASS");
+    expect(await runProvisioning("graph", "preflight", env, fetcher, now)).toBe("GRAPH_PREFLIGHT_PASS");
+    expect(writes).toEqual([]);
+    expect(fetcher.mock.calls.every(([url]) => new URL(url).hostname !== "script.google.com")).toBe(true);
+  });
+  it("uses two exact bulk patches, passes only the digest not the raw service token, preserves existing secrets", async () => {
+    const { fetcher, writes, names } = fixture();
+    await runProvisioning("media-preflight", "provision-disabled", env, fetcher, now);
+    expect(await runProvisioning("graph", "provision-disabled", env, fetcher, now)).toBe(
+      "GRAPH_SECRETS_PROVISIONED_DISABLED"
+    );
+    expect(await runProvisioning("media", "provision-disabled", env, fetcher, now)).toBe(
+      "MEDIA_SECRETS_PROVISIONED_DISABLED"
+    );
+    expect(writes).toHaveLength(2);
+    expect(Object.keys(writes[0].secrets)).toEqual(graphKeys);
+    expect(Object.keys(writes[1].secrets)).toEqual(mediaKeys);
+    expect(writes[0].secrets.FACEBOOK_IMPORT_TOKEN_SHA256.text).toBe(
+      createHash("sha256").update(env.FACEBOOK_IMPORT_AUTOMATION_TOKEN).digest("hex")
+    );
+    expect(JSON.stringify(writes)).not.toContain(env.FACEBOOK_IMPORT_AUTOMATION_TOKEN);
+    expect(JSON.stringify(writes)).not.toContain("FACEBOOK_IMPORT_ENABLED");
+    expect(names.has("CMS_AUTH_PROXY_SECRET")).toBe(true);
+  });
+  it("refuses nonmain/wrong SHA, expiry, invalid token, unsafe bridge, and wrong Cloudflare account before writes", async () => {
+    const { fetcher, writes } = fixture();
+    for (const overrides of [
+      { GITHUB_REF: "refs/heads/other" },
+      { EXPECTED_SHA: "b".repeat(40) },
+      { FACEBOOK_IMPORT_EXPIRY: "2026-12-28T05:05:00Z" },
+      { FACEBOOK_IMPORT_EXPIRY: "2027-03-01T05:00:00Z" },
+      { FACEBOOK_IMPORT_GRAPH_TOKEN: "" },
+      { FACEBOOK_IMPORT_AUTOMATION_TOKEN: "short" },
+      { CLOUDFLARE_ACCOUNT_ID: "0".repeat(32) }
+    ])
+      await expect(
+        runProvisioning("graph", "provision-disabled", { ...env, ...overrides }, fetcher, now)
+      ).rejects.toThrow();
+    for (const url of [
+      "https://script.google.com.evil.test/macros/s/fixture/exec",
+      "https://script.google.com/macros/s/fixture/exec?token=fixture",
+      "http://script.google.com/macros/s/fixture/exec"
+    ])
+      await expect(
+        runProvisioning("media-preflight", "preflight", { ...env, GOOGLE_APPS_SCRIPT_URL: url }, fetcher, now)
+      ).rejects.toThrow("BRIDGE_URL_INVALID");
+    expect(writes).toHaveLength(0);
+  });
+  it("refuses enabled or unexpected existing import bindings and no release", async () => {
+    for (const options of [
+      { bindings: [{ name: "FACEBOOK_IMPORT_ENABLED", type: "plain_text", text: "true" }] },
+      { bindings: [{ name: "FACEBOOK_IMPORT_ENABLED", type: "secret_text" }] },
+      { names: ["FACEBOOK_IMPORT_GRAPH_TOKEN"] }
+    ]) {
+      const { fetcher, writes } = fixture(options);
+      await expect(runProvisioning("graph", "provision-disabled", env, fetcher, now)).rejects.toThrow();
+      expect(writes).toHaveLength(0);
+    }
+    const { fetcher, writes } = fixture();
+    await expect(
+      runProvisioning(
+        "graph",
+        "preflight",
+        { ...env, RCAT_PRODUCTION_D1_DATABASE_ID: "00000000-0000-0000-0000-000000000000" },
+        fetcher,
+        now
+      )
+    ).rejects.toThrow("D1_IDENTITY_REFUSED");
+    await expect(runProvisioning("media", "provision-disabled", env, fetcher, now)).rejects.toThrow(
+      "IMPORT_SECRET_STATE_REFUSED"
+    );
+    expect(writes).toHaveLength(0);
+  });
+  it("refuses wrong Page, nonpublic or mismatched Graph post and provider refusal without secrets appearing in errors", async () => {
+    for (const options of [
+      { me: "1609435494524655" },
+      { graph: { is_published: false } },
+      { graph: { from: { id: "1609435494524655" } } },
+      { graph: { privacy: { value: "SELF" } } },
+      { graph: { targeting: { countries: ["TH"] } } },
+      { graph: { permalink_url: "https://www.facebook.com/1609435494524655/posts/123" } }
+    ]) {
+      const { fetcher, writes } = fixture(options);
+      await expect(runProvisioning("graph", "provision-disabled", env, fetcher, now)).rejects.toThrow();
+      expect(writes).toHaveLength(0);
+    }
+    const { fetcher, names } = fixture({ failWrite: true });
+    await expect(runProvisioning("graph", "provision-disabled", env, fetcher, now)).rejects.toThrow(
+      "PROVIDER_REQUEST_REFUSED"
+    );
+    expect(names.size).toBe(1);
+  });
+});
