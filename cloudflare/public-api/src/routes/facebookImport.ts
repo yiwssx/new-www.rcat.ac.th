@@ -5,6 +5,8 @@ import { json, jsonError } from "../responses";
 import { invalidatePublicReadCacheAfterAdminMutation } from "../publicReadCacheInvalidation";
 
 export const FACEBOOK_IMPORT_PATH = "/api/automation/facebook-import";
+// Stable audience of the exact RCAT path-only, Service Auth-only Access application.
+const FACEBOOK_IMPORT_ACCESS_AUD = "ca5e6d8fcb17deaebc23f8f2cc93956aef435ec85c7464bc6fa2a5b77b1cadb5";
 const PAGE_IDS = new Set(["100063746585360", "1737015713245394"]);
 // Graph may return the verified legacy Page alias in its permalink, not in source identity or request scope.
 const PERMALINK_PAGE_IDS = new Set([...PAGE_IDS, "1609435494524655"]);
@@ -314,14 +316,43 @@ function replyError(error: unknown) {
     ? jsonError(error.message, error.status)
     : jsonError("Facebook import unavailable", 502);
 }
-export async function handleFacebookImport(request: Request, env: Env): Promise<Response> {
+async function rejectInteractiveAuth(request: Request, access?: CloudflareAccessContext) {
+  need(!request.headers.has("Origin"), 403, "request origin forbidden");
+  need(!new URL(request.url).search, 403, "query authentication forbidden");
+  const cookie = request.headers.get("Cookie");
+  if (cookie === null || cookie === "") return;
+
+  // The caller never sends browser cookies. Only tolerate the exact edge-managed Access
+  // application token, and only when the Worker runtime authenticated this invocation.
+  const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
+  need(cookie.startsWith("CF_Authorization=") && !cookie.includes(";"), 403, "interactive cookie forbidden");
+  need(access?.aud === FACEBOOK_IMPORT_ACCESS_AUD, 403, "Access cookie context refused");
+  need(
+    assertion &&
+      assertion.length <= 8192 &&
+      /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(assertion) &&
+      cookie === `CF_Authorization=${assertion}`,
+    403,
+    "Access cookie assertion refused"
+  );
+  let identity: CloudflareAccessIdentity | undefined;
+  try {
+    identity = await access.getIdentity();
+  } catch {
+    throw new Refused(403, "Access cookie identity refused");
+  }
+  // Cloudflare's native identity object distinguishes service tokens from interactive users.
+  need(identity?.service_token_status === true, 403, "Access cookie identity refused");
+}
+
+export async function handleFacebookImport(
+  request: Request,
+  env: Env,
+  access?: CloudflareAccessContext
+): Promise<Response> {
   const execute = async () => {
     need(request.method === "POST", 405, "method not allowed");
-    need(
-      !request.headers.has("Origin") && !request.headers.has("Cookie") && !new URL(request.url).search,
-      403,
-      "interactive or query authentication forbidden"
-    );
+    await rejectInteractiveAuth(request, access);
     const configured = env.FACEBOOK_IMPORT_TOKEN_SHA256 || "";
     const expiry = Date.parse(env.FACEBOOK_IMPORT_EXPIRES_AT || "");
     need(

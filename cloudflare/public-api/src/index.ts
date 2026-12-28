@@ -20,7 +20,7 @@ export default {
     try {
       const cacheEligible = isPublicReadCacheEligible(request, env);
       const cachedResponse = cacheEligible ? await readPublicReadCache(request, env) : null;
-      const routeResponse = cachedResponse ?? (await routeRequest(request, env));
+      const routeResponse = cachedResponse ?? (await routeRequest(request, env, context?.access));
 
       if (!cachedResponse) {
         storePublicReadCache(request, env, routeResponse, context);

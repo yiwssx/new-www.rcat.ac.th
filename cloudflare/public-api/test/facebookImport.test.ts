@@ -8,6 +8,14 @@ import worker from "../src/index";
 import type { Env } from "../src/env";
 
 const path = "https://worker.example/api/automation/facebook-import";
+const accessAud = "ca5e6d8fcb17deaebc23f8f2cc93956aef435ec85c7464bc6fa2a5b77b1cadb5";
+const assertion = "fixture.header.signature";
+const accessCookie = { Cookie: `CF_Authorization=${assertion}`, "Cf-Access-Jwt-Assertion": assertion };
+function accessContext(aud = accessAud, serviceToken = true) {
+  return {
+    access: { aud, getIdentity: async () => ({ service_token_status: serviceToken }) }
+  } as unknown as ExecutionContext;
+}
 const pageId = "1737015713245394";
 const alias = "100063746585360";
 const permalinkOnlyAlias = "1609435494524655";
@@ -176,6 +184,79 @@ describe("isolated news-only Facebook automation", () => {
     expect(cross.headers.get("Access-Control-Allow-Origin")).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
     expect(count(db, "contents")).toBe(0);
+  });
+  it("accepts only the exact native service-token Access cookie as transport metadata, never as bearer", async () => {
+    const fetch = mockedFetch();
+    vi.stubGlobal("fetch", fetch);
+    const { env, db } = await makeEnv();
+    const service = accessContext();
+    const disabled = await worker.fetch(
+      request(undefined, { ...accessCookie, Authorization: "" }),
+      { ...env, FACEBOOK_IMPORT_ENABLED: "false" },
+      service
+    );
+    expect(disabled.status).toBe(503);
+    expect(await disabled.json()).toMatchObject({ error: "Facebook import unavailable" });
+    const emptyCookie = await worker.fetch(request(undefined, { Cookie: "", Authorization: "" }), {
+      ...env,
+      FACEBOOK_IMPORT_ENABLED: "false"
+    });
+    expect(emptyCookie.status).toBe(503);
+    const unauthed = await worker.fetch(request(undefined, { ...accessCookie, Authorization: "" }), env, service);
+    expect(unauthed.status).toBe(401);
+    const wrongBearer = await worker.fetch(
+      request(undefined, { ...accessCookie, Authorization: "Bearer " + "B".repeat(43) }),
+      env,
+      service
+    );
+    expect(wrongBearer.status).toBe(401);
+
+    for (const [headers, ctx, expected] of [
+      [accessCookie, undefined, "Access cookie context refused"],
+      [accessCookie, accessContext("wrong"), "Access cookie context refused"],
+      [accessCookie, accessContext(accessAud, false), "Access cookie identity refused"],
+      [{ ...accessCookie, Cookie: "cms_session=fixture" }, service, "interactive cookie forbidden"],
+      [
+        { ...accessCookie, Cookie: accessCookie.Cookie + "; cms_session=fixture" },
+        service,
+        "interactive cookie forbidden"
+      ],
+      [
+        { ...accessCookie, Cookie: accessCookie.Cookie + "; " + accessCookie.Cookie },
+        service,
+        "interactive cookie forbidden"
+      ],
+      [{ Cookie: accessCookie.Cookie }, service, "Access cookie assertion refused"],
+      [
+        { ...accessCookie, "Cf-Access-Jwt-Assertion": "different.header.signature" },
+        service,
+        "Access cookie assertion refused"
+      ],
+      [
+        { Cookie: "CF_Authorization=broken", "Cf-Access-Jwt-Assertion": "broken" },
+        service,
+        "Access cookie assertion refused"
+      ],
+      [{ ...accessCookie, Origin: "https://www.rcat.ac.th" }, service, "request origin forbidden"]
+    ] as const) {
+      const response = await worker.fetch(request(undefined, headers), env, ctx);
+      expect(response.status).toBe(403);
+      expect(await response.json()).toMatchObject({ error: expected });
+    }
+    const query = new Request(path + "?access_token=fixture", {
+      method: "POST",
+      headers: { ...accessCookie, Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: "{}"
+    });
+    const queryResponse = await worker.fetch(query, env, service);
+    expect(queryResponse.status).toBe(403);
+    expect(await queryResponse.json()).toMatchObject({ error: "query authentication forbidden" });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(count(db, "contents")).toBe(0);
+    expect(count(db, "media_assets")).toBe(0);
+    // Valid bearer remains independently required even with valid native Access proof.
+    expect((await worker.fetch(request(undefined, accessCookie), env, service)).status).toBe(201);
+    expect(count(db, "contents")).toBe(1);
   });
   it("rejects caller-supplied content, category/account injection, unsupported method and oversized body", async () => {
     const fetch = mockedFetch();

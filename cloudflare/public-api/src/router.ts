@@ -44,7 +44,7 @@ async function finalizeAdminResponse(request: Request, env: Env, response: Respo
   return response;
 }
 
-export async function routeRequest(request: Request, env: Env) {
+export async function routeRequest(request: Request, env: Env, access?: CloudflareAccessContext) {
   const cmsAuthResponse = await handleCmsAuthInternal(request, env);
 
   if (cmsAuthResponse) {
@@ -52,7 +52,7 @@ export async function routeRequest(request: Request, env: Env) {
   }
 
   const { pathname, searchParams } = new URL(request.url);
-  if (pathname === FACEBOOK_IMPORT_PATH) return handleFacebookImport(request, env);
+  if (pathname === FACEBOOK_IMPORT_PATH) return handleFacebookImport(request, env, access);
   const runtimeIncidentAdminResponse = await handleAdminRuntimeIncidents(request, env);
 
   if (runtimeIncidentAdminResponse) {

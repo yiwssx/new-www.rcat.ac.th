@@ -152,6 +152,21 @@ describe("exact one-award protected caller test", () => {
     }
     expect(safeAwardFailure(new Error("private credential fixture"))).toBe("AWARD_TEST_REFUSED");
   });
+  it("classifies each new exact static worker transport guard without exposing metadata", async () => {
+    for (const [error, kind] of [
+      ["request origin forbidden", "WORKER_ORIGIN_GUARD"],
+      ["query authentication forbidden", "WORKER_QUERY_GUARD"],
+      ["interactive cookie forbidden", "WORKER_COOKIE_GUARD"],
+      ["Access cookie context refused", "WORKER_ACCESS_CONTEXT_GUARD"],
+      ["Access cookie assertion refused", "WORKER_ACCESS_ASSERTION_GUARD"],
+      ["Access cookie identity refused", "WORKER_ACCESS_IDENTITY_GUARD"]
+    ]) {
+      const f = fixture({ disabled: true, boundaryResponse: Response.json({ error }, { status: 403 }) });
+      const failure = await runAwardTest("verify-disabled", env, f.fetcher, f.opts).catch((reason) => reason);
+      expect(safeAwardFailure(failure)).toBe(`WORKER_AUTH_BOUNDARY_REFUSED; HTTP=403; KIND=${kind}`);
+      expect(f.mutations).toEqual([]);
+    }
+  });
   it("publishes only the fixed source, independently matches Graph body/media, then confirms dedup and unchanged row", async () => {
     const f = fixture();
     expect(await runAwardTest("publish-one", env, f.fetcher, f.opts)).toBe(
