@@ -50,8 +50,41 @@ const SAFE_FAILURE_CODES = new Set([
 
 class ProvisioningRefusal extends Error {}
 
+// Only documented numeric categories, never the provider message/body, URL, trace ID, or exception.
+const GRAPH_HTTP = new Set([400, 401, 403, 404, 408, 409, 422, 429, 500, 502, 503, 504]);
+const GRAPH_CODES = new Set([1, 2, 3, 4, 10, 17, 32, 100, 102, 104, 190, 341, 368, 613, 2500]);
+const GRAPH_SUBCODES = new Set([458, 459, 460, 463, 464, 467, 492]);
+const GRAPH_REQUEST_CODES = new Set(["GRAPH_ME_REQUEST_REFUSED", "GRAPH_POST_REQUEST_REFUSED"]);
+const GRAPH_FAILURE_KINDS = new Set(["TRANSPORT", "HTTP", "RESPONSE_INVALID"]);
+
+class GraphRequestRefusal extends ProvisioningRefusal {
+  constructor(code, kind, status, metaCode, metaSubcode) {
+    super(code);
+    this.kind = kind;
+    this.status = Number.isInteger(status) ? status : undefined;
+    this.metaCode = Number.isInteger(metaCode) ? metaCode : undefined;
+    this.metaSubcode = Number.isInteger(metaSubcode) ? metaSubcode : undefined;
+  }
+}
+
+function safeNumber(value, allowed) {
+  return Number.isInteger(value) && allowed.has(value) ? String(value) : "UNAVAILABLE_OR_OTHER";
+}
+
 export function safeProvisioningFailure(error) {
-  return error instanceof ProvisioningRefusal && SAFE_FAILURE_CODES.has(error.message) ? error.message : "UNCLASSIFIED";
+  if (!(error instanceof ProvisioningRefusal) || !SAFE_FAILURE_CODES.has(error.message)) return "UNCLASSIFIED";
+  if (
+    error instanceof GraphRequestRefusal &&
+    GRAPH_REQUEST_CODES.has(error.message) &&
+    GRAPH_FAILURE_KINDS.has(error.kind)
+  ) {
+    const code =
+      Number.isInteger(error.metaCode) && error.metaCode >= 200 && error.metaCode <= 299
+        ? String(error.metaCode)
+        : safeNumber(error.metaCode, GRAPH_CODES);
+    return `${error.message}; KIND=${error.kind}; HTTP=${safeNumber(error.status, GRAPH_HTTP)}; META_CODE=${code}; META_SUBCODE=${safeNumber(error.metaSubcode, GRAPH_SUBCODES)}`;
+  }
+  return error.message;
 }
 
 function need(value, code) {
@@ -96,11 +129,30 @@ async function request(fetcher, url, token, failureCode, method = "GET", body) {
       signal: AbortSignal.timeout(15000),
       ...(body ? { body: JSON.stringify(body) } : {})
     });
+    if (!response.ok && GRAPH_REQUEST_CODES.has(failureCode)) {
+      // Parse only the two documented numeric error fields. Never persist or print raw response data.
+      const providerError = await response.json().catch(() => null);
+      throw new GraphRequestRefusal(
+        failureCode,
+        "HTTP",
+        response.status,
+        providerError?.error?.code,
+        providerError?.error?.error_subcode
+      );
+    }
     need(response.ok, "PROVIDER_REQUEST_REFUSED");
-    const result = await response.json();
-    need(result && typeof result === "object", "PROVIDER_RESPONSE_INVALID");
+    let result;
+    try {
+      result = await response.json();
+      need(result && typeof result === "object", "PROVIDER_RESPONSE_INVALID");
+    } catch {
+      if (GRAPH_REQUEST_CODES.has(failureCode)) throw new GraphRequestRefusal(failureCode, "RESPONSE_INVALID");
+      throw new ProvisioningRefusal(failureCode);
+    }
     return result;
-  } catch {
+  } catch (error) {
+    if (error instanceof GraphRequestRefusal) throw error;
+    if (GRAPH_REQUEST_CODES.has(failureCode)) throw new GraphRequestRefusal(failureCode, "TRANSPORT");
     throw new ProvisioningRefusal(failureCode);
   }
 }
