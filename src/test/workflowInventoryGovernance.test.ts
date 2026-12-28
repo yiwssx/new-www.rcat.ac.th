@@ -126,7 +126,7 @@ describe("workflow inventory governance", () => {
     );
   });
 
-  it("allows only the explicitly reviewed disabled Facebook import secret workflow", () => {
+  it("allows only the explicitly reviewed disabled provisioning and single-award protected test", () => {
     const workflow = readWorkflow("facebook-import-secrets.yml");
     const trigger = workflow.match(/^on:\n([\s\S]*?)\npermissions:/m)?.[1] ?? "";
     expect(trigger.match(/^ {2}[a-z_]+:\s*$/gm)).toEqual(["  workflow_dispatch:"]);
@@ -136,13 +136,18 @@ describe("workflow inventory governance", () => {
     expect(workflow).toContain("cancel-in-progress: false");
     expect(trigger).toContain("default: preflight");
     expect(trigger).toContain("- provision-disabled");
-    expect(workflow.match(/github\.ref == 'refs\/heads\/main'/g)).toHaveLength(3);
-    expect(workflow.match(/persist-credentials: false/g)).toHaveLength(3);
-    expect(workflow.match(/test "\$GITHUB_SHA" = "\$EXPECTED_SHA"/g)).toHaveLength(3);
-    expect(workflow.match(/git ls-remote --exit-code origin refs\/heads\/main/g)).toHaveLength(3);
+    expect(trigger).toContain("- verify-disabled");
+    expect(trigger).toContain("- publish-one");
+    expect(workflow.match(/github\.ref == 'refs\/heads\/main'/g)).toHaveLength(5);
+    expect(workflow.match(/persist-credentials: false/g)).toHaveLength(5);
+    expect(workflow.match(/test "\$GITHUB_SHA" = "\$EXPECTED_SHA"/g)).toHaveLength(5);
+    expect(workflow.match(/git ls-remote --exit-code origin refs\/heads\/main/g)).toHaveLength(5);
     const [mediaPreflight = "", remaining = ""] = workflow.split("\n  graph:\n");
-    const [graph = "", media = ""] = remaining.split("\n  media:\n");
+    const [graph = "", mediaAndTests = ""] = remaining.split("\n  media:\n");
+    const [media = "", testJobs = ""] = mediaAndTests.split("\n  verify-disabled:\n");
+    const [disabled = "", publish = ""] = testJobs.split("\n  publish-one:\n");
     expect(mediaPreflight).toContain("environment: cloudflare-web-standby");
+    expect(mediaPreflight).toContain("inputs.operation == 'preflight' || inputs.operation == 'provision-disabled'");
     expect(mediaPreflight).toContain("provision-automation-secrets.mjs media-preflight");
     expect(mediaPreflight).not.toContain("secrets.FACEBOOK_IMPORT_GRAPH_TOKEN");
     expect(graph).toContain("needs: media-preflight");
@@ -159,6 +164,23 @@ describe("workflow inventory governance", () => {
     expect(media).toContain("secrets.APPS_SCRIPT_BRIDGE_TOKEN");
     expect(media).toContain("provision-automation-secrets.mjs media");
     expect(media).not.toContain("secrets.FACEBOOK_IMPORT_GRAPH_TOKEN");
+    expect(disabled).toContain("inputs.operation == 'verify-disabled'");
+    expect(disabled).toContain("environment: production");
+    expect(disabled).toContain("secrets.FACEBOOK_IMPORT_ACCESS_CLIENT_ID");
+    expect(disabled).toContain("secrets.FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET");
+    expect(disabled).not.toContain("secrets.FACEBOOK_IMPORT_AUTOMATION_TOKEN");
+    expect(disabled).not.toContain("secrets.FACEBOOK_IMPORT_GRAPH_TOKEN");
+    expect(publish).toContain("inputs.operation == 'publish-one'");
+    expect(publish).toContain("environment: production");
+    expect(publish).toContain("secrets.FACEBOOK_IMPORT_ACCESS_CLIENT_ID");
+    expect(publish).toContain("secrets.FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET");
+    expect(publish).toContain("secrets.FACEBOOK_IMPORT_AUTOMATION_TOKEN");
+    expect(publish).toContain("secrets.FACEBOOK_IMPORT_GRAPH_TOKEN");
+    expect(disabled).toContain("verify-publish-award.mjs");
+    expect(publish).toContain("verify-publish-award.mjs");
+    expect(disabled + publish).not.toMatch(
+      /secrets\.(?:CLOUDFLARE_|RCAT_PRODUCTION_D1|GOOGLE_APPS_SCRIPT_URL|APPS_SCRIPT_BRIDGE_TOKEN)/
+    );
     expect(workflow).not.toContain("FACEBOOK_IMPORT_ENABLED");
     expect(workflow).not.toMatch(
       /continue-on-error:|actions\/upload-artifact|outputs:|wrangler\s+(?:deploy|d1|delete)|clasp\s+(?:push|deploy)|vercel\s+--prod/
