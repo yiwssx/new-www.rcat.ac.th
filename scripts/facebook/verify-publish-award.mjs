@@ -26,6 +26,12 @@ const SAFE_BOUNDARY_HTTP = new Set([
 const SAFE_BOUNDARY_KINDS = new Set([
   "ACCESS_LOGIN_REDIRECT",
   "WORKER_INTERACTIVE_GUARD",
+  "WORKER_ORIGIN_GUARD",
+  "WORKER_QUERY_GUARD",
+  "WORKER_COOKIE_GUARD",
+  "WORKER_ACCESS_CONTEXT_GUARD",
+  "WORKER_ACCESS_ASSERTION_GUARD",
+  "WORKER_ACCESS_IDENTITY_GUARD",
   "WORKER_DISABLED",
   "WORKER_BEARER_GUARD",
   "WORKER_METHOD_GUARD",
@@ -115,6 +121,12 @@ async function classifyWorkerBoundary(response) {
   try {
     const body = await jsonBody(response);
     if (body?.error === "interactive or query authentication forbidden") return "WORKER_INTERACTIVE_GUARD";
+    if (body?.error === "request origin forbidden") return "WORKER_ORIGIN_GUARD";
+    if (body?.error === "query authentication forbidden") return "WORKER_QUERY_GUARD";
+    if (body?.error === "interactive cookie forbidden") return "WORKER_COOKIE_GUARD";
+    if (body?.error === "Access cookie context refused") return "WORKER_ACCESS_CONTEXT_GUARD";
+    if (body?.error === "Access cookie assertion refused") return "WORKER_ACCESS_ASSERTION_GUARD";
+    if (body?.error === "Access cookie identity refused") return "WORKER_ACCESS_IDENTITY_GUARD";
     if (body?.error === "Facebook import unavailable") return "WORKER_DISABLED";
     if (body?.error === "invalid service authorization") return "WORKER_BEARER_GUARD";
     if (body?.error === "method not allowed") return "WORKER_METHOD_GUARD";
