@@ -48,6 +48,7 @@ function fixture(options = {}) {
       expect(init.headers.Authorization).toBe("Bearer fixture-graph");
       if (url.pathname === "/v25.0/me") {
         if (options.failMe) throw new Error("sensitive fixture");
+        if (options.meResponse) return options.meResponse;
         return Response.json({ id: options.me || page });
       }
       if (options.failPost) return Response.json({ error: "sensitive fixture" }, { status: 403 });
@@ -106,11 +107,52 @@ describe("Facebook initial disabled secret provisioning", () => {
     ]) {
       const { fetcher, writes } = fixture(options);
       const error = await runProvisioning("graph", "preflight", env, fetcher, now).catch((reason) => reason);
-      expect(safeProvisioningFailure(error)).toBe(code);
+      expect(safeProvisioningFailure(error).split(";")[0]).toBe(code);
       expect(writes).toEqual([]);
     }
     expect(safeProvisioningFailure(new Error("sensitive fixture"))).toBe("UNCLASSIFIED");
     expect(safeProvisioningFailure(new Error("GRAPH_POST_REQUEST_REFUSED"))).toBe("UNCLASSIFIED");
+  });
+  it("only reports allowlisted HTTP and numeric Meta error metadata without raw data or writes", async () => {
+    for (const [response, expected] of [
+      [
+        Response.json(
+          { error: { code: 190, error_subcode: 463, message: "sensitive fixture", fbtrace_id: "private" } },
+          { status: 400 }
+        ),
+        "KIND=HTTP; HTTP=400; META_CODE=190; META_SUBCODE=463"
+      ],
+      [
+        Response.json(
+          { error: { code: 492, error_subcode: "private", message: "sensitive fixture" } },
+          { status: 418 }
+        ),
+        "KIND=HTTP; HTTP=UNAVAILABLE_OR_OTHER; META_CODE=UNAVAILABLE_OR_OTHER; META_SUBCODE=UNAVAILABLE_OR_OTHER"
+      ],
+      [
+        new Response("sensitive fixture", { status: 503 }),
+        "KIND=HTTP; HTTP=503; META_CODE=UNAVAILABLE_OR_OTHER; META_SUBCODE=UNAVAILABLE_OR_OTHER"
+      ],
+      [
+        new Response("sensitive fixture", { status: 200 }),
+        "KIND=RESPONSE_INVALID; HTTP=UNAVAILABLE_OR_OTHER; META_CODE=UNAVAILABLE_OR_OTHER; META_SUBCODE=UNAVAILABLE_OR_OTHER"
+      ]
+    ]) {
+      const { fetcher, writes } = fixture({ meResponse: response });
+      const error = await runProvisioning("graph", "preflight", env, fetcher, now).catch((reason) => reason);
+      const diagnostic = safeProvisioningFailure(error);
+      expect(diagnostic).toBe(`GRAPH_ME_REQUEST_REFUSED; ${expected}`);
+      expect(diagnostic).not.toContain("sensitive fixture");
+      expect(diagnostic).not.toContain("private");
+      expect(writes).toEqual([]);
+      expect(fetcher.mock.calls.every(([, init]) => init.method === "GET")).toBe(true);
+    }
+    const { fetcher, writes } = fixture({ failMe: true });
+    const error = await runProvisioning("graph", "preflight", env, fetcher, now).catch((reason) => reason);
+    expect(safeProvisioningFailure(error)).toBe(
+      "GRAPH_ME_REQUEST_REFUSED; KIND=TRANSPORT; HTTP=UNAVAILABLE_OR_OTHER; META_CODE=UNAVAILABLE_OR_OTHER; META_SUBCODE=UNAVAILABLE_OR_OTHER"
+    );
+    expect(writes).toEqual([]);
   });
   it("uses two exact bulk patches, passes only the digest not the raw service token, preserves existing secrets", async () => {
     const { fetcher, writes, names } = fixture();
