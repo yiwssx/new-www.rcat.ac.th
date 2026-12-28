@@ -1,7 +1,7 @@
 // @vitest-environment node
 /* global URL, Response */
 import { describe, expect, it, vi } from "vitest";
-import { runAwardTest } from "../../scripts/facebook/verify-publish-award.mjs";
+import { runAwardTest, safeAwardFailure } from "../../scripts/facebook/verify-publish-award.mjs";
 const ORIGIN = "https://rcat-public-api-preview.rcat-digital.workers.dev";
 const PAGE = "1737015713245394";
 const POST = "1797916425676560";
@@ -93,6 +93,7 @@ function fixture(overrides = {}) {
     if (!headers["CF-Access-Client-Id"])
       return overrides.unauthOpen ? Response.json({ error: "Facebook import unavailable" }, { status: 503 }) : denied();
     expect(headers["CF-Access-Client-Secret"]).toBe(env.FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET);
+    if (!headers.Authorization && overrides.boundaryResponse) return overrides.boundaryResponse;
     if (!headers.Authorization)
       return overrides.disabled
         ? Response.json({ error: "Facebook import unavailable" }, { status: 503 })
@@ -113,6 +114,43 @@ describe("exact one-award protected caller test", () => {
     expect(await runAwardTest("verify-disabled", env, f.fetcher, f.opts)).toBe("ACCESS_EXACT_AND_IMPORT_DISABLED");
     expect(f.mutations).toHaveLength(0);
     expect(f.fetcher).toHaveBeenCalledTimes(3);
+  });
+  it("reports only fixed status and response categories for the authorized disabled boundary, with no mutation", async () => {
+    for (const [response, diagnostic] of [
+      [
+        new Response(null, {
+          status: 302,
+          headers: { Location: "https://rcat-101.cloudflareaccess.com/cdn-cgi/access/login/private" }
+        }),
+        "HTTP=302; KIND=ACCESS_LOGIN_REDIRECT"
+      ],
+      [
+        new Response("private credential fixture", { status: 401, headers: { "Content-Type": "text/html" } }),
+        "HTTP=401; KIND=NON_JSON"
+      ],
+      [
+        Response.json({ error: "interactive or query authentication forbidden", detail: "private" }, { status: 403 }),
+        "HTTP=403; KIND=WORKER_INTERACTIVE_GUARD"
+      ],
+      [
+        Response.json({ error: "invalid service authorization" }, { status: 401 }),
+        "HTTP=401; KIND=WORKER_BEARER_GUARD"
+      ],
+      [Response.json({ error: "private credential fixture" }, { status: 404 }), "HTTP=404; KIND=OTHER_JSON"],
+      [
+        new Response("private credential fixture", { status: 403, headers: { "Content-Type": "application/json" } }),
+        "HTTP=403; KIND=JSON_UNREADABLE"
+      ]
+    ]) {
+      const f = fixture({ disabled: true, boundaryResponse: response });
+      const error = await runAwardTest("verify-disabled", env, f.fetcher, f.opts).catch((reason) => reason);
+      expect(safeAwardFailure(error)).toBe(`WORKER_AUTH_BOUNDARY_REFUSED; ${diagnostic}`);
+      expect(safeAwardFailure(error)).not.toContain("private");
+      expect(f.mutations).toHaveLength(0);
+      expect(f.markers).toEqual([]);
+      expect(f.fetcher).toHaveBeenCalledTimes(3);
+    }
+    expect(safeAwardFailure(new Error("private credential fixture"))).toBe("AWARD_TEST_REFUSED");
   });
   it("publishes only the fixed source, independently matches Graph body/media, then confirms dedup and unchanged row", async () => {
     const f = fixture();
