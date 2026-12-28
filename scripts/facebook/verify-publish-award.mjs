@@ -20,6 +20,37 @@ class Refused extends Error {
     this.code = code;
   }
 }
+const SAFE_BOUNDARY_HTTP = new Set([
+  200, 201, 204, 301, 302, 303, 307, 308, 400, 401, 403, 404, 405, 409, 415, 422, 429, 500, 502, 503, 504
+]);
+const SAFE_BOUNDARY_KINDS = new Set([
+  "ACCESS_LOGIN_REDIRECT",
+  "WORKER_INTERACTIVE_GUARD",
+  "WORKER_DISABLED",
+  "WORKER_BEARER_GUARD",
+  "WORKER_METHOD_GUARD",
+  "OTHER_JSON",
+  "NON_JSON",
+  "JSON_UNREADABLE"
+]);
+
+class WorkerBoundaryRefused extends Refused {
+  constructor(status, kind) {
+    super("WORKER_AUTH_BOUNDARY_REFUSED");
+    this.status = SAFE_BOUNDARY_HTTP.has(status) ? status : "OTHER";
+    this.kind = SAFE_BOUNDARY_KINDS.has(kind) ? kind : "OTHER";
+  }
+}
+
+export function safeAwardFailure(error) {
+  if (error instanceof WorkerBoundaryRefused) {
+    const status = SAFE_BOUNDARY_HTTP.has(error.status) ? String(error.status) : "OTHER";
+    const kind = SAFE_BOUNDARY_KINDS.has(error.kind) ? error.kind : "OTHER";
+    return `WORKER_AUTH_BOUNDARY_REFUSED; HTTP=${status}; KIND=${kind}`;
+  }
+  return error instanceof Refused ? error.code : "AWARD_TEST_REFUSED";
+}
+
 function need(value, code) {
   if (!value) throw new Refused(code);
 }
@@ -78,6 +109,20 @@ function accessDenied(response) {
     return false;
   }
 }
+async function classifyWorkerBoundary(response) {
+  if (response.status === 302 && accessDenied(response)) return "ACCESS_LOGIN_REDIRECT";
+  if ((response.headers.get("content-type") || "").split(";")[0] !== "application/json") return "NON_JSON";
+  try {
+    const body = await jsonBody(response);
+    if (body?.error === "interactive or query authentication forbidden") return "WORKER_INTERACTIVE_GUARD";
+    if (body?.error === "Facebook import unavailable") return "WORKER_DISABLED";
+    if (body?.error === "invalid service authorization") return "WORKER_BEARER_GUARD";
+    if (body?.error === "method not allowed") return "WORKER_METHOD_GUARD";
+    return "OTHER_JSON";
+  } catch {
+    return "JSON_UNREADABLE";
+  }
+}
 async function accessProof(fetcher, access, expectedStatus, expectedError) {
   const options = { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" };
   const denied = await fetchExact(fetcher, IMPORT, options);
@@ -85,7 +130,8 @@ async function accessProof(fetcher, access, expectedStatus, expectedError) {
   const sibling = await fetchExact(fetcher, BOUNDARY_PROBE, { headers: access });
   need(accessDenied(sibling), "ACCESS_SCOPE_BOUNDARY_REFUSED");
   const worker = await fetchExact(fetcher, IMPORT, { ...options, headers: { ...options.headers, ...access } });
-  need(worker.status === expectedStatus, "WORKER_AUTH_BOUNDARY_REFUSED");
+  if (worker.status !== expectedStatus)
+    throw new WorkerBoundaryRefused(worker.status, await classifyWorkerBoundary(worker));
   const error = await jsonBody(worker);
   need(error?.error === expectedError, "WORKER_AUTH_CONTRACT_REFUSED");
 }
@@ -225,7 +271,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     );
   } catch (error) {
     // Only fixed internal markers; no provider payload, response header, URL, or credential.
-    console.error(error instanceof Refused ? error.code : "AWARD_TEST_REFUSED");
+    console.error(safeAwardFailure(error));
     console.error("STOP_NO_REPLAY; CHECK_PUBLIC_AND_AUDIT_BEFORE_ANY_RECOVERY");
     process.exitCode = 1;
   }
