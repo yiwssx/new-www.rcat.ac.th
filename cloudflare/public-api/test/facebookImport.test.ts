@@ -9,12 +9,51 @@ import type { Env } from "../src/env";
 
 const path = "https://worker.example/api/automation/facebook-import";
 const accessAud = "ca5e6d8fcb17deaebc23f8f2cc93956aef435ec85c7464bc6fa2a5b77b1cadb5";
-const assertion = "fixture.header.signature";
-const accessCookie = { Cookie: `CF_Authorization=${assertion}`, "Cf-Access-Jwt-Assertion": assertion };
-function accessContext(aud = accessAud, serviceToken = true) {
+function accessContext(aud = accessAud) {
   return {
-    access: { aud, getIdentity: async () => ({ service_token_status: serviceToken }) }
+    access: {
+      aud,
+      getIdentity: async () => {
+        throw new Error("Service Auth has no user identity");
+      }
+    }
   } as unknown as ExecutionContext;
+}
+async function signedAccessFixture() {
+  const pair = (await crypto.subtle.generateKey(
+    { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
+    true,
+    ["sign", "verify"]
+  )) as CryptoKeyPair;
+  const key = {
+    ...(await crypto.subtle.exportKey("jwk", pair.publicKey)),
+    kid: "fixture-route-key",
+    use: "sig",
+    alg: "RS256"
+  };
+  const encode = (obj: unknown) => Buffer.from(JSON.stringify(obj)).toString("base64url");
+  const now = Math.floor(Date.now() / 1000);
+  async function sign(claims: Record<string, unknown> = {}) {
+    const header = encode({ alg: "RS256", kid: key.kid, typ: "JWT" });
+    const payload = encode({
+      iss: "https://rcat-101.cloudflareaccess.com",
+      aud: [accessAud],
+      type: "app",
+      sub: "",
+      common_name: "75ae0877b1c317e993e377f1aaf7a4b6.access",
+      iat: now - 10,
+      exp: now + 300,
+      ...claims
+    });
+    const signature = await crypto.subtle.sign(
+      "RSASSA-PKCS1-v1_5",
+      pair.privateKey,
+      new TextEncoder().encode(header + "." + payload)
+    );
+    const assertion = header + "." + payload + "." + Buffer.from(signature).toString("base64url");
+    return { Cookie: `CF_Authorization=${assertion}`, "Cf-Access-Jwt-Assertion": assertion };
+  }
+  return { key, sign };
 }
 const pageId = "1737015713245394";
 const alias = "100063746585360";
@@ -186,8 +225,19 @@ describe("isolated news-only Facebook automation", () => {
     expect(count(db, "contents")).toBe(0);
   });
   it("accepts only the exact native service-token Access cookie as transport metadata, never as bearer", async () => {
+    const fixture = await signedAccessFixture();
+    const accessCookie = await fixture.sign();
+    const wrongIdentity = await fixture.sign({ sub: "human-user", common_name: undefined });
     const fetch = mockedFetch();
-    vi.stubGlobal("fetch", fetch);
+    const jwks = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      expect(String(input)).toBe("https://rcat-101.cloudflareaccess.com/cdn-cgi/access/certs");
+      expect(init?.redirect).toBe("error");
+      expect(init?.headers).toEqual({ Accept: "application/json" });
+      return Response.json({ keys: [fixture.key] });
+    });
+    vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) =>
+      String(input).startsWith("https://rcat-101.cloudflareaccess.com/") ? jwks(input, init) : fetch(input, init)
+    );
     const { env, db } = await makeEnv();
     const service = accessContext();
     const disabled = await worker.fetch(
@@ -214,7 +264,7 @@ describe("isolated news-only Facebook automation", () => {
     for (const [headers, ctx, expected] of [
       [accessCookie, undefined, "Access cookie context refused"],
       [accessCookie, accessContext("wrong"), "Access cookie context refused"],
-      [accessCookie, accessContext(accessAud, false), "Access cookie identity refused"],
+      [wrongIdentity, service, "Access cookie identity refused"],
       [{ ...accessCookie, Cookie: "cms_session=fixture" }, service, "interactive cookie forbidden"],
       [
         { ...accessCookie, Cookie: accessCookie.Cookie + "; cms_session=fixture" },
@@ -252,6 +302,7 @@ describe("isolated news-only Facebook automation", () => {
     expect(queryResponse.status).toBe(403);
     expect(await queryResponse.json()).toMatchObject({ error: "query authentication forbidden" });
     expect(fetch).not.toHaveBeenCalled();
+    expect(jwks).toHaveBeenCalledTimes(1);
     expect(count(db, "contents")).toBe(0);
     expect(count(db, "media_assets")).toBe(0);
     // Valid bearer remains independently required even with valid native Access proof.
