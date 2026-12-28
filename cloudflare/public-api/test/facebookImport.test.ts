@@ -10,6 +10,7 @@ import type { Env } from "../src/env";
 const path = "https://worker.example/api/automation/facebook-import";
 const pageId = "1737015713245394";
 const alias = "100063746585360";
+const permalinkOnlyAlias = "1609435494524655";
 const postId = "1234567890123456";
 const category = "ผลงานและความภาคภูมิใจ";
 const message = "ตัวอย่างข่าวการได้รับรางวัล\nข้อความต้นฉบับ";
@@ -184,6 +185,7 @@ describe("isolated news-only Facebook automation", () => {
       { pageId, postId, category, title: "fake" },
       { pageId, postId, category: "ประกาศ" },
       { pageId: "123", postId, category },
+      { pageId: permalinkOnlyAlias, postId, category },
       { pageId, postId: "../../private", category },
       { pageId, postId, category, imageUrl: "https://127.0.0.1" }
     ])
@@ -199,6 +201,9 @@ describe("isolated news-only Facebook automation", () => {
       { is_published: false },
       { privacy: { value: "SELF" } },
       { from: { id: "987" } },
+      { from: { id: permalinkOnlyAlias } },
+      { id: permalinkOnlyAlias + "_" + postId },
+      { permalink_url: `https://www.facebook.com/${permalinkOnlyAlias}/posts/1234567890123457` },
       { id: pageId + "_123" },
       { permalink_url: "https://www.facebook.com/123/posts/" + postId },
       {
@@ -246,6 +251,21 @@ describe("isolated news-only Facebook automation", () => {
     expect(count(db, "contents")).toBe(1);
     expect(count(db, "media_assets")).toBe(1);
     expect(fetch.mock.calls.filter(([url]) => new URL(String(url)).hostname === "script.google.com")).toHaveLength(1);
+  });
+  it("accepts the Graph-verified legacy permalink alias without granting source identity scope", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-28T03:00:00Z"), toFake: ["Date"] });
+    const { env, db } = await makeEnv();
+    const legacyPermalink = `https://www.facebook.com/${permalinkOnlyAlias}/posts/${postId}`;
+    vi.stubGlobal("fetch", mockedFetch({ from: { id: pageId }, permalink_url: legacyPermalink }));
+    expect((await worker.fetch(request(), env)).status).toBe(201);
+    expect(db.prepare("SELECT id, slug, canonical_url, owner FROM contents").get()).toMatchObject({
+      id: `facebook-post-${pageId}-${postId}`,
+      slug: `facebook-${pageId}-${postId}`,
+      canonical_url: legacyPermalink,
+      owner: "facebook-import"
+    });
+    expect((await worker.fetch(request({ pageId: alias, postId, category }), env)).status).toBe(409);
+    expect(count(db, "contents")).toBe(1);
   });
   it("uploads only verified photo bytes through the bounded existing resumable bridge, and never forwards credentials on redirect", async () => {
     vi.useFakeTimers({ now: new Date("2026-12-28T03:00:00Z"), toFake: ["Date"] });

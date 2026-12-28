@@ -6,6 +6,8 @@ import { invalidatePublicReadCacheAfterAdminMutation } from "../publicReadCacheI
 
 export const FACEBOOK_IMPORT_PATH = "/api/automation/facebook-import";
 const PAGE_IDS = new Set(["100063746585360", "1737015713245394"]);
+// Graph may return the verified legacy Page alias in its permalink, not in source identity or request scope.
+const PERMALINK_PAGE_IDS = new Set([...PAGE_IDS, "1609435494524655"]);
 const CATEGORIES = new Set(["ข่าวประชาสัมพันธ์", "กิจกรรม", "อบรม/โครงการ", "ผลงานและรางวัล", "ผลงานและความภาคภูมิใจ"]);
 const ACTOR = "automation:facebook-import";
 const OWNER = "facebook-import";
@@ -92,11 +94,11 @@ function canonicalIdentity(pageId: string, postId: string, raw: unknown) {
   );
   const postPath = url.pathname.split("/").filter(Boolean);
   const hasExactPath =
-    postPath.length === 3 && postPath[1] === "posts" && postPath[2] === postId && PAGE_IDS.has(postPath[0]);
+    postPath.length === 3 && postPath[1] === "posts" && postPath[2] === postId && PERMALINK_PAGE_IDS.has(postPath[0]);
   const hasExactQuery =
     ["/permalink.php", "/story.php"].includes(url.pathname) &&
     url.searchParams.get("story_fbid") === postId &&
-    PAGE_IDS.has(url.searchParams.get("id") || "");
+    PERMALINK_PAGE_IDS.has(url.searchParams.get("id") || "");
   need(hasExactPath || hasExactQuery, 422, "post permalink does not match college source");
   return { canonical: url.href, alternative: `https://www.facebook.com/${pageId}/posts/${postId}` };
 }
