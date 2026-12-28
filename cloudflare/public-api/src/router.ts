@@ -1,4 +1,5 @@
 import { ESERVICE_STATUS_PATH } from "../../../shared/eserviceReachability";
+import { FACEBOOK_IMPORT_PATH, handleFacebookImport } from "./routes/facebookImport";
 import { publicEServiceStatus } from "./routes/publicEServiceStatus";
 import { isPublicAnalyticsOriginAllowed } from "./cors";
 import type { Env } from "./env";
@@ -51,6 +52,7 @@ export async function routeRequest(request: Request, env: Env) {
   }
 
   const { pathname, searchParams } = new URL(request.url);
+  if (pathname === FACEBOOK_IMPORT_PATH) return handleFacebookImport(request, env);
   const runtimeIncidentAdminResponse = await handleAdminRuntimeIncidents(request, env);
 
   if (runtimeIncidentAdminResponse) {

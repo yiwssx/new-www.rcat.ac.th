@@ -1,0 +1,454 @@
+import { constantTimeTextEqual } from "../auth/cmsSessionCrypto";
+import { CONTENT_ADMIN_ROW_COLUMNS, MEDIA_ASSET_ROW_COLUMNS } from "../db/schema";
+import type { Env } from "../env";
+import { json, jsonError } from "../responses";
+import { invalidatePublicReadCacheAfterAdminMutation } from "../publicReadCacheInvalidation";
+
+export const FACEBOOK_IMPORT_PATH = "/api/automation/facebook-import";
+const PAGE_IDS = new Set(["100063746585360", "1737015713245394"]);
+const CATEGORIES = new Set(["ข่าวประชาสัมพันธ์", "กิจกรรม", "อบรม/โครงการ", "ผลงานและรางวัล", "ผลงานและความภาคภูมิใจ"]);
+const ACTOR = "automation:facebook-import";
+const OWNER = "facebook-import";
+const MAX_IMAGE = 1536 * 1024;
+type RecordValue = Record<string, unknown>;
+
+class Refused extends Error {
+  constructor(
+    readonly status: number,
+    message: string
+  ) {
+    super(message);
+  }
+}
+function need(value: unknown, status: number, message: string): asserts value {
+  if (!value) throw new Refused(status, message);
+}
+function object(value: unknown): RecordValue {
+  need(value && typeof value === "object" && !Array.isArray(value), 422, "invalid provider response");
+  return value as RecordValue;
+}
+function secureUrl(value: unknown, hosts: (host: string) => boolean) {
+  need(typeof value === "string" && value.length <= 4096, 422, "invalid provider URL");
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Refused(422, "invalid provider URL");
+  }
+  need(
+    url.protocol === "https:" && !url.username && !url.password && !url.port && !url.hash && hosts(url.hostname),
+    422,
+    "invalid provider URL"
+  );
+  return url;
+}
+async function bounded(response: Response, maximum: number) {
+  need(Number(response.headers.get("content-length") || 0) <= maximum, 413, "response exceeds size limit");
+  const reader = response.body?.getReader();
+  need(reader, 422, "empty response");
+  const chunks: Uint8Array[] = [];
+  let length = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.length;
+      need(length <= maximum, 413, "response exceeds size limit");
+      chunks.push(value);
+    }
+  } finally {
+    await reader.cancel().catch(() => undefined);
+  }
+  const bytes = new Uint8Array(length);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return bytes;
+}
+async function parseJson(response: Response, maximum: number) {
+  try {
+    return object(
+      JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(await bounded(response, maximum)))
+    );
+  } catch (error) {
+    if (error instanceof Refused) throw error;
+    throw new Refused(422, "invalid JSON");
+  }
+}
+async function sha256(value: Uint8Array) {
+  const digest = await crypto.subtle.digest("SHA-256", new Uint8Array(value));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+const duplicate = `(id = ? OR slug = ? OR substr(id, -length(?)-1) = '-' || ? OR substr(slug,-length(?)-1) = '-' || ?
+  OR canonical_url IN (?, ?) OR instr(lower(canonical_url), '/posts/' || ?) > 0
+  OR instr(lower(canonical_url), 'story_fbid=' || ?) > 0 OR instr(lower(canonical_url), '/reel/' || ?) > 0)`;
+function duplicateBindings(id: string, slug: string, postId: string, canonical: string, alternative: string) {
+  return [id, slug, postId, postId, postId, postId, canonical, alternative, postId, postId, postId];
+}
+function canonicalIdentity(pageId: string, postId: string, raw: unknown) {
+  const url = secureUrl(raw, (host) =>
+    ["www.facebook.com", "facebook.com", "m.facebook.com", "web.facebook.com"].includes(host)
+  );
+  const postPath = url.pathname.split("/").filter(Boolean);
+  const hasExactPath =
+    postPath.length === 3 && postPath[1] === "posts" && postPath[2] === postId && PAGE_IDS.has(postPath[0]);
+  const hasExactQuery =
+    url.pathname === "/permalink.php" &&
+    url.searchParams.get("story_fbid") === postId &&
+    PAGE_IDS.has(url.searchParams.get("id") || "");
+  need(hasExactPath || hasExactQuery, 422, "post permalink does not match college source");
+  return { canonical: url.href, alternative: `https://www.facebook.com/${pageId}/posts/${postId}` };
+}
+function titleFromMessage(message: string) {
+  const line =
+    message
+      .split(/\r?\n/)
+      .map((part) => part.trim())
+      .find(Boolean) || "";
+  need(line.length > 0, 422, "source has no text");
+  return [...line].slice(0, 160).join("");
+}
+async function graphSource(env: Env, pageId: string, postId: string) {
+  const url = new URL(`https://graph.facebook.com/v25.0/${pageId}_${postId}`);
+  url.searchParams.set(
+    "fields",
+    "id,from{id},message,created_time,permalink_url,full_picture,is_published,privacy,targeting,attachments{type,media,subattachments{type,media}}"
+  );
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${env.FACEBOOK_IMPORT_GRAPH_TOKEN}`, Accept: "application/json" },
+    redirect: "error",
+    signal: AbortSignal.timeout(15000),
+    cache: "no-store"
+  });
+  need(response.ok, 502, "Facebook source unavailable");
+  const source = await parseJson(response, 128 * 1024);
+  const author = object(source.from);
+  const privacy = object(source.privacy);
+  need(
+    typeof source.id === "string" &&
+      source.id.split("_").length === 2 &&
+      PAGE_IDS.has(source.id.split("_")[0]) &&
+      source.id.split("_")[1] === postId &&
+      PAGE_IDS.has(String(author.id)) &&
+      source.is_published === true &&
+      privacy.value === "EVERYONE" &&
+      (source.targeting == null || Object.keys(object(source.targeting)).length === 0),
+    422,
+    "source is not a verified public college post"
+  );
+  const { canonical, alternative } = canonicalIdentity(pageId, postId, source.permalink_url);
+  need(
+    typeof source.message === "string" && source.message.trim().length > 0 && source.message.length <= 12000,
+    422,
+    "invalid source text"
+  );
+  need(typeof source.created_time === "string", 422, "invalid source timestamp");
+  const timestamp = Date.parse(source.created_time);
+  need(Number.isFinite(timestamp) && timestamp <= Date.now() + 60000, 422, "invalid source timestamp");
+  const attachments = object(source.attachments).data;
+  need(Array.isArray(attachments) && attachments.length > 0, 422, "source has no verified photo attachment");
+  const first = object(attachments[0]);
+  const children = first.type === "album" ? object(first.subattachments).data : [first];
+  need(Array.isArray(children) && children.length > 0, 422, "source has no verified photo attachment");
+  const photo = object(children[0]);
+  need(photo.type === "photo", 422, "source has no verified photo attachment");
+  const image = object(object(photo.media).image);
+  const imageUrl = secureUrl(image.src, (host) => host === "fbcdn.net" || host.endsWith(".fbcdn.net"));
+  return { canonical, alternative, message: source.message, timestamp: new Date(timestamp).toISOString(), imageUrl };
+}
+function rasterMime(bytes: Uint8Array, mime: string) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (
+    mime === "image/png" &&
+    bytes.length >= 45 &&
+    [137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => bytes[i] === v) &&
+    view.getUint32(12) === 0x49484452
+  ) {
+    const w = view.getUint32(16),
+      h = view.getUint32(20);
+    if (view.getUint32(8) !== 13 || Math.min(w, h) < 120 || Math.max(w, h) < 240 || w > 10000 || h > 10000)
+      return false;
+    let offset = 8,
+      data = false;
+    while (offset + 12 <= bytes.length) {
+      const length = view.getUint32(offset),
+        type = view.getUint32(offset + 4);
+      if (length > bytes.length - offset - 12) return false;
+      if (type === 0x49444154 && length > 0) data = true;
+      offset += length + 12;
+      if (type === 0x49454e44) return length === 0 && data && offset === bytes.length;
+    }
+    return false;
+  }
+  if (
+    mime === "image/jpeg" &&
+    bytes.length > 20 &&
+    bytes[0] === 255 &&
+    bytes[1] === 216 &&
+    bytes.at(-2) === 255 &&
+    bytes.at(-1) === 217
+  ) {
+    let offset = 2;
+    while (offset + 8 < bytes.length && bytes[offset] === 255) {
+      while (bytes[offset] === 255) offset++;
+      const marker = bytes[offset++];
+      if (marker === 0xda || marker === 0xd9 || offset + 2 > bytes.length) return false;
+      const size = view.getUint16(offset);
+      if (size < 2 || offset + size > bytes.length) return false;
+      if (
+        [0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf].includes(marker) &&
+        size >= 8
+      ) {
+        const h = view.getUint16(offset + 3),
+          w = view.getUint16(offset + 5);
+        return Math.min(w, h) >= 120 && Math.max(w, h) >= 240 && w <= 10000 && h <= 10000;
+      }
+      offset += size;
+    }
+  }
+  return false;
+}
+function encodeBase64(bytes: Uint8Array) {
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 8192)
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
+  return btoa(binary);
+}
+async function bridge(env: Env, resource: string, payload: RecordValue) {
+  const url = secureUrl(env.FACEBOOK_IMPORT_MEDIA_BRIDGE_URL, (host) => host === "script.google.com");
+  need(/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url.pathname) && !url.search, 503, "import media unavailable");
+  url.searchParams.set("resource", resource);
+  let response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ ...payload, appsScriptBridgeToken: env.FACEBOOK_IMPORT_MEDIA_BRIDGE_TOKEN }),
+    redirect: "manual",
+    signal: AbortSignal.timeout(20000),
+    cache: "no-store"
+  });
+  if (response.status === 302 || response.status === 303) {
+    const target = secureUrl(response.headers.get("location"), (host) => host === "script.googleusercontent.com");
+    await response.body?.cancel();
+    response = await fetch(target, { redirect: "error", signal: AbortSignal.timeout(15000), cache: "no-store" });
+  }
+  need(response.ok, 502, "import media unavailable");
+  const data = await parseJson(response, 16 * 1024);
+  need(
+    !data.error && !(typeof data.statusCode === "number" && data.statusCode >= 400),
+    502,
+    "import media unavailable"
+  );
+  return data;
+}
+async function prepareMedia(env: Env, imageUrl: URL, postId: string, title: string, now: string) {
+  const response = await fetch(imageUrl, { redirect: "error", signal: AbortSignal.timeout(15000), cache: "no-store" });
+  need(response.ok, 502, "source image unavailable");
+  const mime = (response.headers.get("content-type") || "").split(";")[0].toLowerCase();
+  const bytes = await bounded(response, MAX_IMAGE);
+  need(rasterMime(bytes, mime), 422, "source image is not a usable verified raster");
+  const digest = await sha256(bytes);
+  const id = `facebook-graph-${postId}-${digest.slice(0, 32)}`;
+  const metadata = {
+    id,
+    name: title,
+    type: "image",
+    owner: OWNER,
+    fileName: id + (mime === "image/png" ? ".png" : ".jpg"),
+    mimeType: mime,
+    uploadKey: id,
+    totalBytes: bytes.length
+  };
+  let result = await bridge(env, "media-upload-start", metadata);
+  if (result.uploadComplete !== true) {
+    const uploadUrl = secureUrl(result.uploadUrl, (host) => host === "www.googleapis.com");
+    need(
+      uploadUrl.pathname === "/upload/drive/v3/files" &&
+        result.nextByte === 0 &&
+        typeof result.chunkSizeBytes === "number" &&
+        result.chunkSizeBytes >= bytes.length,
+      502,
+      "unexpected media upload contract"
+    );
+    result = await bridge(env, "media-upload-chunk", {
+      ...metadata,
+      uploadUrl: uploadUrl.href,
+      chunkBase64: encodeBase64(bytes),
+      startByte: 0,
+      endByte: bytes.length - 1
+    });
+  }
+  need(result.uploadComplete === true, 502, "media upload incomplete");
+  const asset = object(result.asset);
+  need(
+    asset.id === id &&
+      asset.type === "image" &&
+      asset.mimeType === mime &&
+      typeof asset.fileId === "string" &&
+      /^[A-Za-z0-9_-]{10,200}$/.test(asset.fileId),
+    422,
+    "media receipt mismatch"
+  );
+  const fileId = asset.fileId;
+  const driveUrl = `https://drive.google.com/file/d/${fileId}/view`;
+  const preview = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`;
+  return {
+    id,
+    name: title,
+    type: "image",
+    size: String(bytes.length),
+    owner: OWNER,
+    drive_url: driveUrl,
+    file_id: fileId,
+    mime_type: mime,
+    preview_url: preview,
+    embed_url: `https://drive.google.com/file/d/${fileId}/preview`,
+    thumbnail_url: preview,
+    updated_at: now
+  };
+}
+function replyError(error: unknown) {
+  return error instanceof Refused
+    ? jsonError(error.message, error.status)
+    : jsonError("Facebook import unavailable", 502);
+}
+export async function handleFacebookImport(request: Request, env: Env): Promise<Response> {
+  const execute = async () => {
+    need(request.method === "POST", 405, "method not allowed");
+    need(
+      !request.headers.has("Origin") && !request.headers.has("Cookie") && !new URL(request.url).search,
+      403,
+      "interactive or query authentication forbidden"
+    );
+    const configured = env.FACEBOOK_IMPORT_TOKEN_SHA256 || "";
+    const expiry = Date.parse(env.FACEBOOK_IMPORT_EXPIRES_AT || "");
+    need(
+      env.FACEBOOK_IMPORT_ENABLED === "true" &&
+        /^[a-f0-9]{64}$/.test(configured) &&
+        expiry > Date.now() &&
+        env.FACEBOOK_IMPORT_GRAPH_TOKEN &&
+        env.FACEBOOK_IMPORT_MEDIA_BRIDGE_URL &&
+        env.FACEBOOK_IMPORT_MEDIA_BRIDGE_TOKEN &&
+        env.FACEBOOK_IMPORT_RATE_LIMITER &&
+        env.DB,
+      503,
+      "Facebook import unavailable"
+    );
+    const token = /^Bearer ([A-Za-z0-9_-]{43,128})$/.exec(request.headers.get("Authorization") || "")?.[1];
+    need(
+      token && (await constantTimeTextEqual(await sha256(new TextEncoder().encode(token)), configured)),
+      401,
+      "invalid service authorization"
+    );
+    need((await env.FACEBOOK_IMPORT_RATE_LIMITER.limit({ key: ACTOR })).success, 429, "Facebook import rate limited");
+    need(
+      (request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase() === "application/json",
+      415,
+      "JSON required"
+    );
+    const body = await parseJson(new Response(request.body, { headers: request.headers }), 1024);
+    need(
+      Object.keys(body).sort().join(",") === "category,pageId,postId" &&
+        typeof body.pageId === "string" &&
+        PAGE_IDS.has(body.pageId) &&
+        typeof body.postId === "string" &&
+        /^\d{8,25}$/.test(body.postId) &&
+        typeof body.category === "string" &&
+        CATEGORIES.has(body.category),
+      422,
+      "unsupported import scope"
+    );
+    const { pageId, postId, category } = body;
+    const source = await graphSource(env, pageId, postId);
+    const canonicalPage = "1737015713245394";
+    const id = `facebook-post-${canonicalPage}-${postId}`;
+    const slug = `facebook-${canonicalPage}-${postId}`;
+    const bindings = duplicateBindings(id, slug, postId, source.canonical, source.alternative);
+    const absence = `NOT EXISTS (SELECT 1 FROM contents WHERE ${duplicate}) AND NOT EXISTS (SELECT 1 FROM content_redirects WHERE old_slug = ?)`;
+    const db = env.DB;
+    need(
+      !(await db
+        .prepare(`SELECT 1 WHERE NOT (${absence})`)
+        .bind(...bindings, slug)
+        .first()),
+      409,
+      "source already exists or conflicts"
+    );
+    const now = new Date().toISOString();
+    const title = titleFromMessage(source.message);
+    const media = await prepareMedia(env, source.imageUrl, postId, title, now);
+    const summary = [...source.message.trim()].slice(0, 500).join("");
+    const content = {
+      id,
+      slug,
+      type: "news",
+      status: "published",
+      title,
+      summary,
+      body_snapshot: source.message,
+      category,
+      tags_json: "[]",
+      seo_title: title,
+      seo_description: summary,
+      canonical_url: source.canonical,
+      featured: 0,
+      reading_minutes: 1,
+      template: "facebook-embed",
+      body_doc_id: "",
+      body_doc_url: "",
+      featured_media_id: media.id,
+      media_ids_json: JSON.stringify([media.id]),
+      view_count: 0,
+      last_viewed_at: "",
+      updated_at: now,
+      publish_at: source.timestamp,
+      owner: OWNER,
+      created_at: source.timestamp,
+      deleted_at: "",
+      created_by: ACTOR,
+      updated_by: ACTOR,
+      revision: 1
+    };
+    const results = await db.batch([
+      db
+        .prepare(
+          `INSERT INTO media_assets (${MEDIA_ASSET_ROW_COLUMNS.join(",")}) SELECT ${MEDIA_ASSET_ROW_COLUMNS.map(() => "?").join(",")} WHERE ${absence} ON CONFLICT(id) DO NOTHING`
+        )
+        .bind(...MEDIA_ASSET_ROW_COLUMNS.map((column) => media[column]), ...bindings, slug),
+      db
+        .prepare(
+          `INSERT INTO contents (${CONTENT_ADMIN_ROW_COLUMNS.join(",")}) SELECT ${CONTENT_ADMIN_ROW_COLUMNS.map(() => "?").join(",")} WHERE ${absence} AND EXISTS (SELECT 1 FROM media_assets WHERE id=? AND file_id=? AND mime_type=? AND owner=?)`
+        )
+        .bind(
+          ...CONTENT_ADMIN_ROW_COLUMNS.map((column) => content[column]),
+          ...bindings,
+          slug,
+          media.id,
+          media.file_id,
+          media.mime_type,
+          OWNER
+        )
+    ]);
+    need(results[1]?.meta.changes === 1, 409, "source already exists or conflicts");
+    const result = json({ id, slug, revision: 1 }, { status: 201 });
+    try {
+      await invalidatePublicReadCacheAfterAdminMutation(
+        new Request(new URL("/api/admin/content", request.url), { method: "POST" }),
+        env,
+        result
+      );
+    } catch {
+      // Existing public cache TTL remains as fallback for this committed import.
+    }
+    return result;
+  };
+  let response: Response;
+  try {
+    response = await execute();
+  } catch (error) {
+    response = replyError(error);
+  }
+  response.headers.set("Cache-Control", "no-store");
+  return response;
+}
