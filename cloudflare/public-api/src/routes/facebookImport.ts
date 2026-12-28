@@ -94,10 +94,7 @@ function canonicalIdentity(pageId: string, postId: string, raw: unknown) {
   );
   const postPath = url.pathname.split("/").filter(Boolean);
   const hasExactPath =
-    postPath.length === 3 &&
-    postPath[1] === "posts" &&
-    postPath[2] === postId &&
-    PERMALINK_PAGE_IDS.has(postPath[0]);
+    postPath.length === 3 && postPath[1] === "posts" && postPath[2] === postId && PERMALINK_PAGE_IDS.has(postPath[0]);
   const hasExactQuery =
     ["/permalink.php", "/story.php"].includes(url.pathname) &&
     url.searchParams.get("story_fbid") === postId &&
