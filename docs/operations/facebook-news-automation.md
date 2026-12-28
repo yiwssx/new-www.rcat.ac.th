@@ -42,3 +42,45 @@ rows and redirect slug conflicts. Existing database triggers produce revision
 and audit entries; no triggers changed. No unrelated D1 writes, no direct CMS
 session bypass, no change to existing manual Facebook import flows. This PR
 does not provision any actual token, set activation vars, deploy, or publish.
+
+## Initial disabled secret provisioning (separate approval)
+
+The manually dispatched `Prepare / Facebook Import Secrets` workflow is not a
+release, enablement or publication workflow. First finish the protected Worker
+release with the import route disabled. Use the owner-approved current main SHA,
+`operation=preflight`, and a bounded UTC expiry (10 minutes to 30 days) to
+validate the exact production Worker/D1 binding, deployed rate limiter and
+Graph contract for the verified college award post. The legacy permalink Page
+ID 1609435494524655 is accepted only for provider-returned permalink validation;
+the source and request Page allowlists are unchanged.
+
+The owner provisions two dedicated encrypted GitHub **Production** environment
+secrets through the secure settings interface:
+`FACEBOOK_IMPORT_GRAPH_TOKEN` (verified Page read token) and
+`FACEBOOK_IMPORT_AUTOMATION_TOKEN` (cryptographically random base64url bearer,
+minimum 32 random bytes). Do not replace or read the existing
+`META_PAGE_ACCESS_TOKEN`. The caller retains the bearer in an approved secret
+store; it must not be displayed or returned by this workflow. Only its SHA-256
+digest reaches Cloudflare. The existing `cloudflare-web-standby` environment
+retains its Apps Script bridge URL/token; their names are mapped inside the
+runner, never transferred through job outputs or artifacts.
+
+After separately reviewing preflight and approving initial provisioning, use
+`operation=provision-disabled` and the same exact current main/expiry inputs.
+The bridge read-only preflight runs first, then the protected Production
+environment approval gates Graph verification and initial import-specific
+secret provisioning; only after success can the existing standby environment
+provision its two import-specific bridge bindings. Both writes use Cloudflare's
+documented bulk secret patch to the exact existing Worker, preserving unrelated
+secrets. A provider secret update may create a Worker version. The workflow
+requires the import feature to be absent or explicitly false before and after
+each write and verifies only names/metadata, not secret values. It does not set
+`FACEBOOK_IMPORT_ENABLED`, dispatch a Worker release, modify D1, change routing,
+or call any import endpoint.
+
+This is **initial provisioning only**. Existing import secret presence,
+unexpected bindings, changes to main, expiry failure, or provider refusal stop
+the operation. A failed or partial provisioning is not an invitation to retry:
+keep the route disabled, inspect exact name/version metadata and request an
+explicit scoped recovery decision. Rotation/revocation, enablement, publication
+and any Gateway route are separate operations.
