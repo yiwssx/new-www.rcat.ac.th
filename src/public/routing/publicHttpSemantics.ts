@@ -32,7 +32,7 @@ function getIndexingDirective(pathname: string, status: number) {
     return "noindex, nofollow";
   }
 
-  if (pathname === "/search" || pathname.startsWith("/search/")) {
+  if (pathname === "/complaint" || pathname === "/search" || pathname.startsWith("/search/")) {
     return "noindex, follow";
   }
 

@@ -606,6 +606,10 @@ test(
         const html = await response.text();
         assert.ok(html.startsWith("<!DOCTYPE html>"), pathname);
         assert.ok(html.includes(witness), "missing fixture content: " + pathname);
+        if (pathname === "/complaint") {
+          assert.equal(response.headers.get("x-robots-tag"), "noindex, follow");
+          assert.match(html, /<meta\b(?=[^>]*\bname="robots")(?=[^>]*\bcontent="noindex,\s*follow")[^>]*>/);
+        }
         assert.ok(html.includes(ORIGIN + pathname), "missing canonical URL: " + pathname);
         assert.ok(html.includes('data-rcat-client-entry="true"'));
         assert.ok(html.includes('data-rcat-client-stylesheet="true"'));
@@ -643,6 +647,11 @@ test(
       assert.ok(detailBytes <= 192 * 1024, "existing representative SSR detail document budget");
       await assertDocument("/organization/rcat-2569-business", "แผนกวิชาบริหารธุรกิจ");
       await assertDocument("/privacy-policy", "ประกาศเกี่ยวกับความเป็นส่วนตัวในการใช้เว็บไซต์");
+      await assertDocument("/complaint", "แบบฟอร์มแจ้งเรื่องร้องเรียน");
+      const complaintHead = await dispatch("/complaint", { method: "HEAD" });
+      assert.equal(complaintHead.status, 200);
+      assert.match(complaintHead.headers.get("x-robots-tag") || "", /noindex/);
+      assert.equal(await complaintHead.text(), "");
 
       // Repeat the exact URL after a fixture edit: no shared HTML cache, fresh content and CSP nonce.
       fixtureContentRevision = "candidate revision witness — updated content";

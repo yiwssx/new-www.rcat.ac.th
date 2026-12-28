@@ -171,7 +171,7 @@ test("auto never replays protected routes, auth-bearing requests, mutations or r
     ["/api/admin-proxy"],
     ["/api/apps-script-proxy"],
     ["/api/complaint"],
-    ["/complaint"],
+    ["/complaint", { method: "POST", body: "{}" }],
     ["/api/public/site-view", { method: "POST", body: "{}" }],
     ["/api/public/presence"],
     ["/api/public/eservice-status", { method: "POST", body: "{}" }],
@@ -544,4 +544,113 @@ test("auto CMS Candidate dispatch retains protected headers and trusted ingress 
   result = await handleLiveGateway(make(), env, options);
   assert.equal(result.status, 502);
   assert.deepEqual(calls, ["standby", "standby", "primary"]);
+});
+
+test("complaint document is eligible for read-only fallback", async () => {
+  const f = setupAuto({ status: 402, marker: "DEPLOYMENT_DISABLED" });
+  for (const method of ["GET", "HEAD"]) {
+    assert.equal(publicFailoverKind(new Request(HOST + "/complaint", { method })), "document");
+    assert.equal((await f.run("/complaint", { method })).status, 200);
+  }
+  assert.deepEqual(f.calls, ["primary", "standby", "standby"]);
+  assert.equal(
+    publicFailoverKind(new Request(HOST + "/complaint", { headers: { Authorization: "Bearer private" } })),
+    null
+  );
+  assert.equal(publicFailoverKind(new Request(HOST + "/complaint?_rcatPath=/admin")), null);
+});
+
+test("complaint writes select exactly one witnessed runtime, never replay on errors", async () => {
+  let ready = false;
+  let now = 100;
+  let status = 502;
+  const calls = [];
+  const probe = [];
+  const auto = createPublicFailover({
+    now: () => now,
+    cooldown: 100,
+    verifyRelease: async () => {
+      probe.push("read");
+      return ready;
+    }
+  });
+  const handlers = {
+    primary: async (r) => {
+      calls.push("primary");
+      assert.equal(await r.text(), "fixture payload");
+      throw new Error("ambiguous outcome");
+    },
+    standby: async (r) => {
+      calls.push("standby");
+      assert.equal(await r.text(), "fixture payload");
+      assert.equal(r.headers.get("Origin"), HOST);
+      return new Response(null, { status });
+    }
+  };
+  const make = (path = "/api/complaint", headers = { Origin: HOST }) =>
+    new Request(HOST + path, { method: "POST", body: "fixture payload", headers });
+  assert.equal(publicFailoverKind(make()), null);
+  assert.equal((await auto(make(), handlers)).status, 502);
+  assert.deepEqual(calls, ["standby"]);
+  status = 200;
+  assert.equal((await auto(make(), handlers)).status, 200);
+  assert.deepEqual(calls, ["standby", "standby"]);
+  assert.deepEqual(probe, ["read"]);
+  ready = true;
+  now += 101;
+  await assert.rejects(() => auto(make(), handlers), /ambiguous outcome/);
+  assert.deepEqual(calls, ["standby", "standby", "primary"]);
+  for (const invalid of [
+    make("/api/complaint?unexpected=1"),
+    make("/api/complaint?_rcatComplaintRoute=csp-report"),
+    make("/api/complaint", { Origin: "https://external.example" }),
+    make("/api/complaint", { Authorization: "Bearer private" }),
+    make("/api/complaint", { Range: "bytes=0-1" })
+  ]) {
+    await assert.rejects(() => auto(invalid, handlers), /ambiguous outcome/);
+  }
+  assert.deepEqual(calls, ["standby", "standby", "primary", "primary", "primary", "primary", "primary", "primary"]);
+});
+
+test("complaint gateway preserves real ingress and noindex without submitting a real form", async () => {
+  const calls = [];
+  const auto = createPublicFailover({ verifyRelease: async () => false });
+  const env = {
+    PARITY_MODE: "auto",
+    PARITY_INGRESS_SECRET: SECRET,
+    PARITY: {
+      async fetch(r) {
+        calls.push([r.method, new URL(r.url).pathname]);
+        assert.equal(r.headers.get("X-RCAT-Parity-Ingress"), SECRET);
+        assert.equal(r.headers.get("X-RCAT-Parity-Client-IP"), "192.0.2.17");
+        if (r.method === "POST") {
+          assert.equal(r.headers.get("Origin"), HOST);
+          assert.equal(r.headers.get("Content-Type"), "application/json");
+          assert.equal(await r.text(), '{"fixture":true}');
+          return new Response(null, { status: 502 });
+        }
+        return new Response(null, {
+          status: 200,
+          headers: { "Content-Type": "text/html", "X-Robots-Tag": "noindex, follow" }
+        });
+      }
+    }
+  };
+  const opts = {
+    automatic: auto,
+    fetchOrigin: async () => new Response(null, { status: 402, headers: { "X-Vercel-Error": "DEPLOYMENT_DISABLED" } })
+  };
+  const page = await handleLiveGateway(request(HOST + "/complaint"), env, opts);
+  assert.equal(page.status, 200);
+  assert.equal(page.headers.get("X-Robots-Tag"), "noindex, follow");
+  const post = request(HOST + "/api/complaint", {
+    method: "POST",
+    body: '{"fixture":true}',
+    headers: { Origin: HOST, "Content-Type": "application/json", "X-RCAT-Parity-Ingress": "spoof" }
+  });
+  assert.equal((await handleLiveGateway(post, env, opts)).status, 502);
+  assert.deepEqual(calls, [
+    ["GET", "/complaint"],
+    ["POST", "/api/complaint"]
+  ]);
 });
