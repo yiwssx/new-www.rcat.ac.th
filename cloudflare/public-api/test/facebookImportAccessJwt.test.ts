@@ -45,8 +45,8 @@ describe("exact signed Access machine assertion", () => {
     const f = await fixture("key-one");
     const fetcher = getKeys([f.jwk]);
     const verify = createFacebookImportAccessVerifier(fetcher, () => now);
-    expect(await verify(await f.sign())).toBe(true);
-    expect(await verify(await f.sign())).toBe(true);
+    expect(await verify(await f.sign())).toBe("PASS");
+    expect(await verify(await f.sign())).toBe("PASS");
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
   it("rejects human identity, foreign issuer/audience/client ID, expired/future/malformed claims and algorithms before JWKS", async () => {
@@ -69,7 +69,7 @@ describe("exact signed Access machine assertion", () => {
       { nbf: seconds + 1 },
       { nbf: "invalid" }
     ])
-      expect(await verify(await f.sign(payload))).toBe(false);
+      expect(await verify(await f.sign(payload))).not.toBe("PASS");
     for (const header of [
       { alg: "none" },
       { alg: "HS256" },
@@ -80,10 +80,37 @@ describe("exact signed Access machine assertion", () => {
       { x5u: "https://evil.test/cert" },
       { crit: ["fixture"] }
     ])
-      expect(await verify(await f.sign({}, header))).toBe(false);
+      expect(await verify(await f.sign({}, header))).not.toBe("PASS");
     for (const token of ["", "bad", "a.b.c.d", "a".repeat(8193), "a..c", "not-json.invalid.signature"])
-      expect(await verify(token)).toBe(false);
+      expect(await verify(token)).not.toBe("PASS");
     expect(fetcher).not.toHaveBeenCalled();
+  });
+  it("returns only static diagnostic classes for exact claim and transport refusals", async () => {
+    const f = await fixture("key-one");
+    const verify = createFacebookImportAccessVerifier(getKeys([f.jwk]), () => now);
+    for (const [claim, reason] of [
+      [{ iss: "wrong" }, "JWT_ISSUER_REFUSED"],
+      [{ aud: ["wrong"] }, "JWT_AUDIENCE_REFUSED"],
+      [{ common_name: "wrong" }, "JWT_IDENTITY_REFUSED"],
+      [{ exp: seconds }, "JWT_TIME_REFUSED"]
+    ] as const)
+      expect(await verify(await f.sign(claim))).toBe(reason);
+    expect(await verify("invalid")).toBe("JWT_FORMAT_REFUSED");
+    const token = await f.sign();
+    expect(
+      await createFacebookImportAccessVerifier(
+        vi.fn(async () => {
+          throw new Error("private fixture");
+        }),
+        () => now
+      )(token)
+    ).toBe("JWT_JWKS_TRANSPORT_REFUSED");
+    expect(
+      await createFacebookImportAccessVerifier(
+        vi.fn(async () => Response.json({ error: "private fixture" }, { status: 503 })),
+        () => now
+      )(token)
+    ).toBe("JWT_JWKS_RESPONSE_REFUSED");
   });
   it("rejects tampered claims, forged signatures and unknown kid, refreshes public keys on bounded rotation", async () => {
     const old = await fixture("old-key");
@@ -93,21 +120,23 @@ describe("exact signed Access machine assertion", () => {
     const fetcher = vi.fn(async () => Response.json({ keys }));
     const verify = createFacebookImportAccessVerifier(fetcher, () => currentTime);
     const original = await old.sign();
-    expect(await verify(original)).toBe(true);
+    expect(await verify(original)).toBe("PASS");
     const [header, , signature] = original.split(".");
-    expect(await verify(header + "." + enc({ ...claims, exp: seconds + 7200 }) + "." + signature)).toBe(false);
-    expect(await verify(await fresh.sign({}, { kid: old.jwk.kid }))).toBe(false);
-    expect(await verify(await fresh.sign())).toBe(false);
+    expect(await verify(header + "." + enc({ ...claims, exp: seconds + 7200 }) + "." + signature)).toBe(
+      "JWT_SIGNATURE_REFUSED"
+    );
+    expect(await verify(await fresh.sign({}, { kid: old.jwk.kid }))).toBe("JWT_SIGNATURE_REFUSED");
+    expect(await verify(await fresh.sign())).toBe("JWT_KID_REFUSED");
     expect(fetcher).toHaveBeenCalledTimes(1);
     keys = [fresh.jwk, old.jwk];
     currentTime += 11_000;
-    expect(await verify(await fresh.sign())).toBe(true);
+    expect(await verify(await fresh.sign())).toBe("PASS");
     expect(fetcher).toHaveBeenCalledTimes(2);
-    expect(await verify(original)).toBe(true);
+    expect(await verify(original)).toBe("PASS");
     keys = [fresh.jwk];
     currentTime += 300_001;
-    expect(await verify(original)).toBe(false);
-    expect(await verify(await fresh.sign())).toBe(true);
+    expect(await verify(original)).toBe("JWT_KID_REFUSED");
+    expect(await verify(await fresh.sign())).toBe("PASS");
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
   it("fails closed on fetch/HTTP/size/duplicate or malformed JWK without logging provider data", async () => {
@@ -125,6 +154,6 @@ describe("exact signed Access machine assertion", () => {
       getKeys([]),
       getKeys([{ ...f.jwk, kid: "unknown-key" }])
     ])
-      expect(await createFacebookImportAccessVerifier(fetcher, () => now)(token)).toBe(false);
+      expect(await createFacebookImportAccessVerifier(fetcher, () => now)(token)).not.toBe("PASS");
   });
 });

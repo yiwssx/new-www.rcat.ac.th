@@ -18,7 +18,8 @@ type RecordValue = Record<string, unknown>;
 class Refused extends Error {
   constructor(
     readonly status: number,
-    message: string
+    message: string,
+    readonly diagnostic?: string
   ) {
     super(message);
   }
@@ -312,7 +313,7 @@ async function prepareMedia(env: Env, imageUrl: URL, postId: string, title: stri
 }
 function replyError(error: unknown) {
   return error instanceof Refused
-    ? jsonError(error.message, error.status)
+    ? jsonError(error.message, error.status, error.diagnostic ? { diagnostic: error.diagnostic } : undefined)
     : jsonError("Facebook import unavailable", 502);
 }
 async function rejectInteractiveAuth(request: Request, access?: CloudflareAccessContext) {
@@ -336,7 +337,8 @@ async function rejectInteractiveAuth(request: Request, access?: CloudflareAccess
   );
   // Service Auth has no interactive user identity. Verify the separately signed
   // assertion as a machine token; the cookie itself never authorizes an import.
-  need(await verifyFacebookImportAccessAssertion(assertion), 403, "Access cookie identity refused");
+  const result = await verifyFacebookImportAccessAssertion(assertion);
+  if (result !== "PASS") throw new Refused(403, "Access cookie identity refused", result);
 }
 
 export async function handleFacebookImport(

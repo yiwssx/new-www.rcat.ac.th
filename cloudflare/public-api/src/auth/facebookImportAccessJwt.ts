@@ -10,6 +10,18 @@ const CACHE_MS = 5 * 60 * 1000;
 const ROTATION_COOLDOWN_MS = 10 * 1000;
 const MAX_JWKS = 64 * 1024;
 type JsonObject = Record<string, unknown>;
+export type AccessJwtResult =
+  | "PASS"
+  | "JWT_FORMAT_REFUSED"
+  | "JWT_ISSUER_REFUSED"
+  | "JWT_AUDIENCE_REFUSED"
+  | "JWT_IDENTITY_REFUSED"
+  | "JWT_TIME_REFUSED"
+  | "JWT_JWKS_TRANSPORT_REFUSED"
+  | "JWT_JWKS_RESPONSE_REFUSED"
+  | "JWT_KID_REFUSED"
+  | "JWT_SIGNATURE_REFUSED";
+class JwksTransportRefused extends Error {}
 
 function object(value: unknown): JsonObject {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("invalid JSON object");
@@ -35,12 +47,17 @@ function integer(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value);
 }
 async function loadKeys(fetcher: typeof fetch) {
-  const response = await fetcher(JWKS, {
-    headers: { Accept: "application/json" },
-    cache: "no-store",
-    redirect: "error",
-    signal: AbortSignal.timeout(5000)
-  });
+  let response: Response;
+  try {
+    response = await fetcher(JWKS, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(5000)
+    });
+  } catch {
+    throw new JwksTransportRefused();
+  }
   if (!response.ok || Number(response.headers.get("content-length") || 0) > MAX_JWKS) throw new Error("JWKS refused");
   const reader = response.body?.getReader();
   if (!reader) throw new Error("JWKS missing");
@@ -115,13 +132,17 @@ export function createFacebookImportAccessVerifier(
     else if (!cache.keys.has(kid) && clock() - cache.fetched >= ROTATION_COOLDOWN_MS) await refresh();
     return cache?.keys.get(kid);
   }
-  return async (assertion: string): Promise<boolean> => {
+  return async (assertion: string): Promise<AccessJwtResult> => {
+    let header: JsonObject;
+    let payload: JsonObject;
+    let signature: Uint8Array<ArrayBuffer>;
+    let signed: Uint8Array<ArrayBuffer>;
     try {
-      if (assertion.length > 8192) return false;
+      if (assertion.length > 8192) return "JWT_FORMAT_REFUSED";
       const parts = assertion.split(".");
-      if (parts.length !== 3) return false;
+      if (parts.length !== 3) return "JWT_FORMAT_REFUSED";
       const [headerPart, payloadPart, signaturePart] = parts;
-      const header = decodeJson(headerPart);
+      header = decodeJson(headerPart);
       if (
         header.alg !== "RS256" ||
         !validKid(header.kid) ||
@@ -131,36 +152,41 @@ export function createFacebookImportAccessVerifier(
         header.jwk !== undefined ||
         header.x5u !== undefined
       )
-        return false;
-      const payload = decodeJson(payloadPart);
-      const now = Math.floor(clock() / 1000);
-      if (
-        payload.iss !== ISSUER ||
-        payload.type !== "app" ||
-        !Array.isArray(payload.aud) ||
-        !payload.aud.includes(FACEBOOK_IMPORT_ACCESS_AUD) ||
-        payload.sub !== "" ||
-        payload.common_name !== CLIENT_ID ||
-        !integer(payload.exp) ||
-        payload.exp <= now ||
-        !integer(payload.iat) ||
-        payload.iat <= 0 ||
-        payload.iat > now + 30 ||
-        payload.iat >= payload.exp ||
-        (payload.nbf !== undefined && (!integer(payload.nbf) || payload.nbf > now))
-      )
-        return false;
-      const key = await signingKey(header.kid);
-      if (!key) return false;
-      return await crypto.subtle.verify(
-        "RSASSA-PKCS1-v1_5",
-        key,
-        decode(signaturePart),
-        new TextEncoder().encode(headerPart + "." + payloadPart)
-      );
+        return "JWT_FORMAT_REFUSED";
+      payload = decodeJson(payloadPart);
+      signature = decode(signaturePart);
+      signed = new Uint8Array(new TextEncoder().encode(headerPart + "." + payloadPart));
     } catch {
-      // No raw provider response, token, key, or exception reaches logs.
-      return false;
+      return "JWT_FORMAT_REFUSED";
+    }
+    const now = Math.floor(clock() / 1000);
+    if (payload.iss !== ISSUER) return "JWT_ISSUER_REFUSED";
+    if (!Array.isArray(payload.aud) || !payload.aud.includes(FACEBOOK_IMPORT_ACCESS_AUD)) return "JWT_AUDIENCE_REFUSED";
+    if (payload.type !== "app" || payload.sub !== "" || payload.common_name !== CLIENT_ID)
+      return "JWT_IDENTITY_REFUSED";
+    if (
+      !integer(payload.exp) ||
+      payload.exp <= now ||
+      !integer(payload.iat) ||
+      payload.iat <= 0 ||
+      payload.iat > now + 30 ||
+      payload.iat >= payload.exp ||
+      (payload.nbf !== undefined && (!integer(payload.nbf) || payload.nbf > now))
+    )
+      return "JWT_TIME_REFUSED";
+    let key: CryptoKey | undefined;
+    try {
+      key = await signingKey(header.kid as string);
+    } catch (error) {
+      return error instanceof JwksTransportRefused ? "JWT_JWKS_TRANSPORT_REFUSED" : "JWT_JWKS_RESPONSE_REFUSED";
+    }
+    if (!key) return "JWT_KID_REFUSED";
+    try {
+      return (await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, signature, signed))
+        ? "PASS"
+        : "JWT_SIGNATURE_REFUSED";
+    } catch {
+      return "JWT_SIGNATURE_REFUSED";
     }
   };
 }

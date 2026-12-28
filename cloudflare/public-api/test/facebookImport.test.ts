@@ -293,6 +293,11 @@ describe("isolated news-only Facebook automation", () => {
       expect(response.status).toBe(403);
       expect(await response.json()).toMatchObject({ error: expected });
     }
+    const wrong = await worker.fetch(request(undefined, wrongIdentity), env, service);
+    expect(await wrong.json()).toMatchObject({
+      error: "Access cookie identity refused",
+      diagnostic: "JWT_IDENTITY_REFUSED"
+    });
     const query = new Request(path + "?access_token=fixture", {
       method: "POST",
       headers: { ...accessCookie, Authorization: "Bearer " + token, "Content-Type": "application/json" },
