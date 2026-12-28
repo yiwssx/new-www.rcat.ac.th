@@ -157,6 +157,7 @@ describe("exact one-award protected caller test", () => {
       ["request origin forbidden", "WORKER_ORIGIN_GUARD"],
       ["query authentication forbidden", "WORKER_QUERY_GUARD"],
       ["interactive cookie forbidden", "WORKER_COOKIE_GUARD"],
+      ["Access context refused", "WORKER_ACCESS_CONTEXT_GUARD"],
       ["Access cookie context refused", "WORKER_ACCESS_CONTEXT_GUARD"],
       ["Access cookie assertion refused", "WORKER_ACCESS_ASSERTION_GUARD"],
       ["Access cookie identity refused", "WORKER_ACCESS_IDENTITY_GUARD"]

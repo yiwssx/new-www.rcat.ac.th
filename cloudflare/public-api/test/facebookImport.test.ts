@@ -19,41 +19,11 @@ function accessContext(aud = accessAud) {
     }
   } as unknown as ExecutionContext;
 }
-async function signedAccessFixture() {
-  const pair = (await crypto.subtle.generateKey(
-    { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
-    true,
-    ["sign", "verify"]
-  )) as CryptoKeyPair;
-  const key = {
-    ...(await crypto.subtle.exportKey("jwk", pair.publicKey)),
-    kid: "fixture-route-key",
-    use: "sig",
-    alg: "RS256"
-  };
-  const encode = (obj: unknown) => Buffer.from(JSON.stringify(obj)).toString("base64url");
-  const now = Math.floor(Date.now() / 1000);
-  async function sign(claims: Record<string, unknown> = {}) {
-    const header = encode({ alg: "RS256", kid: key.kid, typ: "JWT" });
-    const payload = encode({
-      iss: "https://rcat-101.cloudflareaccess.com",
-      aud: [accessAud],
-      type: "app",
-      sub: "",
-      common_name: "75ae0877b1c317e993e377f1aaf7a4b6.access",
-      iat: now - 10,
-      exp: now + 300,
-      ...claims
-    });
-    const signature = await crypto.subtle.sign(
-      "RSASSA-PKCS1-v1_5",
-      pair.privateKey,
-      new TextEncoder().encode(header + "." + payload)
-    );
-    const assertion = header + "." + payload + "." + Buffer.from(signature).toString("base64url");
-    return { Cookie: `CF_Authorization=${assertion}`, "Cf-Access-Jwt-Assertion": assertion };
-  }
-  return { key, sign };
+// Fixture transport metadata; only the native runtime context proves Access.
+const accessAssertion = "fixture.header.signature";
+const accessCookie = { Cookie: `CF_Authorization=${accessAssertion}`, "Cf-Access-Jwt-Assertion": accessAssertion };
+function authenticatedFetch(req: Request, env: Env) {
+  return worker.fetch(req, env, accessContext());
 }
 const pageId = "1737015713245394";
 const alias = "100063746585360";
@@ -214,57 +184,52 @@ describe("isolated news-only Facebook automation", () => {
       { FACEBOOK_IMPORT_MEDIA_BRIDGE_TOKEN: undefined },
       { FACEBOOK_IMPORT_RATE_LIMITER: undefined }
     ])
-      expect((await worker.fetch(request(), { ...env, ...override })).status).toBe(503);
+      expect((await authenticatedFetch(request(), { ...env, ...override })).status).toBe(503);
     for (const headers of [{ Authorization: "" }, { Authorization: "Bearer " + "B".repeat(43) }])
-      expect((await worker.fetch(request(undefined, headers), env)).status).toBe(401);
-    expect((await worker.fetch(request(undefined, {}, "OPTIONS"), env)).status).toBe(405);
-    const cross = await worker.fetch(request(undefined, { Origin: "https://www.rcat.ac.th" }), env);
+      expect((await authenticatedFetch(request(undefined, headers), env)).status).toBe(401);
+    expect((await authenticatedFetch(request(undefined, {}, "OPTIONS"), env)).status).toBe(405);
+    const cross = await authenticatedFetch(request(undefined, { Origin: "https://www.rcat.ac.th" }), env);
     expect(cross.status).toBe(403);
     expect(cross.headers.get("Access-Control-Allow-Origin")).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
     expect(count(db, "contents")).toBe(0);
   });
-  it("accepts only the exact native service-token Access cookie as transport metadata, never as bearer", async () => {
-    const fixture = await signedAccessFixture();
-    const accessCookie = await fixture.sign();
-    const wrongIdentity = await fixture.sign({ sub: "human-user", common_name: undefined });
+  it("requires exact authoritative native Access for every request; cookie is optional transport metadata", async () => {
     const fetch = mockedFetch();
-    const jwks = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      expect(String(input)).toBe("https://rcat-101.cloudflareaccess.com/cdn-cgi/access/certs");
-      expect(init?.redirect).toBe("error");
-      expect(init?.headers).toEqual({ Accept: "application/json" });
-      return Response.json({ keys: [fixture.key] });
-    });
-    vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) =>
-      String(input).startsWith("https://rcat-101.cloudflareaccess.com/") ? jwks(input, init) : fetch(input, init)
-    );
+    vi.stubGlobal("fetch", fetch);
     const { env, db } = await makeEnv();
     const service = accessContext();
-    const disabled = await worker.fetch(
-      request(undefined, { ...accessCookie, Authorization: "" }),
-      { ...env, FACEBOOK_IMPORT_ENABLED: "false" },
-      service
-    );
-    expect(disabled.status).toBe(503);
-    expect(await disabled.json()).toMatchObject({ error: "Facebook import unavailable" });
-    const emptyCookie = await worker.fetch(request(undefined, { Cookie: "", Authorization: "" }), {
-      ...env,
-      FACEBOOK_IMPORT_ENABLED: "false"
-    });
-    expect(emptyCookie.status).toBe(503);
-    const unauthed = await worker.fetch(request(undefined, { ...accessCookie, Authorization: "" }), env, service);
-    expect(unauthed.status).toBe(401);
-    const wrongBearer = await worker.fetch(
-      request(undefined, { ...accessCookie, Authorization: "Bearer " + "B".repeat(43) }),
-      env,
-      service
-    );
-    expect(wrongBearer.status).toBe(401);
-
+    const disabledEnv = { ...env, FACEBOOK_IMPORT_ENABLED: "false" };
+    const transportHeaders: Record<string, string>[] = [{}, { Cookie: "" }, accessCookie];
+    for (const headers of transportHeaders) {
+      const disabled = await worker.fetch(request(undefined, { ...headers, Authorization: "" }), disabledEnv, service);
+      expect(disabled.status).toBe(503);
+      expect(await disabled.json()).toMatchObject({ error: "Facebook import unavailable" });
+      const noBearer = await worker.fetch(request(undefined, { ...headers, Authorization: "" }), env, service);
+      expect(noBearer.status).toBe(401);
+      const wrongBearer = await worker.fetch(
+        request(undefined, { ...headers, Authorization: "Bearer " + "B".repeat(43) }),
+        env,
+        service
+      );
+      expect(wrongBearer.status).toBe(401);
+    }
     for (const [headers, ctx, expected] of [
-      [accessCookie, undefined, "Access cookie context refused"],
-      [accessCookie, accessContext("wrong"), "Access cookie context refused"],
-      [wrongIdentity, service, "Access cookie identity refused"],
+      [{}, undefined, "Access context refused"],
+      [{ Authorization: "" }, undefined, "Access context refused"],
+      [{ Cookie: "" }, undefined, "Access context refused"],
+      [accessCookie, undefined, "Access context refused"],
+      [
+        {
+          "Cf-Access-Jwt-Assertion": accessAssertion,
+          "CF-Access-Client-Id": "fixture",
+          "CF-Access-Client-Secret": "fixture"
+        },
+        undefined,
+        "Access context refused"
+      ],
+      [{}, accessContext("wrong"), "Access context refused"],
+      [accessCookie, accessContext("wrong"), "Access context refused"],
       [{ ...accessCookie, Cookie: "cms_session=fixture" }, service, "interactive cookie forbidden"],
       [
         { ...accessCookie, Cookie: accessCookie.Cookie + "; cms_session=fixture" },
@@ -289,15 +254,12 @@ describe("isolated news-only Facebook automation", () => {
       ],
       [{ ...accessCookie, Origin: "https://www.rcat.ac.th" }, service, "request origin forbidden"]
     ] as const) {
-      const response = await worker.fetch(request(undefined, headers), env, ctx);
-      expect(response.status).toBe(403);
-      expect(await response.json()).toMatchObject({ error: expected });
+      for (const targetEnv of [env, disabledEnv]) {
+        const response = await worker.fetch(request(undefined, headers), targetEnv, ctx);
+        expect(response.status).toBe(403);
+        expect(await response.json()).toMatchObject({ error: expected });
+      }
     }
-    const wrong = await worker.fetch(request(undefined, wrongIdentity), env, service);
-    expect(await wrong.json()).toMatchObject({
-      error: "Access cookie identity refused",
-      diagnostic: "JWT_IDENTITY_REFUSED"
-    });
     const query = new Request(path + "?access_token=fixture", {
       method: "POST",
       headers: { ...accessCookie, Authorization: "Bearer " + token, "Content-Type": "application/json" },
@@ -307,10 +269,8 @@ describe("isolated news-only Facebook automation", () => {
     expect(queryResponse.status).toBe(403);
     expect(await queryResponse.json()).toMatchObject({ error: "query authentication forbidden" });
     expect(fetch).not.toHaveBeenCalled();
-    expect(jwks).toHaveBeenCalledTimes(1);
     expect(count(db, "contents")).toBe(0);
     expect(count(db, "media_assets")).toBe(0);
-    // Valid bearer remains independently required even with valid native Access proof.
     expect((await worker.fetch(request(undefined, accessCookie), env, service)).status).toBe(201);
     expect(count(db, "contents")).toBe(1);
   });
@@ -326,8 +286,8 @@ describe("isolated news-only Facebook automation", () => {
       { pageId, postId: "../../private", category },
       { pageId, postId, category, imageUrl: "https://127.0.0.1" }
     ])
-      expect((await worker.fetch(request(invalid), env)).status).toBe(422);
-    expect((await worker.fetch(request({ pageId, postId: "1".repeat(2000), category }), env)).status).toBe(413);
+      expect((await authenticatedFetch(request(invalid), env)).status).toBe(422);
+    expect((await authenticatedFetch(request({ pageId, postId: "1".repeat(2000), category }), env)).status).toBe(413);
     expect(fetch).not.toHaveBeenCalled();
     expect(count(db, "contents")).toBe(0);
   });
@@ -350,11 +310,11 @@ describe("isolated news-only Facebook automation", () => {
     ]) {
       const fetch = mockedFetch(invalid);
       vi.stubGlobal("fetch", fetch);
-      expect((await worker.fetch(request(), env)).status).toBe(422);
+      expect((await authenticatedFetch(request(), env)).status).toBe(422);
       expect(fetch).toHaveBeenCalledTimes(1);
     }
     vi.stubGlobal("fetch", mockedFetch({}, true));
-    expect((await worker.fetch(request(), env)).status).toBe(422);
+    expect((await authenticatedFetch(request(), env)).status).toBe(422);
     expect(count(db, "contents")).toBe(0);
     expect(count(db, "media_assets")).toBe(0);
   });
@@ -363,7 +323,7 @@ describe("isolated news-only Facebook automation", () => {
     const { env, db } = await makeEnv();
     const fetch = mockedFetch();
     vi.stubGlobal("fetch", fetch);
-    const response = await worker.fetch(request(), env);
+    const response = await authenticatedFetch(request(), env);
     expect(response.status).toBe(201);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     const row = db.prepare("SELECT * FROM contents").get();
@@ -382,9 +342,9 @@ describe("isolated news-only Facebook automation", () => {
     expect(count(db, "media_assets")).toBe(1);
     expect(count(db, "content_revisions")).toBe(1);
     expect(count(db, "admin_audit_log")).toBe(1);
-    expect((await worker.fetch(request({ pageId: alias, postId, category }), env)).status).toBe(409);
+    expect((await authenticatedFetch(request({ pageId: alias, postId, category }), env)).status).toBe(409);
     db.prepare("UPDATE contents SET status='draft',deleted_at='2026-12-28'").run();
-    expect((await worker.fetch(request(), env)).status).toBe(409);
+    expect((await authenticatedFetch(request(), env)).status).toBe(409);
     expect(count(db, "contents")).toBe(1);
     expect(count(db, "media_assets")).toBe(1);
     expect(fetch.mock.calls.filter(([url]) => new URL(String(url)).hostname === "script.google.com")).toHaveLength(1);
@@ -394,14 +354,14 @@ describe("isolated news-only Facebook automation", () => {
     const { env, db } = await makeEnv();
     const legacyPermalink = `https://www.facebook.com/${permalinkOnlyAlias}/posts/${postId}`;
     vi.stubGlobal("fetch", mockedFetch({ from: { id: pageId }, permalink_url: legacyPermalink }));
-    expect((await worker.fetch(request(), env)).status).toBe(201);
+    expect((await authenticatedFetch(request(), env)).status).toBe(201);
     expect(db.prepare("SELECT id, slug, canonical_url, owner FROM contents").get()).toMatchObject({
       id: `facebook-post-${pageId}-${postId}`,
       slug: `facebook-${pageId}-${postId}`,
       canonical_url: legacyPermalink,
       owner: "facebook-import"
     });
-    expect((await worker.fetch(request({ pageId: alias, postId, category }), env)).status).toBe(409);
+    expect((await authenticatedFetch(request({ pageId: alias, postId, category }), env)).status).toBe(409);
     expect(count(db, "contents")).toBe(1);
   });
   it("uploads only verified photo bytes through the bounded existing resumable bridge, and never forwards credentials on redirect", async () => {
@@ -445,7 +405,7 @@ describe("isolated news-only Facebook automation", () => {
         return fallback(input, init);
       })
     );
-    expect((await worker.fetch(request(), env)).status).toBe(201);
+    expect((await authenticatedFetch(request(), env)).status).toBe(201);
     expect(count(db, "contents")).toBe(1);
     expect(calls.filter((host) => host === "script.google.com")).toHaveLength(2);
   });
@@ -460,12 +420,12 @@ describe("isolated news-only Facebook automation", () => {
       return fallback(input, init);
     });
     vi.stubGlobal("fetch", fetch);
-    expect((await worker.fetch(request(), env)).status).toBe(422);
+    expect((await authenticatedFetch(request(), env)).status).toBe(422);
     expect(count(db, "contents")).toBe(0);
     vi.stubGlobal("fetch", mockedFetch());
     expect(
       (
-        await worker.fetch(request(), {
+        await authenticatedFetch(request(), {
           ...env,
           FACEBOOK_IMPORT_MEDIA_BRIDGE_URL: "https://evil.test/macros/s/fixture/exec"
         })
@@ -497,7 +457,7 @@ describe("isolated news-only Facebook automation", () => {
         return fallback(input, init);
       })
     );
-    const result = await worker.fetch(request(), env);
+    const result = await authenticatedFetch(request(), env);
     expect(result.status).toBe(409);
     expect(count(db, "contents")).toBe(1);
     expect(count(db, "media_assets")).toBe(0);

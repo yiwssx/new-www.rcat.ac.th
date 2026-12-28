@@ -1,11 +1,15 @@
 import { constantTimeTextEqual } from "../auth/cmsSessionCrypto";
-import { FACEBOOK_IMPORT_ACCESS_AUD, verifyFacebookImportAccessAssertion } from "../auth/facebookImportAccessJwt";
 import { CONTENT_ADMIN_ROW_COLUMNS, MEDIA_ASSET_ROW_COLUMNS } from "../db/schema";
 import type { Env } from "../env";
 import { json, jsonError } from "../responses";
 import { invalidatePublicReadCacheAfterAdminMutation } from "../publicReadCacheInvalidation";
 
 export const FACEBOOK_IMPORT_PATH = "/api/automation/facebook-import";
+// The Workers runtime supplies the verified Access application context. This exact
+// path is protected by the one dedicated Service Auth token policy (strict mode).
+// https://developers.cloudflare.com/workers/configuration/cloudflare-access/
+// No caller-supplied JWT or cookie can replace native context or the independent bearer.
+const FACEBOOK_IMPORT_ACCESS_AUD = "ca5e6d8fcb17deaebc23f8f2cc93956aef435ec85c7464bc6fa2a5b77b1cadb5";
 const PAGE_IDS = new Set(["100063746585360", "1737015713245394"]);
 // Graph may return the verified legacy Page alias in its permalink, not in source identity or request scope.
 const PERMALINK_PAGE_IDS = new Set([...PAGE_IDS, "1609435494524655"]);
@@ -18,8 +22,7 @@ type RecordValue = Record<string, unknown>;
 class Refused extends Error {
   constructor(
     readonly status: number,
-    message: string,
-    readonly diagnostic?: string
+    message: string
   ) {
     super(message);
   }
@@ -313,12 +316,13 @@ async function prepareMedia(env: Env, imageUrl: URL, postId: string, title: stri
 }
 function replyError(error: unknown) {
   return error instanceof Refused
-    ? jsonError(error.message, error.status, error.diagnostic ? { diagnostic: error.diagnostic } : undefined)
+    ? jsonError(error.message, error.status)
     : jsonError("Facebook import unavailable", 502);
 }
-async function rejectInteractiveAuth(request: Request, access?: CloudflareAccessContext) {
+function requireNativeAccess(request: Request, access?: CloudflareAccessContext) {
   need(!request.headers.has("Origin"), 403, "request origin forbidden");
   need(!new URL(request.url).search, 403, "query authentication forbidden");
+  need(access?.aud === FACEBOOK_IMPORT_ACCESS_AUD, 403, "Access context refused");
   const cookie = request.headers.get("Cookie");
   if (cookie === null || cookie === "") return;
 
@@ -326,7 +330,6 @@ async function rejectInteractiveAuth(request: Request, access?: CloudflareAccess
   // application token, and only when the Worker runtime authenticated this invocation.
   const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
   need(cookie.startsWith("CF_Authorization=") && !cookie.includes(";"), 403, "interactive cookie forbidden");
-  need(access?.aud === FACEBOOK_IMPORT_ACCESS_AUD, 403, "Access cookie context refused");
   need(
     assertion &&
       assertion.length <= 8192 &&
@@ -335,10 +338,6 @@ async function rejectInteractiveAuth(request: Request, access?: CloudflareAccess
     403,
     "Access cookie assertion refused"
   );
-  // Service Auth has no interactive user identity. Verify the separately signed
-  // assertion as a machine token; the cookie itself never authorizes an import.
-  const result = await verifyFacebookImportAccessAssertion(assertion);
-  if (result !== "PASS") throw new Refused(403, "Access cookie identity refused", result);
 }
 
 export async function handleFacebookImport(
@@ -348,7 +347,7 @@ export async function handleFacebookImport(
 ): Promise<Response> {
   const execute = async () => {
     need(request.method === "POST", 405, "method not allowed");
-    await rejectInteractiveAuth(request, access);
+    requireNativeAccess(request, access);
     const configured = env.FACEBOOK_IMPORT_TOKEN_SHA256 || "";
     const expiry = Date.parse(env.FACEBOOK_IMPORT_EXPIRES_AT || "");
     need(

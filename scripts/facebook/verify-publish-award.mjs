@@ -133,7 +133,8 @@ async function classifyWorkerBoundary(response) {
     if (body?.error === "request origin forbidden") return "WORKER_ORIGIN_GUARD";
     if (body?.error === "query authentication forbidden") return "WORKER_QUERY_GUARD";
     if (body?.error === "interactive cookie forbidden") return "WORKER_COOKIE_GUARD";
-    if (body?.error === "Access cookie context refused") return "WORKER_ACCESS_CONTEXT_GUARD";
+    if (["Access context refused", "Access cookie context refused"].includes(body?.error))
+      return "WORKER_ACCESS_CONTEXT_GUARD";
     if (body?.error === "Access cookie assertion refused") return "WORKER_ACCESS_ASSERTION_GUARD";
     if (body?.error === "Access cookie identity refused") {
       const diagnostic = typeof body.diagnostic === "string" ? "WORKER_" + body.diagnostic : "";
