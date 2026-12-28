@@ -8,7 +8,7 @@ import worker from "../src/index";
 import type { Env } from "../src/env";
 
 const path = "https://worker.example/api/automation/facebook-import";
-const accessAud = "ca5e6d8fcb17deaebc23f8f2cc93956aef435ec85c7464bc6fa2a5b77b1cadb5";
+const accessAud = "a".repeat(64);
 function accessContext(aud = accessAud) {
   return {
     access: {
@@ -25,9 +25,9 @@ const accessCookie = { Cookie: `CF_Authorization=${accessAssertion}`, "Cf-Access
 function authenticatedFetch(req: Request, env: Env) {
   return worker.fetch(req, env, accessContext());
 }
-const pageId = "1737015713245394";
-const alias = "100063746585360";
-const permalinkOnlyAlias = "1609435494524655";
+const pageId = "1111111111111111";
+const alias = "2222222222222222";
+const permalinkOnlyAlias = "3333333333333333";
 const postId = "1234567890123456";
 const category = "ผลงานและความภาคภูมิใจ";
 const message = "ตัวอย่างข่าวการได้รับรางวัล\nข้อความต้นฉบับ";
@@ -88,6 +88,12 @@ async function makeEnv(overrides: Partial<Env> = {}) {
     env: {
       DB: binding,
       FACEBOOK_IMPORT_ENABLED: "true",
+      FACEBOOK_IMPORT_SCOPE: JSON.stringify({
+        accessAud,
+        pageId,
+        sourceAliases: [alias],
+        permalinkAliases: [permalinkOnlyAlias]
+      }),
       FACEBOOK_IMPORT_TOKEN_SHA256: hash,
       FACEBOOK_IMPORT_EXPIRES_AT: "2099-01-01T00:00:00Z",
       FACEBOOK_IMPORT_GRAPH_TOKEN: "fixture-graph",
@@ -179,6 +185,8 @@ describe("isolated news-only Facebook automation", () => {
     const { env, db } = await makeEnv();
     for (const override of [
       { FACEBOOK_IMPORT_ENABLED: "false" },
+      { FACEBOOK_IMPORT_SCOPE: undefined },
+      { FACEBOOK_IMPORT_SCOPE: "{}" },
       { FACEBOOK_IMPORT_EXPIRES_AT: "2000-01-01" },
       { FACEBOOK_IMPORT_GRAPH_TOKEN: undefined },
       { FACEBOOK_IMPORT_MEDIA_BRIDGE_TOKEN: undefined },
@@ -273,6 +281,42 @@ describe("isolated news-only Facebook automation", () => {
     expect(count(db, "media_assets")).toBe(0);
     expect((await worker.fetch(request(undefined, accessCookie), env, service)).status).toBe(201);
     expect(count(db, "contents")).toBe(1);
+  });
+  it("refuses invalid scope bindings, and bases source IDs on the reviewed environment not a fixed Page", async () => {
+    const { env, db } = await makeEnv();
+    const fetch = mockedFetch();
+    vi.stubGlobal("fetch", fetch);
+    const config = { accessAud, pageId, sourceAliases: [alias], permalinkAliases: [permalinkOnlyAlias] };
+    for (const value of [
+      undefined,
+      "not-json",
+      JSON.stringify({ ...config, accessAud: "wrong" }),
+      JSON.stringify({ ...config, pageId: "../bad" }),
+      JSON.stringify({ ...config, sourceAliases: [pageId] }),
+      JSON.stringify({ ...config, permalinkAliases: [alias] }),
+      JSON.stringify({ ...config, unexpected: true })
+    ]) {
+      const response = await authenticatedFetch(request(), { ...env, FACEBOOK_IMPORT_SCOPE: value });
+      expect(response.status).toBe(503);
+      expect(await response.json()).toMatchObject({ error: "Facebook import scope unavailable" });
+    }
+    const anotherPage = "4444444444444444";
+    const alternate = { ...env, FACEBOOK_IMPORT_SCOPE: JSON.stringify({ ...config, pageId: anotherPage }) };
+    expect((await authenticatedFetch(request(), alternate)).status).toBe(422);
+    expect(fetch).not.toHaveBeenCalled();
+    vi.stubGlobal(
+      "fetch",
+      mockedFetch({
+        id: `${anotherPage}_${postId}`,
+        from: { id: anotherPage },
+        permalink_url: `https://www.facebook.com/${anotherPage}/posts/${postId}`
+      })
+    );
+    expect((await authenticatedFetch(request({ pageId: anotherPage, postId, category }), alternate)).status).toBe(201);
+    expect(db.prepare("SELECT id,slug FROM contents").get()).toMatchObject({
+      id: `facebook-post-${anotherPage}-${postId}`,
+      slug: `facebook-${anotherPage}-${postId}`
+    });
   });
   it("rejects caller-supplied content, category/account injection, unsupported method and oversized body", async () => {
     const fetch = mockedFetch();

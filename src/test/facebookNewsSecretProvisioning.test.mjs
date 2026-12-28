@@ -4,14 +4,23 @@ import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { runProvisioning, safeProvisioningFailure } from "../../scripts/facebook/provision-automation-secrets.mjs";
 
-const page = "1737015713245394";
-const post = "1797916425676560";
+const page = "1111111111111111";
+const post = "2222222222222222";
 const now = Date.parse("2026-12-28T05:00:00Z");
 const env = {
   GITHUB_REF: "refs/heads/main",
   GITHUB_SHA: "a".repeat(40),
   EXPECTED_SHA: "a".repeat(40),
-  CLOUDFLARE_ACCOUNT_ID: "c2536d1093fd8a43002f514754bf02e7",
+  CLOUDFLARE_ACCOUNT_ID: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  FACEBOOK_IMPORT_ACCOUNT_ID: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  FACEBOOK_IMPORT_WORKER_NAME: "fixture-worker",
+  FACEBOOK_IMPORT_SCOPE: JSON.stringify({
+    accessAud: "b".repeat(64),
+    pageId: page,
+    sourceAliases: [],
+    permalinkAliases: ["3333333333333333"]
+  }),
+  FACEBOOK_IMPORT_POST_ID: post,
   CLOUDFLARE_API_TOKEN: "fixture-cf",
   RCAT_PRODUCTION_D1_DATABASE_ID: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
   FACEBOOK_IMPORT_GRAPH_TOKEN: "fixture-graph",
@@ -22,7 +31,7 @@ const env = {
 };
 const graphKeys = ["FACEBOOK_IMPORT_GRAPH_TOKEN", "FACEBOOK_IMPORT_TOKEN_SHA256", "FACEBOOK_IMPORT_EXPIRES_AT"];
 const mediaKeys = ["FACEBOOK_IMPORT_MEDIA_BRIDGE_URL", "FACEBOOK_IMPORT_MEDIA_BRIDGE_TOKEN"];
-const base = `/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/workers/scripts/rcat-public-api-preview`;
+const base = `/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/workers/scripts/fixture-worker`;
 
 function fixture(options = {}) {
   const writes = [];
@@ -35,6 +44,7 @@ function fixture(options = {}) {
         database_id: env.RCAT_PRODUCTION_D1_DATABASE_ID
       },
       { name: "ENVIRONMENT", type: "plain_text", text: "production" },
+      { name: "FACEBOOK_IMPORT_SCOPE", type: "plain_text", text: env.FACEBOOK_IMPORT_SCOPE },
       { name: "FACEBOOK_IMPORT_RATE_LIMITER", type: "ratelimit" },
       ...(options.bindings || [])
     ]
@@ -58,7 +68,7 @@ function fixture(options = {}) {
         from: { id: page },
         is_published: true,
         privacy: { value: "EVERYONE" },
-        permalink_url: `https://www.facebook.com/1609435494524655/posts/${post}`,
+        permalink_url: `https://www.facebook.com/3333333333333333/posts/${post}`,
         attachments: { data: [{ type: "photo" }] },
         ...options.graph
       });
@@ -182,6 +192,9 @@ describe("Facebook initial disabled secret provisioning", () => {
       { FACEBOOK_IMPORT_EXPIRY: "2027-03-01T05:00:00Z" },
       { FACEBOOK_IMPORT_GRAPH_TOKEN: "" },
       { FACEBOOK_IMPORT_AUTOMATION_TOKEN: "short" },
+      { FACEBOOK_IMPORT_SCOPE: "{}" },
+      { FACEBOOK_IMPORT_POST_ID: "bad" },
+      { FACEBOOK_IMPORT_WORKER_NAME: "../../invalid" },
       { CLOUDFLARE_ACCOUNT_ID: "0".repeat(32) }
     ])
       await expect(
@@ -203,7 +216,8 @@ describe("Facebook initial disabled secret provisioning", () => {
         bindings: [{ name: "FACEBOOK_IMPORT_ENABLED", type: "plain_text", text: "true" }]
       },
       { bindings: [{ name: "FACEBOOK_IMPORT_ENABLED", type: "secret_text" }] },
-      { names: ["FACEBOOK_IMPORT_GRAPH_TOKEN"] }
+      { names: ["FACEBOOK_IMPORT_GRAPH_TOKEN"] },
+      { bindings: [{ name: "FACEBOOK_IMPORT_SCOPE", type: "plain_text", text: "{}" }] }
     ]) {
       const { fetcher, writes } = fixture(options);
       await expect(runProvisioning("graph", "provision-disabled", env, fetcher, now)).rejects.toThrow();
@@ -229,14 +243,14 @@ describe("Facebook initial disabled secret provisioning", () => {
   });
   it("refuses wrong Page, nonpublic or mismatched Graph post and provider refusal without secrets appearing in errors", async () => {
     for (const options of [
-      { me: "1609435494524655" },
+      { me: "3333333333333333" },
       { graph: { is_published: false } },
-      { graph: { from: { id: "1609435494524655" } } },
+      { graph: { from: { id: "3333333333333333" } } },
       { graph: { privacy: { value: "SELF" } } },
       { graph: { targeting: { countries: ["TH"] } } },
       {
         graph: {
-          permalink_url: "https://www.facebook.com/1609435494524655/posts/123"
+          permalink_url: "https://www.facebook.com/3333333333333333/posts/123"
         }
       }
     ]) {

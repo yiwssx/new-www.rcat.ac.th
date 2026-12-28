@@ -126,7 +126,7 @@ describe("workflow inventory governance", () => {
     );
   });
 
-  it("allows only the explicitly reviewed disabled provisioning and single-award protected test", () => {
+  it("allows only the explicitly reviewed disabled provisioning and single reviewed post protected test", () => {
     const workflow = readWorkflow("facebook-import-secrets.yml");
     const trigger = workflow.match(/^on:\n([\s\S]*?)\npermissions:/m)?.[1] ?? "";
     expect(trigger.match(/^ {2}[a-z_]+:\s*$/gm)).toEqual(["  workflow_dispatch:"]);
@@ -138,6 +138,8 @@ describe("workflow inventory governance", () => {
     expect(trigger).toContain("- provision-disabled");
     expect(trigger).toContain("- verify-disabled");
     expect(trigger).toContain("- publish-one");
+    expect(trigger).toContain("post_id:");
+    expect(trigger).toContain("category:");
     expect(workflow.match(/github\.ref == 'refs\/heads\/main'/g)).toHaveLength(5);
     expect(workflow.match(/persist-credentials: false/g)).toHaveLength(5);
     expect(workflow.match(/test "\$GITHUB_SHA" = "\$EXPECTED_SHA"/g)).toHaveLength(5);
@@ -172,12 +174,16 @@ describe("workflow inventory governance", () => {
     expect(disabled).not.toContain("secrets.FACEBOOK_IMPORT_GRAPH_TOKEN");
     expect(publish).toContain("inputs.operation == 'publish-one'");
     expect(publish).toContain("environment: production");
+    expect(publish).toContain("FACEBOOK_IMPORT_POST_ID: ${{ inputs.post_id }}");
+    expect(publish).toContain("FACEBOOK_IMPORT_CATEGORY: ${{ inputs.category }}");
+    expect(publish).toContain("FACEBOOK_IMPORT_SCOPE: ${{ vars.FACEBOOK_IMPORT_SCOPE }}");
+    expect(publish).toContain("FACEBOOK_IMPORT_WORKER_ORIGIN: ${{ vars.FACEBOOK_IMPORT_WORKER_ORIGIN }}");
     expect(publish).toContain("secrets.FACEBOOK_IMPORT_ACCESS_CLIENT_ID");
     expect(publish).toContain("secrets.FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET");
     expect(publish).toContain("secrets.FACEBOOK_IMPORT_AUTOMATION_TOKEN");
     expect(publish).toContain("secrets.FACEBOOK_IMPORT_GRAPH_TOKEN");
-    expect(disabled).toContain("verify-publish-award.mjs");
-    expect(publish).toContain("verify-publish-award.mjs");
+    expect(disabled).toContain("verify-publish-post.mjs");
+    expect(publish).toContain("verify-publish-post.mjs");
     expect(disabled + publish).not.toMatch(
       /secrets\.(?:CLOUDFLARE_|RCAT_PRODUCTION_D1|GOOGLE_APPS_SCRIPT_URL|APPS_SCRIPT_BRIDGE_TOKEN)/
     );

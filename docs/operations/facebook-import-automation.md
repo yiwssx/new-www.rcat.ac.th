@@ -1,0 +1,25 @@
+# Facebook Import operational configuration
+
+The protected `Prepare / Facebook Import Secrets` workflow runs on reviewed `main` only. A post is selected at dispatch, not compiled into the Worker. It accepts **one** explicit numeric `post_id` and approved news `category` for `publish-one`; the official Page is fixed by reviewed configuration, never by a URL entered into the workflow.
+
+## Deployment configuration (no credentials in Git)
+
+Set these non-secret GitHub configuration variables in the authorized environments (or centrally with identical values for the two authorized environments):
+
+- `FACEBOOK_IMPORT_SCOPE`: JSON object containing exactly `accessAud` (the dedicated exact-path Cloudflare Access application AUD), `pageId` (canonical official Page ID), `sourceAliases` (verified Page identity aliases, array), and `permalinkAliases` (verified permalink-only aliases, array). The same JSON must be copied unchanged into the production Worker plain-text binding `FACEBOOK_IMPORT_SCOPE` by an approved deployment/configuration operation. No fallback exists. Do not add a permalink-only ID to source identities.
+- `FACEBOOK_IMPORT_ACCOUNT_ID`: reviewed Cloudflare account ID; initial provisioning requires equality to the existing protected Cloudflare account credential metadata.
+- `FACEBOOK_IMPORT_WORKER_NAME`: reviewed production Worker name.
+- `FACEBOOK_IMPORT_WORKER_ORIGIN`: exact HTTPS workers.dev origin for that named Worker.
+- `FACEBOOK_IMPORT_ACCESS_ORIGIN`: exact HTTPS Access team origin.
+- `FACEBOOK_IMPORT_PUBLIC_ORIGIN`: exact HTTPS public website origin for independent read-back.
+
+Keep the existing dedicated Access client ID/secret, Graph Page token, automation bearer, media adapter secrets and token expiry in their current protected secret stores; never commit or log their values. `FACEBOOK_IMPORT_SCOPE` is a public configuration identity, not a credential. Provider settings must still confirm strict service-token authentication, the dedicated app path/AUD and exactly its single Service Auth token policy with no bypass. Native `ctx.access.aud` is authoritative only for that configured app. An independent bearer digest, expiry, rate limit, source verification and deduplication are still required to publish.
+
+## Upgrade and acceptance
+
+1. Obtain explicit authorization for the configuration migration; verify exact current Worker, D1 resource, Access policy, all existing bindings and secret names. Supply reviewed variables and scope binding while import remains disabled. Do not reprovision existing credentials or enable on missing configuration.
+2. Run exact reviewed CI and protected Worker release. Read back the intended scope, all existing binding names, limits, schedules and disabled flag; confirm public routes are healthy.
+3. Run `verify-disabled` with the original authorized expiry. It must pass both Access boundary probes and receive the exact disabled Worker response (unavailable scope is a different response and fails acceptance).
+4. Only after separate activation approval, enable the existing import flag. For every post use a protected `publish-one` dispatch with reviewed main SHA, current authorized expiry, selected numeric post ID and category. It reads the original Graph post, proves public absence, makes a single publication attempt, verifies authoritative source/media and public detail, then validates duplicate refusal. A network/receipt ambiguity after the start marker is not retry authority; inspect the exact public record, revision and audit first.
+
+There is no scheduled publication or automatic widening of Page/category access. Initial `preflight` and `provision-disabled` are one-time setup operations requiring the selected test post; existing populated credentials are deliberately not overwritten. The future post selection requires no code change or Worker release.
