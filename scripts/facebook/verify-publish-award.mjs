@@ -32,6 +32,15 @@ const SAFE_BOUNDARY_KINDS = new Set([
   "WORKER_ACCESS_CONTEXT_GUARD",
   "WORKER_ACCESS_ASSERTION_GUARD",
   "WORKER_ACCESS_IDENTITY_GUARD",
+  "WORKER_JWT_FORMAT_REFUSED",
+  "WORKER_JWT_ISSUER_REFUSED",
+  "WORKER_JWT_AUDIENCE_REFUSED",
+  "WORKER_JWT_IDENTITY_REFUSED",
+  "WORKER_JWT_TIME_REFUSED",
+  "WORKER_JWT_JWKS_TRANSPORT_REFUSED",
+  "WORKER_JWT_JWKS_RESPONSE_REFUSED",
+  "WORKER_JWT_KID_REFUSED",
+  "WORKER_JWT_SIGNATURE_REFUSED",
   "WORKER_DISABLED",
   "WORKER_BEARER_GUARD",
   "WORKER_METHOD_GUARD",
@@ -126,7 +135,12 @@ async function classifyWorkerBoundary(response) {
     if (body?.error === "interactive cookie forbidden") return "WORKER_COOKIE_GUARD";
     if (body?.error === "Access cookie context refused") return "WORKER_ACCESS_CONTEXT_GUARD";
     if (body?.error === "Access cookie assertion refused") return "WORKER_ACCESS_ASSERTION_GUARD";
-    if (body?.error === "Access cookie identity refused") return "WORKER_ACCESS_IDENTITY_GUARD";
+    if (body?.error === "Access cookie identity refused") {
+      const diagnostic = typeof body.diagnostic === "string" ? "WORKER_" + body.diagnostic : "";
+      return diagnostic.startsWith("WORKER_JWT_") && SAFE_BOUNDARY_KINDS.has(diagnostic)
+        ? diagnostic
+        : "WORKER_ACCESS_IDENTITY_GUARD";
+    }
     if (body?.error === "Facebook import unavailable") return "WORKER_DISABLED";
     if (body?.error === "invalid service authorization") return "WORKER_BEARER_GUARD";
     if (body?.error === "method not allowed") return "WORKER_METHOD_GUARD";

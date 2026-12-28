@@ -1,12 +1,11 @@
 import { constantTimeTextEqual } from "../auth/cmsSessionCrypto";
+import { FACEBOOK_IMPORT_ACCESS_AUD, verifyFacebookImportAccessAssertion } from "../auth/facebookImportAccessJwt";
 import { CONTENT_ADMIN_ROW_COLUMNS, MEDIA_ASSET_ROW_COLUMNS } from "../db/schema";
 import type { Env } from "../env";
 import { json, jsonError } from "../responses";
 import { invalidatePublicReadCacheAfterAdminMutation } from "../publicReadCacheInvalidation";
 
 export const FACEBOOK_IMPORT_PATH = "/api/automation/facebook-import";
-// Stable audience of the exact RCAT path-only, Service Auth-only Access application.
-const FACEBOOK_IMPORT_ACCESS_AUD = "ca5e6d8fcb17deaebc23f8f2cc93956aef435ec85c7464bc6fa2a5b77b1cadb5";
 const PAGE_IDS = new Set(["100063746585360", "1737015713245394"]);
 // Graph may return the verified legacy Page alias in its permalink, not in source identity or request scope.
 const PERMALINK_PAGE_IDS = new Set([...PAGE_IDS, "1609435494524655"]);
@@ -19,7 +18,8 @@ type RecordValue = Record<string, unknown>;
 class Refused extends Error {
   constructor(
     readonly status: number,
-    message: string
+    message: string,
+    readonly diagnostic?: string
   ) {
     super(message);
   }
@@ -313,7 +313,7 @@ async function prepareMedia(env: Env, imageUrl: URL, postId: string, title: stri
 }
 function replyError(error: unknown) {
   return error instanceof Refused
-    ? jsonError(error.message, error.status)
+    ? jsonError(error.message, error.status, error.diagnostic ? { diagnostic: error.diagnostic } : undefined)
     : jsonError("Facebook import unavailable", 502);
 }
 async function rejectInteractiveAuth(request: Request, access?: CloudflareAccessContext) {
@@ -335,14 +335,10 @@ async function rejectInteractiveAuth(request: Request, access?: CloudflareAccess
     403,
     "Access cookie assertion refused"
   );
-  let identity: CloudflareAccessIdentity | undefined;
-  try {
-    identity = await access.getIdentity();
-  } catch {
-    throw new Refused(403, "Access cookie identity refused");
-  }
-  // Cloudflare's native identity object distinguishes service tokens from interactive users.
-  need(identity?.service_token_status === true, 403, "Access cookie identity refused");
+  // Service Auth has no interactive user identity. Verify the separately signed
+  // assertion as a machine token; the cookie itself never authorizes an import.
+  const result = await verifyFacebookImportAccessAssertion(assertion);
+  if (result !== "PASS") throw new Refused(403, "Access cookie identity refused", result);
 }
 
 export async function handleFacebookImport(

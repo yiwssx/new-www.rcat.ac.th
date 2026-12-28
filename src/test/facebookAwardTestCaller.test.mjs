@@ -167,6 +167,29 @@ describe("exact one-award protected caller test", () => {
       expect(f.mutations).toEqual([]);
     }
   });
+  it("reports only allowlisted signed-assertion guard diagnostics", async () => {
+    for (const diagnostic of [
+      "JWT_FORMAT_REFUSED",
+      "JWT_ISSUER_REFUSED",
+      "JWT_AUDIENCE_REFUSED",
+      "JWT_IDENTITY_REFUSED",
+      "JWT_TIME_REFUSED",
+      "JWT_JWKS_TRANSPORT_REFUSED",
+      "JWT_JWKS_RESPONSE_REFUSED",
+      "JWT_KID_REFUSED",
+      "JWT_SIGNATURE_REFUSED",
+      "private fixture"
+    ]) {
+      const f = fixture({
+        disabled: true,
+        boundaryResponse: Response.json({ error: "Access cookie identity refused", diagnostic }, { status: 403 })
+      });
+      const error = await runAwardTest("verify-disabled", env, f.fetcher, f.opts).catch((reason) => reason);
+      const expected = diagnostic === "private fixture" ? "WORKER_ACCESS_IDENTITY_GUARD" : "WORKER_" + diagnostic;
+      expect(safeAwardFailure(error)).toBe("WORKER_AUTH_BOUNDARY_REFUSED; HTTP=403; KIND=" + expected);
+      expect(f.mutations).toEqual([]);
+    }
+  });
   it("publishes only the fixed source, independently matches Graph body/media, then confirms dedup and unchanged row", async () => {
     const f = fixture();
     expect(await runAwardTest("publish-one", env, f.fetcher, f.opts)).toBe(
