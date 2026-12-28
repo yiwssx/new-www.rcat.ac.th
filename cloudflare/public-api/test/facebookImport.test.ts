@@ -245,7 +245,7 @@ describe("isolated news-only Facebook automation", () => {
     expect((await worker.fetch(request(), env)).status).toBe(409);
     expect(count(db, "contents")).toBe(1);
     expect(count(db, "media_assets")).toBe(1);
-    expect(fetch.mock.calls.filter(([url]) => String(url).includes("script.google.com"))).toHaveLength(1);
+    expect(fetch.mock.calls.filter(([url]) => new URL(String(url)).hostname === "script.google.com")).toHaveLength(1);
   });
   it("uploads only verified photo bytes through the bounded existing resumable bridge, and never forwards credentials on redirect", async () => {
     vi.useFakeTimers({ now: new Date("2026-12-28T03:00:00Z"), toFake: ["Date"] });
