@@ -737,6 +737,50 @@ describe("explicit reviewed Reel import through the Worker entry point", () => {
       1
     );
   });
+  it("uses an independently verified legacy Page post raster after the exact small JPEG and invalid edge", async () => {
+    const { env, db } = await makeEnv();
+    const fallback = reelFetch();
+    const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input));
+      if (url.pathname === "/source.png") {
+        const tiny = Uint8Array.from([
+          255, 216, 255, 192, 0, 17, 8, 0, 128, 0, 228, 3, 1, 17, 0, 2, 17, 0, 3, 17, 0, 255, 217
+        ]);
+        return new Response(tiny, { headers: { "Content-Type": "image/jpeg" } });
+      }
+      if (url.pathname.endsWith("/thumbnails")) return Response.json({ data: null });
+      if (url.pathname === "/v25.0/" + pageId + "_" + legacyPostId) {
+        expect(init?.headers).toMatchObject({ Authorization: "Bearer fixture-graph" });
+        return Response.json({
+          id: pageId + "_" + legacyPostId,
+          from: { id: pageId },
+          is_published: true,
+          privacy: { value: "EVERYONE" },
+          permalink_url: "https://www.facebook.com/" + pageId + "/posts/" + legacyPostId,
+          object_id: postId,
+          full_picture: "https://scontent.fbcdn.net/legacy.png",
+          attachments: {
+            data: [
+              {
+                type: "video",
+                target: { id: postId },
+                media: { image: { src: "https://scontent.fbcdn.net/legacy.png" } }
+              }
+            ]
+          }
+        });
+      }
+      if (url.pathname === "/legacy.png") {
+        expect(init?.headers).toBeUndefined();
+        return new Response(image, { headers: { "Content-Type": "image/png" } });
+      }
+      return fallback(input, init);
+    });
+    vi.stubGlobal("fetch", fetch);
+    expect((await authenticatedFetch(request(await reelRequestBody()), env)).status).toBe(201);
+    expect(count(db, "contents")).toBe(1);
+    expect(count(db, "media_assets")).toBe(1);
+  });
   it("refuses all invalid thumbnails without media upload or content mutation", async () => {
     const { env, db } = await makeEnv();
     const fallback = reelFetch();
@@ -753,6 +797,8 @@ describe("explicit reviewed Reel import through the Worker entry point", () => {
       if (url.hostname === "scontent.fbcdn.net")
         return new Response("unsupported", { headers: { "Content-Type": "image/webp" } });
       expect(url.hostname).not.toBe("script.google.com");
+      if (url.pathname === "/v25.0/" + pageId + "_" + legacyPostId)
+        return Response.json({ error: {} }, { status: 404 });
       return fallback(input, init);
     });
     vi.stubGlobal("fetch", fetch);

@@ -23,8 +23,13 @@ export async function probeReelThumbnail(env, fetcher = fetch, log = console.log
   const detail = await graphRead(fetcher, token, id, FACEBOOK_REEL_IMPORT_FIELDS, "REEL_DETAIL");
   log(detail.diagnostic);
   const source = verifiedFacebookReelSource(scope, id, detail.value, token);
-  const selected = await selectFacebookReelRaster(id, source.imageUrl, token, fetcher, (value) =>
-    log("REEL_THUMBNAIL=" + JSON.stringify(value))
+  const selected = await selectFacebookReelRaster(
+    id,
+    source.imageUrl,
+    token,
+    fetcher,
+    (value) => log("REEL_THUMBNAIL=" + JSON.stringify(value)),
+    { scope, postId: source.legacyPostId }
   );
   log("REEL_THUMBNAIL=" + (selected ? "PASS" : "REFUSED") + "; NO_WRITES");
   return Boolean(selected);
