@@ -698,6 +698,71 @@ describe("explicit reviewed Reel import through the Worker entry point", () => {
     for (const table of ["contents", "media_assets", "admin_audit_log", "content_revisions"])
       expect(count(db, table)).toBe(0);
   });
+  it("uses only a verified bounded alternative thumbnail when the picture is too small", async () => {
+    const { env, db } = await makeEnv();
+    const fallback = reelFetch();
+    const tiny = new Uint8Array(image);
+    new DataView(tiny.buffer).setUint32(16, 64);
+    const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input));
+      if (url.pathname === "/source.png") return new Response(tiny, { headers: { "Content-Type": "image/png" } });
+      if (url.pathname === "/v25.0/" + postId + "/thumbnails") {
+        expect(init?.headers).toMatchObject({ Authorization: "Bearer fixture-graph" });
+        expect(init?.redirect).toBe("manual");
+        return Response.json({
+          data: [
+            { uri: "https://fbcdn.net.evil.test/evil.png", width: 800, height: 800, is_preferred: true },
+            { uri: "https://scontent.fbcdn.net/small.png", width: 30, height: 40 },
+            { uri: "https://scontent.fbcdn.net/redirect.png", width: 800, height: 800, is_preferred: true },
+            { uri: "https://scontent.fbcdn.net/valid.png", width: 800, height: 800 }
+          ]
+        });
+      }
+      if (url.pathname === "/redirect.png")
+        return new Response(null, { status: 302, headers: { Location: "https://evil.test/" } });
+      if (url.pathname === "/valid.png") {
+        expect(init?.headers).toBeUndefined();
+        expect(init?.redirect).toBe("manual");
+        return new Response(image, { headers: { "Content-Type": "image/png" } });
+      }
+      expect(url.hostname).not.toBe("fbcdn.net.evil.test");
+      expect(url.hostname).not.toBe("evil.test");
+      return fallback(input, init);
+    });
+    vi.stubGlobal("fetch", fetch);
+    expect((await authenticatedFetch(request(await reelRequestBody()), env)).status).toBe(201);
+    expect(count(db, "contents")).toBe(1);
+    expect(count(db, "media_assets")).toBe(1);
+    expect(fetch.mock.calls.filter(([input]) => new URL(String(input)).pathname.endsWith("/thumbnails"))).toHaveLength(
+      1
+    );
+  });
+  it("refuses all invalid thumbnails without media upload or content mutation", async () => {
+    const { env, db } = await makeEnv();
+    const fallback = reelFetch();
+    const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/thumbnails"))
+        return Response.json({
+          data: Array.from({ length: 5 }, (_, i) => ({
+            uri: "https://scontent.fbcdn.net/bad" + i,
+            width: 800,
+            height: 800
+          }))
+        });
+      if (url.hostname === "scontent.fbcdn.net")
+        return new Response("unsupported", { headers: { "Content-Type": "image/webp" } });
+      expect(url.hostname).not.toBe("script.google.com");
+      return fallback(input, init);
+    });
+    vi.stubGlobal("fetch", fetch);
+    expect((await authenticatedFetch(request(await reelRequestBody()), env)).status).toBe(422);
+    expect(fetch.mock.calls.filter(([input]) => new URL(String(input)).hostname === "scontent.fbcdn.net")).toHaveLength(
+      4
+    );
+    for (const table of ["contents", "media_assets", "admin_audit_log", "content_revisions"])
+      expect(count(db, table)).toBe(0);
+  });
   it("refuses legacy Video.post_id, ambiguous canonical and retired alias reservations before preview upload", async () => {
     const cases = [
       { slug: "facebook-" + alias + "-" + legacyPostId, canonical: "" },
