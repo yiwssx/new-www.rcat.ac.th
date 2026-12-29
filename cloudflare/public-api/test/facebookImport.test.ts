@@ -59,7 +59,12 @@ function createDb() {
       first: async () => db.prepare(sql).get(...params) ?? null,
       run: async () => ({ meta: { changes: db.prepare(sql).run(...params).changes } }),
       all: async () => ({ results: db.prepare(sql).all(...params) }),
-      execute: () => ({ meta: { changes: db.prepare(sql).run(...params).changes } })
+      execute: () => {
+        const before = Number(db.prepare("SELECT total_changes() AS count").get()?.count);
+        const results = db.prepare(sql).all(...params);
+        const after = Number(db.prepare("SELECT total_changes() AS count").get()?.count);
+        return { results, meta: { changes: after - before } };
+      }
     };
   }
   const binding = {

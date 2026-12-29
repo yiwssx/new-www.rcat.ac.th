@@ -68,8 +68,12 @@ function fixture(overrides = {}) {
     }
     if (url.hostname === "example.edu") {
       expect(headers.Authorization).toBeUndefined();
-      expect(url.pathname).toBe(`/content/${SLUG}`);
-      return new Response(`<html>${originalMessage}</html>`, { headers: { "Content-Type": "text/html" } });
+      expect(headers["CF-Access-Client-Id"]).toBeUndefined();
+      expect([`/content/${SLUG}`, "/news"]).toContain(url.pathname);
+      return new Response(
+        `<html>${originalMessage}<a href="/content/${SLUG}">post</a><img src="https://drive.google.com/thumbnail?id=fixtureFileId12345"></html>`,
+        { headers: { "Content-Type": "text/html" } }
+      );
     }
     expect(url.origin).toBe(ORIGIN);
     if (url.pathname === "/api/automation/rcat-boundary-probe") {
@@ -330,6 +334,34 @@ describe("reusable protected one-post caller test", () => {
       await expect(runImportTest("publish-one", env, f.fetcher, f.opts)).rejects.toThrow();
       expect(f.mutations).toHaveLength(1);
       expect(f.markers[0]).toContain("DO_NOT_REPLAY");
+    }
+  });
+  it("verifies an existing official post without Access or bearer credentials and with GET only", async () => {
+    const f = fixture({ existing: true });
+    expect(
+      await runImportTest(
+        "verify-existing",
+        {
+          ...env,
+          FACEBOOK_IMPORT_ACCESS_CLIENT_ID: "",
+          FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET: "",
+          FACEBOOK_IMPORT_AUTOMATION_TOKEN: ""
+        },
+        f.fetcher,
+        f.opts
+      )
+    ).toBe("EXACT_EXISTING_POST_VERIFIED; PUBLIC_SOURCE_MEDIA_AND_LISTING_PASS; NO_PUBLISH");
+    expect(f.mutations).toEqual([]);
+    expect(f.markers).toEqual([]);
+    expect(f.fetcher).toHaveBeenCalledTimes(4);
+    expect(f.fetcher.mock.calls.every(([, init]) => !init.method || init.method === "GET")).toBe(true);
+  });
+  it("refuses existing-source mismatch or absence without any publication", async () => {
+    for (const override of [{ existing: false }, { existing: true, publicItem: { body: "wrong" } }]) {
+      const f = fixture(override);
+      await expect(runImportTest("verify-existing", env, f.fetcher, f.opts)).rejects.toThrow();
+      expect(f.mutations).toEqual([]);
+      expect(f.fetcher.mock.calls.every(([, init]) => !init.method || init.method === "GET")).toBe(true);
     }
   });
 });
