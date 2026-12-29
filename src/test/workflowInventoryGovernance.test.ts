@@ -224,6 +224,9 @@ describe("workflow inventory governance", () => {
     expect(probe).toContain("environment: production");
     expect(probe.match(/secrets\.[A-Z_]+/g)).toEqual(["secrets.FACEBOOK_IMPORT_GRAPH_TOKEN"]);
     expect(probe).toContain("graph-read-probe.mjs");
+    expect(probe).toContain("inputs.operation == 'reel-thumbnail-probe'");
+    expect(probe).toContain("reel-thumbnail-probe) node scripts/facebook/reel-thumbnail-probe.mjs ;;");
+    expect(probe).toContain("*) exit 1 ;;");
     expect(rotate).toContain("inputs.operation == 'rotate-graph'");
     expect(rotate).toContain("environment: production");
     expect(rotate.match(/secrets\.[A-Z0-9_]+/g)).toEqual([

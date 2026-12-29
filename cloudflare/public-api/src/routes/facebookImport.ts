@@ -11,6 +11,7 @@ import {
   parseFacebookImportScope,
   type FacebookImportScope
 } from "../../../../shared/facebookImportScope.ts";
+import { rasterMime, selectFacebookReelRaster } from "../../../../shared/facebookReelRaster.ts";
 import { constantTimeTextEqual } from "../auth/cmsSessionCrypto";
 import { CONTENT_ADMIN_ROW_COLUMNS, MEDIA_ASSET_ROW_COLUMNS } from "../db/schema";
 import type { Env } from "../env";
@@ -218,58 +219,6 @@ function reelDuplicateGuard(scope: FacebookImportScope, videoId: string, canonic
     ")";
   return { sql, params: [...bindings, ...redirects] };
 }
-function rasterMime(bytes: Uint8Array, mime: string) {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (
-    mime === "image/png" &&
-    bytes.length >= 45 &&
-    [137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => bytes[i] === v) &&
-    view.getUint32(12) === 0x49484452
-  ) {
-    const w = view.getUint32(16),
-      h = view.getUint32(20);
-    if (view.getUint32(8) !== 13 || Math.min(w, h) < 120 || Math.max(w, h) < 240 || w > 10000 || h > 10000)
-      return false;
-    let offset = 8,
-      data = false;
-    while (offset + 12 <= bytes.length) {
-      const length = view.getUint32(offset),
-        type = view.getUint32(offset + 4);
-      if (length > bytes.length - offset - 12) return false;
-      if (type === 0x49444154 && length > 0) data = true;
-      offset += length + 12;
-      if (type === 0x49454e44) return length === 0 && data && offset === bytes.length;
-    }
-    return false;
-  }
-  if (
-    mime === "image/jpeg" &&
-    bytes.length > 20 &&
-    bytes[0] === 255 &&
-    bytes[1] === 216 &&
-    bytes.at(-2) === 255 &&
-    bytes.at(-1) === 217
-  ) {
-    let offset = 2;
-    while (offset + 8 < bytes.length && bytes[offset] === 255) {
-      while (bytes[offset] === 255) offset++;
-      const marker = bytes[offset++];
-      if (marker === 0xda || marker === 0xd9 || offset + 2 > bytes.length) return false;
-      const size = view.getUint16(offset);
-      if (size < 2 || offset + size > bytes.length) return false;
-      if (
-        [0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf].includes(marker) &&
-        size >= 8
-      ) {
-        const h = view.getUint16(offset + 3),
-          w = view.getUint16(offset + 5);
-        return Math.min(w, h) >= 120 && Math.max(w, h) >= 240 && w <= 10000 && h <= 10000;
-      }
-      offset += size;
-    }
-  }
-  return false;
-}
 function encodeBase64(bytes: Uint8Array) {
   let binary = "";
   for (let offset = 0; offset < bytes.length; offset += 8192)
@@ -304,13 +253,26 @@ async function bridge(env: Env, resource: string, payload: RecordValue) {
   );
   return data;
 }
-async function prepareMedia(env: Env, imageUrl: URL, postId: string, title: string, now: string) {
-  const response = await fetch(imageUrl, { redirect: "manual", signal: AbortSignal.timeout(15000), cache: "no-store" });
-  need(response.status < 300 || response.status >= 400, 502, "source image unavailable");
-  need(response.ok, 502, "source image unavailable");
-  const mime = (response.headers.get("content-type") || "").split(";")[0].toLowerCase();
-  const bytes = await bounded(response, MAX_IMAGE);
-  need(rasterMime(bytes, mime), 422, "source image is not a usable verified raster");
+async function prepareMedia(env: Env, imageUrl: URL, postId: string, title: string, now: string, reel = false) {
+  const selected = reel
+    ? await selectFacebookReelRaster(postId, imageUrl, env.FACEBOOK_IMPORT_GRAPH_TOKEN || "")
+    : null;
+  need(!reel || selected, 422, "source image is not a usable verified raster");
+  let bytes: Uint8Array;
+  let mime: string;
+  if (selected) ({ bytes, mime } = selected);
+  else {
+    const response = await fetch(imageUrl, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(15000),
+      cache: "no-store"
+    });
+    need(response.status < 300 || response.status >= 400, 502, "source image unavailable");
+    need(response.ok, 502, "source image unavailable");
+    mime = (response.headers.get("content-type") || "").split(";")[0].toLowerCase();
+    bytes = await bounded(response, MAX_IMAGE);
+    need(rasterMime(bytes, mime), 422, "source image is not a usable verified raster");
+  }
   const digest = await sha256(bytes);
   const id = `facebook-graph-${postId}-${digest.slice(0, 32)}`;
   const metadata = {
@@ -489,7 +451,7 @@ export async function handleFacebookImport(
     );
     const now = new Date().toISOString();
     const title = titleFromMessage(source.message);
-    const media = await prepareMedia(env, source.imageUrl, postId, title, now);
+    const media = await prepareMedia(env, source.imageUrl, postId, title, now, isReel);
     const summary = [...source.message.trim()].slice(0, 500).join("");
     const content = {
       id,
