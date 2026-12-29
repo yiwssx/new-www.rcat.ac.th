@@ -145,12 +145,13 @@ function mockedFetch(overrides: Record<string, unknown> = {}, badReceipt = false
     if (url.hostname === "graph.facebook.com") {
       expect(url.pathname).toMatch(new RegExp("_" + postId + "$"));
       expect(init?.headers).toMatchObject({ Authorization: "Bearer fixture-graph" });
+      expect(init?.redirect).toBe("manual");
       expect(url.searchParams.has("access_token")).toBe(false);
       return Response.json({ ...source, ...overrides });
     }
     if (url.hostname === "scontent.fbcdn.net") {
       expect(init?.headers).toBeUndefined();
-      expect(init?.redirect).toBe("error");
+      expect(init?.redirect).toBe("manual");
       return new Response(image, { headers: { "Content-Type": "image/png" } });
     }
     if (url.hostname === "script.google.com") {
@@ -446,6 +447,7 @@ describe("isolated news-only Facebook automation", () => {
           });
         }
         if (url.hostname === "script.googleusercontent.com") {
+          expect(init?.redirect).toBe("manual");
           expect(init?.method).toBeUndefined();
           expect(init?.headers).toBeUndefined();
           expect(init?.body).toBeUndefined();
@@ -458,6 +460,42 @@ describe("isolated news-only Facebook automation", () => {
     expect((await authenticatedFetch(request(), env)).status).toBe(201);
     expect(count(db, "contents")).toBe(1);
     expect(calls.filter((host) => host === "script.google.com")).toHaveLength(2);
+  });
+  it("rejects redirects from Graph, photo, and bridge result without following or forwarding credentials", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-28T03:00:00Z"), toFake: ["Date"] });
+    const { env, db } = await makeEnv();
+    for (const target of ["graph.facebook.com", "scontent.fbcdn.net", "script.googleusercontent.com"]) {
+      for (const status of [301, 302, 303, 307, 308]) {
+        const fallback = mockedFetch();
+        const hosts: string[] = [];
+        vi.stubGlobal(
+          "fetch",
+          vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+            const url = new URL(String(input));
+            hosts.push(url.hostname);
+            expect(init?.redirect).toBe("manual");
+            if (url.hostname === target) {
+              if (target === "script.googleusercontent.com") {
+                expect(init?.headers).toBeUndefined();
+                expect(init?.body).toBeUndefined();
+              }
+              return new Response(null, { status, headers: { Location: "https://evil.example/credential" } });
+            }
+            if (url.hostname === "script.google.com")
+              return new Response(null, {
+                status: 302,
+                headers: { Location: "https://script.googleusercontent.com/result" }
+              });
+            return fallback(input, init);
+          })
+        );
+        expect((await authenticatedFetch(request(), env)).status).toBe(502);
+        expect(hosts).not.toContain("evil.example");
+        expect(hosts.at(-1)).toBe(target);
+        expect(count(db, "contents")).toBe(0);
+        expect(count(db, "media_assets")).toBe(0);
+      }
+    }
   });
   it("does not write content or media when image bytes or bridge destination are invalid", async () => {
     vi.useFakeTimers({ now: new Date("2026-12-28T03:00:00Z"), toFake: ["Date"] });

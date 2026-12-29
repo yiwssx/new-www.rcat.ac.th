@@ -117,10 +117,12 @@ async function graphSource(env: Env, scope: FacebookImportScope, pageId: string,
   );
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${env.FACEBOOK_IMPORT_GRAPH_TOKEN}`, Accept: "application/json" },
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(15000),
     cache: "no-store"
   });
+  // Pinned Worker date precedes redirect:error support. Manual never follows; refuse all 3xx.
+  need(response.status < 300 || response.status >= 400, 502, "Facebook source unavailable");
   need(response.ok, 502, "Facebook source unavailable");
   const source = await parseJson(response, 128 * 1024);
   const author = object(source.from);
@@ -230,8 +232,10 @@ async function bridge(env: Env, resource: string, payload: RecordValue) {
   if (response.status === 302 || response.status === 303) {
     const target = secureUrl(response.headers.get("location"), (host) => host === "script.googleusercontent.com");
     await response.body?.cancel();
-    response = await fetch(target, { redirect: "error", signal: AbortSignal.timeout(15000), cache: "no-store" });
+    response = await fetch(target, { redirect: "manual", signal: AbortSignal.timeout(15000), cache: "no-store" });
   }
+  // Only the original bridge 302/303 may take the validated, credential-free result hop.
+  need(response.status < 300 || response.status >= 400, 502, "import media unavailable");
   need(response.ok, 502, "import media unavailable");
   const data = await parseJson(response, 16 * 1024);
   need(
@@ -242,7 +246,8 @@ async function bridge(env: Env, resource: string, payload: RecordValue) {
   return data;
 }
 async function prepareMedia(env: Env, imageUrl: URL, postId: string, title: string, now: string) {
-  const response = await fetch(imageUrl, { redirect: "error", signal: AbortSignal.timeout(15000), cache: "no-store" });
+  const response = await fetch(imageUrl, { redirect: "manual", signal: AbortSignal.timeout(15000), cache: "no-store" });
+  need(response.status < 300 || response.status >= 400, 502, "source image unavailable");
   need(response.ok, 502, "source image unavailable");
   const mime = (response.headers.get("content-type") || "").split(";")[0].toLowerCase();
   const bytes = await bounded(response, MAX_IMAGE);
