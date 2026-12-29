@@ -284,6 +284,81 @@ describe("protected read-only Facebook discovery", () => {
       excluded: 10
     });
   });
+  it("counts fixed Reel rejection reasons without changing acceptance or logging rejected data", async () => {
+    const cases = [
+      ["ID_MISSING", { id: null }],
+      ["ID_INVALID", { id: "private-id" }],
+      ["OWNER_MISSING", { from: null }],
+      ["OWNER_NOT_IN_SCOPE", { from: { id: "private-owner" } }],
+      ["PUBLISHED_MISSING", { published: null }],
+      ["PUBLISHED_NOT_TRUE", { published: "true" }],
+      ["PRIVACY_MISSING", { privacy: null }],
+      ["PRIVACY_SHAPE_INVALID", { privacy: "EVERYONE" }],
+      ["PRIVACY_VALUE_MISSING", { privacy: {} }],
+      ["PRIVACY_NOT_PUBLIC", { privacy: { value: "private-audience" } }],
+      ["PRIVACY_RESTRICTED", { privacy: { value: "EVERYONE", allow: "private-list" } }],
+      ["TARGETING_RESTRICTED", { targeting: { country: "private-target" } }],
+      ["PREVIEW_MISSING", { picture: null }],
+      ["PREVIEW_FORMAT_INVALID", { picture: { url: "private-preview" } }],
+      ["PREVIEW_HOST_INVALID", { picture: "https://private-host.invalid/image" }],
+      ["PERMALINK_MISSING", { permalink_url: null }],
+      ["PERMALINK_FORMAT_INVALID", { permalink_url: "not-a-url" }],
+      ["PERMALINK_RELATIVE", { permalink_url: "/reel/" + id(1) }],
+      ["PERMALINK_UNSAFE", { permalink_url: "https://private.invalid/reel/" + id(1) }],
+      ["PERMALINK_QUERY", { permalink_url: reel.permalink_url + "?private=query" }],
+      ["PERMALINK_ID_MISMATCH", { permalink_url: "https://www.facebook.com/reel/" + id(2) }],
+      ["PERMALINK_PATH_UNSUPPORTED", { permalink_url: "https://www.facebook.com/watch/" + id(1) }],
+      ["DATE_MISSING", { created_time: null }],
+      ["DATE_INVALID", { created_time: "private-date" }],
+      ["DESCRIPTION_MISSING", { description: null }],
+      ["DESCRIPTION_INVALID", { description: "" }],
+      ["DESCRIPTION_TOO_LONG", { description: "private-long".repeat(1100) }],
+      ["DESCRIPTION_UNSAFE", { description: "access_token=private-value" }],
+      ["NEWSLETTER", { description: "จดหมายข่าว private-caption" }],
+      ["TITLE_INVALID", { description: "ชื่อ\u0001private-title" }]
+    ];
+    const collect = (log) =>
+      JSON.parse(
+        log
+          .split("\n")
+          .find((line) => line.startsWith("REELS_EXCLUSION_REASONS="))
+          .split("=")[1]
+          .split(";")[0]
+      );
+    const rows = cases.map(([, changes]) => ({ ...reel, ...changes }));
+    const r = runner([batch(rows.slice(0, 10), "a"), batch(rows.slice(10, 20), "b"), batch(rows.slice(20))], reels);
+    const result = await r.run();
+    expect(result).toMatchObject({ reviews: [], duplicates: 0, excluded: cases.length });
+    const report = collect(r.logs());
+    expect(report.excluded).toBe(cases.length);
+    expect(report.primary).toEqual(Object.fromEntries(cases.map(([name]) => [name, 1])));
+    expect(report.overlapping).toEqual(report.primary);
+    expect(r.logs()).not.toMatch(
+      /private-|private=query|access_token|fbcdn|10000000|signature|not-a-url|fixture-graph/
+    );
+
+    const mixed = { id: "private-mixed" };
+    const a = runner([batch([mixed, reel])], reels);
+    const accepted = await runner([batch([reel])], reels).run();
+    const actual = await a.run();
+    expect(actual.reviews).toEqual(accepted.reviews);
+    expect(actual.excluded).toBe(1);
+    expect(collect(a.logs())).toEqual({
+      excluded: 1,
+      primary: { ID_INVALID: 1 },
+      overlapping: {
+        ID_INVALID: 1,
+        OWNER_MISSING: 1,
+        PUBLISHED_MISSING: 1,
+        PRIVACY_MISSING: 1,
+        PREVIEW_MISSING: 1,
+        PERMALINK_MISSING: 1,
+        DATE_MISSING: 1,
+        DESCRIPTION_MISSING: 1
+      }
+    });
+    expect(a.logs()).not.toContain("private-mixed");
+  });
   it("reports unsupported or unavailable reads with safe diagnostics only", async () => {
     const r = runner([Response.json({ error: { code: 100, message: "sensitive" } }, { status: 400 })], reels);
     await expect(r.run()).rejects.toThrow("DISCOVERY_RESPONSE_REFUSED");

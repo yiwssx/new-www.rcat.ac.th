@@ -39,6 +39,8 @@ After separate operator approval, select `discovery` for Page posts or `reels-pr
 
 The [Page video_reels edge](https://developers.facebook.com/docs/graph-api/reference/page/video_reels/) returns [Video](https://developers.facebook.com/docs/graph-api/reference/video/) objects. The probe checks `published`, public privacy, `from.id`, exact `/reel/{video-id}`, `description` and an HTTPS Facebook CDN `picture` URL. The URL check does not download or validate image bytes. Neither the signed URL nor the full description is logged. An ordinary video attachment alone cannot qualify. `REELS_UNSUPPORTED_OR_UNAVAILABLE` with a sanitized diagnostic indicates that the API contract could not be read. An empty or excluded result does not prove support for a particular Reel. Never fall back to scraping or the photo-only publication path.
 
+`REELS_EXCLUSION_REASONS` reports fixed label counts for rejected Reels only. The `primary` counts sum to `excluded`; `overlapping` counts can include multiple failed checks on the same Reel. The existing source gate remains unchanged. The diagnostic contains no rejected IDs, URLs, captions, audience values, or provider payloads. A missing field is not permission to import, and the result does not authorize publication.
+
 ## Future authorization and scheduling plan
 
 This is a separate proposal. Keep both capabilities disabled until individually reviewed and approved.

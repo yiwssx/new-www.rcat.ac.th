@@ -42,6 +42,89 @@ function preview(raw) {
   }
 }
 
+// Diagnostics only: the source() gate remains the sole acceptance decision.
+// Count fixed rejection labels, never provider data or excluded identities.
+function reelRejectionReasons(scope, row, token) {
+  const reasons = [];
+  const id = typeof row?.id === "string" ? row.id : "";
+  const validId = FACEBOOK_ID.test(id);
+  if (!validId) reasons.push(row?.id == null ? "ID_MISSING" : "ID_INVALID");
+  if (row?.from?.id == null) reasons.push("OWNER_MISSING");
+  else if (!scope.pageIds.has(row.from.id)) reasons.push("OWNER_NOT_IN_SCOPE");
+  if (row?.published == null) reasons.push("PUBLISHED_MISSING");
+  else if (row.published !== true) reasons.push("PUBLISHED_NOT_TRUE");
+  const privacy = row?.privacy;
+  if (privacy == null) reasons.push("PRIVACY_MISSING");
+  else if (typeof privacy !== "object" || Array.isArray(privacy)) reasons.push("PRIVACY_SHAPE_INVALID");
+  else if (privacy.value == null) reasons.push("PRIVACY_VALUE_MISSING");
+  else if (privacy.value !== "EVERYONE") reasons.push("PRIVACY_NOT_PUBLIC");
+  if (privacy?.allow || privacy?.deny) reasons.push("PRIVACY_RESTRICTED");
+  if (
+    row?.targeting != null &&
+    (typeof row.targeting !== "object" || Array.isArray(row.targeting) || Object.keys(row.targeting).length)
+  )
+    reasons.push("TARGETING_RESTRICTED");
+  if (!preview(row?.picture)) {
+    if (row?.picture == null || row.picture === "") reasons.push("PREVIEW_MISSING");
+    else if (typeof row.picture !== "string" || row.picture.length > 4096) reasons.push("PREVIEW_FORMAT_INVALID");
+    else {
+      try {
+        const url = new URL(row.picture);
+        reasons.push(
+          url.hostname !== "fbcdn.net" && !url.hostname.endsWith(".fbcdn.net")
+            ? "PREVIEW_HOST_INVALID"
+            : "PREVIEW_FORMAT_INVALID"
+        );
+      } catch {
+        reasons.push("PREVIEW_FORMAT_INVALID");
+      }
+    }
+  }
+  const permalink = row?.permalink_url;
+  if (permalink == null || permalink === "") reasons.push("PERMALINK_MISSING");
+  else if (typeof permalink !== "string" || permalink.length > 4096) reasons.push("PERMALINK_FORMAT_INVALID");
+  else if (permalink.startsWith("/") && !permalink.startsWith("//")) reasons.push("PERMALINK_RELATIVE");
+  else if (validId) {
+    try {
+      canonicalFacebookReel(id, permalink);
+    } catch {
+      try {
+        const url = new URL(permalink);
+        if (
+          url.protocol !== "https:" ||
+          url.username ||
+          url.password ||
+          url.port ||
+          url.hash ||
+          !["www.facebook.com", "facebook.com", "m.facebook.com", "web.facebook.com"].includes(url.hostname)
+        )
+          reasons.push("PERMALINK_UNSAFE");
+        else if (url.search) reasons.push("PERMALINK_QUERY");
+        else if (/^\/reel\/\d{8,25}\/?$/.test(url.pathname)) reasons.push("PERMALINK_ID_MISMATCH");
+        else reasons.push("PERMALINK_PATH_UNSUPPORTED");
+      } catch {
+        reasons.push("PERMALINK_FORMAT_INVALID");
+      }
+    }
+  }
+  const date = typeof row?.created_time === "string" ? Date.parse(row.created_time) : NaN;
+  if (row?.created_time == null) reasons.push("DATE_MISSING");
+  else if (!Number.isFinite(date) || date > Date.now() + 60000) reasons.push("DATE_INVALID");
+  const message = row?.description;
+  if (message == null) reasons.push("DESCRIPTION_MISSING");
+  else if (typeof message !== "string" || !message.trim()) reasons.push("DESCRIPTION_INVALID");
+  else if (message.length > 12000) reasons.push("DESCRIPTION_TOO_LONG");
+  else if (message.includes(token) || /EA[A-Za-z0-9_-]{25,}|access_token|##\[|::/i.test(message))
+    reasons.push("DESCRIPTION_UNSAFE");
+  else {
+    const compact = message.normalize("NFKC").replace(/[\s\p{Cf}_-]/gu, "");
+    if (/จดหมายข่าว|newsletter/i.test(compact)) reasons.push("NEWSLETTER");
+    const title = facebookImportTitle(message);
+    if (!title || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(title)) reasons.push("TITLE_INVALID");
+  }
+  return reasons.length ? reasons : ["UNCLASSIFIED"];
+}
+
 function source(scope, row, reels, token) {
   const id = typeof row?.id === "string" ? row.id : "";
   const postId = reels ? id : id.split("_")[1];
@@ -148,6 +231,8 @@ export async function discoverPage(env, snapshot, fetcher = fetch, log = console
 
   const records = new Map();
   const cursors = new Set();
+  const primaryReasons = {},
+    overlappingReasons = {};
   let after,
     next = null,
     excluded = 0,
@@ -179,8 +264,15 @@ export async function discoverPage(env, snapshot, fetcher = fetch, log = console
         continue;
       }
       const record = source(scope, row, reels, token);
-      if (!record) excluded++;
-      else if (records.has(record.postId)) duplicates++;
+      if (!record) {
+        excluded++;
+        if (reels) {
+          const reasons = reelRejectionReasons(scope, row, token);
+          const primary = reasons[0];
+          primaryReasons[primary] = (primaryReasons[primary] || 0) + 1;
+          for (const reason of reasons) overlappingReasons[reason] = (overlappingReasons[reason] || 0) + 1;
+        }
+      } else if (records.has(record.postId)) duplicates++;
       else records.set(record.postId, record);
     }
     const paging = result.value.paging;
@@ -226,7 +318,14 @@ export async function discoverPage(env, snapshot, fetcher = fetch, log = console
     }
     reviews.push({ ...item, dedupReviewRequired, dedupState });
   }
-  if (reels && excluded) log("REELS_EXCLUDED_UNVERIFIED_OR_EDITORIAL=" + excluded);
+  if (reels) {
+    if (excluded) log("REELS_EXCLUDED_UNVERIFIED_OR_EDITORIAL=" + excluded);
+    log(
+      "REELS_EXCLUSION_REASONS=" +
+        JSON.stringify({ excluded, primary: primaryReasons, overlapping: overlappingReasons }) +
+        "; NO_WRITES"
+    );
+  }
   // ASVS 16.2.5, 16.4.1: only verified public fields, never the raw Graph/D1 responses.
   for (const review of reviews) log("REVIEW=" + JSON.stringify(review));
   log(
