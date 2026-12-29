@@ -192,7 +192,9 @@ export async function selectFacebookReelRaster(
       return null;
     }
     result.reason = "RESPONSE_INVALID";
-    const value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await bounded(response, 128 * 1024)));
+    const value = JSON.parse(
+      new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(await bounded(response, 128 * 1024))
+    );
     if (value?.error || !Array.isArray(value?.data) || value.data.length > THUMBNAIL_LIMIT) return null;
     rows = value.data;
     result.reason = "PASS";
