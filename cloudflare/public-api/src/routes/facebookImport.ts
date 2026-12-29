@@ -1,5 +1,8 @@
 import {
   canonicalFacebookPermalink,
+  facebookReelSourceDigest,
+  verifiedFacebookReelSource,
+  FACEBOOK_REEL_IMPORT_FIELDS,
   facebookImportTitle,
   FACEBOOK_ID,
   FACEBOOK_IMPORT_CATEGORIES,
@@ -158,6 +161,62 @@ async function graphSource(env: Env, scope: FacebookImportScope, pageId: string,
   const image = object(object(photo.media).image);
   const imageUrl = secureUrl(image.src, (host) => host === "fbcdn.net" || host.endsWith(".fbcdn.net"));
   return { canonical, alternative, message: source.message, timestamp: new Date(timestamp).toISOString(), imageUrl };
+}
+async function graphReelSource(env: Env, scope: FacebookImportScope, videoId: string) {
+  const url = new URL(FACEBOOK_IMPORT_GRAPH + "/" + videoId);
+  url.searchParams.set("fields", FACEBOOK_REEL_IMPORT_FIELDS);
+  const token = env.FACEBOOK_IMPORT_GRAPH_TOKEN || "";
+  const identity = await fetch(FACEBOOK_IMPORT_GRAPH + "/me?fields=id", {
+    headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+    redirect: "manual",
+    signal: AbortSignal.timeout(15000),
+    cache: "no-store"
+  });
+  need(
+    identity.ok && (await parseJson(identity, 16 * 1024)).id === scope.pageId,
+    422,
+    "source is not a verified public college Reel"
+  );
+  const response = await fetch(url, {
+    headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+    redirect: "manual",
+    signal: AbortSignal.timeout(15000),
+    cache: "no-store"
+  });
+  need(response.status < 300 || response.status >= 400, 502, "Facebook source unavailable");
+  need(response.ok, 502, "Facebook source unavailable");
+  const value = await parseJson(response, 128 * 1024);
+  try {
+    const source = verifiedFacebookReelSource(scope, videoId, value, token);
+    return { ...source, alternative: "https://www.facebook.com/reel/" + videoId };
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === "REEL_TEXT_REFUSED") throw new Refused(422, "invalid source text");
+      if (error.message === "REEL_TIMESTAMP_REFUSED") throw new Refused(422, "invalid source timestamp");
+      if (error.message === "REEL_PREVIEW_REFUSED") throw new Refused(422, "invalid provider URL");
+    }
+    throw new Refused(422, "source is not a verified public college Reel");
+  }
+}
+function reelDuplicateGuard(scope: FacebookImportScope, videoId: string, canonical: string, legacyPostId?: string) {
+  const ids = [...new Set([videoId, ...(legacyPostId ? [legacyPostId] : [])])];
+  const bindings = ids.flatMap((id) =>
+    duplicateBindings(
+      "facebook-post-" + scope.pageId + "-" + id,
+      "facebook-" + scope.pageId + "-" + id,
+      id,
+      canonical,
+      "https://www.facebook.com/" + scope.pageId + "/posts/" + id
+    )
+  );
+  const redirects = ids.flatMap((id) => ["facebook-" + scope.pageId + "-" + id, id, id]);
+  const sql =
+    "NOT EXISTS (SELECT 1 FROM contents WHERE " +
+    ids.map(() => "(" + duplicate + ")").join(" OR ") +
+    ") AND NOT EXISTS (SELECT 1 FROM content_redirects WHERE " +
+    ids.map(() => "(old_slug = ? OR substr(old_slug,-length(?)-1) = '-' || ?)").join(" OR ") +
+    ")";
+  return { sql, params: [...bindings, ...redirects] };
 }
 function rasterMime(bytes: Uint8Array, mime: string) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -381,8 +440,14 @@ export async function handleFacebookImport(
       "JSON required"
     );
     const body = await parseJson(new Response(request.body, { headers: request.headers }), 1024);
+    const isReel =
+      Object.keys(body).sort().join(",") === "category,editorialReviewed,kind,pageId,postId,sourceDigest" &&
+      body.kind === "reel" &&
+      body.editorialReviewed === true &&
+      typeof body.sourceDigest === "string" &&
+      /^[a-f0-9]{64}$/.test(body.sourceDigest);
     need(
-      Object.keys(body).sort().join(",") === "category,pageId,postId" &&
+      (isReel || Object.keys(body).sort().join(",") === "category,pageId,postId") &&
         typeof body.pageId === "string" &&
         scope.pageIds.has(body.pageId) &&
         typeof body.postId === "string" &&
@@ -393,17 +458,31 @@ export async function handleFacebookImport(
       "unsupported import scope"
     );
     const { pageId, postId, category } = body;
-    const source = await graphSource(env, scope, pageId, postId);
+    const reelSource = isReel ? await graphReelSource(env, scope, postId) : null;
+    const source = reelSource ?? (await graphSource(env, scope, pageId, postId));
+    if (reelSource)
+      need(
+        (await facebookReelSourceDigest(postId, source.canonical, source.message, source.timestamp)) ===
+          body.sourceDigest,
+        422,
+        "reviewed Reel source changed"
+      );
     const canonicalPage = scope.pageId;
     const id = `facebook-post-${canonicalPage}-${postId}`;
     const slug = `facebook-${canonicalPage}-${postId}`;
     const bindings = duplicateBindings(id, slug, postId, source.canonical, source.alternative);
-    const absence = `NOT EXISTS (SELECT 1 FROM contents WHERE ${duplicate}) AND NOT EXISTS (SELECT 1 FROM content_redirects WHERE old_slug = ?)`;
+    const guard = reelSource
+      ? reelDuplicateGuard(scope, postId, source.canonical, reelSource.legacyPostId)
+      : {
+          sql: `NOT EXISTS (SELECT 1 FROM contents WHERE ${duplicate}) AND NOT EXISTS (SELECT 1 FROM content_redirects WHERE old_slug = ?)`,
+          params: [...bindings, slug]
+        };
+    const absence = guard.sql;
     const db = env.DB;
     need(
       !(await db
         .prepare(`SELECT 1 WHERE NOT (${absence})`)
-        .bind(...bindings, slug)
+        .bind(...guard.params)
         .first()),
       409,
       "source already exists or conflicts"
@@ -448,15 +527,14 @@ export async function handleFacebookImport(
         .prepare(
           `INSERT INTO media_assets (${MEDIA_ASSET_ROW_COLUMNS.join(",")}) SELECT ${MEDIA_ASSET_ROW_COLUMNS.map(() => "?").join(",")} WHERE ${absence} ON CONFLICT(id) DO NOTHING`
         )
-        .bind(...MEDIA_ASSET_ROW_COLUMNS.map((column) => media[column]), ...bindings, slug),
+        .bind(...MEDIA_ASSET_ROW_COLUMNS.map((column) => media[column]), ...guard.params),
       db
         .prepare(
           `INSERT INTO contents (${CONTENT_ADMIN_ROW_COLUMNS.join(",")}) SELECT ${CONTENT_ADMIN_ROW_COLUMNS.map(() => "?").join(",")} WHERE ${absence} AND EXISTS (SELECT 1 FROM media_assets WHERE id=? AND file_id=? AND mime_type=? AND owner=?) RETURNING id,slug,revision`
         )
         .bind(
           ...CONTENT_ADMIN_ROW_COLUMNS.map((column) => content[column]),
-          ...bindings,
-          slug,
+          ...guard.params,
           media.id,
           media.file_id,
           media.mime_type,

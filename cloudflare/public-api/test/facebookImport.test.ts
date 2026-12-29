@@ -6,6 +6,7 @@ import { URL as NodeURL } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import type { Env } from "../src/env";
+import { facebookReelSourceDigest, FACEBOOK_REEL_IMPORT_FIELDS } from "../../../shared/facebookImportScope.ts";
 
 const path = "https://worker.example/api/automation/facebook-import";
 const accessAud = "a".repeat(64);
@@ -557,5 +558,176 @@ describe("isolated news-only Facebook automation", () => {
     expect(count(db, "admin_audit_log")).toBe(1);
     expect(count(db, "content_revisions")).toBe(1);
     expect(db.prepare("SELECT status FROM contents").get()?.status).toBe("draft");
+  });
+});
+
+const reelPermalink = "https://www.facebook.com/reel/" + postId + "/";
+const legacyPostId = "1234567890123499";
+const reelSource = {
+  id: postId,
+  from: { id: alias },
+  published: true,
+  privacy: { value: "EVERYONE" },
+  description: message,
+  created_time: source.created_time,
+  permalink_url: "/reel/" + postId + "/",
+  picture: "https://scontent.fbcdn.net/source.png",
+  post_id: pageId + "_" + legacyPostId
+};
+async function reelRequestBody(overrides: Record<string, unknown> = {}) {
+  return {
+    pageId,
+    postId,
+    category,
+    kind: "reel",
+    editorialReviewed: true,
+    sourceDigest: await facebookReelSourceDigest(
+      postId,
+      reelPermalink,
+      message,
+      new Date(source.created_time).toISOString()
+    ),
+    ...overrides
+  };
+}
+function reelFetch(overrides: Record<string, unknown> = {}, badReceipt = false) {
+  const fallback = mockedFetch({}, badReceipt);
+  return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input));
+    if (url.hostname === "graph.facebook.com") {
+      if (url.pathname === "/v25.0/me") {
+        expect(url.searchParams.get("fields")).toBe("id");
+        expect(init?.headers).toMatchObject({ Authorization: "Bearer fixture-graph" });
+        expect(init?.redirect).toBe("manual");
+        return Response.json({ id: pageId });
+      }
+      expect(url.pathname).toBe("/v25.0/" + postId);
+      expect(url.searchParams.get("fields")).toBe(FACEBOOK_REEL_IMPORT_FIELDS);
+      expect(init?.headers).toMatchObject({ Authorization: "Bearer fixture-graph" });
+      expect(init?.redirect).toBe("manual");
+      expect(url.searchParams.has("access_token")).toBe(false);
+      return Response.json({ ...reelSource, ...overrides });
+    }
+    return fallback(input, init);
+  });
+}
+describe("explicit reviewed Reel import through the Worker entry point", () => {
+  it("commits exact source and preview once with the canonical identity, revision and audit", async () => {
+    const { env, db } = await makeEnv();
+    const fetch = reelFetch();
+    vi.stubGlobal("fetch", fetch);
+    const body = await reelRequestBody();
+    const result = await authenticatedFetch(request(body), env);
+    expect(result.status).toBe(201);
+    expect(await result.json()).toEqual({
+      id: "facebook-post-" + pageId + "-" + postId,
+      slug: "facebook-" + pageId + "-" + postId,
+      revision: 1
+    });
+    expect(db.prepare("SELECT * FROM contents").get()).toMatchObject({
+      canonical_url: reelPermalink,
+      body_snapshot: message,
+      template: "facebook-embed",
+      status: "published",
+      category,
+      title: message.split("\n")[0],
+      owner: "facebook-import",
+      revision: 1
+    });
+    expect(db.prepare("SELECT * FROM media_assets").get()).toMatchObject({
+      type: "image",
+      file_id: "fixtureFileId12345",
+      mime_type: "image/png"
+    });
+    for (const table of ["contents", "media_assets", "content_revisions", "admin_audit_log"])
+      expect(count(db, table)).toBe(1);
+    expect((await authenticatedFetch(request({ ...body, pageId: alias }), env)).status).toBe(409);
+    expect(fetch.mock.calls.filter(([url]) => new URL(String(url)).hostname === "script.google.com")).toHaveLength(1);
+    for (const table of ["contents", "media_assets", "content_revisions", "admin_audit_log"])
+      expect(count(db, table)).toBe(1);
+  });
+  it("requires exact protected authorization and explicit editorial approval before Graph", async () => {
+    const { env, db } = await makeEnv();
+    const fetch = reelFetch();
+    vi.stubGlobal("fetch", fetch);
+    const body = await reelRequestBody();
+    expect((await worker.fetch(request(body), env, accessContext("wrong"))).status).toBe(403);
+    expect(
+      (await authenticatedFetch(request(body), { ...env, FACEBOOK_IMPORT_EXPIRES_AT: "2000-01-01T00:00:00Z" })).status
+    ).toBe(503);
+    expect((await authenticatedFetch(request(body, { Authorization: "" }), env)).status).toBe(401);
+    for (const change of [
+      { editorialReviewed: false },
+      { sourceDigest: "not-reviewed" },
+      { kind: "video" },
+      { title: "fake" },
+      { pageId: permalinkOnlyAlias }
+    ])
+      expect((await authenticatedFetch(request({ ...body, ...change }), env)).status).toBe(422);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(count(db, "contents")).toBe(0);
+  });
+  it("rejects missing or changed source, private/foreign/mismatched IDs and unsafe preview before any mutation", async () => {
+    const { env, db } = await makeEnv();
+    const body = await reelRequestBody();
+    for (const change of [
+      { id: legacyPostId },
+      { from: { id: permalinkOnlyAlias } },
+      { published: false },
+      { privacy: null },
+      { privacy: { value: "EVERYONE", deny: "fixture" } },
+      { permalink_url: "//evil.test/reel/" + postId },
+      { permalink_url: "/reel/" + legacyPostId },
+      { permalink_url: "/reel/../reel/" + postId },
+      { permalink_url: "https://www.facebook.com/reel/../reel/" + postId + "/" },
+      { permalink_url: "/videos/" + postId },
+      { description: null },
+      { description: "จดหมายข่าว" },
+      { description: "changed source" },
+      { picture: "https://fbcdn.net.evil.test/image.png" },
+      { picture: null },
+      { post_id: permalinkOnlyAlias + "_" + legacyPostId }
+    ]) {
+      const fetch = reelFetch(change);
+      vi.stubGlobal("fetch", fetch);
+      expect((await authenticatedFetch(request(body), env)).status).toBe(422);
+      expect(fetch).toHaveBeenCalledTimes(2);
+    }
+    vi.stubGlobal("fetch", reelFetch({}, true));
+    expect((await authenticatedFetch(request(body), env)).status).toBe(422);
+    for (const table of ["contents", "media_assets", "admin_audit_log", "content_revisions"])
+      expect(count(db, table)).toBe(0);
+  });
+  it("refuses legacy Video.post_id, ambiguous canonical and retired alias reservations before preview upload", async () => {
+    const cases = [
+      { slug: "facebook-" + alias + "-" + legacyPostId, canonical: "" },
+      { slug: "unrelated", canonical: "https://example.test/legacy/" + postId + "9" },
+      { redirect: "facebook-" + permalinkOnlyAlias + "-" + postId },
+      { redirect: "facebook-" + permalinkOnlyAlias + "-" + legacyPostId }
+    ];
+    for (const row of cases) {
+      const { env, db } = await makeEnv();
+      if (row.redirect)
+        db.prepare("INSERT INTO content_redirects(old_slug,new_slug,created_at,updated_at) VALUES(?,?,?,?)").run(
+          row.redirect,
+          "reserved",
+          "2026-12-28",
+          "2026-12-28"
+        );
+      else
+        db.prepare("INSERT INTO contents(id,slug,type,status,title,canonical_url) VALUES(?,?,?,?,?,?)").run(
+          "legacy",
+          row.slug!,
+          "news",
+          "draft",
+          "historic",
+          row.canonical!
+        );
+      const fetch = reelFetch();
+      vi.stubGlobal("fetch", fetch);
+      expect((await authenticatedFetch(request(await reelRequestBody()), env)).status).toBe(409);
+      expect(fetch).toHaveBeenCalledTimes(2);
+      expect(count(db, "media_assets")).toBe(0);
+    }
   });
 });

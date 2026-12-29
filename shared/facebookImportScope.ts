@@ -89,3 +89,110 @@ export function facebookImportTitle(message: string) {
     .slice(0, 160)
     .join("");
 }
+
+// A provider Video may return a root-relative Reel path; validate its exact
+// identity before adding a fixed origin. No URL guessing or general resolution.
+export function providerFacebookReelPermalink(videoId: string, raw: unknown) {
+  if (typeof raw === "string" && raw.startsWith("/")) {
+    const path = "/reel/" + videoId;
+    if (raw !== path && raw !== path + "/") throw new Error("IMPORT_PERMALINK_INVALID");
+    return canonicalFacebookReel(videoId, "https://www.facebook.com" + raw);
+  }
+  return canonicalFacebookReel(videoId, raw);
+}
+
+export const FACEBOOK_REEL_FIELDS = "id,from{id},published,privacy,permalink_url,description,picture,created_time";
+export const FACEBOOK_REEL_IMPORT_FIELDS = FACEBOOK_REEL_FIELDS + ",post_id";
+function reelObject(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+}
+export function verifiedFacebookReelSource(
+  scope: FacebookImportScope,
+  videoId: string,
+  raw: unknown,
+  graphToken: string,
+  now = Date.now()
+) {
+  const value = reelObject(raw);
+  const author = reelObject(value?.from);
+  const privacy = reelObject(value?.privacy);
+  const targeting = reelObject(value?.targeting);
+  if (
+    !value ||
+    !FACEBOOK_ID.test(videoId) ||
+    value.id !== videoId ||
+    typeof author?.id !== "string" ||
+    !scope.pageIds.has(author.id) ||
+    value.published !== true ||
+    privacy?.value !== "EVERYONE" ||
+    privacy.allow ||
+    privacy.deny ||
+    (value.targeting != null && (!targeting || Object.keys(targeting).length))
+  )
+    throw new Error("REEL_SOURCE_REFUSED");
+  let canonical: string;
+  try {
+    canonical = providerFacebookReelPermalink(videoId, value.permalink_url);
+    // A write accepts only exact provider paths, not an absolute URL that
+    // becomes valid after URL-parser traversal/escape normalization.
+    const url = new URL(canonical);
+    if (
+      typeof value.permalink_url !== "string" ||
+      (!value.permalink_url.startsWith("/") && value.permalink_url !== url.origin + url.pathname)
+    )
+      throw new Error("IMPORT_PERMALINK_INVALID");
+  } catch {
+    throw new Error("REEL_SOURCE_REFUSED");
+  }
+  const message = value.description;
+  if (
+    typeof message !== "string" ||
+    !message.trim() ||
+    message.length > 12000 ||
+    !graphToken ||
+    message.includes(graphToken) ||
+    /EA[A-Za-z0-9_-]{25,}|access_token|##\[|::/i.test(message) ||
+    /จดหมายข่าว|newsletter/i.test(message.normalize("NFKC").replace(/[\s\p{Cf}_-]/gu, ""))
+  )
+    throw new Error("REEL_TEXT_REFUSED");
+  const title = facebookImportTitle(message);
+  if (!title || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(title)) throw new Error("REEL_TEXT_REFUSED");
+  const date = typeof value.created_time === "string" ? Date.parse(value.created_time) : NaN;
+  if (!Number.isFinite(date) || date > now + 60000) throw new Error("REEL_TIMESTAMP_REFUSED");
+  let imageUrl: URL;
+  try {
+    if (typeof value.picture !== "string" || value.picture.length > 4096) throw new Error("INVALID");
+    imageUrl = new URL(value.picture);
+    if (
+      imageUrl.protocol !== "https:" ||
+      imageUrl.username ||
+      imageUrl.password ||
+      imageUrl.port ||
+      imageUrl.hash ||
+      imageUrl.pathname === "/" ||
+      (imageUrl.hostname !== "fbcdn.net" && !imageUrl.hostname.endsWith(".fbcdn.net"))
+    )
+      throw new Error("INVALID");
+  } catch {
+    throw new Error("REEL_PREVIEW_REFUSED");
+  }
+  // Optional Video.post_id is an additional dedup identity, not authority to
+  // import another post. Never fabricate the missing relationship.
+  let legacyPostId: string | undefined;
+  if (value.post_id != null && value.post_id !== "") {
+    if (typeof value.post_id !== "string") throw new Error("REEL_SOURCE_REFUSED");
+    const parts = value.post_id.split("_");
+    if (parts.length === 1 && FACEBOOK_ID.test(parts[0])) legacyPostId = parts[0];
+    else if (parts.length === 2 && scope.pageIds.has(parts[0]) && FACEBOOK_ID.test(parts[1])) legacyPostId = parts[1];
+    else throw new Error("REEL_SOURCE_REFUSED");
+  }
+  return { canonical, message, title, timestamp: new Date(date).toISOString(), imageUrl, legacyPostId };
+}
+
+// Bind the protected reviewer selection to source-derived, non-secret public
+// identity and text. Signed preview URLs can legitimately rotate.
+export async function facebookReelSourceDigest(videoId: string, canonical: string, message: string, timestamp: string) {
+  const bytes = new TextEncoder().encode(JSON.stringify([videoId, canonical, message, timestamp]));
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}

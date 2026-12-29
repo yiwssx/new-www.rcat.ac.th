@@ -138,6 +138,10 @@ describe("workflow inventory governance", () => {
     expect(trigger).toContain("- provision-disabled");
     expect(trigger).toContain("- verify-disabled");
     expect(trigger).toContain("- publish-one");
+    expect(trigger).toContain("- publish-reel");
+    expect(trigger).toContain("- verify-existing-reel");
+    expect(trigger).toContain("reel_source_digest:");
+    expect(trigger).toContain("reel_editorial_review:");
     expect(trigger).toContain("- graph-probe");
     expect(trigger).toContain("- discovery");
     expect(trigger).toContain("- reels-probe");
@@ -173,7 +177,7 @@ describe("workflow inventory governance", () => {
     expect(graphReads.match(/secrets\.[A-Z0-9_]+/g)).toEqual(["secrets.FACEBOOK_IMPORT_GRAPH_TOKEN"]);
     expect(graphReads).toContain("run: node scripts/facebook/page-discovery.mjs");
     expect(discovery).not.toMatch(
-      /publish-one|verify-publish-post|rotate-graph|provision-automation|inputs\.(post_id|category)/
+      /publish-one|publish-reel|verify-publish-post|rotate-graph|provision-automation|inputs\.(post_id|category|reel_source_digest|reel_editorial_review)/
     );
     expect(mediaPreflight).toContain("environment: cloudflare-web-standby");
     expect(mediaPreflight).toContain("inputs.operation == 'preflight' || inputs.operation == 'provision-disabled'");
@@ -199,7 +203,9 @@ describe("workflow inventory governance", () => {
     expect(disabled).toContain("secrets.FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET");
     expect(disabled).not.toContain("secrets.FACEBOOK_IMPORT_AUTOMATION_TOKEN");
     expect(disabled).not.toContain("secrets.FACEBOOK_IMPORT_GRAPH_TOKEN");
-    expect(publish).toContain("inputs.operation == 'publish-one'");
+    expect(publish).toContain("inputs.operation == 'publish-one' || inputs.operation == 'publish-reel'");
+    expect(publish).toContain("FACEBOOK_IMPORT_REEL_SOURCE_DIGEST: ${{ inputs.reel_source_digest }}");
+    expect(publish).toContain("FACEBOOK_IMPORT_REEL_EDITORIAL_REVIEW: ${{ inputs.reel_editorial_review }}");
     expect(publish).toContain("environment: production");
     expect(publish).toContain("FACEBOOK_IMPORT_POST_ID: ${{ inputs.post_id }}");
     expect(publish).toContain("FACEBOOK_IMPORT_CATEGORY: ${{ inputs.category }}");
@@ -239,7 +245,9 @@ describe("workflow inventory governance", () => {
     expect(diagnose).toContain("verify-publish-post.mjs");
     expect(diagnose).not.toContain("inputs.post_id");
     expect(diagnose).not.toContain("inputs.category");
-    expect(existing).toContain("inputs.operation == 'verify-existing'");
+    expect(existing).toContain("inputs.operation == 'verify-existing' || inputs.operation == 'verify-existing-reel'");
+    expect(existing).toContain("FACEBOOK_IMPORT_REEL_SOURCE_DIGEST: ${{ inputs.reel_source_digest }}");
+    expect(existing).not.toContain("inputs.reel_editorial_review");
     expect(existing).toContain("environment: production");
     expect(existing.match(/secrets\.[A-Z0-9_]+/g)).toEqual(["secrets.FACEBOOK_IMPORT_GRAPH_TOKEN"]);
     expect(existing).toContain("verify-publish-post.mjs");
