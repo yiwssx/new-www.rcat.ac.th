@@ -44,7 +44,8 @@ const reel = {
   published: true,
   privacy: { value: "EVERYONE" },
   permalink_url: "https://www.facebook.com/reel/" + id(1) + "/",
-  picture: "https://scontent.fbcdn.net/preview.jpg?signature=sensitive"
+  picture: "https://scontent.fbcdn.net/preview.jpg?signature=sensitive",
+  post_id: page + "_" + id(101)
 };
 function batch(data, after) {
   return {
@@ -52,11 +53,18 @@ function batch(data, after) {
     ...(after ? { paging: { next: "https://evil.invalid/?access_token=secret", cursors: { after } } } : {})
   };
 }
-function runner(pages, overrides = {}, rows = snapshot, identity = page) {
+function runner(pages, overrides = {}, rows = snapshot, identity = page, details = {}) {
   const log = vi.fn();
   let index = 0;
   const fetcher = vi.fn(async (raw) => {
     if (raw === FACEBOOK_IMPORT_GRAPH + "/me?fields=id") return Response.json({ id: identity });
+    const url = new URL(raw);
+    if (/^\/v25\.0\/\d{8,25}$/.test(url.pathname)) {
+      const result = details[url.pathname.split("/").at(-1)];
+      return result instanceof Response
+        ? result
+        : Response.json(result || { error: { code: 100 } }, result ? {} : { status: 400 });
+    }
     const result = pages[index++];
     return result instanceof Response ? result : Response.json(result);
   });
@@ -257,7 +265,7 @@ describe("protected read-only Facebook discovery", () => {
     const [raw, init] = r.fetcher.mock.calls[1];
     expect(raw).toContain(FACEBOOK_IMPORT_GRAPH + "/" + page + "/video_reels?");
     expect(new URL(raw).searchParams.get("fields")).toBe(
-      "id,from{id},published,privacy,permalink_url,description,picture,created_time"
+      "id,from{id},published,privacy,permalink_url,description,picture,created_time,post_id"
     );
     expect(init.method).toBe("GET");
     expect(r.fetcher).toHaveBeenCalledTimes(2);
@@ -414,6 +422,141 @@ describe("protected read-only Facebook discovery", () => {
     });
     expect(report.overlapping).toEqual(report.primary);
     expect(r.logs()).not.toMatch(/private|password|%2e|10000000|fixture-graph|signature/);
+  });
+
+  it("reserves verified legacy Page-post aliases including retired slugs, without guessing titles", async () => {
+    const legacy = id(101);
+    for (const row of [
+      { id: "facebook-post-" + alias + "-" + legacy, slug: "old", canonical_url: "" },
+      { id: "old", slug: "facebook-" + link + "-" + legacy, canonical_url: "" },
+      { id: "old", slug: "old", canonical_url: "https://www.facebook.com/" + link + "/posts/" + legacy },
+      { id: "redirect:facebook-" + alias + "-" + legacy, slug: "facebook-" + alias + "-" + legacy, canonical_url: "" }
+    ]) {
+      const r = runner([batch([reel])], reels, [{ ...row, snapshot_total: 1 }]);
+      expect(await r.run()).toMatchObject({ reviews: [], duplicates: 1, ambiguous: 0, detailProbes: 0 });
+      expect(r.logs()).not.toContain(legacy);
+      expect(r.fetcher).toHaveBeenCalledTimes(2);
+    }
+    const r = runner([batch([reel])], reels, [
+      {
+        ...snapshot[0],
+        canonical_url: "https://example.invalid/legacy/" + legacy + "9"
+      }
+    ]);
+    expect(await r.run()).toMatchObject({
+      duplicates: 0,
+      ambiguous: 1,
+      reviews: [{ dedupState: "AMBIGUOUS", dedupReviewRequired: true }]
+    });
+    expect(r.logs()).not.toContain("sourceDigest");
+    expect(r.logs()).not.toContain("example.invalid");
+  });
+  it("uses bounded direct GET proof for missing Page-post relationships and never trusts a changed source", async () => {
+    const missing = { ...reel, post_id: null };
+    const exact = runner([batch([missing])], reels, snapshot, page, { [id(1)]: reel });
+    const result = await exact.run();
+    expect(result).toMatchObject({
+      legacyUnverified: 0,
+      detailProbes: 1,
+      reviews: [{ legacyPostId: id(101), legacyVerification: "VERIFIED_DETAIL", dedupState: "NO_MATCH_IN_SNAPSHOT" }]
+    });
+    expect(result.reviews[0].sourceDigest).toMatch(/^[a-f0-9]{64}$/);
+    const [url, init] = exact.fetcher.mock.calls.at(-1);
+    expect(new URL(url).origin + new URL(url).pathname).toBe(FACEBOOK_IMPORT_GRAPH + "/" + id(1));
+    expect(new URL(url).searchParams.get("fields")).toBe(
+      "id,from{id},published,privacy,permalink_url,description,picture,created_time,post_id"
+    );
+    expect(init).toMatchObject({
+      method: "GET",
+      redirect: "manual",
+      headers: { Authorization: "Bearer fixture-graph" }
+    });
+    expect(init.body).toBeUndefined();
+    const retired = {
+      id: "redirect:" + id(101),
+      slug: "facebook-" + alias + "-" + id(101),
+      canonical_url: "",
+      snapshot_total: 1
+    };
+    expect(await runner([batch([missing])], reels, [retired], page, { [id(1)]: reel }).run()).toMatchObject({
+      reviews: [],
+      duplicates: 1,
+      detailProbes: 1
+    });
+    for (const [detail, kind] of [
+      [{ ...reel, post_id: null }, "DETAIL_MISSING"],
+      [{ ...reel, description: "changed caption" }, "DETAIL_SOURCE_MISMATCH"],
+      [{ ...reel, id: id(2) }, "DETAIL_REFUSED"],
+      [{ ...reel, post_id: link + "_" + id(101) }, "DETAIL_REFUSED"],
+      [Response.json({ error: { code: 100, message: "private-detail" } }, { status: 400 }), "DETAIL_UNAVAILABLE"]
+    ]) {
+      const r = runner([batch([missing])], reels, snapshot, page, { [id(1)]: detail });
+      expect(await r.run()).toMatchObject({
+        reviews: [{ dedupState: "LEGACY_ID_UNVERIFIED", legacyVerification: kind, dedupReviewRequired: true }],
+        legacyUnverified: 1,
+        detailProbes: 1
+      });
+      expect(r.logs()).not.toMatch(/sourceDigest|private-detail|changed caption/);
+    }
+    for (const post_id of ["private-invalid", page + "_" + id(101) + "\n", link + "_" + id(101)]) {
+      const invalid = runner([batch([{ ...reel, post_id }])], reels);
+      expect(await invalid.run()).toMatchObject({
+        reviews: [{ dedupState: "LEGACY_ID_UNVERIFIED", legacyVerification: "EDGE_REFUSED" }],
+        legacyUnverified: 1,
+        detailProbes: 0
+      });
+      expect(invalid.logs()).not.toMatch(/sourceDigest|private-invalid/);
+    }
+    const duplicate = runner([batch([missing])], reels, [{ ...snapshot[0], canonical_url: reel.permalink_url }]);
+    expect(await duplicate.run()).toMatchObject({ reviews: [], duplicates: 1, detailProbes: 0 });
+  });
+  it("caps detail verification and isolates shared legacy identity conflicts", async () => {
+    const rows = Array.from({ length: 7 }, (_, index) => ({
+      ...reel,
+      id: id(index + 1),
+      permalink_url: "/reel/" + id(index + 1),
+      post_id: null
+    }));
+    const details = Object.fromEntries(rows.map((row) => [row.id, row]));
+    const r = runner([batch(rows)], reels, snapshot, page, details);
+    const result = await r.run();
+    expect(result).toMatchObject({ legacyUnverified: 7, detailProbes: 5, duplicates: 0 });
+    expect(result.reviews.map((item) => item.legacyVerification)).toEqual([
+      ...Array(5).fill("DETAIL_MISSING"),
+      ...Array(2).fill("DETAIL_BUDGET_EXHAUSTED")
+    ]);
+    expect(r.fetcher).toHaveBeenCalledTimes(7);
+    expect(r.logs()).not.toContain("sourceDigest");
+    const collisions = runner(
+      [batch([reel, { ...reel, id: id(2), permalink_url: "/reel/" + id(2), post_id: id(101) }])],
+      reels
+    );
+    expect(await collisions.run()).toMatchObject({
+      duplicates: 0,
+      ambiguous: 2,
+      reviews: [{ dedupState: "BATCH_ALIAS_CONFLICT" }, { dedupState: "BATCH_ALIAS_CONFLICT" }]
+    });
+    expect(collisions.logs()).not.toContain("sourceDigest");
+  });
+  it("uses one safe field-compatibility fallback without weakening legacy proof", async () => {
+    const missing = { ...reel, post_id: null };
+    const r = runner(
+      [Response.json({ error: { code: 100, message: "private-unsupported" } }, { status: 400 }), batch([missing])],
+      reels,
+      snapshot,
+      page,
+      { [id(1)]: reel }
+    );
+    expect(await r.run()).toMatchObject({
+      detailProbes: 1,
+      legacyUnverified: 0,
+      reviews: [{ legacyVerification: "VERIFIED_DETAIL" }]
+    });
+    expect(r.fetcher).toHaveBeenCalledTimes(4);
+    expect(new URL(r.fetcher.mock.calls[1][0]).searchParams.get("fields")).toContain("post_id");
+    expect(new URL(r.fetcher.mock.calls[2][0]).searchParams.get("fields")).not.toContain("post_id");
+    expect(r.logs()).toContain("REELS_EDGE_FIELD_FALLBACK");
+    expect(r.logs()).not.toContain("private-unsupported");
   });
   it("reports unsupported or unavailable reads with safe diagnostics only", async () => {
     const r = runner([Response.json({ error: { code: 100, message: "sensitive" } }, { status: 400 })], reels);

@@ -176,17 +176,19 @@ export function verifiedFacebookReelSource(
   } catch {
     throw new Error("REEL_PREVIEW_REFUSED");
   }
-  // Optional Video.post_id is an additional dedup identity, not authority to
-  // import another post. Never fabricate the missing relationship.
-  let legacyPostId: string | undefined;
-  if (value.post_id != null && value.post_id !== "") {
-    if (typeof value.post_id !== "string") throw new Error("REEL_SOURCE_REFUSED");
-    const parts = value.post_id.split("_");
-    if (parts.length === 1 && FACEBOOK_ID.test(parts[0])) legacyPostId = parts[0];
-    else if (parts.length === 2 && scope.pageIds.has(parts[0]) && FACEBOOK_ID.test(parts[1])) legacyPostId = parts[1];
-    else throw new Error("REEL_SOURCE_REFUSED");
-  }
+  const legacyPostId = parseFacebookReelLegacyPostId(scope, value.post_id);
   return { canonical, message, title, timestamp: new Date(date).toISOString(), imageUrl, legacyPostId };
+}
+
+// Optional Video.post_id is a secondary dedup identity, never publishing
+// authority. Missing and malformed are distinct: do not invent a relationship.
+export function parseFacebookReelLegacyPostId(scope: FacebookImportScope, raw: unknown): string | undefined {
+  if (raw == null || raw === "") return undefined;
+  if (typeof raw !== "string" || /\s/.test(raw)) throw new Error("REEL_SOURCE_REFUSED");
+  const parts = raw.split("_");
+  if (parts.length === 1 && FACEBOOK_ID.test(parts[0])) return parts[0];
+  if (parts.length === 2 && scope.pageIds.has(parts[0]) && FACEBOOK_ID.test(parts[1])) return parts[1];
+  throw new Error("REEL_SOURCE_REFUSED");
 }
 
 // Bind the protected reviewer selection to source-derived, non-secret public
