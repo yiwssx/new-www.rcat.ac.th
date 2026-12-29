@@ -41,6 +41,14 @@ The [Page video_reels edge](https://developers.facebook.com/docs/graph-api/refer
 
 `REELS_EXCLUSION_REASONS` reports fixed label counts for rejected Reels only. The `primary` counts sum to `excluded`; `overlapping` counts can include multiple failed checks on the same Reel. The existing source gate remains unchanged. The diagnostic contains no rejected IDs, URLs, captions, audience values, or provider payloads. A missing field is not permission to import, and the result does not authorize publication.
 
+### Reviewed Reel publication (separate authorization)
+
+The existing news template supports an exact `/reel/{video-id}` canonical source and an image preview; the frontend selects the Reel player rather than the ordinary post plugin. The import stores only the original verified caption and a bounded, validated raster thumbnail using the existing media bridge; it does not fetch or upload video bytes. No database schema or new credentials are required.
+
+After independently reviewing the returned public source, caption, preview, category, newsletter exclusion and any duplicate warning, an operator may separately authorize `publish-reel` with the exact numeric Video ID, reviewed category, exact `sourceDigest` from `reels-probe`, and `reel_editorial_review` explicitly true. The native Production review and existing time-bounded authorization still apply. The caller independently reads the exact Video; the Worker re-reads it and refuses changed source identity/caption/timestamp, missing text, explicit newsletters, unsafe preview, private or foreign source, or conflicts across active, draft, deleted and retired identifiers. Optional provider `post_id` is used only as an additional conflict check, never as publishing authority. An ambiguous duplicate is a refusal, not permission to override.
+
+The receipt and exact public detail/media/source checks must pass before considering the operation accepted. The separate GET-only `verify-existing-reel` operation requires the reviewed Video ID/category/digest and verifies the source, detail, preview and public listing without a publication call. Do not replay after an uncertain result; inspect public and audit evidence first. Existing ordinary post operations are unchanged. Source and CI acceptance alone neither releases the Worker nor authorizes actual publishing.
+
 ## Future authorization and scheduling plan
 
 This is a separate proposal. Keep both capabilities disabled until individually reviewed and approved.

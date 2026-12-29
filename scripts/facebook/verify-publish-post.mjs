@@ -2,6 +2,9 @@ import { pathToFileURL } from "node:url";
 
 import {
   canonicalFacebookPermalink,
+  facebookReelSourceDigest,
+  verifiedFacebookReelSource,
+  FACEBOOK_REEL_IMPORT_FIELDS,
   facebookImportTitle,
   FACEBOOK_ID,
   FACEBOOK_IMPORT_CATEGORIES,
@@ -140,6 +143,11 @@ function callerConfig(env, operation) {
     typeof post === "string" && FACEBOOK_ID.test(post) && FACEBOOK_IMPORT_CATEGORIES.has(category),
     "IMPORT_SELECTION_REFUSED"
   );
+  const reel = operation === "publish-reel" || operation === "verify-existing-reel";
+  const digest = env.FACEBOOK_IMPORT_REEL_SOURCE_DIGEST;
+  if (reel) need(/^[a-f0-9]{64}$/.test(digest || ""), "IMPORT_SELECTION_REFUSED");
+  if (operation === "publish-reel")
+    need(env.FACEBOOK_IMPORT_REEL_EDITORIAL_REVIEW === "true", "IMPORT_SELECTION_REFUSED");
   const page = scope.pageId;
   const id = `facebook-post-${page}-${post}`,
     slug = `facebook-${page}-${post}`;
@@ -152,7 +160,13 @@ function callerConfig(env, operation) {
     slug,
     detail: `${origin}/api/public/content/${slug}`,
     publicPage: `${publicOrigin}/content/${slug}`,
-    body: JSON.stringify({ pageId: page, postId: post, category })
+    reel,
+    digest,
+    body: JSON.stringify(
+      reel
+        ? { pageId: page, postId: post, category, kind: "reel", sourceDigest: digest, editorialReviewed: true }
+        : { pageId: page, postId: post, category }
+    )
   };
 }
 async function fetchExact(fetcher, url, options = {}, timeout = 15000) {
@@ -237,6 +251,8 @@ async function classifyWorkerBoundary(response, config) {
       ["unsupported import scope", "WORKER_SCOPE_GUARD"],
       ["Facebook source unavailable", "WORKER_GRAPH_UNAVAILABLE"],
       ["source is not a verified public college post", "WORKER_SOURCE_VERIFICATION_REFUSED"],
+      ["source is not a verified public college Reel", "WORKER_SOURCE_VERIFICATION_REFUSED"],
+      ["reviewed Reel source changed", "WORKER_SOURCE_VERIFICATION_REFUSED"],
       ["post permalink does not match college source", "WORKER_SOURCE_VERIFICATION_REFUSED"],
       ["invalid source text", "WORKER_SOURCE_TEXT_REFUSED"],
       ["source has no text", "WORKER_SOURCE_TEXT_REFUSED"],
@@ -276,6 +292,28 @@ async function accessProof(fetcher, access, config, expectedStatus, expectedErro
   need(error?.error === expectedError, "WORKER_AUTH_CONTRACT_REFUSED");
 }
 async function graphProof(fetcher, token, config) {
+  if (config.reel) {
+    const identity = await fetchExact(fetcher, FACEBOOK_IMPORT_GRAPH + "/me?fields=id", {
+      headers: { Authorization: "Bearer " + token }
+    });
+    need(identity.ok && (await jsonBody(identity)).id === config.page, "GRAPH_IDENTITY_REFUSED");
+    const url = new URL(FACEBOOK_IMPORT_GRAPH + "/" + config.post);
+    url.searchParams.set("fields", FACEBOOK_REEL_IMPORT_FIELDS);
+    const response = await fetchExact(fetcher, url.href, { headers: { Authorization: "Bearer " + token } });
+    need(response.ok, "GRAPH_READ_REFUSED");
+    let source;
+    try {
+      source = verifiedFacebookReelSource(config.scope, config.post, await jsonBody(response), token);
+    } catch {
+      throw new Refused("GRAPH_IDENTITY_REFUSED");
+    }
+    need(
+      (await facebookReelSourceDigest(config.post, source.canonical, source.message, source.timestamp)) ===
+        config.digest,
+      "GRAPH_IDENTITY_REFUSED"
+    );
+    return { canonical: source.canonical, title: source.title, message: source.message, timestamp: source.timestamp };
+  }
   const url = new URL(`${FACEBOOK_IMPORT_GRAPH}/${config.page}_${config.post}`);
   url.searchParams.set("fields", "id,from{id},message,created_time,permalink_url,is_published,privacy,targeting");
   const response = await fetchExact(fetcher, url.href, { headers: { Authorization: `Bearer ${token}` } });
@@ -325,6 +363,7 @@ async function verifyPublic(fetcher, graph, pause, config) {
         item.template === "facebook-embed" &&
         item.category === config.category &&
         item.canonicalUrl === graph.canonical &&
+        (!config.reel || item.title === graph.title) &&
         item.body === graph.message &&
         item.publishAt === graph.timestamp &&
         typeof item.featuredMediaId === "string" &&
@@ -364,6 +403,7 @@ async function verifyPublicPage(fetcher, graph, config, fileId) {
     "PUBLIC_PAGE_SOURCE_NOT_READY"
   );
   if (fileId) need(html.includes(config.slug) && html.includes(fileId), "PUBLIC_PAGE_MEDIA_NOT_READY");
+  if (config.reel) need(html.includes(graph.canonical), "PUBLIC_PAGE_SOURCE_NOT_READY");
 }
 export async function runImportTest(operation, env, fetcher = fetch, options = {}) {
   const {
@@ -371,14 +411,19 @@ export async function runImportTest(operation, env, fetcher = fetch, options = {
     pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     report = () => {}
   } = options;
-  need(["verify-disabled", "publish-one", "diagnose", "verify-existing"].includes(operation), "OPERATION_REFUSED");
+  need(
+    ["verify-disabled", "publish-one", "publish-reel", "diagnose", "verify-existing", "verify-existing-reel"].includes(
+      operation
+    ),
+    "OPERATION_REFUSED"
+  );
   need(
     env.GITHUB_REF === "refs/heads/main" &&
       /^[a-f0-9]{40}$/.test(env.EXPECTED_SHA || "") &&
       env.GITHUB_SHA === env.EXPECTED_SHA,
     "SOURCE_IDENTITY_REFUSED"
   );
-  if (operation === "verify-existing") {
+  if (operation === "verify-existing" || operation === "verify-existing-reel") {
     // Recovery verification is read-only by construction, not a repeat publication or duplicate POST.
     // No service bearer or Access credential is needed or forwarded.
     need(secretPresent(env.FACEBOOK_IMPORT_GRAPH_TOKEN), "IMPORT_CREDENTIALS_MISSING");
@@ -397,7 +442,9 @@ export async function runImportTest(operation, env, fetcher = fetch, options = {
     );
     const listingHtml = await textBounded(listing);
     need(listingHtml.includes(config.slug) && listingHtml.includes(existing.fileId), "PUBLIC_LISTING_SOURCE_NOT_READY");
-    return "EXACT_EXISTING_POST_VERIFIED; PUBLIC_SOURCE_MEDIA_AND_LISTING_PASS; NO_PUBLISH";
+    return config.reel
+      ? "EXACT_EXISTING_REEL_VERIFIED; PUBLIC_SOURCE_MEDIA_AND_LISTING_PASS; NO_PUBLISH"
+      : "EXACT_EXISTING_POST_VERIFIED; PUBLIC_SOURCE_MEDIA_AND_LISTING_PASS; NO_PUBLISH";
   }
   need(
     secretPresent(env.FACEBOOK_IMPORT_ACCESS_CLIENT_ID) && secretPresent(env.FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET),
@@ -458,8 +505,10 @@ export async function runImportTest(operation, env, fetcher = fetch, options = {
   );
   const after = await verifyPublic(fetcher, graph, pause, config);
   need(before.media === after.media && before.updatedAt === after.updatedAt, "DEDUPE_PUBLIC_STATE_CHANGED");
-  await verifyPublicPage(fetcher, graph, config);
-  return "EXACT_POST_PUBLISHED; PUBLIC_SOURCE_MEDIA_AND_DEDUPE_PASS";
+  await verifyPublicPage(fetcher, graph, config, config.reel ? before.fileId : undefined);
+  return config.reel
+    ? "EXACT_REEL_PUBLISHED; PUBLIC_SOURCE_MEDIA_AND_DEDUPE_PASS"
+    : "EXACT_POST_PUBLISHED; PUBLIC_SOURCE_MEDIA_AND_DEDUPE_PASS";
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {

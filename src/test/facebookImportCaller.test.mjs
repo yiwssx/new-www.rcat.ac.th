@@ -2,6 +2,7 @@
 /* global URL, Response */
 import { describe, expect, it, vi } from "vitest";
 import { runImportTest, safeImportFailure } from "../../scripts/facebook/verify-publish-post.mjs";
+import { facebookReelSourceDigest, FACEBOOK_REEL_IMPORT_FIELDS } from "../../shared/facebookImportScope.ts";
 const ORIGIN = "https://fixture-worker.fixture-team.workers.dev";
 const PAGE = "1111111111111111";
 const POST = "2222222222222222";
@@ -37,7 +38,9 @@ function fixture(overrides = {}) {
   const CATEGORY = overrides.category || env.FACEBOOK_IMPORT_CATEGORY;
   const SLUG = `facebook-${PAGE}-${POST}`,
     ID = `facebook-post-${PAGE}-${POST}`;
-  const CANONICAL = `https://www.facebook.com/3333333333333333/posts/${POST}`;
+  const CANONICAL = overrides.reel
+    ? `https://www.facebook.com/reel/${POST}/`
+    : `https://www.facebook.com/3333333333333333/posts/${POST}`;
   const mediaId = `facebook-graph-${POST}-${"a".repeat(32)}`;
   let published = Boolean(overrides.existing);
   const mutations = [];
@@ -54,6 +57,25 @@ function fixture(overrides = {}) {
     const headers = init.headers || {};
     if (url.hostname === "graph.facebook.com") {
       expect(headers).toEqual({ Authorization: "Bearer fixture-graph" });
+      if (overrides.reel) {
+        if (url.pathname === "/v25.0/me") {
+          expect(url.searchParams.get("fields")).toBe("id");
+          return Response.json({ id: overrides.identity || PAGE });
+        }
+        expect(url.pathname).toBe("/v25.0/" + POST);
+        expect(url.searchParams.get("fields")).toBe(FACEBOOK_REEL_IMPORT_FIELDS);
+        return Response.json({
+          id: POST,
+          from: { id: PAGE },
+          published: true,
+          privacy: { value: "EVERYONE" },
+          description: originalMessage,
+          created_time: timestamp,
+          permalink_url: "/reel/" + POST + "/",
+          picture: "https://scontent.fbcdn.net/image.jpg?signature=fixture",
+          ...overrides.graph
+        });
+      }
       expect(url.pathname).toBe(`/v25.0/${PAGE}_${POST}`);
       return Response.json({
         id: `${PAGE}_${POST}`,
@@ -71,7 +93,7 @@ function fixture(overrides = {}) {
       expect(headers["CF-Access-Client-Id"]).toBeUndefined();
       expect([`/content/${SLUG}`, "/news"]).toContain(url.pathname);
       return new Response(
-        `<html>${originalMessage}<a href="/content/${SLUG}">post</a><img src="https://drive.google.com/thumbnail?id=fixtureFileId12345"></html>`,
+        `<html>${originalMessage}<a href="${CANONICAL}">source</a><a href="/content/${SLUG}">post</a><img src="https://drive.google.com/thumbnail?id=fixtureFileId12345"></html>`,
         { headers: { "Content-Type": "text/html" } }
       );
     }
@@ -94,6 +116,7 @@ function fixture(overrides = {}) {
           owner: "facebook-import",
           template: "facebook-embed",
           category: CATEGORY,
+          title: originalMessage,
           canonicalUrl: CANONICAL,
           body: originalMessage,
           publishAt: timestamp,
@@ -122,7 +145,18 @@ function fixture(overrides = {}) {
       diagnostics.push(init.body);
       return overrides.diagnoseResponse || Response.json({ error: "unsupported import scope" }, { status: 422 });
     }
-    expect(JSON.parse(init.body)).toEqual({ pageId: PAGE, postId: POST, category: CATEGORY });
+    expect(JSON.parse(init.body)).toEqual(
+      overrides.reel
+        ? {
+            pageId: PAGE,
+            postId: POST,
+            category: CATEGORY,
+            kind: "reel",
+            editorialReviewed: true,
+            sourceDigest: overrides.digest
+          }
+        : { pageId: PAGE, postId: POST, category: CATEGORY }
+    );
     mutations.push(JSON.parse(init.body));
     if (overrides.networkFail) throw new Error("sensitive fixture");
     if (overrides.publishResponse) return overrides.publishResponse;
@@ -363,5 +397,88 @@ describe("reusable protected one-post caller test", () => {
       expect(f.mutations).toEqual([]);
       expect(f.fetcher.mock.calls.every(([, init]) => !init.method || init.method === "GET")).toBe(true);
     }
+  });
+});
+
+describe("protected one-Reel caller and read-only receipt", () => {
+  async function reviewed() {
+    const digest = await facebookReelSourceDigest(
+      POST,
+      "https://www.facebook.com/reel/" + POST + "/",
+      originalMessage,
+      timestamp
+    );
+    return {
+      digest,
+      config: { ...env, FACEBOOK_IMPORT_REEL_SOURCE_DIGEST: digest, FACEBOOK_IMPORT_REEL_EDITORIAL_REVIEW: "true" }
+    };
+  }
+  it("uses independent Video proof and exact reviewed digest, then validates the public source/preview and duplicate refusal", async () => {
+    const { digest, config } = await reviewed();
+    const f = fixture({ reel: true, digest });
+    expect(await runImportTest("publish-reel", config, f.fetcher, f.opts)).toBe(
+      "EXACT_REEL_PUBLISHED; PUBLIC_SOURCE_MEDIA_AND_DEDUPE_PASS"
+    );
+    expect(f.mutations).toHaveLength(2);
+    expect(f.mutations[0]).toEqual(f.mutations[1]);
+    expect(f.markers).toEqual(["PUBLISH_REQUEST_STARTED; DO_NOT_REPLAY_IF_UNCERTAIN", "PUBLISH_RECEIPT_EXACT"]);
+    const read = fixture({ reel: true, digest, existing: true });
+    expect(
+      await runImportTest(
+        "verify-existing-reel",
+        {
+          ...config,
+          FACEBOOK_IMPORT_ACCESS_CLIENT_ID: "",
+          FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET: "",
+          FACEBOOK_IMPORT_AUTOMATION_TOKEN: ""
+        },
+        read.fetcher,
+        read.opts
+      )
+    ).toBe("EXACT_EXISTING_REEL_VERIFIED; PUBLIC_SOURCE_MEDIA_AND_LISTING_PASS; NO_PUBLISH");
+    expect(read.mutations).toEqual([]);
+    expect(read.fetcher.mock.calls.every(([, init]) => init.method !== "POST")).toBe(true);
+  });
+  it("rejects unapproved, stale, foreign, missing-caption or unsafe sources without publication", async () => {
+    const { digest, config } = await reviewed();
+    for (const change of [
+      { FACEBOOK_IMPORT_REEL_EDITORIAL_REVIEW: "false" },
+      { FACEBOOK_IMPORT_REEL_SOURCE_DIGEST: "bad" }
+    ]) {
+      const f = fixture({ reel: true, digest });
+      await expect(runImportTest("publish-reel", { ...config, ...change }, f.fetcher, f.opts)).rejects.toThrow(
+        "IMPORT_SELECTION_REFUSED"
+      );
+      expect(f.fetcher).not.toHaveBeenCalled();
+    }
+    const wrongPage = fixture({ reel: true, digest, identity: "3333333333333333" });
+    await expect(runImportTest("publish-reel", config, wrongPage.fetcher, wrongPage.opts)).rejects.toThrow(
+      "GRAPH_IDENTITY_REFUSED"
+    );
+    expect(wrongPage.mutations).toEqual([]);
+    for (const graph of [
+      { description: "changed caption" },
+      { description: null },
+      { description: "จดหมายข่าว" },
+      { from: { id: "3333333333333333" } },
+      { permalink_url: "//evil.test/reel/" + POST },
+      { picture: "https://fbcdn.net.evil.test/image.jpg" },
+      { published: false }
+    ]) {
+      const f = fixture({ reel: true, digest, graph });
+      await expect(runImportTest("publish-reel", config, f.fetcher, f.opts)).rejects.toThrow("GRAPH_IDENTITY_REFUSED");
+      expect(f.mutations).toEqual([]);
+    }
+  });
+  it("does not replay an uncertain Reel publication and rejects mismatched public receipt", async () => {
+    const { digest, config } = await reviewed();
+    const f = fixture({ reel: true, digest, networkFail: true });
+    await expect(runImportTest("publish-reel", config, f.fetcher, f.opts)).rejects.toThrow("NETWORK_REFUSED");
+    expect(f.mutations).toHaveLength(1);
+    const bad = fixture({ reel: true, digest, existing: true, publicItem: { title: "different" } });
+    await expect(runImportTest("verify-existing-reel", config, bad.fetcher, bad.opts)).rejects.toThrow(
+      "PUBLIC_SOURCE_MISMATCH"
+    );
+    expect(bad.mutations).toEqual([]);
   });
 });

@@ -5,6 +5,9 @@ import { pathToFileURL } from "node:url";
 import {
   canonicalFacebookPermalink,
   canonicalFacebookReel,
+  providerFacebookReelPermalink,
+  FACEBOOK_REEL_FIELDS,
+  facebookReelSourceDigest,
   FACEBOOK_ID,
   facebookImportTitle
 } from "../../shared/facebookImportScope.ts";
@@ -21,7 +24,7 @@ import {
 
 const POSTS = CALLER_FIELDS + ",attachments{type,target{id,url},subattachments{type}}";
 // The Page video_reels edge returns Video fields, not Page Post fields.
-const REELS = "id,from{id},published,privacy,permalink_url,description,picture,created_time";
+const REELS = FACEBOOK_REEL_FIELDS;
 const MAX_PAGES = 3;
 
 function preview(raw) {
@@ -40,18 +43,6 @@ function preview(raw) {
   } catch {
     return false;
   }
-}
-
-// A Graph Video may return a root-relative Reel pathname. Only the exact
-// verified numeric identity may acquire the fixed provider origin; never
-// resolve arbitrary relative URLs (which would normalize traversal).
-function providerReelPermalink(videoId, raw) {
-  if (typeof raw === "string" && raw.startsWith("/")) {
-    const path = "/reel/" + videoId;
-    if (raw !== path && raw !== path + "/") throw new Error("IMPORT_PERMALINK_INVALID");
-    return canonicalFacebookReel(videoId, "https://www.facebook.com" + raw);
-  }
-  return canonicalFacebookReel(videoId, raw);
 }
 
 function relativeReelRejection(raw) {
@@ -108,7 +99,7 @@ function reelRejectionReasons(scope, row, token) {
   else if (typeof permalink !== "string" || permalink.length > 4096) reasons.push("PERMALINK_FORMAT_INVALID");
   else if (validId) {
     try {
-      providerReelPermalink(id, permalink);
+      providerFacebookReelPermalink(id, permalink);
     } catch {
       if (permalink.startsWith("/")) reasons.push(relativeReelRejection(permalink));
       else {
@@ -158,7 +149,7 @@ function source(scope, row, reels, token) {
   if (reels) {
     if (!publicSource(scope, row, row.published) || !preview(row.picture)) return null;
     try {
-      permalink = providerReelPermalink(postId, row.permalink_url);
+      permalink = providerFacebookReelPermalink(postId, row.permalink_url);
     } catch {
       return null;
     }
@@ -298,7 +289,16 @@ export async function discoverPage(env, snapshot, fetcher = fetch, log = console
           for (const reason of reasons) overlappingReasons[reason] = (overlappingReasons[reason] || 0) + 1;
         }
       } else if (records.has(record.postId)) duplicates++;
-      else records.set(record.postId, record);
+      else {
+        if (reels)
+          record.sourceDigest = await facebookReelSourceDigest(
+            record.postId,
+            record.permalink,
+            row.description,
+            record.createdAt
+          );
+        records.set(record.postId, record);
+      }
     }
     const paging = result.value.paging;
     if (!paging?.next) break;

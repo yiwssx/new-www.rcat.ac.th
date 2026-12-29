@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it, vi } from "vitest";
 import { discoverPage } from "../../scripts/facebook/page-discovery.mjs";
 import { readSnapshot, SNAPSHOT_SQL } from "../../scripts/facebook/discovery-snapshot.mjs";
-import { FACEBOOK_IMPORT_GRAPH } from "../../shared/facebookImportScope.ts";
+import { FACEBOOK_IMPORT_GRAPH, facebookReelSourceDigest } from "../../shared/facebookImportScope.ts";
 import { PRODUCTION_D1_RESOURCE_NAME } from "../../cloudflare/public-api/scripts/productionResource.mjs";
 
 const page = "1".repeat(12),
@@ -368,6 +368,14 @@ describe("protected read-only Facebook discovery", () => {
       const actual = await runner([batch([relative])], reels).run();
       expect(actual).toEqual(expected);
       expect(actual.reviews[0].permalink).toBe(absolute.permalink_url);
+      expect(actual.reviews[0].sourceDigest).toBe(
+        await facebookReelSourceDigest(
+          id(1),
+          absolute.permalink_url,
+          reel.description,
+          new Date(reel.created_time).toISOString()
+        )
+      );
       const row = { ...snapshot[0], canonical_url: absolute.permalink_url };
       expect(await runner([batch([relative])], reels, [row]).run()).toMatchObject({ reviews: [], duplicates: 1 });
     }
