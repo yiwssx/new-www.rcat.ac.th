@@ -184,6 +184,73 @@ describe("protected read-only Facebook discovery", () => {
       db.close();
     }
   });
+  it("preserves ambiguous numeric matches for review and suppresses only confirmed duplicates", async () => {
+    const raw = [
+      {
+        id: "longer-id",
+        slug: "different",
+        canonical_url: "https://www.facebook.com/" + link + "/posts/" + id(1) + "0"
+      },
+      { id: "unrelated-url", slug: "article", canonical_url: "https://example.invalid/news/" + id(2) },
+      { id: "unknown-" + id(3), slug: "legacy", canonical_url: "" },
+      { id: "facebook-post-" + alias + "-" + id(4), slug: "renamed", canonical_url: "" },
+      {
+        id: "other",
+        slug: "recent",
+        canonical_url: "https://m.facebook.com/story.php?id=" + link + "&story_fbid=" + id(5)
+      },
+      { id: "redirect:facebook-" + alias + "-" + id(6), slug: "facebook-" + alias + "-" + id(6), canonical_url: "" },
+      { id: "facebook-post-" + page + "-" + id(7), slug: "renamed-7", canonical_url: "" },
+      { id: "mixed-" + id(7), slug: "unrelated", canonical_url: "" },
+      {
+        id: "foreign",
+        slug: "foreign-post",
+        canonical_url: "https://www.facebook.com/" + id(90) + "/posts/" + id(8)
+      }
+    ];
+    const rows = raw.map((row) => ({ ...row, snapshot_total: raw.length }));
+    const r = runner([batch([1, 2, 3, 4, 5, 6, 7, 8, 9].map(post))], {}, rows);
+    const result = await r.run();
+    expect(result).toMatchObject({ duplicates: 3, ambiguous: 5 });
+    expect(
+      result.reviews.map(({ postId, dedupState, dedupReviewRequired }) => ({ postId, dedupState, dedupReviewRequired }))
+    ).toEqual([
+      { postId: id(1), dedupState: "AMBIGUOUS", dedupReviewRequired: true },
+      { postId: id(2), dedupState: "AMBIGUOUS", dedupReviewRequired: true },
+      { postId: id(3), dedupState: "AMBIGUOUS", dedupReviewRequired: true },
+      { postId: id(7), dedupState: "CONFIRMED_AND_AMBIGUOUS", dedupReviewRequired: true },
+      { postId: id(8), dedupState: "AMBIGUOUS", dedupReviewRequired: true },
+      { postId: id(9), dedupState: "NO_MATCH_IN_SNAPSHOT", dedupReviewRequired: false }
+    ]);
+    expect(result.reviews.every((item) => item.editorialReviewRequired)).toBe(true);
+    expect(r.logs()).not.toMatch(/example.invalid|longer-id|unrelated-url|mixed-|foreign-post|renamed-7/);
+  });
+  it("treats exact Reel paths as duplicates and other numeric or query matches as ambiguous", async () => {
+    const row = (canonical_url) => [{ ...snapshot[0], canonical_url }];
+    for (const canonical of [
+      "https://m.facebook.com/reel/" + id(1),
+      "https://www.facebook.com/reel/" + id(1) + "/"
+    ]) {
+      expect(await runner([batch([reel])], reels, row(canonical)).run()).toMatchObject({
+        duplicates: 1,
+        ambiguous: 0,
+        reviews: []
+      });
+    }
+    for (const canonical of [
+      "https://www.facebook.com/reel/" + id(1) + "0",
+      "https://www.facebook.com/reel/" + id(1) + "?tracking=private",
+      "https://example.invalid/reel/" + id(1)
+    ]) {
+      const r = runner([batch([reel])], reels, row(canonical));
+      expect(await r.run()).toMatchObject({
+        duplicates: 0,
+        ambiguous: 1,
+        reviews: [{ kind: "reel", dedupReviewRequired: true, dedupState: "AMBIGUOUS" }]
+      });
+      expect(r.logs()).not.toMatch(/tracking|private|example.invalid/);
+    }
+  });
   it("uses the Reel edge and Video evidence only, with no preview fetch or signed URL logging", async () => {
     const r = runner([batch([reel, post(2)])], reels);
     expect(await r.run()).toMatchObject({

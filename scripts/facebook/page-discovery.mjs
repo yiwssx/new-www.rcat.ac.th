@@ -2,7 +2,12 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { canonicalFacebookReel, FACEBOOK_ID, facebookImportTitle } from "../../shared/facebookImportScope.ts";
+import {
+  canonicalFacebookPermalink,
+  canonicalFacebookReel,
+  FACEBOOK_ID,
+  facebookImportTitle
+} from "../../shared/facebookImportScope.ts";
 import { reconcileFacebookCandidates, validateFacebookSnapshot } from "./bulk-reconciliation.mjs";
 import {
   CALLER_FIELDS,
@@ -85,6 +90,28 @@ function source(scope, row, reels, token) {
     newsletterReviewRequired: /ฉบับที่|ข่าวสารประจำ|วารสาร|bulletin/i.test(compact),
     editorialReviewRequired: true
   };
+}
+
+// A broad historic reconciliation match is only a review signal. Suppress a
+// candidate only when the complete identifier or a validated canonical alias
+// proves that the snapshot has reserved the same source.
+function confirmedMatch(scope, item, row) {
+  const { postId, kind } = item;
+  for (const pageId of scope.permalinkIds) {
+    if (row.id === "facebook-post-" + pageId + "-" + postId || row.slug === "facebook-" + pageId + "-" + postId)
+      return true;
+  }
+  try {
+    if (kind === "reel") {
+      canonicalFacebookReel(postId, row.canonical_url);
+      return true;
+    }
+    const canonical = canonicalFacebookPermalink(scope, postId, row.canonical_url);
+    const url = new URL(canonical);
+    return url.pathname.endsWith(".php") ? url.searchParams.size === 2 : !url.search;
+  } catch {
+    return false;
+  }
 }
 
 // Resume at the same second and require the exact boundary item. Never expose a
@@ -182,13 +209,30 @@ export async function discoverPage(env, snapshot, fetcher = fetch, log = console
     canonicalUrls: [permalink]
   }));
   const results = candidates.length ? reconcileFacebookCandidates(snapshot, candidates) : [];
-  const reviews = items.filter((_, index) => !results[index].matches.length);
-  duplicates += items.length - reviews.length;
+  const reviews = [];
+  let ambiguous = 0;
+  for (const [index, item] of items.entries()) {
+    const matches = results[index].matches;
+    const confirmed = matches.filter((row) => confirmedMatch(scope, item, row)).length;
+    if (matches.length && confirmed === matches.length) {
+      duplicates++;
+      continue;
+    }
+    const dedupReviewRequired = matches.length > 0;
+    let dedupState = "NO_MATCH_IN_SNAPSHOT";
+    if (dedupReviewRequired) {
+      ambiguous++;
+      dedupState = confirmed ? "CONFIRMED_AND_AMBIGUOUS" : "AMBIGUOUS";
+    }
+    reviews.push({ ...item, dedupReviewRequired, dedupState });
+  }
   if (reels && excluded) log("REELS_EXCLUDED_UNVERIFIED_OR_EDITORIAL=" + excluded);
   // ASVS 16.2.5, 16.4.1: only verified public fields, never the raw Graph/D1 responses.
   for (const review of reviews) log("REVIEW=" + JSON.stringify(review));
-  log("DISCOVERY=" + JSON.stringify({ reviews: reviews.length, duplicates, excluded, next }) + "; NO_WRITES");
-  return { reviews, duplicates, excluded, next };
+  log(
+    "DISCOVERY=" + JSON.stringify({ reviews: reviews.length, duplicates, ambiguous, excluded, next }) + "; NO_WRITES"
+  );
+  return { reviews, duplicates, ambiguous, excluded, next };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
