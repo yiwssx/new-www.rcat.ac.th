@@ -1,0 +1,300 @@
+// @vitest-environment node
+/* global Response, URL */
+import { DatabaseSync } from "node:sqlite";
+import { describe, expect, it, vi } from "vitest";
+import { discoverPage } from "../../scripts/facebook/page-discovery.mjs";
+import { readSnapshot, SNAPSHOT_SQL } from "../../scripts/facebook/discovery-snapshot.mjs";
+import { FACEBOOK_IMPORT_GRAPH } from "../../shared/facebookImportScope.ts";
+import { PRODUCTION_D1_RESOURCE_NAME } from "../../cloudflare/public-api/scripts/productionResource.mjs";
+
+const page = "1".repeat(12),
+  alias = "2".repeat(12),
+  link = "3".repeat(12);
+const env = {
+  GITHUB_REF: "refs/heads/main",
+  GITHUB_SHA: "a".repeat(40),
+  EXPECTED_SHA: "a".repeat(40),
+  FACEBOOK_IMPORT_SCOPE: JSON.stringify({
+    pageId: page,
+    sourceAliases: [alias],
+    permalinkAliases: [link],
+    accessAud: "b".repeat(64)
+  }),
+  FACEBOOK_IMPORT_OPERATION: "discovery",
+  FACEBOOK_IMPORT_GRAPH_TOKEN: "fixture-graph"
+};
+const snapshot = [{ id: "existing", slug: "news", canonical_url: "", snapshot_total: 1 }];
+const id = (n) => String(100000000 + n);
+function post(n) {
+  return {
+    id: page + "_" + id(n),
+    from: { id: alias },
+    created_time: "2025-01-01T00:00:00Z",
+    message: "กิจกรรม\nรายละเอียด",
+    is_published: true,
+    privacy: { value: "EVERYONE" },
+    permalink_url: `https://www.facebook.com/${link}/posts/${id(n)}`
+  };
+}
+const reel = {
+  id: id(1),
+  from: { id: page },
+  created_time: post(1).created_time,
+  description: "กิจกรรมวิดีโอ\nรายละเอียด",
+  published: true,
+  privacy: { value: "EVERYONE" },
+  permalink_url: "https://www.facebook.com/reel/" + id(1) + "/",
+  picture: "https://scontent.fbcdn.net/preview.jpg?signature=sensitive"
+};
+function batch(data, after) {
+  return {
+    data,
+    ...(after ? { paging: { next: "https://evil.invalid/?access_token=secret", cursors: { after } } } : {})
+  };
+}
+function runner(pages, overrides = {}, rows = snapshot, identity = page) {
+  const log = vi.fn();
+  let index = 0;
+  const fetcher = vi.fn(async (raw) => {
+    if (raw === FACEBOOK_IMPORT_GRAPH + "/me?fields=id") return Response.json({ id: identity });
+    const result = pages[index++];
+    return result instanceof Response ? result : Response.json(result);
+  });
+  return {
+    fetcher,
+    logs: () => log.mock.calls.flat().join("\n"),
+    run: () => discoverPage({ ...env, ...overrides }, rows, fetcher, log)
+  };
+}
+const reels = { FACEBOOK_IMPORT_OPERATION: "reels-probe" };
+
+describe("protected read-only Facebook discovery", () => {
+  it("caps pages, rebuilds GETs, suppresses repeats and resumes at the precise same-second boundary", async () => {
+    const a = runner([batch([post(1)], "opaque+1"), batch([post(1), post(2)], "opaque2"), batch([post(3)], "opaque3")]);
+    const { reviews, duplicates, next } = await a.run();
+    expect(reviews.map((x) => x.postId)).toEqual([id(1), id(2), id(3)]);
+    expect(duplicates).toBe(1);
+    expect(next).toBeTruthy();
+    expect(a.fetcher).toHaveBeenCalledTimes(4);
+    for (const [i, [raw, init]] of a.fetcher.mock.calls.entries()) {
+      const u = new URL(raw);
+      expect(u.origin + u.pathname).toBe(FACEBOOK_IMPORT_GRAPH + (i ? "/" + page + "/posts" : "/me"));
+      expect(init).toMatchObject({
+        method: "GET",
+        redirect: "manual",
+        cache: "no-store",
+        headers: { Authorization: "Bearer fixture-graph" }
+      });
+      expect(init.body).toBeUndefined();
+      if (i) expect(u.searchParams.get("limit")).toBe("10");
+      expect(u.searchParams.get("after")).toBe([null, null, "opaque+1", "opaque2"][i]);
+    }
+    expect(a.logs()).not.toMatch(/opaque|evil|secret|fixture|รายละเอียด|category/);
+    const b = runner([batch([post(1), post(3), post(4)])], { FACEBOOK_IMPORT_CONTINUATION: next });
+    expect(await b.run()).toMatchObject({ reviews: [{ postId: id(4) }], next: null });
+    expect(new URL(b.fetcher.mock.calls[1][0]).searchParams.get("until")).toBe("1735689601");
+    await expect(runner([batch([post(2)])], { FACEBOOK_IMPORT_CONTINUATION: next }).run()).rejects.toThrow("BOUNDARY");
+  });
+  it("supports time-only paging without revealing a rejected boundary or following next URLs", async () => {
+    const r = runner([
+      { data: [{ ...post(9), privacy: { value: "SELF" } }], paging: { next: "https://evil.invalid/?token=sensitive" } }
+    ]);
+    const { next, reviews } = await r.run();
+    expect(next).toMatch(/^post-1735689600-[a-f0-9]{32}$/);
+    expect(reviews).toEqual([]);
+    expect(r.fetcher).toHaveBeenCalledTimes(2);
+    expect(r.logs()).not.toContain(id(9));
+    expect(r.logs()).not.toMatch(/sensitive|evil/);
+  });
+  it("rejects unsafe or cyclic cursors and oversized pages without partial reviews", async () => {
+    for (const pages of [
+      [batch([post(1)], "x"), batch([], "x")],
+      [batch([], "x&token=bad")],
+      [batch(Array(11).fill(post(1)))]
+    ]) {
+      const r = runner(pages);
+      await expect(r.run()).rejects.toThrow();
+      expect(r.logs()).not.toContain("REVIEW=");
+    }
+  });
+  it("excludes non-public, foreign, mismatched and ambiguous sources; never generates editorial text", async () => {
+    const p = post(1);
+    const invalid = [
+      { from: { id: link } },
+      { id: link + "_" + id(1) },
+      { privacy: { value: "SELF" } },
+      { targeting: { countries: ["TH"] } },
+      { is_published: false },
+      { permalink_url: p.permalink_url + "?access_token=secret" },
+      { permalink_url: reel.permalink_url },
+      { message: " " },
+      { created_time: "invalid" },
+      { attachments: { data: [{ type: "reel" }] } }
+    ];
+    const r = runner([batch(invalid.map((x) => ({ ...p, ...x })))]);
+    expect(await r.run()).toMatchObject({ reviews: [], excluded: 10 });
+    expect(r.logs()).not.toContain("secret");
+  });
+  it("excludes newsletter variants and flags uncertain issues for editorial review", async () => {
+    const r = runner([
+      batch(
+        ["จดหมาย\u200bข่าว", "NewS letter", "ฉบับที่ 3", "กิจกรรม\nจดหมายข่าว"].map((message, n) => ({ ...post(n), message }))
+      )
+    ]);
+    expect(await r.run()).toMatchObject({
+      reviews: [{ kind: "post", title: "ฉบับที่ 3", newsletterReviewRequired: true, editorialReviewRequired: true }],
+      excluded: 3
+    });
+    expect(r.logs()).not.toMatch(/category|จดหมาย/);
+  });
+  it("reconciles every lifecycle, alias ID, slug, canonical URL and redirect with a fixed local SQL fixture", async () => {
+    const db = new DatabaseSync(":memory:");
+    try {
+      db.exec(
+        "CREATE TABLE contents(id,slug,canonical_url,status,deleted_at); CREATE TABLE content_redirects(old_slug);"
+      );
+      db.prepare("INSERT INTO contents VALUES(?,?,?,?,?)").run(
+        "facebook-post-" + alias + "-" + id(1),
+        "renamed",
+        "",
+        "draft",
+        ""
+      );
+      db.prepare("INSERT INTO contents VALUES(?,?,?,?,?)").run(
+        "other",
+        "facebook-" + link + "-" + id(2),
+        "",
+        "archived",
+        "deleted"
+      );
+      db.prepare("INSERT INTO contents VALUES(?,?,?,?,?)").run(
+        "history",
+        "custom",
+        "https://m.facebook.com/story.php?id=" + link + "&story_fbid=" + id(3),
+        "published",
+        ""
+      );
+      db.prepare("INSERT INTO content_redirects VALUES(?)").run("facebook-" + alias + "-" + id(4));
+      const rows = db.prepare(SNAPSHOT_SQL).all();
+      const r = runner([batch([1, 2, 3, 4, 5].map(post))], {}, rows);
+      expect(await r.run()).toMatchObject({ reviews: [{ postId: id(5) }], duplicates: 4 });
+      expect(r.logs()).not.toMatch(/renamed|history|custom/);
+      await expect(runner([], {}, rows.slice(1)).run()).rejects.toThrow("complete authoritative");
+    } finally {
+      db.close();
+    }
+  });
+  it("uses the Reel edge and Video evidence only, with no preview fetch or signed URL logging", async () => {
+    const r = runner([batch([reel, post(2)])], reels);
+    expect(await r.run()).toMatchObject({
+      reviews: [{ kind: "reel", title: "กิจกรรมวิดีโอ", permalink: reel.permalink_url }],
+      excluded: 1
+    });
+    const [raw, init] = r.fetcher.mock.calls[1];
+    expect(raw).toContain(FACEBOOK_IMPORT_GRAPH + "/" + page + "/video_reels?");
+    expect(new URL(raw).searchParams.get("fields")).toBe(
+      "id,from{id},published,privacy,permalink_url,description,picture,created_time"
+    );
+    expect(init.method).toBe("GET");
+    expect(r.fetcher).toHaveBeenCalledTimes(2);
+    expect(r.logs()).not.toMatch(/signature|sensitive|fbcdn|รายละเอียด/);
+    expect(
+      await runner([batch([reel])], reels, [{ ...snapshot[0], canonical_url: reel.permalink_url }]).run()
+    ).toMatchObject({ duplicates: 1, reviews: [] });
+  });
+  it("never promotes an ordinary video, foreign or incomplete Reel", async () => {
+    const changes = [
+      { from: { id: link } },
+      { published: false },
+      { privacy: null },
+      { privacy: { value: "SELF" } },
+      { description: "" },
+      { permalink_url: post(1).permalink_url },
+      { permalink_url: reel.permalink_url + "?secret=x" },
+      { id: id(2) },
+      { picture: "https://fbcdn.net.evil.invalid/image" },
+      { picture: null }
+    ];
+    expect(await runner([batch(changes.map((x) => ({ ...reel, ...x })))], reels).run()).toMatchObject({
+      reviews: [],
+      excluded: 10
+    });
+  });
+  it("reports unsupported or unavailable reads with safe diagnostics only", async () => {
+    const r = runner([Response.json({ error: { code: 100, message: "sensitive" } }, { status: 400 })], reels);
+    await expect(r.run()).rejects.toThrow("DISCOVERY_RESPONSE_REFUSED");
+    expect(r.logs()).toContain("REELS_UNSUPPORTED_OR_UNAVAILABLE");
+    expect(r.logs()).toContain("META_CODE=100");
+    expect(r.logs()).not.toMatch(/sensitive|PASS/);
+  });
+  it("stops before fetching on gate failure and before discovery on wrong Page", async () => {
+    for (const change of [
+      { GITHUB_REF: "refs/heads/test" },
+      { EXPECTED_SHA: "0".repeat(40) },
+      { FACEBOOK_IMPORT_OPERATION: "publish-one" },
+      { FACEBOOK_IMPORT_SCOPE: "{}" },
+      { FACEBOOK_IMPORT_CONTINUATION: "https://evil.invalid" }
+    ]) {
+      const r = runner([], change);
+      await expect(r.run()).rejects.toThrow();
+      expect(r.fetcher).not.toHaveBeenCalled();
+    }
+    const r = runner([], {}, snapshot, alias);
+    await expect(r.run()).rejects.toThrow("IDENTITY");
+    expect(r.fetcher).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("read-only snapshot guard", () => {
+  const account = "a".repeat(32),
+    database = "12345678-1234-4123-8123-123456789012";
+  const config = {
+    ...env,
+    FACEBOOK_IMPORT_ACCOUNT_ID: account,
+    CLOUDFLARE_ACCOUNT_ID: account,
+    RCAT_PRODUCTION_D1_DATABASE_ID: database,
+    CLOUDFLARE_D1_READ_TOKEN: "fixture-read"
+  };
+  const identity = { name: PRODUCTION_D1_RESOURCE_NAME, uuid: database };
+  it("checks exact identity before the sole immutable SELECT", async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ success: true, result: identity }))
+      .mockResolvedValueOnce(
+        Response.json({ success: true, result: [{ success: true, results: snapshot, meta: { rows_written: 0 } }] })
+      );
+    expect(await readSnapshot(config, fetcher)).toEqual(snapshot);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    const path = `https://api.cloudflare.com/client/v4/accounts/${account}/d1/database/${database}`;
+    expect(fetcher.mock.calls[0]).toEqual([path, expect.objectContaining({ method: "GET", redirect: "manual" })]);
+    expect(fetcher.mock.calls[1]).toEqual([
+      path + "/query",
+      expect.objectContaining({
+        method: "POST",
+        redirect: "manual",
+        headers: expect.objectContaining({ Authorization: "Bearer fixture-read" }),
+        body: JSON.stringify({ sql: SNAPSHOT_SQL })
+      })
+    ]);
+    expect(SNAPSHOT_SQL).toMatch(/^SELECT /);
+    expect(SNAPSHOT_SQL).not.toMatch(/;|INSERT|UPDATE|DELETE|REPLACE|DROP|ALTER|PRAGMA/i);
+  });
+  it("refuses a snapshot without explicit zero-write evidence", async () => {
+    for (const meta of [{}, { rows_written: 1 }]) {
+      const fetcher = vi
+        .fn()
+        .mockResolvedValueOnce(Response.json({ success: true, result: identity }))
+        .mockResolvedValueOnce(Response.json({ success: true, result: [{ success: true, results: snapshot, meta }] }));
+      await expect(readSnapshot(config, fetcher)).rejects.toThrow("SNAPSHOT_REFUSED");
+    }
+  });
+  it("rejects missing read credentials, wrong resource and write operations", async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ success: true, result: { ...identity, name: "different" } }));
+    await expect(readSnapshot({ ...config, CLOUDFLARE_D1_READ_TOKEN: "" }, fetcher)).rejects.toThrow();
+    await expect(readSnapshot({ ...config, FACEBOOK_IMPORT_OPERATION: "publish-one" }, fetcher)).rejects.toThrow();
+    await expect(readSnapshot(config, fetcher)).rejects.toThrow();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+});

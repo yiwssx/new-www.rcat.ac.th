@@ -139,15 +139,17 @@ describe("workflow inventory governance", () => {
     expect(trigger).toContain("- verify-disabled");
     expect(trigger).toContain("- publish-one");
     expect(trigger).toContain("- graph-probe");
+    expect(trigger).toContain("- discovery");
+    expect(trigger).toContain("- reels-probe");
     expect(trigger).toContain("- rotate-graph");
     expect(trigger).toContain("- diagnose");
     expect(trigger).toContain("- verify-existing");
     expect(trigger).toContain("post_id:");
     expect(trigger).toContain("category:");
-    expect(workflow.match(/github\.ref == 'refs\/heads\/main'/g)).toHaveLength(9);
-    expect(workflow.match(/persist-credentials: false/g)).toHaveLength(9);
-    expect(workflow.match(/test "\$GITHUB_SHA" = "\$EXPECTED_SHA"/g)).toHaveLength(9);
-    expect(workflow.match(/git ls-remote --exit-code origin refs\/heads\/main/g)).toHaveLength(9);
+    expect(workflow.match(/github\.ref == 'refs\/heads\/main'/g)).toHaveLength(10);
+    expect(workflow.match(/persist-credentials: false/g)).toHaveLength(10);
+    expect(workflow.match(/test "\$GITHUB_SHA" = "\$EXPECTED_SHA"/g)).toHaveLength(10);
+    expect(workflow.match(/git ls-remote --exit-code origin refs\/heads\/main/g)).toHaveLength(10);
     const [mediaPreflight = "", remaining = ""] = workflow.split("\n  graph:\n");
     const [graph = "", mediaAndTests = ""] = remaining.split("\n  media:\n");
     const [media = "", testJobs = ""] = mediaAndTests.split("\n  verify-disabled:\n");
@@ -155,7 +157,24 @@ describe("workflow inventory governance", () => {
     const [publish = "", probeAndRotate = ""] = publishAndProbe.split("\n  graph-probe:\n");
     const [probe = "", rotateAndDiagnose = ""] = probeAndRotate.split("\n  rotate-graph:\n");
     const [rotate = "", diagnoseAndExisting = ""] = rotateAndDiagnose.split("\n  diagnose:\n");
-    const [diagnose = "", existing = ""] = diagnoseAndExisting.split("\n  verify-existing:\n");
+    const [diagnose = "", tail = ""] = diagnoseAndExisting.split("\n  verify-existing:\n");
+    const [existing = "", discovery = ""] = tail.split("\n  discovery:\n");
+    expect(discovery).toContain(
+      "github.ref == 'refs/heads/main' && (inputs.operation == 'discovery' || inputs.operation == 'reels-probe')"
+    );
+    expect(discovery).toContain("name: production\n      deployment: false");
+    expect(discovery).toContain("git ls-remote --exit-code origin refs/heads/main");
+    const [snapshot, graphReads] = discovery.split("run: node scripts/facebook/discovery-snapshot.mjs");
+    expect(snapshot.match(/secrets\.[A-Z0-9_]+/g)).toEqual([
+      "secrets.CLOUDFLARE_ACCOUNT_ID",
+      "secrets.RCAT_PRODUCTION_D1_DATABASE_ID",
+      "secrets.CLOUDFLARE_D1_READ_TOKEN"
+    ]);
+    expect(graphReads.match(/secrets\.[A-Z0-9_]+/g)).toEqual(["secrets.FACEBOOK_IMPORT_GRAPH_TOKEN"]);
+    expect(graphReads).toContain("run: node scripts/facebook/page-discovery.mjs");
+    expect(discovery).not.toMatch(
+      /publish-one|verify-publish-post|rotate-graph|provision-automation|inputs\.(post_id|category)/
+    );
     expect(mediaPreflight).toContain("environment: cloudflare-web-standby");
     expect(mediaPreflight).toContain("inputs.operation == 'preflight' || inputs.operation == 'provision-disabled'");
     expect(mediaPreflight).toContain("provision-automation-secrets.mjs media-preflight");

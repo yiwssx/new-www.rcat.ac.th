@@ -14,16 +14,16 @@ const RECENT_FIELDS = CALLER_FIELDS + ",attachments{type,subattachments{type}}";
 const HTTP = new Set([200, 400, 401, 403, 404, 408, 409, 422, 429, 500, 502, 503, 504]);
 const CODES = new Set([1, 2, 3, 4, 10, 17, 32, 100, 102, 104, 190, 341, 368, 613, 2500]);
 const SUBCODES = new Set([458, 459, 460, 463, 464, 467, 492]);
-const LABELS = new Set(["ME", "PREFLIGHT_FIELDS", "CALLER_FIELDS", "RECENT_POSTS"]);
+const LABELS = new Set(["ME", "PREFLIGHT_FIELDS", "CALLER_FIELDS", "RECENT_POSTS", "PAGE_POSTS", "PAGE_REELS"]);
 const MAX_BYTES = 1024 * 1024;
-const LIMIT = 10;
+export const PAGE_LIMIT = 10;
 
 function safe(value, allow) {
   return Number.isInteger(value) && allow.has(value) ? String(value) : "UNAVAILABLE_OR_OTHER";
 }
-async function boundedJson(response) {
+export async function boundedJson(response, maximum = MAX_BYTES) {
   const reader = response.body?.getReader();
-  if (!reader || Number(response.headers.get("content-length") || 0) > MAX_BYTES) throw new Error("RESPONSE_LIMIT");
+  if (!reader || Number(response.headers.get("content-length") || 0) > maximum) throw new Error("RESPONSE_LIMIT");
   const decoder = new TextDecoder("utf-8", { fatal: true });
   let text = "",
     bytes = 0;
@@ -32,7 +32,7 @@ async function boundedJson(response) {
       const { done, value } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > MAX_BYTES) throw new Error("RESPONSE_LIMIT");
+      if (bytes > maximum) throw new Error("RESPONSE_LIMIT");
       text += decoder.decode(value, { stream: true });
     }
     return JSON.parse(text + decoder.decode());
@@ -40,12 +40,31 @@ async function boundedJson(response) {
     await reader.cancel().catch(() => undefined);
   }
 }
-export async function graphRead(fetcher, token, path, fields, label, limit) {
-  if (!LABELS.has(label) || !/^(?:me|\d{8,25}(?:_\d{8,25}|\/posts))$/.test(path))
+export async function graphRead(fetcher, token, path, fields, label, limit, paging = {}) {
+  const discovery = label === "PAGE_REELS" || label === "PAGE_POSTS";
+  const allowed =
+    label === "PAGE_REELS"
+      ? /^\d{8,25}\/video_reels$/
+      : label === "PAGE_POSTS"
+        ? /^\d{8,25}\/posts$/
+        : /^(?:me|\d{8,25}(?:_\d{8,25}|\/posts))$/;
+  if (!LABELS.has(label) || !allowed.test(path) || (discovery && limit !== PAGE_LIMIT))
     throw new Error("GRAPH_PROBE_REFUSED");
   const url = new URL(FACEBOOK_IMPORT_GRAPH + "/" + path);
   url.searchParams.set("fields", fields);
-  if (limit === LIMIT) url.searchParams.set("limit", String(limit));
+  if (limit === PAGE_LIMIT) url.searchParams.set("limit", String(limit));
+  // ASVS 1.2.2: rebuild on the pinned origin, never follow a provider paging URL.
+  if (discovery) {
+    if (paging.after != null) {
+      if (typeof paging.after !== "string" || !/^[a-zA-Z0-9_+/-]{1,2048}={0,2}$/.test(paging.after))
+        throw new Error("GRAPH_CURSOR_REFUSED");
+      url.searchParams.set("after", paging.after);
+    }
+    if (paging.until != null) {
+      if (!Number.isSafeInteger(paging.until) || paging.until <= 0) throw new Error("GRAPH_CURSOR_REFUSED");
+      url.searchParams.set("until", String(paging.until));
+    }
+  }
   let response;
   try {
     response = await fetcher(url.href, {
@@ -72,26 +91,30 @@ export async function graphRead(fetcher, token, path, fields, label, limit) {
   }
   return { diagnostic: `GRAPH_${label}; KIND=OK; HTTP=${safe(response.status, HTTP)}`, value };
 }
-function exactPost(scope, value, postId) {
-  if (
-    value?.id !== scope.pageId + "_" + postId ||
-    !scope.pageIds.has(value?.from?.id) ||
-    value.is_published !== true ||
-    value.privacy?.value !== "EVERYONE" ||
-    (value.targeting && Object.keys(value.targeting).length)
-  )
-    return null;
+export function publicSource(scope, value, published) {
+  return (
+    scope.pageIds.has(value?.from?.id) &&
+    published === true &&
+    value.privacy?.value === "EVERYONE" &&
+    !value.privacy.allow &&
+    !value.privacy.deny &&
+    (value.targeting == null ||
+      (typeof value.targeting === "object" && !Array.isArray(value.targeting) && !Object.keys(value.targeting).length))
+  );
+}
+export function exactPost(scope, value, postId) {
+  if (value?.id !== scope.pageId + "_" + postId || !publicSource(scope, value, value.is_published)) return null;
   try {
     const canonical = canonicalFacebookPermalink(scope, postId, value.permalink_url);
     const url = new URL(canonical);
     // Never log extraneous query parameters, which can contain provider tokens.
-    if ([...url.searchParams.keys()].some((key) => !["id", "story_fbid"].includes(key))) return null;
+    if (url.pathname.endsWith(".php") ? url.searchParams.size !== 2 : url.search) return null;
     return canonical;
   } catch {
     return null;
   }
 }
-function types(value) {
+export function types(value) {
   const allowed = new Set([
     "photo",
     "album",
@@ -149,17 +172,23 @@ async function publicCheck(fetcher, origin, scope, postId) {
     return "PUBLIC_RECORD_OR_ALIAS_FOUND";
   return codes.every((code) => code === 404) ? "PUBLIC_SLUG_NOT_FOUND_DEDUP_NOT_PROVEN" : "PUBLIC_CHECK_INCONCLUSIVE";
 }
-export async function runGraphProbe(env, fetcher = fetch, log = console.log) {
+export function reviewedScope(env) {
   if (
     env.GITHUB_REF !== "refs/heads/main" ||
     env.GITHUB_SHA !== env.EXPECTED_SHA ||
-    !/^[a-f0-9]{40}$/.test(env.EXPECTED_SHA || "") ||
+    !/^[a-f0-9]{40}$/.test(env.GITHUB_SHA || "")
+  )
+    throw new Error("GRAPH_PROBE_REFUSED");
+  return parseFacebookImportScope(env.FACEBOOK_IMPORT_SCOPE);
+}
+export async function runGraphProbe(env, fetcher = fetch, log = console.log) {
+  if (
     env.FACEBOOK_IMPORT_OPERATION !== "graph-probe" ||
     !FACEBOOK_ID.test(env.FACEBOOK_IMPORT_POST_ID || "") ||
     !/^[^\s]+$/.test(env.FACEBOOK_IMPORT_GRAPH_TOKEN || "")
   )
     throw new Error("GRAPH_PROBE_REFUSED");
-  const scope = parseFacebookImportScope(env.FACEBOOK_IMPORT_SCOPE),
+  const scope = reviewedScope(env),
     origin = publicOrigin(env.FACEBOOK_IMPORT_PUBLIC_ORIGIN),
     post = env.FACEBOOK_IMPORT_POST_ID;
   const graph = async (path, fields, label, limit) => {
@@ -182,11 +211,11 @@ export async function runGraphProbe(env, fetcher = fetch, log = console.log) {
     );
   log("PREFLIGHT_CONTRACT=" + (p ? "PASS" : "REFUSED"));
   log("CALLER_CONTRACT=" + (c ? "PASS" : "REFUSED"));
-  const recent = await graph(scope.pageId + "/posts", RECENT_FIELDS, "RECENT_POSTS", LIMIT);
+  const recent = await graph(scope.pageId + "/posts", RECENT_FIELDS, "RECENT_POSTS", PAGE_LIMIT);
   if (!Array.isArray(recent?.data)) throw new Error("GRAPH_DISCOVERY_REFUSED");
   let candidates = 0,
     excluded = 0;
-  for (const item of recent.data.slice(0, LIMIT)) {
+  for (const item of recent.data.slice(0, PAGE_LIMIT)) {
     const postId = typeof item?.id === "string" ? item.id.split("_")[1] : "";
     const date = Date.parse(item?.created_time);
     const url = FACEBOOK_ID.test(postId || "") ? exactPost(scope, item, postId) : null;
