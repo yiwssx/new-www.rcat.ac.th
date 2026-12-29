@@ -253,9 +253,16 @@ async function bridge(env: Env, resource: string, payload: RecordValue) {
   );
   return data;
 }
-async function prepareMedia(env: Env, imageUrl: URL, postId: string, title: string, now: string, reel = false) {
+async function prepareMedia(
+  env: Env,
+  imageUrl: URL,
+  postId: string,
+  title: string,
+  now: string,
+  reel?: { scope: FacebookImportScope; postId?: string }
+) {
   const selected = reel
-    ? await selectFacebookReelRaster(postId, imageUrl, env.FACEBOOK_IMPORT_GRAPH_TOKEN || "")
+    ? await selectFacebookReelRaster(postId, imageUrl, env.FACEBOOK_IMPORT_GRAPH_TOKEN || "", fetch, undefined, reel)
     : null;
   need(!reel || selected, 422, "source image is not a usable verified raster");
   let bytes: Uint8Array;
@@ -451,7 +458,14 @@ export async function handleFacebookImport(
     );
     const now = new Date().toISOString();
     const title = titleFromMessage(source.message);
-    const media = await prepareMedia(env, source.imageUrl, postId, title, now, isReel);
+    const media = await prepareMedia(
+      env,
+      source.imageUrl,
+      postId,
+      title,
+      now,
+      reelSource ? { scope, postId: reelSource.legacyPostId } : undefined
+    );
     const summary = [...source.message.trim()].slice(0, 500).join("");
     const content = {
       id,

@@ -1,10 +1,19 @@
-import { FACEBOOK_ID, FACEBOOK_IMPORT_GRAPH } from "./facebookImportScope.ts";
+import {
+  FACEBOOK_ID,
+  FACEBOOK_IMPORT_GRAPH,
+  canonicalFacebookPermalink,
+  type FacebookImportScope
+} from "./facebookImportScope.ts";
 
 const MAX_IMAGE = 1536 * 1024;
 const MAX_ALTERNATIVES = 3;
 const THUMBNAIL_LIMIT = 10;
+const MAX_EDGE_ROWS = 50;
+const MAX_GRAPH_BYTES = 256 * 1024;
+type LegacyProof = { scope: FacebookImportScope; postId?: string };
 type Diagnostic = {
-  source: "PICTURE" | "THUMBNAIL" | "EDGE";
+  source: "PICTURE" | "THUMBNAIL" | "EDGE" | "LEGACY_POST" | "LEGACY_IMAGE";
+  count?: number;
   reason: string;
   http?: number;
   mime?: "image/png" | "image/jpeg" | "OTHER";
@@ -13,7 +22,10 @@ type Diagnostic = {
 };
 type Raster = { bytes: Uint8Array; mime: string };
 async function bounded(response: Response, maximum: number) {
-  if (!(Number(response.headers.get("content-length") || 0) <= maximum)) throw new Error("RESPONSE_LIMIT");
+  if (!(Number(response.headers.get("content-length") || 0) <= maximum)) {
+    await response.body?.cancel().catch(() => undefined);
+    throw new Error("RESPONSE_LIMIT");
+  }
   const reader = response.body?.getReader();
   if (!reader) throw new Error("RESPONSE_LIMIT");
   const chunks: Uint8Array[] = [];
@@ -118,13 +130,14 @@ export async function selectFacebookReelRaster(
   picture: URL,
   token: string,
   fetcher = fetch,
-  report: (value: Diagnostic) => void = () => undefined
+  report: (value: Diagnostic) => void = () => undefined,
+  legacy?: LegacyProof
 ): Promise<Raster | null> {
   if (!FACEBOOK_ID.test(videoId) || !token || !thumbnailUrl(picture.href) || picture.href.includes(token)) return null;
   // One overall budget including response bodies, never follow provider paging.
   const budget = AbortSignal.timeout(30000);
   const seen = new Set<string>();
-  async function inspect(url: URL, source: "PICTURE" | "THUMBNAIL"): Promise<Raster | null> {
+  async function inspect(url: URL, source: "PICTURE" | "THUMBNAIL" | "LEGACY_IMAGE"): Promise<Raster | null> {
     seen.add(url.href);
     const result: Diagnostic = { source, reason: "TRANSPORT" };
     try {
@@ -175,37 +188,64 @@ export async function selectFacebookReelRaster(
   const edge = new URL(FACEBOOK_IMPORT_GRAPH + "/" + videoId + "/thumbnails");
   edge.searchParams.set("fields", "uri,width,height,is_preferred");
   edge.searchParams.set("limit", String(THUMBNAIL_LIMIT));
-  let rows: unknown[];
-  const result: Diagnostic = { source: "EDGE", reason: "TRANSPORT" };
-  try {
-    const response = await fetcher(edge, {
-      method: "GET",
-      headers: { Authorization: "Bearer " + token, Accept: "application/json" },
-      redirect: "manual",
-      cache: "no-store",
-      signal: budget
-    });
-    result.http = response.status;
-    result.reason = "HTTP";
-    if (!response.ok || response.redirected) {
-      await response.body?.cancel().catch(() => undefined);
+  let rows: unknown[] = [];
+  async function readGraph(url: URL, source: "EDGE" | "LEGACY_POST") {
+    const result: Diagnostic = { source, reason: "TRANSPORT" };
+    try {
+      const response = await fetcher(url, {
+        method: "GET",
+        headers: { Authorization: "Bearer " + token, Accept: "application/json" },
+        redirect: "manual",
+        cache: "no-store",
+        signal: budget
+      });
+      result.http = response.status;
+      if (!response.ok || response.redirected) {
+        result.reason = response.redirected || (response.status >= 300 && response.status < 400) ? "REDIRECT" : "HTTP";
+        await response.body?.cancel().catch(() => undefined);
+        return null;
+      }
+      result.reason = "RESPONSE_READ";
+      const bytes = await bounded(response, MAX_GRAPH_BYTES);
+      result.reason = "JSON_INVALID";
+      const value = JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes));
+      if (!value || typeof value !== "object" || Array.isArray(value)) {
+        result.reason = "SHAPE_INVALID";
+        return null;
+      }
+      if (value.error) {
+        result.reason = "PROVIDER_ERROR";
+        return null;
+      }
+      if (source === "EDGE") {
+        if (!Array.isArray(value.data)) {
+          result.reason = "DATA_NOT_ARRAY";
+          return null;
+        }
+        result.count = Math.min(value.data.length, MAX_EDGE_ROWS + 1);
+        if (value.data.length > MAX_EDGE_ROWS) {
+          result.reason = "ROW_LIMIT";
+          return null;
+        }
+        result.reason =
+          value.data.length === 0 ? "EMPTY" : value.data.length > THUMBNAIL_LIMIT ? "BOUNDED_OVER_RETURN" : "PASS";
+      } else result.reason = "PASS";
+      return value;
+    } catch (error) {
+      if (error instanceof Error && error.message === "RESPONSE_LIMIT") result.reason = "RESPONSE_LIMIT";
       return null;
+    } finally {
+      report(result);
     }
-    result.reason = "RESPONSE_INVALID";
-    const value = JSON.parse(
-      new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(await bounded(response, 128 * 1024))
-    );
-    if (value?.error || !Array.isArray(value?.data) || value.data.length > THUMBNAIL_LIMIT) return null;
-    rows = value.data;
-    result.reason = "PASS";
-  } catch {
-    return null;
-  } finally {
-    report(result);
   }
+  const response = await readGraph(edge, "EDGE");
+  if (response) rows = response.data;
   const candidates = rows
     .flatMap((row) => {
-      if (!row || typeof row !== "object" || Array.isArray(row)) return [];
+      if (!row || typeof row !== "object" || Array.isArray(row)) {
+        report({ source: "THUMBNAIL", reason: "ROW_SHAPE_INVALID" });
+        return [];
+      }
       const item = row as Record<string, unknown>;
       const url = thumbnailUrl(item.uri);
       if (!url || url.href.includes(token)) {
@@ -236,6 +276,52 @@ export async function selectFacebookReelRaster(
     if (attempts >= MAX_ALTERNATIVES || budget.aborted) break;
     attempts++;
     const selected = await inspect(candidate.url, "THUMBNAIL");
+    if (selected) return selected;
+  }
+  if (!legacy?.postId || !FACEBOOK_ID.test(legacy.postId) || budget.aborted) return null;
+  // The Video already proved its Page post_id. Independently prove the exact
+  // public Page post and its video attachment before accepting any image.
+  const post = new URL(FACEBOOK_IMPORT_GRAPH + "/" + legacy.scope.pageId + "_" + legacy.postId);
+  post.searchParams.set(
+    "fields",
+    "id,from{id},is_published,privacy,targeting,permalink_url,object_id,full_picture,attachments{type,target{id},media{image}}"
+  );
+  const value = await readGraph(post, "LEGACY_POST");
+  if (!value) return null;
+  const attachments = value.attachments?.data;
+  const attachment = Array.isArray(attachments) && attachments.length === 1 ? attachments[0] : null;
+  try {
+    canonicalFacebookPermalink(legacy.scope, legacy.postId, value.permalink_url);
+    if (
+      value.id !== legacy.scope.pageId + "_" + legacy.postId ||
+      !legacy.scope.pageIds.has(value.from?.id) ||
+      value.is_published !== true ||
+      value.privacy?.value !== "EVERYONE" ||
+      value.privacy.allow ||
+      value.privacy.deny ||
+      (value.targeting != null &&
+        (typeof value.targeting !== "object" ||
+          Array.isArray(value.targeting) ||
+          Object.keys(value.targeting).length)) ||
+      !attachment ||
+      !["video", "video_autoplay", "video_inline", "video_share"].includes(attachment.type) ||
+      attachment.target?.id !== videoId ||
+      (value.object_id != null && value.object_id !== videoId)
+    )
+      throw new Error("LEGACY_IDENTITY_REFUSED");
+  } catch {
+    report({ source: "LEGACY_POST", reason: "IDENTITY_REFUSED" });
+    return null;
+  }
+  report({ source: "LEGACY_POST", reason: "IDENTITY_PASS" });
+  for (const raw of [attachment.media?.image?.src, value.full_picture]) {
+    const url = thumbnailUrl(raw);
+    if (!url || url.href.includes(token)) {
+      report({ source: "LEGACY_IMAGE", reason: "URL_INVALID" });
+      continue;
+    }
+    if (seen.has(url.href) || budget.aborted) continue;
+    const selected = await inspect(url, "LEGACY_IMAGE");
     if (selected) return selected;
   }
   return null;
