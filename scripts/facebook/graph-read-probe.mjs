@@ -14,7 +14,15 @@ const RECENT_FIELDS = CALLER_FIELDS + ",attachments{type,subattachments{type}}";
 const HTTP = new Set([200, 400, 401, 403, 404, 408, 409, 422, 429, 500, 502, 503, 504]);
 const CODES = new Set([1, 2, 3, 4, 10, 17, 32, 100, 102, 104, 190, 341, 368, 613, 2500]);
 const SUBCODES = new Set([458, 459, 460, 463, 464, 467, 492]);
-const LABELS = new Set(["ME", "PREFLIGHT_FIELDS", "CALLER_FIELDS", "RECENT_POSTS", "PAGE_POSTS", "PAGE_REELS"]);
+const LABELS = new Set([
+  "ME",
+  "PREFLIGHT_FIELDS",
+  "CALLER_FIELDS",
+  "RECENT_POSTS",
+  "PAGE_POSTS",
+  "PAGE_REELS",
+  "REEL_DETAIL"
+]);
 const MAX_BYTES = 1024 * 1024;
 export const PAGE_LIMIT = 10;
 
@@ -47,7 +55,9 @@ export async function graphRead(fetcher, token, path, fields, label, limit, pagi
       ? /^\d{8,25}\/video_reels$/
       : label === "PAGE_POSTS"
         ? /^\d{8,25}\/posts$/
-        : /^(?:me|\d{8,25}(?:_\d{8,25}|\/posts))$/;
+        : label === "REEL_DETAIL"
+          ? /^\d{8,25}$/
+          : /^(?:me|\d{8,25}(?:_\d{8,25}|\/posts))$/;
   if (!LABELS.has(label) || !allowed.test(path) || (discovery && limit !== PAGE_LIMIT))
     throw new Error("GRAPH_PROBE_REFUSED");
   const url = new URL(FACEBOOK_IMPORT_GRAPH + "/" + path);

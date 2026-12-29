@@ -7,6 +7,9 @@ import {
   canonicalFacebookReel,
   providerFacebookReelPermalink,
   FACEBOOK_REEL_FIELDS,
+  FACEBOOK_REEL_IMPORT_FIELDS,
+  parseFacebookReelLegacyPostId,
+  verifiedFacebookReelSource,
   facebookReelSourceDigest,
   FACEBOOK_ID,
   facebookImportTitle
@@ -24,8 +27,9 @@ import {
 
 const POSTS = CALLER_FIELDS + ",attachments{type,target{id,url},subattachments{type}}";
 // The Page video_reels edge returns Video fields, not Page Post fields.
-const REELS = FACEBOOK_REEL_FIELDS;
+const REELS = FACEBOOK_REEL_IMPORT_FIELDS;
 const MAX_PAGES = 3;
+const MAX_REEL_DETAIL_PROBES = 5;
 
 function preview(raw) {
   if (typeof raw !== "string" || raw.length > 4096) return false;
@@ -194,23 +198,86 @@ function source(scope, row, reels, token) {
 // A broad historic reconciliation match is only a review signal. Suppress a
 // candidate only when the complete identifier or a validated canonical alias
 // proves that the snapshot has reserved the same source.
-function confirmedMatch(scope, item, row) {
-  const { postId, kind } = item;
+function stableMatch(scope, postId, row) {
   for (const pageId of scope.permalinkIds) {
     if (row.id === "facebook-post-" + pageId + "-" + postId || row.slug === "facebook-" + pageId + "-" + postId)
       return true;
   }
+  return false;
+}
+function confirmedPostPermalink(scope, postId, raw) {
   try {
-    if (kind === "reel") {
-      canonicalFacebookReel(postId, row.canonical_url);
-      return true;
-    }
-    const canonical = canonicalFacebookPermalink(scope, postId, row.canonical_url);
+    const canonical = canonicalFacebookPermalink(scope, postId, raw);
     const url = new URL(canonical);
     return url.pathname.endsWith(".php") ? url.searchParams.size === 2 : !url.search;
   } catch {
     return false;
   }
+}
+function confirmedMatch(scope, item, row) {
+  const { postId, kind, legacyPostId } = item;
+  if (stableMatch(scope, postId, row)) return true;
+  if (kind !== "reel") return confirmedPostPermalink(scope, postId, row.canonical_url);
+  try {
+    canonicalFacebookReel(postId, row.canonical_url);
+    return true;
+  } catch {
+    return Boolean(
+      legacyPostId &&
+      (stableMatch(scope, legacyPostId, row) || confirmedPostPermalink(scope, legacyPostId, row.canonical_url))
+    );
+  }
+}
+function candidate(scope, item, includeLegacy = false) {
+  return {
+    id: "facebook-post-" + scope.pageId + "-" + item.postId,
+    slug: "facebook-" + scope.pageId + "-" + item.postId,
+    postId: item.postId,
+    canonicalUrls: [item.permalink],
+    ...(includeLegacy && item.legacyPostId && item.legacyPostId !== item.postId ? { postKey: item.legacyPostId } : {})
+  };
+}
+function edgeLegacy(scope, item, row, token) {
+  try {
+    const legacyPostId = parseFacebookReelLegacyPostId(scope, row.post_id);
+    if (!legacyPostId) return { legacyVerification: "EDGE_MISSING" };
+    // Use the exact same stricter source/alias contract as the Worker.
+    verifiedFacebookReelSource(scope, item.postId, row, token);
+    return { legacyPostId, legacyVerification: "VERIFIED_EDGE" };
+  } catch {
+    return { legacyVerification: "EDGE_REFUSED" };
+  }
+}
+async function detailLegacy(scope, item, token, fetcher, log) {
+  const detail = await graphRead(fetcher, token, item.postId, REELS, "REEL_DETAIL");
+  log(detail.diagnostic);
+  if (!detail.value) return { legacyVerification: "DETAIL_UNAVAILABLE" };
+  try {
+    const proof = verifiedFacebookReelSource(scope, item.postId, detail.value, token);
+    if (
+      (await facebookReelSourceDigest(item.postId, proof.canonical, proof.message, proof.timestamp)) !==
+      item.sourceDigest
+    )
+      return { legacyVerification: "DETAIL_SOURCE_MISMATCH" };
+    return proof.legacyPostId
+      ? { legacyPostId: proof.legacyPostId, legacyVerification: "VERIFIED_DETAIL" }
+      : { legacyVerification: "DETAIL_MISSING" };
+  } catch {
+    return { legacyVerification: "DETAIL_REFUSED" };
+  }
+}
+function overlappingReelIds(items) {
+  const owners = new Map();
+  const collisions = new Set();
+  for (const item of items) {
+    for (const id of new Set([item.postId, ...(item.legacyPostId ? [item.legacyPostId] : [])])) {
+      if (owners.has(id)) {
+        collisions.add(owners.get(id));
+        collisions.add(item.postId);
+      } else owners.set(id, item.postId);
+    }
+  }
+  return collisions;
 }
 
 // Resume at the same second and require the exact boundary item. Never expose a
@@ -249,22 +316,34 @@ export async function discoverPage(env, snapshot, fetcher = fetch, log = console
   const cursors = new Set();
   const primaryReasons = {},
     overlappingReasons = {};
+  let reelFields = REELS;
   let after,
     next = null,
     excluded = 0,
     duplicates = 0,
     waiting = Boolean(boundary);
   for (let page = 1; page <= MAX_PAGES; page++) {
-    const result = await graphRead(
+    let result = await graphRead(
       fetcher,
       token,
       scope.pageId + (reels ? "/video_reels" : "/posts"),
-      reels ? REELS : POSTS,
+      reels ? reelFields : POSTS,
       reels ? "PAGE_REELS" : "PAGE_POSTS",
       PAGE_LIMIT,
       { after, until }
     );
     log(result.diagnostic);
+    // Only one field-compatibility fallback, never a retry on authorization or
+    // transport errors. Missing legacy evidence stays review-only.
+    if (reels && page === 1 && !result.value && result.diagnostic.includes("KIND=HTTP; HTTP=400; META_CODE=100;")) {
+      reelFields = FACEBOOK_REEL_FIELDS;
+      log("REELS_EDGE_FIELD_FALLBACK; LEGACY_PROOF_REQUIRED");
+      result = await graphRead(fetcher, token, scope.pageId + "/video_reels", reelFields, "PAGE_REELS", PAGE_LIMIT, {
+        after,
+        until
+      });
+      log(result.diagnostic);
+    }
     const data = result.value?.data;
     if (!Array.isArray(data) || data.length > PAGE_LIMIT) {
       if (reels) log("REELS_UNSUPPORTED_OR_UNAVAILABLE; NO_WRITES");
@@ -290,13 +369,15 @@ export async function discoverPage(env, snapshot, fetcher = fetch, log = console
         }
       } else if (records.has(record.postId)) duplicates++;
       else {
-        if (reels)
+        if (reels) {
           record.sourceDigest = await facebookReelSourceDigest(
             record.postId,
             record.permalink,
             row.description,
             record.createdAt
           );
+          Object.assign(record, edgeLegacy(scope, record, row, token));
+        }
         records.set(record.postId, record);
       }
     }
@@ -319,29 +400,62 @@ export async function discoverPage(env, snapshot, fetcher = fetch, log = console
   }
   if (waiting) throw new Error("DISCOVERY_BOUNDARY_MISSING");
   const items = [...records.values()];
-  const candidates = items.map(({ postId, permalink }) => ({
-    id: "facebook-post-" + scope.pageId + "-" + postId,
-    slug: "facebook-" + scope.pageId + "-" + postId,
-    postId,
-    canonicalUrls: [permalink]
-  }));
+  const candidates = items.map((item) => candidate(scope, item));
   const results = candidates.length ? reconcileFacebookCandidates(snapshot, candidates) : [];
+  let detailProbes = 0;
+  if (reels) {
+    for (const [index, item] of items.entries()) {
+      // A primary exact duplicate is already reserved; do not spend a detail
+      // GET on it. A malformed relationship must never be laundered by fallback.
+      const matches = results[index].matches;
+      if (
+        item.legacyVerification !== "EDGE_MISSING" ||
+        (matches.length && matches.every((row) => confirmedMatch(scope, item, row)))
+      )
+        continue;
+      if (detailProbes >= MAX_REEL_DETAIL_PROBES) {
+        item.legacyVerification = "DETAIL_BUDGET_EXHAUSTED";
+        continue;
+      }
+      detailProbes++;
+      Object.assign(item, await detailLegacy(scope, item, token, fetcher, log));
+    }
+  }
+  const collisions = reels ? overlappingReelIds(items) : new Set();
   const reviews = [];
-  let ambiguous = 0;
+  let ambiguous = 0,
+    legacyUnverified = 0;
   for (const [index, item] of items.entries()) {
-    const matches = results[index].matches;
+    // Reconcile each Reel independently: shared post_id values must produce a
+    // review conflict rather than abort the entire bounded scan or hide rows.
+    const matches =
+      reels && item.legacyPostId && item.legacyPostId !== item.postId
+        ? reconcileFacebookCandidates(snapshot, [candidate(scope, item, true)])[0].matches
+        : results[index].matches;
     const confirmed = matches.filter((row) => confirmedMatch(scope, item, row)).length;
-    if (matches.length && confirmed === matches.length) {
+    const collision = collisions.has(item.postId);
+    if (matches.length && confirmed === matches.length && !collision) {
       duplicates++;
       continue;
     }
-    const dedupReviewRequired = matches.length > 0;
+    const unknownLegacy = reels && !item.legacyPostId;
+    if (unknownLegacy) legacyUnverified++;
+    const dedupReviewRequired = matches.length > 0 || collision || unknownLegacy;
     let dedupState = "NO_MATCH_IN_SNAPSHOT";
-    if (dedupReviewRequired) {
+    if (collision) {
+      ambiguous++;
+      dedupState = "BATCH_ALIAS_CONFLICT";
+    } else if (matches.length) {
       ambiguous++;
       dedupState = confirmed ? "CONFIRMED_AND_AMBIGUOUS" : "AMBIGUOUS";
-    }
-    reviews.push({ ...item, dedupReviewRequired, dedupState });
+    } else if (unknownLegacy) dedupState = "LEGACY_ID_UNVERIFIED";
+    if (reels && dedupReviewRequired) {
+      // A review-only result is not a reviewed publication selection. Never
+      // emit its digest, or any raw provider/D1 evidence.
+      const review = { ...item };
+      delete review.sourceDigest;
+      reviews.push({ ...review, dedupReviewRequired, dedupState });
+    } else reviews.push({ ...item, dedupReviewRequired, dedupState });
   }
   if (reels) {
     if (excluded) log("REELS_EXCLUDED_UNVERIFIED_OR_EDITORIAL=" + excluded);
@@ -353,10 +467,13 @@ export async function discoverPage(env, snapshot, fetcher = fetch, log = console
   }
   // ASVS 16.2.5, 16.4.1: only verified public fields, never the raw Graph/D1 responses.
   for (const review of reviews) log("REVIEW=" + JSON.stringify(review));
+  const reelStats = reels ? { legacyUnverified, detailProbes } : {};
   log(
-    "DISCOVERY=" + JSON.stringify({ reviews: reviews.length, duplicates, ambiguous, excluded, next }) + "; NO_WRITES"
+    "DISCOVERY=" +
+      JSON.stringify({ reviews: reviews.length, duplicates, ambiguous, excluded, next, ...reelStats }) +
+      "; NO_WRITES"
   );
-  return { reviews, duplicates, ambiguous, excluded, next };
+  return { reviews, duplicates, ambiguous, excluded, next, ...reelStats };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
