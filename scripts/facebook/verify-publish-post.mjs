@@ -342,9 +342,28 @@ async function verifyPublic(fetcher, graph, pause, config) {
         /^[A-Za-z0-9_-]{10,200}$/.test(media.fileId || ""),
       "PUBLIC_MEDIA_MISMATCH"
     );
-    return { media: item.featuredMediaId, updatedAt: item.updatedAt };
+    return { media: item.featuredMediaId, updatedAt: item.updatedAt, fileId: media.fileId };
   }
   throw new Refused("PUBLIC_DETAIL_NOT_READY");
+}
+async function verifyPublicPage(fetcher, graph, config, fileId) {
+  const page = await fetchExact(fetcher, config.publicPage, { headers: { "Cache-Control": "no-cache" } });
+  need(
+    page.status === 200 && (page.headers.get("content-type") || "").toLowerCase().startsWith("text/html"),
+    "PUBLIC_PAGE_NOT_READY"
+  );
+  const html = await textBounded(page);
+  const escaped = graph.title
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#x27;");
+  need(
+    graph.title.length > 0 && (html.includes(graph.title) || html.includes(escaped)),
+    "PUBLIC_PAGE_SOURCE_NOT_READY"
+  );
+  if (fileId) need(html.includes(config.slug) && html.includes(fileId), "PUBLIC_PAGE_MEDIA_NOT_READY");
 }
 export async function runImportTest(operation, env, fetcher = fetch, options = {}) {
   const {
@@ -352,13 +371,34 @@ export async function runImportTest(operation, env, fetcher = fetch, options = {
     pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     report = () => {}
   } = options;
-  need(["verify-disabled", "publish-one", "diagnose"].includes(operation), "OPERATION_REFUSED");
+  need(["verify-disabled", "publish-one", "diagnose", "verify-existing"].includes(operation), "OPERATION_REFUSED");
   need(
     env.GITHUB_REF === "refs/heads/main" &&
       /^[a-f0-9]{40}$/.test(env.EXPECTED_SHA || "") &&
       env.GITHUB_SHA === env.EXPECTED_SHA,
     "SOURCE_IDENTITY_REFUSED"
   );
+  if (operation === "verify-existing") {
+    // Recovery verification is read-only by construction, not a repeat publication or duplicate POST.
+    // No service bearer or Access credential is needed or forwarded.
+    need(secretPresent(env.FACEBOOK_IMPORT_GRAPH_TOKEN), "IMPORT_CREDENTIALS_MISSING");
+    const ttl = Date.parse(env.FACEBOOK_IMPORT_EXPIRY || "") - now;
+    need(Number.isFinite(ttl) && ttl > 0 && ttl <= 24 * 60 * 60 * 1000, "TEST_EXPIRY_REFUSED");
+    const config = callerConfig(env, operation);
+    const graph = await graphProof(fetcher, env.FACEBOOK_IMPORT_GRAPH_TOKEN, config);
+    const existing = await verifyPublic(fetcher, graph, pause, config);
+    await verifyPublicPage(fetcher, graph, config, existing.fileId);
+    const listing = await fetchExact(fetcher, new URL("/news", config.publicPage).href, {
+      headers: { "Cache-Control": "no-cache" }
+    });
+    need(
+      listing.status === 200 && (listing.headers.get("content-type") || "").toLowerCase().startsWith("text/html"),
+      "PUBLIC_LISTING_NOT_READY"
+    );
+    const listingHtml = await textBounded(listing);
+    need(listingHtml.includes(config.slug) && listingHtml.includes(existing.fileId), "PUBLIC_LISTING_SOURCE_NOT_READY");
+    return "EXACT_EXISTING_POST_VERIFIED; PUBLIC_SOURCE_MEDIA_AND_LISTING_PASS; NO_PUBLISH";
+  }
   need(
     secretPresent(env.FACEBOOK_IMPORT_ACCESS_CLIENT_ID) && secretPresent(env.FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET),
     "ACCESS_CREDENTIALS_MISSING"
@@ -418,22 +458,7 @@ export async function runImportTest(operation, env, fetcher = fetch, options = {
   );
   const after = await verifyPublic(fetcher, graph, pause, config);
   need(before.media === after.media && before.updatedAt === after.updatedAt, "DEDUPE_PUBLIC_STATE_CHANGED");
-  const page = await fetchExact(fetcher, config.publicPage, { headers: { "Cache-Control": "no-cache" } });
-  need(
-    page.status === 200 && (page.headers.get("content-type") || "").toLowerCase().startsWith("text/html"),
-    "PUBLIC_PAGE_NOT_READY"
-  );
-  const html = await textBounded(page);
-  const escaped = graph.title
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#x27;");
-  need(
-    graph.title.length > 0 && (html.includes(graph.title) || html.includes(escaped)),
-    "PUBLIC_PAGE_SOURCE_NOT_READY"
-  );
+  await verifyPublicPage(fetcher, graph, config);
   return "EXACT_POST_PUBLISHED; PUBLIC_SOURCE_MEDIA_AND_DEDUPE_PASS";
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

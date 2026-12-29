@@ -451,7 +451,7 @@ export async function handleFacebookImport(
         .bind(...MEDIA_ASSET_ROW_COLUMNS.map((column) => media[column]), ...bindings, slug),
       db
         .prepare(
-          `INSERT INTO contents (${CONTENT_ADMIN_ROW_COLUMNS.join(",")}) SELECT ${CONTENT_ADMIN_ROW_COLUMNS.map(() => "?").join(",")} WHERE ${absence} AND EXISTS (SELECT 1 FROM media_assets WHERE id=? AND file_id=? AND mime_type=? AND owner=?)`
+          `INSERT INTO contents (${CONTENT_ADMIN_ROW_COLUMNS.join(",")}) SELECT ${CONTENT_ADMIN_ROW_COLUMNS.map(() => "?").join(",")} WHERE ${absence} AND EXISTS (SELECT 1 FROM media_assets WHERE id=? AND file_id=? AND mime_type=? AND owner=?) RETURNING id,slug,revision`
         )
         .bind(
           ...CONTENT_ADMIN_ROW_COLUMNS.map((column) => content[column]),
@@ -463,7 +463,11 @@ export async function handleFacebookImport(
           OWNER
         )
     ]);
-    need(results[1]?.meta.changes === 1, 409, "source already exists or conflicts");
+    // D1 meta.changes includes trigger writes, not just inserted content rows.
+    const inserted = results[1]?.results;
+    need(Array.isArray(inserted) && inserted.length === 1, 409, "source already exists or conflicts");
+    const receipt = inserted[0] as { id?: unknown; slug?: unknown; revision?: unknown };
+    need(receipt.id === id && receipt.slug === slug && receipt.revision === 1, 502, "Facebook import unavailable");
     const result = json({ id, slug, revision: 1 }, { status: 201 });
     try {
       await invalidatePublicReadCacheAfterAdminMutation(
