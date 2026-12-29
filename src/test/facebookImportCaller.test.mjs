@@ -42,6 +42,7 @@ function fixture(overrides = {}) {
   let published = Boolean(overrides.existing);
   const mutations = [];
   const markers = [];
+  const diagnostics = [];
   const denied = () =>
     new Response(null, {
       status: 302,
@@ -113,14 +114,19 @@ function fixture(overrides = {}) {
         ? Response.json({ error: "Facebook import unavailable" }, { status: 503 })
         : Response.json({ error: "invalid service authorization" }, { status: 401 });
     expect(headers.Authorization).toBe(`Bearer ${env.FACEBOOK_IMPORT_AUTOMATION_TOKEN}`);
+    if (init.body === "{}") {
+      diagnostics.push(init.body);
+      return overrides.diagnoseResponse || Response.json({ error: "unsupported import scope" }, { status: 422 });
+    }
     expect(JSON.parse(init.body)).toEqual({ pageId: PAGE, postId: POST, category: CATEGORY });
     mutations.push(JSON.parse(init.body));
     if (overrides.networkFail) throw new Error("sensitive fixture");
+    if (overrides.publishResponse) return overrides.publishResponse;
     if (published) return Response.json({ error: "source already exists or conflicts" }, { status: 409 });
     published = true;
     return Response.json({ id: ID, slug: SLUG, revision: 1 }, { status: 201 });
   });
-  return { fetcher, mutations, markers, opts: { ...options, report: (marker) => markers.push(marker) } };
+  return { fetcher, mutations, markers, diagnostics, opts: { ...options, report: (marker) => markers.push(marker) } };
 }
 describe("reusable protected one-post caller test", () => {
   it("verifies no Access bypass, unrelated protected route, and disabled Worker with no authorized import mutation", async () => {
@@ -203,6 +209,62 @@ describe("reusable protected one-post caller test", () => {
       const expected = diagnostic === "private fixture" ? "WORKER_ACCESS_IDENTITY_GUARD" : "WORKER_" + diagnostic;
       expect(safeImportFailure(error)).toBe("WORKER_AUTH_BOUNDARY_REFUSED; HTTP=403; KIND=" + expected);
       expect(f.mutations).toEqual([]);
+    }
+  });
+  it("diagnoses only the fixed empty body with a valid bearer, independent of source input, without publishing", async () => {
+    const f = fixture();
+    expect(
+      await runImportTest(
+        "diagnose",
+        { ...env, FACEBOOK_IMPORT_GRAPH_TOKEN: "", FACEBOOK_IMPORT_POST_ID: "", FACEBOOK_IMPORT_CATEGORY: "" },
+        f.fetcher,
+        f.opts
+      )
+    ).toBe("DIAGNOSE_BEARER_AND_SCOPE_GUARD_PASS; HTTP=422; KIND=WORKER_SCOPE_GUARD; NO_PUBLISH");
+    expect(f.diagnostics).toEqual(["{}"]);
+    expect(f.mutations).toEqual([]);
+    expect(f.markers).toEqual([]);
+    expect(f.fetcher).toHaveBeenCalledTimes(4);
+    expect(f.fetcher.mock.calls.every(([url]) => new URL(url).origin === ORIGIN)).toBe(true);
+  });
+  it("refuses invalid credentials and unexpected diagnostic guard outcomes without a valid publication body", async () => {
+    for (const [response, diagnostic] of [
+      [
+        Response.json({ error: "invalid service authorization", secret: "private" }, { status: 401 }),
+        "HTTP=401; KIND=WORKER_BEARER_GUARD"
+      ],
+      [Response.json({ error: "Facebook import rate limited" }, { status: 429 }), "HTTP=429; KIND=WORKER_RATE_LIMITED"],
+      [Response.json({ error: "secret private" }, { status: 422 }), "HTTP=422; KIND=OTHER_JSON"],
+      [Response.json({ id: "private" }, { status: 201 }), "HTTP=201; KIND=OTHER_JSON"]
+    ]) {
+      const f = fixture({ diagnoseResponse: response });
+      const error = await runImportTest("diagnose", env, f.fetcher, f.opts).catch((reason) => reason);
+      expect(safeImportFailure(error)).toBe("DIAGNOSE_BOUNDARY_REFUSED; " + diagnostic);
+      expect(f.diagnostics).toEqual(["{}"]);
+      expect(f.mutations).toEqual([]);
+      expect(f.fetcher).toHaveBeenCalledTimes(4);
+    }
+    const f = fixture();
+    await expect(
+      runImportTest("diagnose", { ...env, FACEBOOK_IMPORT_AUTOMATION_TOKEN: "" }, f.fetcher, f.opts)
+    ).rejects.toThrow("IMPORT_CREDENTIALS_MISSING");
+    expect(f.fetcher).not.toHaveBeenCalled();
+  });
+  it("classifies a non-201 publication without printing remote payload or replaying", async () => {
+    for (const [message, status, kind] of [
+      ["invalid service authorization", 401, "WORKER_BEARER_GUARD"],
+      ["Facebook source unavailable", 502, "WORKER_GRAPH_UNAVAILABLE"],
+      ["source image is not a usable verified raster", 422, "WORKER_RASTER_REFUSED"],
+      ["import media unavailable", 502, "WORKER_MEDIA_UNAVAILABLE"],
+      ["Facebook import unavailable", 502, "WORKER_UNEXPECTED_FAILURE"],
+      ["source already exists or conflicts", 409, "WORKER_SOURCE_CONFLICT"],
+      ["private response with token value", 500, "OTHER_JSON"]
+    ]) {
+      const f = fixture({ publishResponse: Response.json({ error: message, detail: "private" }, { status }) });
+      const error = await runImportTest("publish-one", env, f.fetcher, f.opts).catch((reason) => reason);
+      expect(safeImportFailure(error)).toBe(`PUBLISH_REFUSED_OR_UNCERTAIN; HTTP=${status}; KIND=${kind}`);
+      expect(f.mutations).toHaveLength(1);
+      expect(f.markers).toEqual(["PUBLISH_REQUEST_STARTED; DO_NOT_REPLAY_IF_UNCERTAIN"]);
     }
   });
   it("publishes only the explicitly selected source, independently matches Graph body/media, then confirms dedup and unchanged row", async () => {

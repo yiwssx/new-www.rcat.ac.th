@@ -322,6 +322,12 @@ describe("isolated news-only Facebook automation", () => {
     const fetch = mockedFetch();
     vi.stubGlobal("fetch", fetch);
     const { env, db } = await makeEnv();
+    const diagnostic = await authenticatedFetch(request({}), env);
+    expect(diagnostic.status).toBe(422);
+    expect(await diagnostic.json()).toMatchObject({ error: "unsupported import scope" });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(count(db, "contents")).toBe(0);
+    expect(count(db, "media_assets")).toBe(0);
     for (const invalid of [
       { pageId, postId, category, title: "fake" },
       { pageId, postId, category: "ประกาศ" },

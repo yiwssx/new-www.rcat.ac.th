@@ -17,7 +17,7 @@ class Refused extends Error {
   }
 }
 const SAFE_BOUNDARY_HTTP = new Set([
-  200, 201, 204, 301, 302, 303, 307, 308, 400, 401, 403, 404, 405, 409, 415, 422, 429, 500, 502, 503, 504
+  200, 201, 204, 301, 302, 303, 307, 308, 400, 401, 403, 404, 405, 409, 413, 415, 422, 429, 500, 502, 503, 504
 ]);
 const SAFE_BOUNDARY_KINDS = new Set([
   "ACCESS_LOGIN_REDIRECT",
@@ -41,14 +41,34 @@ const SAFE_BOUNDARY_KINDS = new Set([
   "WORKER_SCOPE_CONFIG_REFUSED",
   "WORKER_BEARER_GUARD",
   "WORKER_METHOD_GUARD",
+  "WORKER_RATE_LIMITED",
+  "WORKER_JSON_REQUIRED",
+  "WORKER_INVALID_PAYLOAD",
+  "WORKER_SCOPE_GUARD",
+  "WORKER_GRAPH_UNAVAILABLE",
+  "WORKER_SOURCE_VERIFICATION_REFUSED",
+  "WORKER_SOURCE_TEXT_REFUSED",
+  "WORKER_SOURCE_TIMESTAMP_REFUSED",
+  "WORKER_SOURCE_PHOTO_REFUSED",
+  "WORKER_PROVIDER_RESPONSE_REFUSED",
+  "WORKER_PROVIDER_URL_REFUSED",
+  "WORKER_RESPONSE_SIZE_REFUSED",
+  "WORKER_SOURCE_IMAGE_UNAVAILABLE",
+  "WORKER_RASTER_REFUSED",
+  "WORKER_MEDIA_UNAVAILABLE",
+  "WORKER_MEDIA_CONTRACT_REFUSED",
+  "WORKER_MEDIA_INCOMPLETE",
+  "WORKER_MEDIA_RECEIPT_REFUSED",
+  "WORKER_SOURCE_CONFLICT",
+  "WORKER_UNEXPECTED_FAILURE",
   "OTHER_JSON",
   "NON_JSON",
   "JSON_UNREADABLE"
 ]);
 
 class WorkerBoundaryRefused extends Refused {
-  constructor(status, kind) {
-    super("WORKER_AUTH_BOUNDARY_REFUSED");
+  constructor(status, kind, phase = "WORKER_AUTH_BOUNDARY_REFUSED") {
+    super(phase);
     this.status = SAFE_BOUNDARY_HTTP.has(status) ? status : "OTHER";
     this.kind = SAFE_BOUNDARY_KINDS.has(kind) ? kind : "OTHER";
   }
@@ -58,7 +78,14 @@ export function safeImportFailure(error) {
   if (error instanceof WorkerBoundaryRefused) {
     const status = SAFE_BOUNDARY_HTTP.has(error.status) ? String(error.status) : "OTHER";
     const kind = SAFE_BOUNDARY_KINDS.has(error.kind) ? error.kind : "OTHER";
-    return `WORKER_AUTH_BOUNDARY_REFUSED; HTTP=${status}; KIND=${kind}`;
+    const phase = [
+      "WORKER_AUTH_BOUNDARY_REFUSED",
+      "DIAGNOSE_BOUNDARY_REFUSED",
+      "PUBLISH_REFUSED_OR_UNCERTAIN"
+    ].includes(error.code)
+      ? error.code
+      : "IMPORT_TEST_REFUSED";
+    return `${phase}; HTTP=${status}; KIND=${kind}`;
   }
   return error instanceof Refused ? error.code : "IMPORT_TEST_REFUSED";
 }
@@ -103,7 +130,7 @@ function callerConfig(env, operation) {
     importUrl: origin + FACEBOOK_IMPORT_PATH,
     siblingUrl: origin + "/api/automation/rcat-boundary-probe"
   };
-  if (operation === "verify-disabled") return config;
+  if (operation === "verify-disabled" || operation === "diagnose") return config;
   const publicOrigin = exactOrigin(env.FACEBOOK_IMPORT_PUBLIC_ORIGIN, (host) =>
     /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(host)
   );
@@ -199,9 +226,35 @@ async function classifyWorkerBoundary(response, config) {
         : "WORKER_ACCESS_IDENTITY_GUARD";
     }
     if (body?.error === "Facebook import scope unavailable") return "WORKER_SCOPE_CONFIG_REFUSED";
-    if (body?.error === "Facebook import unavailable") return "WORKER_DISABLED";
+    if (body?.error === "Facebook import unavailable")
+      return response.status === 503 ? "WORKER_DISABLED" : "WORKER_UNEXPECTED_FAILURE";
     if (body?.error === "invalid service authorization") return "WORKER_BEARER_GUARD";
     if (body?.error === "method not allowed") return "WORKER_METHOD_GUARD";
+    const known = new Map([
+      ["Facebook import rate limited", "WORKER_RATE_LIMITED"],
+      ["JSON required", "WORKER_JSON_REQUIRED"],
+      ["invalid JSON", "WORKER_INVALID_PAYLOAD"],
+      ["unsupported import scope", "WORKER_SCOPE_GUARD"],
+      ["Facebook source unavailable", "WORKER_GRAPH_UNAVAILABLE"],
+      ["source is not a verified public college post", "WORKER_SOURCE_VERIFICATION_REFUSED"],
+      ["post permalink does not match college source", "WORKER_SOURCE_VERIFICATION_REFUSED"],
+      ["invalid source text", "WORKER_SOURCE_TEXT_REFUSED"],
+      ["source has no text", "WORKER_SOURCE_TEXT_REFUSED"],
+      ["invalid source timestamp", "WORKER_SOURCE_TIMESTAMP_REFUSED"],
+      ["source has no verified photo attachment", "WORKER_SOURCE_PHOTO_REFUSED"],
+      ["invalid provider response", "WORKER_PROVIDER_RESPONSE_REFUSED"],
+      ["invalid provider URL", "WORKER_PROVIDER_URL_REFUSED"],
+      ["response exceeds size limit", "WORKER_RESPONSE_SIZE_REFUSED"],
+      ["empty response", "WORKER_PROVIDER_RESPONSE_REFUSED"],
+      ["source image unavailable", "WORKER_SOURCE_IMAGE_UNAVAILABLE"],
+      ["source image is not a usable verified raster", "WORKER_RASTER_REFUSED"],
+      ["import media unavailable", "WORKER_MEDIA_UNAVAILABLE"],
+      ["unexpected media upload contract", "WORKER_MEDIA_CONTRACT_REFUSED"],
+      ["media upload incomplete", "WORKER_MEDIA_INCOMPLETE"],
+      ["media receipt mismatch", "WORKER_MEDIA_RECEIPT_REFUSED"],
+      ["source already exists or conflicts", "WORKER_SOURCE_CONFLICT"]
+    ]);
+    if (known.has(body?.error)) return known.get(body.error);
     return "OTHER_JSON";
   } catch {
     return "JSON_UNREADABLE";
@@ -299,7 +352,7 @@ export async function runImportTest(operation, env, fetcher = fetch, options = {
     pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     report = () => {}
   } = options;
-  need(["verify-disabled", "publish-one"].includes(operation), "OPERATION_REFUSED");
+  need(["verify-disabled", "publish-one", "diagnose"].includes(operation), "OPERATION_REFUSED");
   need(
     env.GITHUB_REF === "refs/heads/main" &&
       /^[a-f0-9]{40}$/.test(env.EXPECTED_SHA || "") &&
@@ -321,25 +374,39 @@ export async function runImportTest(operation, env, fetcher = fetch, options = {
   }
   need(
     /^[A-Za-z0-9_-]{43,128}$/.test(env.FACEBOOK_IMPORT_AUTOMATION_TOKEN || "") &&
-      secretPresent(env.FACEBOOK_IMPORT_GRAPH_TOKEN),
+      (operation === "diagnose" || secretPresent(env.FACEBOOK_IMPORT_GRAPH_TOKEN)),
     "IMPORT_CREDENTIALS_MISSING"
   );
   const ttl = Date.parse(env.FACEBOOK_IMPORT_EXPIRY || "") - now;
   need(Number.isFinite(ttl) && ttl > 0 && ttl <= 24 * 60 * 60 * 1000, "TEST_EXPIRY_REFUSED");
   await accessProof(fetcher, access, config, 401, "invalid service authorization");
-  const graph = await graphProof(fetcher, env.FACEBOOK_IMPORT_GRAPH_TOKEN, config);
-  const existing = await fetchExact(fetcher, config.detail, { headers: { "Cache-Control": "no-cache" } });
-  need(existing.status === 404, "PUBLIC_EXISTING_OR_UNAVAILABLE");
   const headers = {
     ...access,
     Authorization: `Bearer ${env.FACEBOOK_IMPORT_AUTOMATION_TOKEN}`,
     "Content-Type": "application/json"
   };
+  if (operation === "diagnose") {
+    // Deliberately omit every source field. Even after authorization, the existing Worker
+    // rejects this fixed body before Graph, media, or database access. One rate-limit check only.
+    const result = await fetchExact(fetcher, config.importUrl, { method: "POST", headers, body: "{}" });
+    const kind = await classifyWorkerBoundary(result, config);
+    if (result.status !== 422 || kind !== "WORKER_SCOPE_GUARD")
+      throw new WorkerBoundaryRefused(result.status, kind, "DIAGNOSE_BOUNDARY_REFUSED");
+    return "DIAGNOSE_BEARER_AND_SCOPE_GUARD_PASS; HTTP=422; KIND=WORKER_SCOPE_GUARD; NO_PUBLISH";
+  }
+  const graph = await graphProof(fetcher, env.FACEBOOK_IMPORT_GRAPH_TOKEN, config);
+  const existing = await fetchExact(fetcher, config.detail, { headers: { "Cache-Control": "no-cache" } });
+  need(existing.status === 404, "PUBLIC_EXISTING_OR_UNAVAILABLE");
   const request = { method: "POST", headers, body: config.body };
   // A network failure here is ambiguous. Never replay publication automatically.
   report("PUBLISH_REQUEST_STARTED; DO_NOT_REPLAY_IF_UNCERTAIN");
   const published = await fetchExact(fetcher, config.importUrl, request, 120000);
-  need(published.status === 201, "PUBLISH_REFUSED_OR_UNCERTAIN");
+  if (published.status !== 201)
+    throw new WorkerBoundaryRefused(
+      published.status,
+      await classifyWorkerBoundary(published, config),
+      "PUBLISH_REFUSED_OR_UNCERTAIN"
+    );
   const receipt = await jsonBody(published);
   need(receipt?.id === config.id && receipt.slug === config.slug && receipt.revision === 1, "PUBLISH_RECEIPT_MISMATCH");
   report("PUBLISH_RECEIPT_EXACT");

@@ -140,18 +140,20 @@ describe("workflow inventory governance", () => {
     expect(trigger).toContain("- publish-one");
     expect(trigger).toContain("- graph-probe");
     expect(trigger).toContain("- rotate-graph");
+    expect(trigger).toContain("- diagnose");
     expect(trigger).toContain("post_id:");
     expect(trigger).toContain("category:");
-    expect(workflow.match(/github\.ref == 'refs\/heads\/main'/g)).toHaveLength(7);
-    expect(workflow.match(/persist-credentials: false/g)).toHaveLength(7);
-    expect(workflow.match(/test "\$GITHUB_SHA" = "\$EXPECTED_SHA"/g)).toHaveLength(7);
-    expect(workflow.match(/git ls-remote --exit-code origin refs\/heads\/main/g)).toHaveLength(7);
+    expect(workflow.match(/github\.ref == 'refs\/heads\/main'/g)).toHaveLength(8);
+    expect(workflow.match(/persist-credentials: false/g)).toHaveLength(8);
+    expect(workflow.match(/test "\$GITHUB_SHA" = "\$EXPECTED_SHA"/g)).toHaveLength(8);
+    expect(workflow.match(/git ls-remote --exit-code origin refs\/heads\/main/g)).toHaveLength(8);
     const [mediaPreflight = "", remaining = ""] = workflow.split("\n  graph:\n");
     const [graph = "", mediaAndTests = ""] = remaining.split("\n  media:\n");
     const [media = "", testJobs = ""] = mediaAndTests.split("\n  verify-disabled:\n");
     const [disabled = "", publishAndProbe = ""] = testJobs.split("\n  publish-one:\n");
     const [publish = "", probeAndRotate = ""] = publishAndProbe.split("\n  graph-probe:\n");
-    const [probe = "", rotate = ""] = probeAndRotate.split("\n  rotate-graph:\n");
+    const [probe = "", rotateAndDiagnose = ""] = probeAndRotate.split("\n  rotate-graph:\n");
+    const [rotate = "", diagnose = ""] = rotateAndDiagnose.split("\n  diagnose:\n");
     expect(mediaPreflight).toContain("environment: cloudflare-web-standby");
     expect(mediaPreflight).toContain("inputs.operation == 'preflight' || inputs.operation == 'provision-disabled'");
     expect(mediaPreflight).toContain("provision-automation-secrets.mjs media-preflight");
@@ -206,6 +208,16 @@ describe("workflow inventory governance", () => {
     expect(rotate).toContain("rotate-graph-token.mjs");
     expect(rotate).toContain("EXPECTED_WORKER_VERSION:");
     expect(rotate).toContain("EXPECTED_SCRIPT_ETAG:");
+    expect(diagnose).toContain("inputs.operation == 'diagnose'");
+    expect(diagnose).toContain("environment: production");
+    expect(diagnose.match(/secrets\.[A-Z0-9_]+/g)).toEqual([
+      "secrets.FACEBOOK_IMPORT_ACCESS_CLIENT_ID",
+      "secrets.FACEBOOK_IMPORT_ACCESS_CLIENT_SECRET",
+      "secrets.FACEBOOK_IMPORT_AUTOMATION_TOKEN"
+    ]);
+    expect(diagnose).toContain("verify-publish-post.mjs");
+    expect(diagnose).not.toContain("inputs.post_id");
+    expect(diagnose).not.toContain("inputs.category");
     expect(workflow).not.toContain("FACEBOOK_IMPORT_ENABLED");
     expect(workflow).not.toMatch(
       /continue-on-error:|actions\/upload-artifact|outputs:|wrangler\s+(?:deploy|d1|delete)|clasp\s+(?:push|deploy)|vercel\s+--prod/
