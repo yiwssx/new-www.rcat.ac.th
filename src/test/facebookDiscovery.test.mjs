@@ -303,7 +303,7 @@ describe("protected read-only Facebook discovery", () => {
       ["PREVIEW_HOST_INVALID", { picture: "https://private-host.invalid/image" }],
       ["PERMALINK_MISSING", { permalink_url: null }],
       ["PERMALINK_FORMAT_INVALID", { permalink_url: "not-a-url" }],
-      ["PERMALINK_RELATIVE", { permalink_url: "/reel/" + id(1) }],
+      ["PERMALINK_RELATIVE_UNSAFE", { permalink_url: "//private.invalid/reel/" + id(1) }],
       ["PERMALINK_UNSAFE", { permalink_url: "https://private.invalid/reel/" + id(1) }],
       ["PERMALINK_QUERY", { permalink_url: reel.permalink_url + "?private=query" }],
       ["PERMALINK_ID_MISMATCH", { permalink_url: "https://www.facebook.com/reel/" + id(2) }],
@@ -358,6 +358,54 @@ describe("protected read-only Facebook discovery", () => {
       }
     });
     expect(a.logs()).not.toContain("private-mixed");
+  });
+  it("normalizes only the exact root-relative Reel while preserving existing source and dedup gates", async () => {
+    const path = "/reel/" + id(1);
+    for (const suffix of ["", "/"]) {
+      const relative = { ...reel, permalink_url: path + suffix };
+      const absolute = { ...reel, permalink_url: "https://www.facebook.com" + path + suffix };
+      const expected = await runner([batch([absolute])], reels).run();
+      const actual = await runner([batch([relative])], reels).run();
+      expect(actual).toEqual(expected);
+      expect(actual.reviews[0].permalink).toBe(absolute.permalink_url);
+      const row = { ...snapshot[0], canonical_url: absolute.permalink_url };
+      expect(await runner([batch([relative])], reels, [row]).run()).toMatchObject({ reviews: [], duplicates: 1 });
+    }
+    const invalid = [
+      "/reel/" + id(2),
+      "//private.invalid" + path,
+      "/watch/" + id(1),
+      "/videos/" + id(1),
+      "/reel/../reel/" + id(1),
+      "/reel/%2e%2e/reel/" + id(1),
+      "/reel/%31" + id(1).slice(1),
+      "/reel/\\reel/" + id(1),
+      path + "?private=query",
+      path + "#private-fragment",
+      path + "\n",
+      "/user:password@private.invalid" + path
+    ];
+    const rows = invalid.map((permalink_url) => ({ ...reel, permalink_url }));
+    rows.push({ ...reel, permalink_url: path, description: null });
+    rows.push({ ...reel, permalink_url: path, privacy: { value: "SELF" } });
+    rows.push({ ...reel, permalink_url: path, from: { id: link } });
+    const r = runner([batch(rows.slice(0, 10), "a"), batch(rows.slice(10))], reels);
+    expect(await r.run()).toMatchObject({ excluded: rows.length, reviews: [], duplicates: 0 });
+    const line = r
+      .logs()
+      .split("\n")
+      .find((value) => value.startsWith("REELS_EXCLUSION_REASONS="));
+    const report = JSON.parse(line.slice("REELS_EXCLUSION_REASONS=".length).split(";")[0]);
+    expect(report.primary).toEqual({
+      PERMALINK_ID_MISMATCH: 1,
+      PERMALINK_PATH_UNSUPPORTED: 2,
+      PERMALINK_RELATIVE_UNSAFE: 9,
+      DESCRIPTION_MISSING: 1,
+      PRIVACY_NOT_PUBLIC: 1,
+      OWNER_NOT_IN_SCOPE: 1
+    });
+    expect(report.overlapping).toEqual(report.primary);
+    expect(r.logs()).not.toMatch(/private|password|%2e|10000000|fixture-graph|signature/);
   });
   it("reports unsupported or unavailable reads with safe diagnostics only", async () => {
     const r = runner([Response.json({ error: { code: 100, message: "sensitive" } }, { status: 400 })], reels);

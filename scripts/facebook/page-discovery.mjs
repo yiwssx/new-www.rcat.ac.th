@@ -42,6 +42,29 @@ function preview(raw) {
   }
 }
 
+// A Graph Video may return a root-relative Reel pathname. Only the exact
+// verified numeric identity may acquire the fixed provider origin; never
+// resolve arbitrary relative URLs (which would normalize traversal).
+function providerReelPermalink(videoId, raw) {
+  if (typeof raw === "string" && raw.startsWith("/")) {
+    const path = "/reel/" + videoId;
+    if (raw !== path && raw !== path + "/") throw new Error("IMPORT_PERMALINK_INVALID");
+    return canonicalFacebookReel(videoId, "https://www.facebook.com" + raw);
+  }
+  return canonicalFacebookReel(videoId, raw);
+}
+
+function relativeReelRejection(raw) {
+  if (
+    !/^\/[A-Za-z0-9_./-]+$/.test(raw) ||
+    /\s/.test(raw) ||
+    raw.includes("//") ||
+    raw.split("/").some((segment) => segment === "." || segment === "..")
+  )
+    return "PERMALINK_RELATIVE_UNSAFE";
+  return /^\/reel\/\d{8,25}\/?$/.test(raw) ? "PERMALINK_ID_MISMATCH" : "PERMALINK_PATH_UNSUPPORTED";
+}
+
 // Diagnostics only: the source() gate remains the sole acceptance decision.
 // Count fixed rejection labels, never provider data or excluded identities.
 function reelRejectionReasons(scope, row, token) {
@@ -83,27 +106,29 @@ function reelRejectionReasons(scope, row, token) {
   const permalink = row?.permalink_url;
   if (permalink == null || permalink === "") reasons.push("PERMALINK_MISSING");
   else if (typeof permalink !== "string" || permalink.length > 4096) reasons.push("PERMALINK_FORMAT_INVALID");
-  else if (permalink.startsWith("/") && !permalink.startsWith("//")) reasons.push("PERMALINK_RELATIVE");
   else if (validId) {
     try {
-      canonicalFacebookReel(id, permalink);
+      providerReelPermalink(id, permalink);
     } catch {
-      try {
-        const url = new URL(permalink);
-        if (
-          url.protocol !== "https:" ||
-          url.username ||
-          url.password ||
-          url.port ||
-          url.hash ||
-          !["www.facebook.com", "facebook.com", "m.facebook.com", "web.facebook.com"].includes(url.hostname)
-        )
-          reasons.push("PERMALINK_UNSAFE");
-        else if (url.search) reasons.push("PERMALINK_QUERY");
-        else if (/^\/reel\/\d{8,25}\/?$/.test(url.pathname)) reasons.push("PERMALINK_ID_MISMATCH");
-        else reasons.push("PERMALINK_PATH_UNSUPPORTED");
-      } catch {
-        reasons.push("PERMALINK_FORMAT_INVALID");
+      if (permalink.startsWith("/")) reasons.push(relativeReelRejection(permalink));
+      else {
+        try {
+          const url = new URL(permalink);
+          if (
+            url.protocol !== "https:" ||
+            url.username ||
+            url.password ||
+            url.port ||
+            url.hash ||
+            !["www.facebook.com", "facebook.com", "m.facebook.com", "web.facebook.com"].includes(url.hostname)
+          )
+            reasons.push("PERMALINK_UNSAFE");
+          else if (url.search) reasons.push("PERMALINK_QUERY");
+          else if (/^\/reel\/\d{8,25}\/?$/.test(url.pathname)) reasons.push("PERMALINK_ID_MISMATCH");
+          else reasons.push("PERMALINK_PATH_UNSUPPORTED");
+        } catch {
+          reasons.push("PERMALINK_FORMAT_INVALID");
+        }
       }
     }
   }
@@ -133,7 +158,7 @@ function source(scope, row, reels, token) {
   if (reels) {
     if (!publicSource(scope, row, row.published) || !preview(row.picture)) return null;
     try {
-      permalink = canonicalFacebookReel(postId, row.permalink_url);
+      permalink = providerReelPermalink(postId, row.permalink_url);
     } catch {
       return null;
     }
