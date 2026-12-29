@@ -43,7 +43,7 @@ export function parseFacebookImportScope(raw: unknown) {
   };
 }
 export type FacebookImportScope = ReturnType<typeof parseFacebookImportScope>;
-export function canonicalFacebookPermalink(scope: FacebookImportScope, postId: string, raw: unknown) {
+function facebookUrl(postId: string, raw: unknown) {
   if (typeof raw !== "string" || raw.length > 4096 || !FACEBOOK_ID.test(postId))
     throw new Error("IMPORT_PERMALINK_INVALID");
   const url = new URL(raw);
@@ -56,6 +56,18 @@ export function canonicalFacebookPermalink(scope: FacebookImportScope, postId: s
     !FACEBOOK_HOSTS.has(url.hostname)
   )
     throw new Error("IMPORT_PERMALINK_INVALID");
+  return url;
+}
+
+export function canonicalFacebookReel(videoId: string, raw: unknown) {
+  const url = facebookUrl(videoId, raw);
+  if (url.search || (url.pathname !== "/reel/" + videoId && url.pathname !== "/reel/" + videoId + "/"))
+    throw new Error("IMPORT_PERMALINK_INVALID");
+  return url.href;
+}
+
+export function canonicalFacebookPermalink(scope: FacebookImportScope, postId: string, raw: unknown) {
+  const url = facebookUrl(postId, raw);
   const p = url.pathname.split("/").filter(Boolean);
   const path = p.length === 3 && p[1] === "posts" && p[2] === postId && scope.permalinkIds.has(p[0]);
   const query =

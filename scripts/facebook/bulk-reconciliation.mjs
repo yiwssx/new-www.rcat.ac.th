@@ -25,7 +25,7 @@ function validatedBatch(rows) {
   return rows;
 }
 
-export function reconcileFacebookCandidates(snapshot, candidates) {
+export function validateFacebookSnapshot(snapshot) {
   if (!Array.isArray(snapshot) || !snapshot.length || snapshot.some((row) => row?.snapshot_total !== snapshot.length)) {
     throw new Error("Expected a complete authoritative contents snapshot");
   }
@@ -38,7 +38,9 @@ export function reconcileFacebookCandidates(snapshot, candidates) {
       throw new Error("Snapshot is missing reconciliation columns");
     }
   }
-
+}
+export function reconcileFacebookCandidates(snapshot, candidates) {
+  validateFacebookSnapshot(snapshot);
   const seenSlugs = new Set();
   const seenUrls = new Set();
   const seenSourceKeys = new Set();
@@ -72,7 +74,9 @@ export function reconcileFacebookCandidates(snapshot, candidates) {
       return (
         row.id === candidate.id ||
         row.slug === slug ||
-        row.slug.toLowerCase().endsWith(`-${postId.toLowerCase()}`) ||
+        sourceKeys.some((key) =>
+          [row.id, row.slug].some((value) => value.toLowerCase().endsWith(`-${key.toLowerCase()}`))
+        ) ||
         urls.has(row.canonical_url) ||
         row.canonical_url.toLowerCase().includes(`/posts/${postId.toLowerCase()}`) ||
         sourceKeys.some((key) => key.length > 5 && row.canonical_url.includes(key))
