@@ -227,10 +227,7 @@ describe("protected read-only Facebook discovery", () => {
   });
   it("treats exact Reel paths as duplicates and other numeric or query matches as ambiguous", async () => {
     const row = (canonical_url) => [{ ...snapshot[0], canonical_url }];
-    for (const canonical of [
-      "https://m.facebook.com/reel/" + id(1),
-      "https://www.facebook.com/reel/" + id(1) + "/"
-    ]) {
+    for (const canonical of ["https://m.facebook.com/reel/" + id(1), "https://www.facebook.com/reel/" + id(1) + "/"]) {
       expect(await runner([batch([reel])], reels, row(canonical)).run()).toMatchObject({
         duplicates: 1,
         ambiguous: 0,
