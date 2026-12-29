@@ -139,17 +139,19 @@ describe("workflow inventory governance", () => {
     expect(trigger).toContain("- verify-disabled");
     expect(trigger).toContain("- publish-one");
     expect(trigger).toContain("- graph-probe");
+    expect(trigger).toContain("- rotate-graph");
     expect(trigger).toContain("post_id:");
     expect(trigger).toContain("category:");
-    expect(workflow.match(/github\.ref == 'refs\/heads\/main'/g)).toHaveLength(6);
-    expect(workflow.match(/persist-credentials: false/g)).toHaveLength(6);
-    expect(workflow.match(/test "\$GITHUB_SHA" = "\$EXPECTED_SHA"/g)).toHaveLength(6);
-    expect(workflow.match(/git ls-remote --exit-code origin refs\/heads\/main/g)).toHaveLength(6);
+    expect(workflow.match(/github\.ref == 'refs\/heads\/main'/g)).toHaveLength(7);
+    expect(workflow.match(/persist-credentials: false/g)).toHaveLength(7);
+    expect(workflow.match(/test "\$GITHUB_SHA" = "\$EXPECTED_SHA"/g)).toHaveLength(7);
+    expect(workflow.match(/git ls-remote --exit-code origin refs\/heads\/main/g)).toHaveLength(7);
     const [mediaPreflight = "", remaining = ""] = workflow.split("\n  graph:\n");
     const [graph = "", mediaAndTests = ""] = remaining.split("\n  media:\n");
     const [media = "", testJobs = ""] = mediaAndTests.split("\n  verify-disabled:\n");
     const [disabled = "", publishAndProbe = ""] = testJobs.split("\n  publish-one:\n");
-    const [publish = "", probe = ""] = publishAndProbe.split("\n  graph-probe:\n");
+    const [publish = "", probeAndRotate = ""] = publishAndProbe.split("\n  graph-probe:\n");
+    const [probe = "", rotate = ""] = probeAndRotate.split("\n  rotate-graph:\n");
     expect(mediaPreflight).toContain("environment: cloudflare-web-standby");
     expect(mediaPreflight).toContain("inputs.operation == 'preflight' || inputs.operation == 'provision-disabled'");
     expect(mediaPreflight).toContain("provision-automation-secrets.mjs media-preflight");
@@ -193,6 +195,17 @@ describe("workflow inventory governance", () => {
     expect(probe).toContain("environment: production");
     expect(probe.match(/secrets\.[A-Z_]+/g)).toEqual(["secrets.FACEBOOK_IMPORT_GRAPH_TOKEN"]);
     expect(probe).toContain("graph-read-probe.mjs");
+    expect(rotate).toContain("inputs.operation == 'rotate-graph'");
+    expect(rotate).toContain("environment: production");
+    expect(rotate.match(/secrets\.[A-Z0-9_]+/g)).toEqual([
+      "secrets.CLOUDFLARE_ACCOUNT_ID",
+      "secrets.CLOUDFLARE_API_TOKEN",
+      "secrets.RCAT_PRODUCTION_D1_DATABASE_ID",
+      "secrets.FACEBOOK_IMPORT_GRAPH_TOKEN"
+    ]);
+    expect(rotate).toContain("rotate-graph-token.mjs");
+    expect(rotate).toContain("EXPECTED_WORKER_VERSION:");
+    expect(rotate).toContain("EXPECTED_SCRIPT_ETAG:");
     expect(workflow).not.toContain("FACEBOOK_IMPORT_ENABLED");
     expect(workflow).not.toMatch(
       /continue-on-error:|actions\/upload-artifact|outputs:|wrangler\s+(?:deploy|d1|delete)|clasp\s+(?:push|deploy)|vercel\s+--prod/
