@@ -145,15 +145,16 @@ describe("workflow inventory governance", () => {
     expect(trigger).toContain("- graph-probe");
     expect(trigger).toContain("- discovery");
     expect(trigger).toContain("- reels-probe");
+    expect(trigger).toContain("- shared-probe");
     expect(trigger).toContain("- rotate-graph");
     expect(trigger).toContain("- diagnose");
     expect(trigger).toContain("- verify-existing");
     expect(trigger).toContain("post_id:");
     expect(trigger).toContain("category:");
-    expect(workflow.match(/github\.ref == 'refs\/heads\/main'/g)).toHaveLength(10);
-    expect(workflow.match(/persist-credentials: false/g)).toHaveLength(10);
-    expect(workflow.match(/test "\$GITHUB_SHA" = "\$EXPECTED_SHA"/g)).toHaveLength(10);
-    expect(workflow.match(/git ls-remote --exit-code origin refs\/heads\/main/g)).toHaveLength(10);
+    expect(workflow.match(/github\.ref == 'refs\/heads\/main'/g)).toHaveLength(11);
+    expect(workflow.match(/persist-credentials: false/g)).toHaveLength(11);
+    expect(workflow.match(/test "\$GITHUB_SHA" = "\$EXPECTED_SHA"/g)).toHaveLength(11);
+    expect(workflow.match(/git ls-remote --exit-code origin refs\/heads\/main/g)).toHaveLength(11);
     const [mediaPreflight = "", remaining = ""] = workflow.split("\n  graph:\n");
     const [graph = "", mediaAndTests = ""] = remaining.split("\n  media:\n");
     const [media = "", testJobs = ""] = mediaAndTests.split("\n  verify-disabled:\n");
@@ -162,7 +163,15 @@ describe("workflow inventory governance", () => {
     const [probe = "", rotateAndDiagnose = ""] = probeAndRotate.split("\n  rotate-graph:\n");
     const [rotate = "", diagnoseAndExisting = ""] = rotateAndDiagnose.split("\n  diagnose:\n");
     const [diagnose = "", tail = ""] = diagnoseAndExisting.split("\n  verify-existing:\n");
-    const [existing = "", discovery = ""] = tail.split("\n  discovery:\n");
+    const [existing = "", discoveryAndShared = ""] = tail.split("\n  discovery:\n");
+    const [discovery = "", shared = ""] = discoveryAndShared.split("\n  shared-probe:\n");
+    expect(shared).toContain("github.ref == 'refs/heads/main' && inputs.operation == 'shared-probe'");
+    expect(shared).toContain("name: production\n      deployment: false");
+    expect(shared.match(/secrets\.[A-Z0-9_]+/g)).toEqual(["secrets.FACEBOOK_IMPORT_GRAPH_TOKEN"]);
+    expect(shared).toContain("run: node scripts/facebook/shared-read-probe.mjs");
+    expect(shared).not.toMatch(
+      /publish-one|publish-reel|verify-publish-post|rotate-graph|provision-automation|inputs\.(post_id|category|reel_source_digest|reel_editorial_review)/
+    );
     expect(discovery).toContain(
       "github.ref == 'refs/heads/main' && (inputs.operation == 'discovery' || inputs.operation == 'reels-probe')"
     );

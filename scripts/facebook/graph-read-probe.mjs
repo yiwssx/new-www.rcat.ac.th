@@ -21,7 +21,11 @@ const LABELS = new Set([
   "RECENT_POSTS",
   "PAGE_POSTS",
   "PAGE_REELS",
-  "REEL_DETAIL"
+  "REEL_DETAIL",
+  "SHARED_POSTS",
+  "SHARED_FEED",
+  "SHARED_ORIGIN_POST",
+  "SHARED_ORIGIN_VIDEO"
 ]);
 const MAX_BYTES = 1024 * 1024;
 export const PAGE_LIMIT = 10;
@@ -49,15 +53,19 @@ export async function boundedJson(response, maximum = MAX_BYTES) {
   }
 }
 export async function graphRead(fetcher, token, path, fields, label, limit, paging = {}) {
-  const discovery = label === "PAGE_REELS" || label === "PAGE_POSTS";
+  const discovery = ["PAGE_REELS", "PAGE_POSTS", "SHARED_POSTS", "SHARED_FEED"].includes(label);
   const allowed =
     label === "PAGE_REELS"
       ? /^\d{8,25}\/video_reels$/
-      : label === "PAGE_POSTS"
+      : label === "PAGE_POSTS" || label === "SHARED_POSTS"
         ? /^\d{8,25}\/posts$/
-        : label === "REEL_DETAIL"
+        : label === "REEL_DETAIL" || label === "SHARED_ORIGIN_VIDEO"
           ? /^\d{8,25}$/
-          : /^(?:me|\d{8,25}(?:_\d{8,25}|\/posts))$/;
+          : label === "SHARED_ORIGIN_POST"
+            ? /^\d{8,25}_\d{8,25}$/
+            : label === "SHARED_FEED"
+              ? /^\d{8,25}\/feed$/
+              : /^(?:me|\d{8,25}(?:_\d{8,25}|\/posts))$/;
   if (!LABELS.has(label) || !allowed.test(path) || (discovery && limit !== PAGE_LIMIT))
     throw new Error("GRAPH_PROBE_REFUSED");
   const url = new URL(FACEBOOK_IMPORT_GRAPH + "/" + path);
