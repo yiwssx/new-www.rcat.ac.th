@@ -100,6 +100,10 @@ const ANALYTICS_PATHS = new Set([
 ]);
 const MAX_ANALYTICS_BYTES = 16 * 1024;
 
+export function isPublicAnalyticsPath(pathname: string) {
+  return ANALYTICS_PATHS.has(pathname);
+}
+
 function publicApiError(status: number, error: string, headers?: Record<string, string>) {
   return Response.json(
     { error },
@@ -139,7 +143,7 @@ export async function handlePublicApiCandidate(
   trustedClientIp?: string
 ): Promise<Response> {
   const url = new URL(request.url);
-  const write = ANALYTICS_PATHS.has(url.pathname);
+  const write = isPublicAnalyticsPath(url.pathname);
   const read = isPublicReadPath(url.pathname);
   if (
     url.origin !== SITE_ORIGIN ||

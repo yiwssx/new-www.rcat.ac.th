@@ -5,7 +5,7 @@ import vercel from "../../vercel.json" with { type: "json" };
 import { createReleaseSelection } from "./release-selection.mjs";
 import { providerPaused } from "./release-parity.mjs";
 import { SITE_ORIGIN } from "./production-boundary.mjs";
-import { isPublicReadPath } from "./ssr-transport.ts";
+import { isPublicAnalyticsPath, isPublicReadPath } from "./ssr-transport.ts";
 
 const STATIC_ROUTES = new Set(registry.routes.map(({ path }) => path));
 const RESERVED = new Set([
@@ -112,6 +112,51 @@ export function isComplaintRuntimePath(request) {
   );
 }
 
+// ASVS 2.2.1 / 4.1.3: same-origin browser calls from an existing Candidate
+// tab must keep using the canonical Cloudflare Public API after Primary recovery.
+// The primary SSR deployment is not the owner of these endpoints.
+function isCanonicalPublicApiRequest(request, kind) {
+  if (kind === "api") return true;
+  const url = new URL(request.url);
+  const origin = request.headers.get("Origin");
+  return (
+    url.origin === SITE_ORIGIN &&
+    isPublicAnalyticsPath(url.pathname) &&
+    ["POST", "OPTIONS"].includes(request.method) &&
+    !url.search &&
+    !request.headers.has("Authorization") &&
+    !request.headers.has("Range") &&
+    (origin === null || origin === SITE_ORIGIN)
+  );
+}
+
+function publicApiRequest(request) {
+  const headers = new Headers({ Accept: "application/json" });
+  for (const name of ["Origin", "Content-Type"]) {
+    const value = request.headers.get(name);
+    if (value !== null) headers.set(name, value);
+  }
+  // No caller cookies, credentials, forwarding or ingress assertions. The
+  // binding adapter supplies trusted ingress; the existing API owns validation.
+  return new Request(request, { headers, redirect: "manual" });
+}
+
+// CSP reporting is a separate handler, not a JSON analytics or complaint write.
+// Like complaint, select its handler before dispatch without any write replay.
+function isCspReportRuntimePath(request) {
+  const url = new URL(request.url);
+  const origin = request.headers.get("Origin");
+  return (
+    url.origin === SITE_ORIGIN &&
+    url.pathname === "/api/csp-report" &&
+    !url.search &&
+    request.method === "POST" &&
+    !request.headers.has("Range") &&
+    !request.headers.has("Authorization") &&
+    (origin === null || origin === SITE_ORIGIN)
+  );
+}
+
 function unavailable() {
   return new Response(null, {
     status: 503,
@@ -194,7 +239,16 @@ export function createPublicFailover({
   return async (request, handlers) => {
     const { primary, standby } = handlers;
     const kind = publicFailoverKind(request);
-    if (!kind && !(release && (isCmsRuntimePath(request) || isComplaintRuntimePath(request))))
+    // No runtime probe or fallback for the shared API receiver. In particular,
+    // a 429/5xx or ambiguous analytics outcome is final, not a second write.
+    if (release && isCanonicalPublicApiRequest(request, kind)) {
+      if (request.signal.aborted) return unavailable();
+      return standby(publicApiRequest(request));
+    }
+    if (
+      !kind &&
+      !(release && (isCmsRuntimePath(request) || isComplaintRuntimePath(request) || isCspReportRuntimePath(request)))
+    )
       return primary(request, request.signal);
     if (request.signal.aborted) return unavailable();
 

@@ -226,7 +226,7 @@ test("CMS auto selection remains a positive allowlist, not public replay or a ca
     "/complaint",
     "/api/admin-proxy?_rcatPath=/admin",
     "/api/cms-auth/login?_vercel_share=secret",
-    "/api/public/site-view"
+    "/api/public/site-view?unexpected=1"
   ]) {
     const r = new Request(SITE + path, { method: "POST", body: "fixture", headers: { "X-RCAT-Failover": "standby" } });
     assert.equal((await auto(r, upstream)).status, 402, path);
