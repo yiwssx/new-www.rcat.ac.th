@@ -7,17 +7,17 @@ release, or production constraints.
 
 ## Wave A primary skills
 
-| Skill | Upstream | Pinned source |
-| --- | --- | --- |
-| `workers-best-practices` | `cloudflare/skills` | `47dfc2ce969bf62acf8bc231198ade4bb02712e0` |
-| `router-query` | `TanStack/router` | `430068e494b44e5289d40523455f29e2fbd9bd6f` |
-| `codebase-design` | `mattpocock/skills` | `4536c43243015826ff5a107fa6379f3f2419ae6c` |
-| `improve-codebase-architecture` | `mattpocock/skills` | `4536c43243015826ff5a107fa6379f3f2419ae6c` |
-| `vite` | `antfu/skills` | `891e3274dce6202665d6ad8bf5c5e629c102f31f` |
-| `vitest` | `antfu/skills` | `891e3274dce6202665d6ad8bf5c5e629c102f31f` |
-| `security-guidance` | `OWASP/secure-agent-playbook` | `65d4efd2cd0b081d52101e9708792b944e4ddebb` |
-| `security-audit` | `cloudflare/security-audit-skill` | `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` |
-| `frontend-accessibility-best-practices` | `sergiodxa/agent-skills` | `40e21b46189d5c7de6610b68a25280af863f8775` |
+| Skill                                   | Upstream                          | Pinned source                              |
+| --------------------------------------- | --------------------------------- | ------------------------------------------ |
+| `workers-best-practices`                | `cloudflare/skills`               | `47dfc2ce969bf62acf8bc231198ade4bb02712e0` |
+| `router-query`                          | `TanStack/router`                 | `430068e494b44e5289d40523455f29e2fbd9bd6f` |
+| `codebase-design`                       | `mattpocock/skills`               | `4536c43243015826ff5a107fa6379f3f2419ae6c` |
+| `improve-codebase-architecture`         | `mattpocock/skills`               | `4536c43243015826ff5a107fa6379f3f2419ae6c` |
+| `vite`                                  | `antfu/skills`                    | `891e3274dce6202665d6ad8bf5c5e629c102f31f` |
+| `vitest`                                | `antfu/skills`                    | `891e3274dce6202665d6ad8bf5c5e629c102f31f` |
+| `security-guidance`                     | `OWASP/secure-agent-playbook`     | `65d4efd2cd0b081d52101e9708792b944e4ddebb` |
+| `security-audit`                        | `cloudflare/security-audit-skill` | `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` |
+| `frontend-accessibility-best-practices` | `sergiodxa/agent-skills`          | `40e21b46189d5c7de6610b68a25280af863f8775` |
 
 ## Pre-Wave-A retained skills
 
@@ -42,12 +42,12 @@ These skills are maintained in this repository rather than vendored from an
 upstream project. They encode RCAT-specific execution and architecture
 constraints while pointing to canonical repository files for mutable details.
 
-| Skill                          | Ownership | Purpose                                                                                                       |
-| ------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------- |
-| `rcat-workstream-governance`  | RCAT      | Durable tracker/branch/PR/CI/merge and cross-session execution rules                                         |
-| `rcat-cloudflare-d1`           | RCAT      | Worker/D1 ownership, migrations, protected production identity, release, rollback, and recovery               |
-| `rcat-admin-ui`                | RCAT      | Admin MUI/Tailwind boundary, responsive UX, feedback, accessibility, states, and bundle governance            |
-| `rcat-public-routing-ssr`      | RCAT      | Shared Public route registry, TanStack Router/Query, SSR/hydration, Vercel routing, SEO, sitemap, and slugs   |
+| Skill                        | Ownership | Purpose                                                                                                     |
+| ---------------------------- | --------- | ----------------------------------------------------------------------------------------------------------- |
+| `rcat-workstream-governance` | RCAT      | Durable GitHub Issue/branch/PR/CI/merge and cross-session execution rules                                   |
+| `rcat-cloudflare-d1`         | RCAT      | Worker/D1 ownership, migrations, protected production identity, release, rollback, and recovery             |
+| `rcat-admin-ui`              | RCAT      | Admin MUI/Tailwind boundary, responsive UX, feedback, accessibility, states, and bundle governance          |
+| `rcat-public-routing-ssr`    | RCAT      | Shared Public route registry, TanStack Router/Query, SSR/hydration, Vercel routing, SEO, sitemap, and slugs |
 
 RCAT-owned skills should avoid copying fast-changing PR, deployment, or release
 status. They should reference root `AGENTS.md`, current project-state documents,

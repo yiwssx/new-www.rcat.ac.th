@@ -1,4 +1,6 @@
-# Documentation consolidation and reconciliation — file audit
+# Documentation consolidation and reconciliation — historical file audit
+
+This dated manifest preserves the historical 2026-12-05 audit disposition; it is not a live inventory or work tracker. The original unmodified record is retained at [exact pre-retirement main](https://github.com/yiwssx/new-www.rcat.ac.th/blob/e03c17f34f78787d6ef9e7b28772543762e90851/docs/workstreams/documentation-reconciliation-audit-manifest.md). PR [#853](https://github.com/yiwssx/new-www.rcat.ac.th/pull/853) subsequently merged. The counts and checkpoint statuses below are intentionally historical.
 
 Status: **SEMANTIC AUDIT COMPLETE / RELEASE GATES PENDING**. Final reviewed tree is based on PR head `3eed97260d789dd24aaac051b0a58548e0462c1c`. All surviving Markdown files have a closed disposition. Historical records are preserved by immutable links. This is documentation audit closure, not a claim of final-head CI, merge, live field acceptance or production mutation.
 

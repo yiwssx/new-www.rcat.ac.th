@@ -4,11 +4,11 @@
 
 **ข้อห้าม:** ห้ามโอนโดเมน .ac.th, เปลี่ยน Nameserver, เปิดใช้งาน Pending Zone ที่ไม่ใช่ของผู้ดูแลเดิม หรือแก้ DNS Production โดยพลการ
 
-**บันทึกประวัติการส่งมอบ:** คู่มือนี้เป็นหลักฐาน ณ วันที่ระบุ ไม่ใช่คำสั่งให้ดำเนินการ DNS ซ้ำ ระบบ automatic public failover เปิดใช้งานแล้วเมื่อ 4 ธันวาคม 2569 ให้ใช้ [Failover Tracker](../workstreams/cloudflare-failover-parity-tracker.md) และ [Runtime Deployment Guide](../deployment/runtime-deployment-guide.md) เป็นข้อมูลปัจจุบัน
+**บันทึกประวัติการส่งมอบ:** คู่มือนี้เป็นหลักฐาน ณ วันที่ระบุ ไม่ใช่คำสั่งให้ดำเนินการ DNS ซ้ำ ระบบ automatic public failover เปิดใช้งานแล้วเมื่อ 4 ธันวาคม 2569 ให้ใช้ [Master Issue #905](https://github.com/yiwssx/new-www.rcat.ac.th/issues/905) and [historical failover evidence](https://github.com/yiwssx/new-www.rcat.ac.th/blob/e03c17f34f78787d6ef9e7b28772543762e90851/docs/workstreams/cloudflare-failover-parity-tracker.md) และ [Runtime Deployment Guide](../deployment/runtime-deployment-guide.md) เป็นข้อมูลปัจจุบัน
 
 ## ขอบเขตประวัติศาสตร์ของคู่มือนี้
 
-ขั้นตอน คำสั่ง Route และพฤติกรรม CSR ด้านล่างเป็นหลักฐานแผนส่งมอบเดิม ไม่ใช่ขั้นตอนเปิดใช้หรือ rollback ของ SaaS Gateway ปัจจุบัน ห้ามนำไปดำเนินการซ้ำ การกู้คืนอัตโนมัติปัจจุบันใช้ private parity candidate ตาม allowlist (รวม sitemap ที่เข้าเงื่อนไข) และ protected version rollback ตาม Failover Tracker โดยไม่ replay protected writes.
+ขั้นตอน คำสั่ง Route และพฤติกรรม CSR ด้านล่างเป็นหลักฐานแผนส่งมอบเดิม ไม่ใช่ขั้นตอนเปิดใช้หรือ rollback ของ SaaS Gateway ปัจจุบัน ห้ามนำไปดำเนินการซ้ำ การกู้คืนอัตโนมัติปัจจุบันใช้ private parity candidate ตาม allowlist (รวม sitemap ที่เข้าเงื่อนไข) และ protected version rollback ตามหลักฐานใน Issue #905 โดยไม่ replay protected writes.
 
 ## ความรับผิดชอบ
 

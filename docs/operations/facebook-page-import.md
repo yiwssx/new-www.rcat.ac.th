@@ -112,7 +112,7 @@ Before an approved production import, create and store a D1 backup/export using 
 
 ## Production Import
 
-Production import is a deliberate mutating operator action. The completed 129-record November–December 2026 batch is historical evidence in [the batch tracker](../workstreams/facebook-batch-thumbnail-tracker.md), not a queue to replay. Run it only after the generated SQL/report have been reviewed, the backup/recovery path is ready, and the operation is explicitly approved.
+Production import is a deliberate mutating operator action. The completed 129-record November–December 2026 batch is historical evidence in [the immutable historical batch record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/e03c17f34f78787d6ef9e7b28772543762e90851/docs/workstreams/facebook-batch-thumbnail-tracker.md), not a queue to replay. Run it only after the generated SQL/report have been reviewed, the backup/recovery path is ready, and the operation is explicitly approved.
 
 ### Mandatory read-budget and reconciliation preflight
 

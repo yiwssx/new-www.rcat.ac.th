@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -80,6 +80,25 @@ const staleProductionD1Command =
 const stalePreviewD1Command = /d1\s+(?:migrations\s+apply|execute)[\s\S]{0,100}--env\s+preview/i;
 
 describe("current project-state consistency", () => {
+  it("uses GitHub Issues rather than Markdown trackers for workstream state", () => {
+    const governanceSkill = readFileSync(
+      join(repositoryRoot, ".agents/skills/rcat-workstream-governance/SKILL.md"),
+      "utf8"
+    );
+    for (const guidance of [agents, copilotInstructions, canonicalState, governanceSkill]) {
+      expect(guidance).toContain("GitHub Issues are the sole work-tracking source of truth");
+    }
+    expect(agents).not.toMatch(/create a concise tracker under/);
+    expect(governanceSkill).not.toContain("Search `docs/workstreams/`");
+
+    const trackedDocs = readdirSync(join(repositoryRoot, "docs"), { recursive: true });
+    expect(trackedDocs.filter((path) => /(?:^|[\\/])[^\\/]*tracker\.md$/i.test(String(path)))).toEqual([]);
+    expect(trackedDocs).toContain(join("workstreams", "documentation-reconciliation-audit-manifest.md"));
+    for (const [path, source] of Object.entries(currentFacingSources)) {
+      const withoutImmutableLinks = source.replace(/https:\/\/github\.com\/[^\s)]+\/blob\/[0-9a-f]{40}\/[^\s)]+/g, "");
+      expect(withoutImmutableLinks, path).not.toMatch(/(?:docs\/|\.\.\/)workstreams\/[^\s)\x60]*tracker\.md/);
+    }
+  });
   it("keeps stale current-state/runtime language out of current-facing guidance", () => {
     for (const [relativePath, source] of Object.entries(currentFacingSources)) {
       for (const pattern of staleActiveStatusPatterns) {

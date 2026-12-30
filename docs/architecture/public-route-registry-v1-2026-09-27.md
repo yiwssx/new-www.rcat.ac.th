@@ -38,7 +38,7 @@ Non-indexable registered routes and system-owned roots are excluded from normali
 
 ### Public failover
 
-The automatic public failover policy also consumes the registry (`cloudflare/web-parity/automatic-public-failover.mjs`). Eligibility is separately constrained by that policy and must not be inferred solely from menu or sitemap flags. See the [failover tracker](../workstreams/cloudflare-failover-parity-tracker.md).
+The automatic public failover policy also consumes the registry (`cloudflare/web-parity/automatic-public-failover.mjs`). Eligibility is separately constrained by that policy and must not be inferred solely from menu or sitemap flags. See the [Master Issue #905](https://github.com/yiwssx/new-www.rcat.ac.th/issues/905) and [historical failover evidence](https://github.com/yiwssx/new-www.rcat.ac.th/blob/e03c17f34f78787d6ef9e7b28772543762e90851/docs/workstreams/cloudflare-failover-parity-tracker.md).
 
 ### CMS menu editor
 
