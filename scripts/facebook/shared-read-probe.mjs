@@ -42,11 +42,14 @@ function facebookPath(raw) {
 
 function videoPath(raw, id) {
   const path = facebookPath(raw) || (typeof raw === "string" && raw.startsWith("/") ? raw : "");
-  return (
-    path === "/reel/" + id ||
-    path === "/reel/" + id + "/" ||
-    new RegExp("^/[A-Za-z0-9._-]+/videos/" + id + "/?$").test(path)
-  );
+  const parts = path.endsWith("/") ? path.slice(0, -1).split("/") : path.split("/");
+  const video =
+    parts.length === 4 &&
+    parts[0] === "" &&
+    /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(parts[1]) &&
+    parts[2] === "videos" &&
+    parts[3] === id;
+  return path === "/reel/" + id || path === "/reel/" + id + "/" || video;
 }
 
 function attachments(row) {
@@ -116,6 +119,7 @@ export async function runSharedProbe(env, fetcher = fetch, log = console.log) {
   if (me.value?.id !== scope.pageId) throw new Error("GRAPH_PAGE_IDENTITY_REFUSED");
   const counts = { posts: 0, feed: 0, ownPublic: 0, excluded: 0, unresolved: 0, parents: 0, videos: 0, probed: 0 };
   const seen = new Set();
+  const observed = new Set();
   let available = 0;
   for (const [edge, label] of [
     ["posts", "SHARED_POSTS"],
@@ -136,16 +140,22 @@ export async function runSharedProbe(env, fetcher = fetch, log = console.log) {
         counts.excluded++;
         continue;
       }
-      if (seen.has(wrapper)) continue;
-      seen.add(wrapper);
-      counts.ownPublic++;
+      if (!seen.has(wrapper)) {
+        seen.add(wrapper);
+        counts.ownPublic++;
+      }
       const rel = relationship(row, scope);
+      const observation = JSON.stringify([wrapper, rel.state, rel.id]);
+      if (observed.has(observation)) continue;
+      observed.add(observation);
       if (!rel.kind) {
         // Ordinary posts with no parent and no shared/video signal are not reported.
         if (!row.parent_id && present(row.message, token) && !attachments(row).some((a) => a?.type === "share"))
           continue;
         counts.unresolved++;
-        log("SHARED_REVIEW=" + JSON.stringify({ wrapper, relationship: rel.state, publication: "NOT_AUTHORIZED" }));
+        log(
+          "SHARED_REVIEW=" + JSON.stringify({ wrapper, edge, relationship: rel.state, publication: "NOT_AUTHORIZED" })
+        );
         continue;
       }
       if (rel.kind === "post") counts.parents++;
@@ -165,6 +175,7 @@ export async function runSharedProbe(env, fetcher = fetch, log = console.log) {
         "SHARED_REVIEW=" +
           JSON.stringify({
             wrapper,
+            edge,
             relationship: rel.state,
             ...(evidence.publicProof && evidence.permalink ? { originId: rel.id } : {}),
             evidence,
