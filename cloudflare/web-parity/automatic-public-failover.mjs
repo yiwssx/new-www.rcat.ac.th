@@ -4,7 +4,12 @@ import registry from "../../config/public-routes.json" with { type: "json" };
 import vercel from "../../vercel.json" with { type: "json" };
 import { createReleaseSelection } from "./release-selection.mjs";
 import { providerPaused } from "./release-parity.mjs";
-import { SITE_ORIGIN } from "./production-boundary.mjs";
+import {
+  SITE_ORIGIN,
+  PUBLIC_API_RECEIVER_HEADER,
+  PUBLIC_API_RECEIVER_VALUE,
+  stripPublicApiReceiver
+} from "./production-boundary.mjs";
 import { isPublicAnalyticsPath, isPublicReadPath } from "./ssr-transport.ts";
 
 const STATIC_ROUTES = new Set(registry.routes.map(({ path }) => path));
@@ -244,7 +249,23 @@ export function createPublicFailover({
     if (release && isCanonicalPublicApiRequest(request, kind)) {
       if (request.signal.aborted) return unavailable();
       witness?.select("canonical-public-api");
-      return standby(publicApiRequest(request));
+      const response = stripPublicApiReceiver(await standby(publicApiRequest(request)));
+      // The canonical receiver is not an outage fallback. Only the selected
+      // existing private binding's successful, no-store JSON response may
+      // carry this gateway-owned provenance (not an upstream/caller assertion).
+      if (
+        response.ok &&
+        /^application\/json(?:\s*;|$)/i.test(response.headers.get("Content-Type") || "") &&
+        response.headers.get("Cache-Control") === "no-store" &&
+        !response.headers.has("X-RCAT-Gateway") &&
+        !response.headers.has("X-RCAT-Failover") &&
+        !response.headers.has("X-Vercel-Error")
+      ) {
+        const headers = new Headers(response.headers);
+        headers.set(PUBLIC_API_RECEIVER_HEADER, PUBLIC_API_RECEIVER_VALUE);
+        return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+      }
+      return response;
     }
     if (
       !kind &&

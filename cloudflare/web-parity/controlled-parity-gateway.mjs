@@ -7,6 +7,8 @@ import {
   SITE_ORIGIN,
   INGRESS_SECRET_HEADER,
   INGRESS_IP_HEADER,
+  PUBLIC_API_RECEIVER_HEADER,
+  stripPublicApiReceiver,
   makeParityBindingRequest,
   validIngressIp,
   validIngressSecret
@@ -73,7 +75,14 @@ async function fetchPrimary(original, fetchOrigin, signal = original.signal) {
   // query, remove untrusted routing metadata, then set our own bridge marker.
   const target = PRIMARY_ORIGIN + incoming.pathname + incoming.search;
   const outgoing = new Request(target, original);
-  for (const header of ["Host", "X-Forwarded-Host", "Forwarded", INGRESS_SECRET_HEADER, INGRESS_IP_HEADER]) {
+  for (const header of [
+    "Host",
+    "X-Forwarded-Host",
+    "Forwarded",
+    INGRESS_SECRET_HEADER,
+    INGRESS_IP_HEADER,
+    PUBLIC_API_RECEIVER_HEADER
+  ]) {
     outgoing.headers.delete(header);
   }
   outgoing.headers.set("X-RCAT-Origin-Bridge", "rcat-origin-v1");
@@ -106,7 +115,7 @@ async function fetchPrimary(original, fetchOrigin, signal = original.signal) {
       });
     }
   }
-  return restorePublicIndexing(original, response);
+  return stripPublicApiReceiver(restorePublicIndexing(original, response));
 }
 
 // Only the actual Cloudflare edge handler may supply the client IP. Caller
@@ -138,12 +147,13 @@ export function handleControlledParityGateway(
     }
     const forwarded = makeParityBindingRequest(original, env.PARITY_INGRESS_SECRET, trustedClientIp);
     const send = () => env.PARITY.fetch(forwarded);
-    return witness
+    const response = await (witness
       ? witness.dispatch(
           new URL(original.url).pathname === "/assets/rcat-parity-release.json" ? "candidateProbe" : "candidate",
           send
         )
-      : send();
+      : send());
+    return stripPublicApiReceiver(response);
   };
   if (env?.PARITY_MODE === "auto") {
     // Protected/non-eligible requests retain exact-one-runtime dispatch.

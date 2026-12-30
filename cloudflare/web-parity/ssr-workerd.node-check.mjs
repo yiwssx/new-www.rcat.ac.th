@@ -1113,10 +1113,13 @@ test(
               assert.equal(request.headers.get(INGRESS_IP_HEADER), "192.0.2.17");
               assert.equal(request.headers.get("cookie"), null);
               if (path === "/api/public/home" || path === "/api/public/shell")
-                return LocalResponse.json({ fixture: true });
+                return LocalResponse.json({ fixture: true }, { headers: { "Cache-Control": "no-store" } });
               if (path === "/api/public/site-view") {
                 assert.equal(request.method, "POST");
-                return LocalResponse.json({ recorded: true }, { status: 201 });
+                return LocalResponse.json(
+                  { recorded: true },
+                  { status: 201, headers: { "Cache-Control": "no-store" } }
+                );
               }
               return new LocalResponse(null, { status: 503 });
             }
@@ -1139,6 +1142,8 @@ test(
           headers: { "CF-Connecting-IP": "192.0.2.17", Cookie: "private-fixture" }
         });
         assert.equal(response.status, 200);
+        assert.equal(response.headers.get("X-RCAT-Public-API-Receiver"), "candidate");
+        assert.equal(response.headers.has("X-RCAT-Failover"), false);
         assert.deepEqual(await response.json(), { fixture: true });
       }
       const analytics = await mf.dispatchFetch(ORIGIN + "/api/public/site-view", {
@@ -1147,6 +1152,7 @@ test(
         body: '{"fixture":true}'
       });
       assert.equal(analytics.status, 201);
+      assert.equal(analytics.headers.get("X-RCAT-Public-API-Receiver"), "candidate");
       assert.deepEqual(await analytics.json(), { recorded: true });
       assert.deepEqual(calls, { primaryMarker: 1, candidateMarker: 1, primary: 11, candidate: 3 });
     } finally {

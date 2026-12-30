@@ -7,7 +7,7 @@ import {
   validateUploadedBindings,
   validateIndexablePrimaryWitness,
   validateSitemapPrimaryWitness,
-  validateEServiceFallbackWitness,
+  validateEServiceCanonicalApiWitness,
   readVersionOutput,
   guardedTransition
 } from "./live-gateway-release.mjs";
@@ -213,18 +213,25 @@ test("auto refresh requires a canonical primary XML sitemap and restores the pre
   );
 });
 
-test("outage refresh requires a fresh E-Service snapshot from automatic fallback, not a primary response", async () => {
+test("outage refresh requires fresh E-Service snapshot from the exact canonical receiver, not stale Gateway fallback", async () => {
   const now = Date.now();
   const statuses = Object.fromEntries(ESERVICE_PROBE_ORIGINS.map((origin) => [origin, "unknown"]));
-  const headers = { "X-RCAT-Failover": "circuit-open" };
-  await validateEServiceFallbackWitness(Response.json({ checkedAt: now, statuses }, { headers }), now);
+  const headers = { "X-RCAT-Public-API-Receiver": "candidate", "Cache-Control": "no-store" };
+  await validateEServiceCanonicalApiWitness(Response.json({ checkedAt: now, statuses }, { headers }), now);
   for (const response of [
     Response.json({ checkedAt: now, statuses }),
+    Response.json(
+      { checkedAt: now, statuses },
+      { headers: { "X-RCAT-Failover": "circuit-open", "Cache-Control": "no-store" } }
+    ),
+    Response.json({ checkedAt: now, statuses }, { headers: { ...headers, "X-RCAT-Failover": "circuit-open" } }),
+    Response.json({ checkedAt: now, statuses }, { headers: { ...headers, "Cache-Control": "public" } }),
+    Response.json({ checkedAt: now, statuses }, { headers: { ...headers, "X-RCAT-Public-API-Receiver": "primary" } }),
     Response.json({ checkedAt: now - 900000, statuses }, { headers }),
     Response.json({ checkedAt: now, statuses: {} }, { headers }),
     new Response("Payment required", { status: 402 })
   ])
-    await assert.rejects(validateEServiceFallbackWitness(response, now));
+    await assert.rejects(validateEServiceCanonicalApiWitness(response, now));
 });
 
 test("privacy observability fails closed for raw invocation capture, traces, external sinks or excessive sampling", async () => {

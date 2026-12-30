@@ -4,6 +4,8 @@ import { isIP } from "node:net";
 
 export const SITE_ORIGIN = "https://www.rcat.ac.th";
 export const CANONICAL_API_ORIGIN = "https://rcat-public-api-preview.rcat-digital.workers.dev";
+export const PUBLIC_API_RECEIVER_HEADER = "X-RCAT-Public-API-Receiver";
+export const PUBLIC_API_RECEIVER_VALUE = "candidate";
 export const INGRESS_SECRET_HEADER = "X-RCAT-Parity-Ingress";
 export const INGRESS_IP_HEADER = "X-RCAT-Parity-Client-IP";
 const CROSS_ZONE_IP = "2a06:98c0:3600::103";
@@ -17,6 +19,13 @@ const MEDIA_RESOURCES = new Set([
 ]);
 const MAX_EXTERNAL_BYTES = 8 * 1024 * 1024;
 const MAX_EXTERNAL_CALLS = 32;
+
+export function stripPublicApiReceiver(response) {
+  if (!response.headers.has(PUBLIC_API_RECEIVER_HEADER)) return response;
+  const headers = new Headers(response.headers);
+  headers.delete(PUBLIC_API_RECEIVER_HEADER);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
 
 export function validIngressSecret(value) {
   return typeof value === "string" && /^[A-Za-z0-9_-]{32,128}$/.test(value);
@@ -51,6 +60,7 @@ export function makeParityBindingRequest(request, secret, trustedIp) {
   for (const name of [
     INGRESS_SECRET_HEADER,
     INGRESS_IP_HEADER,
+    PUBLIC_API_RECEIVER_HEADER,
     "cf-connecting-ip",
     "x-forwarded-for",
     "x-real-ip",

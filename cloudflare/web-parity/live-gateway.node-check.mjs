@@ -924,3 +924,77 @@ test("CSP logging keeps the violation signal without any caller URI or arbitrary
   assert.deepEqual(events[0][1], { directive: "script-src-elem", disposition: "report", statusCode: 200 });
   assert.doesNotMatch(JSON.stringify(events), /private|token|secret|credential|https:/);
 });
+
+test("actual auto E-Service path carries canonical receiver provenance for release validation", async () => {
+  const { validateEServiceCanonicalApiWitness } = await import("./live-gateway-release.mjs");
+  const { ESERVICE_PROBE_ORIGINS } = await import("../../shared/eserviceReachability.ts");
+  const now = Date.now();
+  const statuses = Object.fromEntries(ESERVICE_PROBE_ORIGINS.map((origin) => [origin, "unknown"]));
+  const calls = [];
+  const response = await handleLiveGateway(
+    request(HOST + "/api/public/eservice-status"),
+    {
+      PARITY_MODE: "auto",
+      PARITY_INGRESS_SECRET: SECRET,
+      PARITY: {
+        fetch: async (r) => {
+          calls.push(new URL(r.url).pathname);
+          assert.equal(r.headers.get("X-RCAT-Parity-Ingress"), SECRET);
+          return Response.json({ checkedAt: now, statuses }, { headers: { "Cache-Control": "no-store" } });
+        }
+      }
+    },
+    {
+      automatic: createPublicFailover({ verifyRelease: async () => assert.fail("no probe on canonical API") }),
+      fetchOrigin: () => assert.fail("no primary dispatch")
+    }
+  );
+  assert.equal(response.headers.get("X-RCAT-Public-API-Receiver"), "candidate");
+  assert.equal(response.headers.has("X-RCAT-Failover"), false);
+  await validateEServiceCanonicalApiWitness(response, now);
+  assert.deepEqual(calls, ["/api/public/eservice-status"]);
+});
+
+test("canonical API provenance is gateway-owned and cannot be supplied by caller or another route", async () => {
+  const marker = "X-RCAT-Public-API-Receiver";
+  const calls = [];
+  const env = {
+    PARITY_MODE: "primary",
+    PARITY_INGRESS_SECRET: SECRET,
+    PARITY: {
+      fetch: async (r) => {
+        calls.push(["candidate", new URL(r.url).pathname]);
+        assert.equal(r.headers.get(marker), null);
+        return Response.json({ fixture: true }, { headers: { [marker]: "spoof", "Cache-Control": "no-store" } });
+      }
+    }
+  };
+  const opts = {
+    fetchOrigin: async (r) => {
+      calls.push(["primary", new URL(r.url).pathname]);
+      assert.equal(r.headers.get(marker), null);
+      return Response.json({}, { headers: { [marker]: "candidate", "Cache-Control": "no-store" } });
+    }
+  };
+  const make = (path) => request(HOST + path, { headers: { [marker]: "candidate" } });
+  assert.equal((await handleLiveGateway(make("/api/public/home"), env, opts)).headers.has(marker), false);
+  env.PARITY_MODE = "standby";
+  assert.equal((await handleLiveGateway(make("/api/public/home"), env, opts)).headers.has(marker), false);
+  env.PARITY_MODE = "auto";
+  const auto = { ...opts, automatic: createPublicFailover({ verifyRelease: async () => "mismatch" }) };
+  assert.equal((await handleLiveGateway(make("/news"), env, auto)).headers.has(marker), false);
+  assert.equal((await handleLiveGateway(make("/api/public/home"), env, auto)).headers.get(marker), "candidate");
+  const denied = await handleLiveGateway(
+    request(HOST + "/api/public/home", {}, { worker: { name: "untrusted" } }),
+    env,
+    auto
+  );
+  assert.equal(denied.status, 503);
+  assert.equal(denied.headers.has(marker), false);
+  assert.deepEqual(calls, [
+    ["primary", "/api/public/home"],
+    ["candidate", "/api/public/home"],
+    ["candidate", "/news"],
+    ["candidate", "/api/public/home"]
+  ]);
+});
