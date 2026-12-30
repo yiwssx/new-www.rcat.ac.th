@@ -27,7 +27,7 @@ The immutable links preserve the full original content, including dated acceptan
 
 ## Retained historical contracts
 
-- [design-system-ui-ux-cleanup.md](../design/design-system-ui-ux-cleanup.md) — retained live contract or residual field-acceptance evidence.
+- [Design system and UI/UX cleanup — original dated evidence](https://github.com/yiwssx/new-www.rcat.ac.th/blob/e93715714708d421e11ebfaf89b980fd60cb6bdc/docs/design/design-system-ui-ux-cleanup.md) — original `docs/design/design-system-ui-ux-cleanup.md`; original measured audit, contrast correction, responsive evidence, validation and limitations are preserved by this commit-pinned record. Permanent policy and the unresolved subjective mobile-header acceptance boundary now reside in [MUI and Tailwind boundary](../design/mui-tailwind-boundary.md).
 - [eservice-theme-alignment.md](../design/eservice-theme-alignment.md) — retained live contract or residual field-acceptance evidence.
 
 ## Additional consolidated records
