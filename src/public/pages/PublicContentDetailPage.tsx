@@ -34,6 +34,7 @@ import { normalizeSafeHref, normalizeSafeResourceUrl } from "../../utils/safeUrl
 import { CONTENT_TEMPLATE_LABELS, resolveContentTemplate } from "../../utils/contentTemplate";
 import { contentTypeLabels } from "../../utils/thaiLabels";
 import { getPublicAuthorLabel } from "../utils/publicAuthor";
+import { publicContentCategoryBadges, publicContentImageLabel } from "../utils/publicContentCategoryBadges";
 import { ContentItem, MediaAsset } from "../../types";
 import { focusVisibleSx } from "../../design-system/componentStyles";
 import { formatDisplayDate } from "../../utils/dateDisplay";
@@ -73,13 +74,6 @@ const facebookImportsWithoutEmbed = new Set([
 function normalizeTags(tags: string[] | undefined) {
   // Imported content can repeat identical tags. Preserve the original filter value and order.
   return Array.isArray(tags) ? [...new Set(tags.filter(Boolean))] : [];
-}
-
-function normalizeCategoryList(category: string | undefined) {
-  return String(category || "")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
 }
 
 function getReturnPath(type: string) {
@@ -408,9 +402,9 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
     recordedViewCountState.storageKey === viewCountStorageKey ? recordedViewCountState.count : null;
   const displayedViewCount = recordedViewCount ?? item.viewCount ?? 0;
   const tagList = normalizeTags(item.tags);
-  const categoryList = normalizeCategoryList(item.category);
 
   if (contentTemplate === "facebook-embed") {
+    const embedCategories = publicContentCategoryBadges(item);
     const cover = mediaAssets.find((asset) => asset.id === item.featuredMediaId && asset.type === "image");
     const hideArticleCover =
       item.type === "news" && item.owner === "facebook-import" && facebookImportsWithoutArticleCover.has(item.id);
@@ -446,8 +440,7 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
                       mb: 1.5
                     }}
                   >
-                    <Chip label="Facebook" color="primary" variant="outlined" />
-                    {categoryList.map((category) => (
+                    {embedCategories.map((category) => (
                       <Chip key={category} label={category} variant="outlined" />
                     ))}
                   </Stack>
@@ -470,7 +463,7 @@ export default function PublicContentDetailPage({ slug }: PublicContentDetailPag
                   <PublicResponsiveImage
                     source={cover}
                     intent="content-featured"
-                    alt={cover.name || `ภาพปก: ${item.title}`}
+                    alt={cover.name ? publicContentImageLabel(cover.name, item.title) : `ภาพปก: ${item.title}`}
                     loadMode="near-viewport"
                     aspectRatio={renderSourceOnly ? undefined : 16 / 9}
                     fill={!renderSourceOnly}

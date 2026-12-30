@@ -8,12 +8,12 @@ import Typography from "@mui/material/Typography";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import { MediaAsset, PublicContentCardItem } from "../../types";
 import { formatDisplayDate } from "../../utils/dateDisplay";
-import { isFacebookEmbedContent } from "../../utils/facebookContent";
 import PublicResponsiveImage from "../../shared/media/PublicResponsiveImage";
 import FlagEmojiText from "../../shared/components/FlagEmojiText";
 import { normalizeSafeHref } from "../../utils/safeUrl";
 import { contentTypeLabels } from "../../utils/thaiLabels";
 import { getPublicAuthorLabel } from "../utils/publicAuthor";
+import { publicContentCategoryBadges, publicContentImageLabel } from "../utils/publicContentCategoryBadges";
 import { interactiveSurfaceSx } from "../../design-system/componentStyles";
 import { resolveCardThumbnail } from "./publicContentCardThumbnail";
 
@@ -27,13 +27,6 @@ interface PublicContentCardProps {
   thumbnailAlt?: string;
 }
 
-function normalizeCategories(value: string | undefined) {
-  return String(value || "")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
-
 export default function PublicContentCard({
   item,
   mediaAssets = [],
@@ -45,9 +38,9 @@ export default function PublicContentCard({
 }: PublicContentCardProps) {
   const thumbnailMedia = thumbnailSource === undefined ? resolveCardThumbnail(item, mediaAssets) : thumbnailSource;
   const thumbnailLabel =
-    thumbnailAlt || (typeof thumbnailMedia === "string" ? item.title : thumbnailMedia?.name || item.title);
-  const categories = normalizeCategories(item.category);
-  const isFacebookEmbed = isFacebookEmbedContent(item);
+    thumbnailAlt ||
+    (typeof thumbnailMedia === "string" ? item.title : publicContentImageLabel(thumbnailMedia?.name, item.title));
+  const categories = publicContentCategoryBadges(item);
   const isHomeNews = presentation === "home-news" && !featured;
   const publicAuthor = getPublicAuthorLabel(item.owner);
 
@@ -117,7 +110,6 @@ export default function PublicContentCard({
               }}
             >
               <Chip label={contentTypeLabels[item.type]} size="small" />
-              {isFacebookEmbed && <Chip label="Facebook" size="small" color="primary" variant="outlined" />}
               {item.featured && <Chip label="แนะนำ" size="small" color="secondary" />}
               {categories.slice(0, 2).map((category) => (
                 <Chip key={category} label={category} size="small" variant="outlined" />
