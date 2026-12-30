@@ -112,6 +112,12 @@ describe("shared-source read-only probe", () => {
     expect(await fixture([spoof]).run()).toMatchObject({ probed: 0 });
   });
 
+  it("retains a relationship exposed only by the feed projection", async () => {
+    const f = fixture([{ ...wrapper, parent_id: undefined }], origin, [wrapper]);
+    expect(await f.run()).toMatchObject({ ownPublic: 1, parents: 1, probed: 1, unresolved: 1 });
+    expect(f.logs.join("\\n")).toContain('"edge":"feed"');
+  });
+
   it("refuses execution outside exact reviewed main or correct operation", async () => {
     const call = vi.fn();
     await expect(runSharedProbe({ ...env, GITHUB_REF: "refs/heads/other" }, call)).rejects.toThrow();
