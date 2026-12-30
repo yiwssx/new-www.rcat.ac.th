@@ -109,7 +109,7 @@ When production Worker/D1 release is explicitly requested:
 3. preflight must remain non-mutating and verify production identity/migration state;
 4. apply migrations/deploy only through the protected production release path;
 5. preserve GitHub Environment approvals and confirmations;
-6. record exact release/verification evidence in the active workstream tracker.
+6. record exact release/verification evidence in the existing GitHub workstream Issue.
 
 Never bypass the protected production environment with an ad-hoc local Wrangler command.
 
@@ -149,7 +149,7 @@ When a Worker/D1 test or production-preflight guard fails:
 
 ## Related skills
 
-- `rcat-workstream-governance` for phased execution and tracker state;
+- `rcat-workstream-governance` for phased execution and GitHub Issue state;
 - `workers-best-practices` for generic Worker implementation quality;
 - `security-guidance` for auth/input/network/data boundaries;
 - `vitest` for test isolation and Worker test suites.

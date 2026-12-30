@@ -7,25 +7,25 @@ This repository is the React/Vite public website and CMS for Roi-Et College of A
 For every substantial task, do this automatically before changing code or project state:
 
 1. Determine the current branch and inspect the current repository state.
-2. Search `docs/workstreams/` on the current branch for a tracker whose status is `ACTIVE` and whose scope matches the current branch/task.
-3. If exactly one matching active tracker exists, read it before doing work and treat it as the cross-session execution state.
-4. Treat the current repository, current GitHub PR/Actions state, and the matching tracker as authoritative over conversational recollection.
+2. Search [GitHub Issues](https://github.com/yiwssx/new-www.rcat.ac.th/issues) for the existing issue matching the task; check its actual open/closed state and scope.
+3. Read that issue, its relevant comments, and linked PR/Actions evidence before doing work. GitHub Issues are the sole work-tracking source of truth.
+4. Treat current repository source, GitHub issue/PR/Actions state, and verified provider evidence as authoritative over conversational recollection.
 5. Verify mutable facts such as PR state, branch head, CI result, deployment state, and task completion before acting on them.
 6. Do not make the user restate prior progress merely because the conversation is new or a previous response was interrupted.
 
-If no matching tracker exists and the work is expected to span multiple PRs, multiple sessions, or several dependent implementation steps, create a concise tracker under `docs/workstreams/<scope>-tracker.md` automatically. Do not create a tracker for a small one-shot change.
+Use one Master Issue per active multi-step workstream; for a substantial new workstream with no matching issue, confirm scope and authorization first. Record Backlog, In Progress, Blocked, Paused or Done, including explicitly deferred/superseded scope; distinguish code, CI, deployment and owner acceptance. Link PRs without auto-closing the master before acceptance. Do not create placeholder issues for routine, closed or inactive work. Do not create a competing issue or automatically create Markdown trackers. Use the existing PR for a small one-shot change; if issue access is blocked, report the blocker rather than creating a parallel file.
 
 ## Automatic checkpointing
 
-When an active workstream tracker exists:
+When a matching GitHub Issue exists:
 
-- update it whenever a task changes state, a PR/branch/SHA becomes authoritative, a blocker appears, a decision changes, or a meaningful verification completes;
-- before ending a response after meaningful repository changes, ensure the tracker reflects the latest durable checkpoint;
-- keep the tracker concise: current state, completed/in-progress/pending work, blockers, decisions/constraints, verification evidence, and next action;
-- do not copy verbose command output, secrets, logs, or conversational narrative into the tracker;
+- update the issue whenever a task changes state, a PR/branch/SHA becomes authoritative, a blocker appears, a decision changes, or a meaningful verification completes;
+- before ending a response after meaningful repository changes, ensure the issue reflects the latest durable checkpoint;
+- keep the issue concise: current state, completed/in-progress/pending work, blockers, decisions/constraints, verification evidence, and next action;
+- do not copy verbose command output, secrets, logs, private findings or conversational narrative into a public issue;
 - never mark work complete only because code exists; require the workstream's acceptance/verification evidence.
 
-On a new session, interrupted response, or resumed task, reconstruct state from GitHub + the matching tracker rather than trying to resume stale conversational execution state.
+On a new session, interrupted response, or resumed task, reconstruct state from GitHub Issues and exact PR/Actions evidence rather than trying to resume stale conversational execution state.
 
 ## Bounded execution and external waits
 
@@ -35,7 +35,7 @@ For CI, GitHub Actions, deployments, provider jobs, or other external waits:
 
 - start the external process and capture its run/deployment identifier;
 - poll no more than two times or roughly two minutes total in the same response, whichever comes first;
-- if it is still pending, write the waiting state and exact next check into the active tracker, then stop at that durable checkpoint;
+- if it is still pending, write the waiting state and exact next check into the existing GitHub Issue (or the small one-shot PR), then stop at that durable checkpoint;
 - on the next turn/session, re-read current GitHub/provider state and continue automatically;
 - do not restart or duplicate an already-running job merely because the previous conversation was interrupted.
 
@@ -43,7 +43,7 @@ Prefer several short, durable transactions over one very long execution chain.
 
 ## Current project-state sources
 
-For operational workstream status, including Cloudflare public failover and Vercel Fluid CPU optimization, follow the current project-state note and the corresponding active tracker rather than a historical release checkpoint.
+For operational workstream status, including Cloudflare public failover and Vercel Fluid CPU optimization, follow the existing [Master Issue #905](https://github.com/yiwssx/new-www.rcat.ac.th/issues/905). [Independent security audit #713](https://github.com/yiwssx/new-www.rcat.ac.th/issues/713) stays separate, and [accepted CI V2 #873](https://github.com/yiwssx/new-www.rcat.ac.th/issues/873) stays closed. Use the architecture docs as technical references, not live task tracking.
 
 Do not embed fast-changing project status in this file. Read only the relevant source when the task requires it.
 
@@ -59,7 +59,7 @@ Stable baseline invariants retained here for repository consistency checks:
 
 Canonical references:
 
-- `docs/architecture/current-project-state.md` — canonical current project-state note.
+- `docs/architecture/current-project-state.md` — stable architecture and release baseline, not active task status.
 - [docs/releases/v3.3.2-release-baseline.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/releases/v3.3.2-release-baseline.md) — historical release baseline and verification evidence; use current performance governance for live gates.
 - [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md) — closed v3.3.2 workstream execution record.
 - `docs/architecture/post-p5h-current-project-state.md` — preceding 2026-09-20 project-state snapshot; historical after a newer current-state note supersedes it.
@@ -212,7 +212,7 @@ the current repository state as authoritative when generic guidance conflicts.
   interaction, forms, navigation, responsive controls, focus/keyboard behavior,
   announcements, reduced motion, and touch targets.
 - `rcat-workstream-governance`: use for multi-step, multi-PR, resumed,
-  CI-gated, release-adjacent, or cross-session repository work. It owns tracker
+  CI-gated, release-adjacent, or cross-session repository work. It owns GitHub Issue checkpoint
   semantics, state reconciliation, bounded external waits, and completion
   evidence.
 - `rcat-cloudflare-d1`: use for Worker/D1 routes, schema, repositories,
@@ -245,4 +245,4 @@ pnpm ai:map
 
 ## Documentation lifecycle
 
-Maintain one canonical current source per topic. Keep active workstream trackers for unfinished scope; once work closes, consolidate dated records into the relevant topic archive under docs/archive and retain exact Git commit/PR evidence, including unverified acceptance boundaries. Do not rewrite historical measurements or replay historical deployment steps. Before retiring a path, check scripts, tests, configs, workflows, and current documentation consumers; preserve required fixtures or make reference-only changes without weakening their assertions. Regenerate generated reports with their canonical generator. Consolidate related changes and checkpoints in the same PR rather than issuing progress-only commits.
+Maintain one canonical current source per technical topic. Keep all mutable workstream status, checklists, next actions and acceptance in GitHub Issues; no Markdown tracker files or branch-mutating tracker automation. Preserve technical specifications, runbooks, generated dependency snapshots, historical audit manifests and immutable Git/PR evidence. Do not rewrite historical measurements or replay historical deployment steps. Before retiring a path, check scripts, tests, configs, workflows and current documentation consumers; preserve required fixtures or make reference-only changes without weakening assertions. Regenerate generated reports with their canonical generator. Consolidate related source changes into a reviewed PR instead of issuing progress-only commits.

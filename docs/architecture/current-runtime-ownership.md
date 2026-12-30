@@ -2,11 +2,11 @@
 
 Updated: 2026-12-05 (repository evidence reconciliation).
 
-This document is the current source of truth for runtime ownership. Historical migration milestone documents remain evidence of earlier states; when they conflict with this file about current ownership, authentication boundaries, provider responsibilities, cache policy, environment naming, branch ownership, or deployment behavior, this file takes precedence. Current project/release status is defined by `docs/architecture/current-project-state.md`.
+This document is the current source of truth for runtime ownership. Historical migration milestone documents remain evidence of earlier states; when they conflict with this file about current ownership, authentication boundaries, provider responsibilities, cache policy, environment naming, branch ownership, or deployment behavior, this file takes precedence. Technical release baseline is defined by `docs/architecture/current-project-state.md`; current work status and acceptance live in [GitHub Issues](https://github.com/yiwssx/new-www.rcat.ac.th/issues).
 
 ## Public gateway and failover
 
-Vercel is the primary frontend and server/proxy runtime. The same-host Cloudflare SaaS gateway was activated in automatic public failover mode on 2026-12-04 (PR #847; protected activation run 47356948523 and provider readback). Only eligible public reads may use the private parity candidate on qualifying primary failure. Protected requests and ambiguous writes must never be replayed. Canonical Worker/D1 data ownership is unchanged; this is not an independent Cloudflare/D1 outage solution. Natural live-origin outage and recovery observation, and full protected parity, remain unverified. See `docs/workstreams/cloudflare-failover-parity-tracker.md` for current evidence and the exact rollback boundary.
+Vercel is the primary frontend and server/proxy runtime. The same-host Cloudflare SaaS gateway was activated in automatic public failover mode on 2026-12-04 (PR #847; protected activation run 47356948523 and provider readback). Only eligible public reads may use the private parity candidate on qualifying primary failure. Protected requests and ambiguous writes must never be replayed. Canonical Worker/D1 data ownership is unchanged; this is not an independent Cloudflare/D1 outage solution. Natural outage was observed on 2026-12-24; recovery and full protected parity require separate evidence. See [Master Issue #905](https://github.com/yiwssx/new-www.rcat.ac.th/issues/905) and the [immutable failover evidence](https://github.com/yiwssx/new-www.rcat.ac.th/blob/e03c17f34f78787d6ef9e7b28772543762e90851/docs/workstreams/cloudflare-failover-parity-tracker.md) for acceptance boundaries and rollback history.
 
 ## Runtime Map
 

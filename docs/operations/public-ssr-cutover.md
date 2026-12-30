@@ -2,7 +2,7 @@
 
 Updated: 2026-09-28.
 
-Use this checklist when Public SSR changes are explicitly promoted to `main`. A non-main branch or draft PR does not change production. This is the primary Vercel SSR contract; the eligible Cloudflare failover surface has its own acceptance and route boundaries in [the failover tracker](../workstreams/cloudflare-failover-parity-tracker.md).
+Use this checklist when Public SSR changes are explicitly promoted to `main`. A non-main branch or draft PR does not change production. This is the primary Vercel SSR contract; the eligible Cloudflare failover surface has its own acceptance and route boundaries in [Master Issue #905](https://github.com/yiwssx/new-www.rcat.ac.th/issues/905) and [historical failover evidence](https://github.com/yiwssx/new-www.rcat.ac.th/blob/e03c17f34f78787d6ef9e7b28772543762e90851/docs/workstreams/cloudflare-failover-parity-tracker.md).
 
 ## Preconditions
 

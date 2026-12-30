@@ -2,7 +2,7 @@
 
 Status: **CURRENT**
 
-Updated: 2026-12-05 (repository evidence reconciliation)
+Architecture and release baseline, not a live progress ledger. GitHub Issues are the sole work-tracking source of truth.
 
 Default branch: `main`
 
@@ -12,20 +12,21 @@ Release commit: `2ec76e8bd4a58578145f1308641a7b77b4db56b1`
 
 ## Executive state
 
-The project is in a production-governance and governed-maintenance baseline. There is no active feature-development, migration, release, P6, Reliability Roadmap v2, Admin UX, or Content Editor Performance workstream.
+The v3.3.2 release closure established the production-governance and governed-maintenance baseline. At that historical closure, the recorded decision was: There is no active feature-development, migration, release, P6, Reliability Roadmap v2, Admin UX, or Content Editor Performance workstream in that release scope. Later separately authorized work is tracked in GitHub Issues, not inferred from this baseline.
 
 The v3.3.2 Content Editor Performance workstream is complete, production-released, production-verified, tagged, and published. Its completed deployment and verification must not be repeated merely because an older tracker, dated audit, or conversation describes a pre-release checkpoint.
 
 The preceding v3.3.1 Content Operations release also remains complete. Its D1 migrations `0018` and `0019` and matching Worker production release must not be repeated as part of later state reconciliation.
 
-## Post-release operational maintenance
+## Post-release ownership and evidence
 
-The release tag remains v3.3.2; the current `main` source and deployment evidence have advanced beyond the original release commit. The following are later maintenance scopes, not reopened historical phases:
+The release tag remains v3.3.2; `main` source and provider evidence can advance beyond the release commit. Use the pinned package-manager version and current source, not a historic checkpoint, for the toolchain.
 
-- Toolchain: PR [#851](https://github.com/yiwssx/new-www.rcat.ac.th/pull/851) merged at `1e682f5bfea10a5c618c1cb400d3c39ca1db0cae`; Node `26.x` and pnpm `12.26.0` are the checked-in contract. The isolated migration verified Node 26.14.0; do not infer every deployed runtime patch from the manifest.
-- Cloudflare public failover: PR [#847](https://github.com/yiwssx/new-www.rcat.ac.th/pull/847) merged; protected activation [47356948523](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/47356948523) passed on 2026-12-04, with provider readback confirming `auto`. Vercel remains primary when healthy. Natural outage/recovery and residual protected parity are not proven. See `docs/workstreams/cloudflare-failover-parity-tracker.md`.
-- Vercel Fluid CPU: PRs #838–#843 were integrated; #843 production acceptance is documented in its PR. Sustained quota protection remains open; use `docs/workstreams/vercel-fluid-cpu-optimization-tracker.md` for evidence and next actions.
-- Latest audited source checkpoint before the documentation consolidation (2026-12-05): `40a48e1f92d3b975b55d594f6b77c92fcd77e60d` (#852), [main CI 47483961160](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/47483961160) 11/11 success and [Production Verification 47484475601](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/47484475601) read-only browser QA success. Other path-selected production jobs were skipped. This does not authorize replaying protected operations or assert the live provider state was independently re-read on this date.
+- Cloudflare gateway: guarded eligible public GET/HEAD failover, Vercel primary when healthy; no replay of protected writes. Activation evidence: [#847](https://github.com/yiwssx/new-www.rcat.ac.th/pull/847), [run 47356948523](https://github.com/yiwssx/new-www.rcat.ac.th/actions/runs/47356948523). Natural outage occurred on 24 December; do not treat that observation as full protected parity or recovery evidence. Live acceptance and CPU efficiency work are tracked in [Master Issue #905](https://github.com/yiwssx/new-www.rcat.ac.th/issues/905); prior [failover evidence](https://github.com/yiwssx/new-www.rcat.ac.th/blob/e03c17f34f78787d6ef9e7b28772543762e90851/docs/workstreams/cloudflare-failover-parity-tracker.md) and [CPU optimization evidence](https://github.com/yiwssx/new-www.rcat.ac.th/blob/e03c17f34f78787d6ef9e7b28772543762e90851/docs/workstreams/vercel-fluid-cpu-optimization-tracker.md) remain immutable historical checkpoints.
+- [CI V2 Issue #873](https://github.com/yiwssx/new-www.rcat.ac.th/issues/873) is closed with verified bounded scope, not ongoing implementation. Independent [security audit #713](https://github.com/yiwssx/new-www.rcat.ac.th/issues/713) remains separate.
+- [Historical documentation audit](https://github.com/yiwssx/new-www.rcat.ac.th/blob/e03c17f34f78787d6ef9e7b28772543762e90851/docs/workstreams/documentation-current-state-reconciliation-tracker.md) was integrated by [#853](https://github.com/yiwssx/new-www.rcat.ac.th/pull/853). The checked-in audit manifest is historical evidence, not a task tracker.
+
+Read current [GitHub Issues](https://github.com/yiwssx/new-www.rcat.ac.th/issues) and exact PR/Actions evidence before reporting mutable status; this document does not authorize any merge, release, migration or provider operation.
 
 ## v3.3.2 closure
 
@@ -104,4 +105,4 @@ The v3.3.2 Admin editor bundle and dependency-isolation governance remain active
 - [docs/operations/p6d-product-ux-improvements.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/operations/p6d-product-ux-improvements.md) — completed P6D scope.
 - [https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/admin/admin-ux-execution-tracker.md) — completed Admin UX 00-10 record.
 
-`docs/architecture/post-p5h-current-project-state.md` is the preceding 2026-09-20 project-state snapshot. It remains historical evidence but is superseded by this document for current-state reporting.
+`docs/architecture/post-p5h-current-project-state.md` is the preceding 2026-09-20 project-state snapshot. It remains historical evidence but is superseded by this document for architecture and release-baseline reporting; mutable work state lives in GitHub Issues.
