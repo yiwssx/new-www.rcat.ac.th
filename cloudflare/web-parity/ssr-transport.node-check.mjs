@@ -300,3 +300,21 @@ test("E-Service status is a public read only, using the existing canonical bindi
   assert.equal((await handlePublicApiCandidate(writeRequest("eservice-status"), f.env, trustedIp)).status, 405);
   assert.equal(f.calls.length, 1);
 });
+
+test("SSR diagnostic distinguishes application count, per-snapshot and aggregate byte budget", async () => {
+  for (const [size, count, expected] of [
+    [1, 17, "ssr-read-count"],
+    [2_200_000, 1, "ssr-snapshot-bytes"],
+    [1_800_000, 5, "ssr-total-bytes"]
+  ]) {
+    const limits = [];
+    const read = createSsrPublicReadTransport(
+      { fetch: async () => Response.json({ padding: "x".repeat(size) }) },
+      signal,
+      (limit) => limits.push(limit)
+    );
+    for (let i = 0; i < count - 1; i++) await (await read("/api/public/home", signal)).json();
+    await assert.rejects(async () => (await read("/api/public/home", signal)).json(), /budget exceeded/);
+    assert.deepEqual(limits, [expected]);
+  }
+});

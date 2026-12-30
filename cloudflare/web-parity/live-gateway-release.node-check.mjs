@@ -226,3 +226,19 @@ test("outage refresh requires a fresh E-Service snapshot from automatic fallback
   ])
     await assert.rejects(validateEServiceFallbackWitness(response, now));
 });
+
+test("privacy observability fails closed for raw invocation capture, traces, external sinks or excessive sampling", async () => {
+  const { validatePrivacyObservability, validatePrivacyObservabilitySource, PRIVACY_OBSERVABILITY } =
+    await import("./observability-policy.mjs");
+  validatePrivacyObservabilitySource(config.observability);
+  validatePrivacyObservability(PRIVACY_OBSERVABILITY);
+  for (const value of [
+    undefined,
+    { ...PRIVACY_OBSERVABILITY, redact_query_string: false },
+    { ...PRIVACY_OBSERVABILITY, logs: { ...PRIVACY_OBSERVABILITY.logs, invocation_logs: true } },
+    { ...PRIVACY_OBSERVABILITY, logs: { ...PRIVACY_OBSERVABILITY.logs, head_sampling_rate: 1 } },
+    { ...PRIVACY_OBSERVABILITY, logs: { ...PRIVACY_OBSERVABILITY.logs, destinations: ["unexpected"] } },
+    { ...PRIVACY_OBSERVABILITY, traces: { enabled: true, persist: true } }
+  ])
+    assert.throws(() => validatePrivacyObservability(value), /Privacy observability policy mismatch/);
+});

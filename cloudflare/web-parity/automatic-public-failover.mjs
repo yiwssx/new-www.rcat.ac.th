@@ -237,25 +237,29 @@ export function createPublicFailover({
   const release = verifyRelease && createReleaseSelection(verifyRelease, now, cooldown, probeTimeout);
 
   return async (request, handlers) => {
-    const { primary, standby } = handlers;
+    const { primary, standby, witness } = handlers;
     const kind = publicFailoverKind(request);
     // No runtime probe or fallback for the shared API receiver. In particular,
     // a 429/5xx or ambiguous analytics outcome is final, not a second write.
     if (release && isCanonicalPublicApiRequest(request, kind)) {
       if (request.signal.aborted) return unavailable();
+      witness?.select("canonical-public-api");
       return standby(publicApiRequest(request));
     }
     if (
       !kind &&
       !(release && (isCmsRuntimePath(request) || isComplaintRuntimePath(request) || isCspReportRuntimePath(request)))
-    )
+    ) {
+      witness?.select("primary-only");
       return primary(request, request.signal);
+    }
     if (request.signal.aborted) return unavailable();
 
     const recovering = retryAt !== 0;
     const circuitOpen = () => retryAt !== 0 && (now() < retryAt || probing);
     async function selectRuntime() {
       if (circuitOpen()) {
+        witness?.select("circuit-open");
         if (!kind) return standby(request);
         const previous = retryAt;
         const result = await fallback(request, kind, standby, undefined, "circuit-open");
@@ -270,7 +274,10 @@ export function createPublicFailover({
       // body. In recovery the release probe itself coordinates concurrent callers.
       const verdict = await release.select(handlers, request.signal);
       if (request.signal.aborted) return unavailable();
-      if (DENIED.has(verdict)) return new Response(null, { status: verdict, headers: { "Cache-Control": "no-store" } });
+      if (DENIED.has(verdict)) {
+        witness?.select("release-denied");
+        return new Response(null, { status: verdict, headers: { "Cache-Control": "no-store" } });
+      }
       if (verdict !== "verified") {
         const paused = verdict === 402 || verdict === 503;
         // Leave the scalar pause witness available to callers already waiting.
@@ -282,6 +289,7 @@ export function createPublicFailover({
           : verdict === "mismatch"
             ? "primary-version-mismatch"
             : "primary-release-unavailable";
+        witness?.select(reason);
         const result = kind ? await fallback(request, kind, standby, undefined, reason) : await standby(request);
         // A failed fallback (including local ingress rejection) must not pin
         // subsequent visitors to an unavailable runtime. Never retry this POST.
@@ -297,6 +305,7 @@ export function createPublicFailover({
         return result;
       }
       retryAt = 0;
+      witness?.select("primary-verified");
       return null;
     }
     if (release || circuitOpen()) {
@@ -335,6 +344,7 @@ export function createPublicFailover({
       if (!response || providerPaused(response) || RETRYABLE.has(response.status)) {
         const paused = response && providerPaused(response);
         const reason = response ? "primary-" + response.status : "primary-network";
+        witness?.select(reason);
         if (paused) failed(true);
         const result = await fallback(request, kind, standby, response, reason);
         if (!paused)
@@ -358,8 +368,10 @@ export function createPublicFailover({
         kind === "asset" &&
         response.status === 404 &&
         /^\/assets\/[^/]+-[A-Za-z0-9_-]{8,}\.[A-Za-z0-9]+$/.test(new URL(request.url).pathname)
-      )
+      ) {
+        witness?.select("asset-miss");
         return fallback(request, kind, standby, response, "asset-miss");
+      }
       return response;
     } finally {
       if (isProbe) probing = false;

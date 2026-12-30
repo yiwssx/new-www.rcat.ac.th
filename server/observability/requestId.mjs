@@ -47,6 +47,47 @@ export function getSafeRequestPathname(value) {
   }
 }
 
+// Fixed resource names from the existing Admin route policy. Dynamic segments
+// are never logged, even if an upstream handler accepts them as an identifier.
+const ADMIN_LOG_RESOURCES = new Set([
+  "backup",
+  "capabilities",
+  "carousel",
+  "content",
+  "dashboard-summary",
+  "documents",
+  "events",
+  "external-services",
+  "home-sections",
+  "media",
+  "media-bridge-authorization",
+  "menu",
+  "organization",
+  "public-content-contract",
+  "public-document-contract",
+  "settings",
+  "snapshot",
+  "users",
+  "visitor-stats"
+]);
+const LOG_METHODS = new Set(["GET", "HEAD", "POST", "OPTIONS", "PUT", "PATCH", "DELETE"]);
+const LOG_ERROR_NAMES = new Set([
+  "Error",
+  "TypeError",
+  "RangeError",
+  "SyntaxError",
+  "ReferenceError",
+  "AbortError",
+  "TimeoutError"
+]);
+function operationalRouteTemplate(value) {
+  const path = getSafeRequestPathname(value);
+  const match = /^\/api\/admin\/([^/]+)(\/.*)?$/.exec(path);
+  if (match && ADMIN_LOG_RESOURCES.has(match[1])) return "/api/admin/" + match[1] + (match[2] ? "/:path" : "");
+  if (path === "/api/admin-proxy" || path === "/invalid-request-url") return path;
+  return "/:other";
+}
+
 export function logOperationalError({
   component,
   error,
@@ -62,10 +103,10 @@ export function logOperationalError({
     event,
     component,
     requestId,
-    method: String(method || "UNKNOWN").toUpperCase(),
-    pathname: getSafeRequestPathname(pathname),
-    ...(Number.isInteger(status) ? { status } : {}),
-    errorName: error instanceof Error && error.name ? error.name : "Error"
+    method: LOG_METHODS.has(String(method || "").toUpperCase()) ? String(method).toUpperCase() : "UNKNOWN",
+    pathname: operationalRouteTemplate(pathname),
+    ...(Number.isInteger(status) && status >= 100 && status <= 599 ? { status } : {}),
+    errorName: error instanceof Error && LOG_ERROR_NAMES.has(error.name) ? error.name : "Error"
   };
 
   logger(JSON.stringify(payload));

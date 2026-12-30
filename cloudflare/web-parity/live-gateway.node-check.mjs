@@ -798,3 +798,129 @@ test("auto shared API dispatch retains trusted binding ingress, HEAD and final o
     ["POST", "/api/public/site-view"]
   ]);
 });
+
+test("routing diagnostics distinguish zero-subrequest rejection from provider pause without private data", async () => {
+  const events = [];
+  const env = { PARITY_MODE: "auto" };
+  const response = await handleLiveGateway(
+    request("https://foreign.invalid/content/private-person?private=secret", {
+      headers: { Cookie: "cookie-secret", Authorization: "Bearer credential" }
+    }),
+    env,
+    { diagnostic: (event) => events.push(event), fetchOrigin: () => assert.fail("unexpected dispatch") }
+  );
+  assert.equal(response.status, 503);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].route, "/content/:slug");
+  assert.equal(events[0].reason, "wrong-hostname");
+  assert.equal(events[0].outcome, "denied");
+  assert.equal(events[0].observedDispatches, 0);
+  assert.doesNotMatch(JSON.stringify(events), /private-person|foreign\.invalid|secret|credential|192\.0\.2/);
+});
+
+test("routing diagnostics retain primary pause, candidate failure and actual dispatch counts", async () => {
+  const events = [];
+  const automatic = createPublicFailover();
+  const env = {
+    PARITY_MODE: "auto",
+    PARITY_INGRESS_SECRET: SECRET,
+    PARITY: { fetch: async () => new Response(null, { status: 503 }) }
+  };
+  const response = await handleLiveGateway(request(HOST + "/content/fixture-slug?secret=fixture"), env, {
+    diagnostic: (event) => events.push(event),
+    automatic,
+    fetchOrigin: async () => new Response(null, { status: 402, headers: { "X-Vercel-Error": "DEPLOYMENT_DISABLED" } })
+  });
+  assert.equal(response.status, 402);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].route, "/content/:slug");
+  assert.equal(events[0].selection, "primary-402");
+  assert.equal(events[0].outcome, "provider-pause");
+  assert.equal(events[0].receivers.primary.status, 402);
+  assert.equal(events[0].receivers.primary.paused, true);
+  assert.equal(events[0].receivers.candidate.status, 503);
+  assert.equal(events[0].observedDispatches, 2);
+  assert.doesNotMatch(JSON.stringify(events), /fixture-slug|secret=fixture/);
+});
+
+test("routing diagnostics record unconfigured and rejected ingress with zero dispatch, and do not retry", async () => {
+  for (const [cf, env, reason] of [
+    [
+      { worker: { name: "foreign" } },
+      { PARITY_MODE: "standby", PARITY_INGRESS_SECRET: SECRET },
+      "standby-ingress-rejected"
+    ],
+    [{}, { PARITY_MODE: "standby" }, "runtime-unconfigured"]
+  ]) {
+    const events = [];
+    const response = await handleLiveGateway(request(HOST + "/news", {}, cf), env, {
+      diagnostic: (event) => events.push(event),
+      fetchOrigin: () => assert.fail("primary dispatched")
+    });
+    assert.equal(response.status, 503);
+    assert.equal(events.length, 1);
+    assert.equal(events[0].reason, reason);
+    assert.equal(events[0].observedDispatches, 0);
+  }
+});
+
+test("diagnostics classify shared API and finite limits without retaining request data", async () => {
+  const { createRoutingWitness } = await import("./routing-observability.mjs");
+  const events = [];
+  const r = new Request(HOST + "/api/public/content/person-secret?keyword=secret", {
+    method: "GET",
+    headers: { "X-Forwarded-For": "203.0.113.5", Cookie: "private-cookie" }
+  });
+  const witness = createRoutingWitness(r, "candidate", "untrusted-mode", (event) => events.push(event));
+  witness.select("untrusted-selector");
+  const response = await witness.dispatch("publicApi", async () => new Response(null, { status: 429 }));
+  witness.finish(response);
+  witness.limit("ssr-total-bytes");
+  witness.limit("raw-secret");
+  witness.finish(response);
+  assert.equal(events.length, 2);
+  assert.equal(events[0].route, "/api/public/content/:slug");
+  assert.equal(events[0].outcome, "denied");
+  assert.equal(events[0].selection, "none");
+  assert.equal(events[0].observedDispatches, 1);
+  assert.equal(events[1].limit, "ssr-total-bytes");
+  assert.doesNotMatch(JSON.stringify(events), /secret|203\.0\.113\.5|private-cookie|untrusted-/);
+  const broken = createRoutingWitness(r, "candidate", "none", () => {
+    throw new Error("diagnostic sink failed");
+  });
+  assert.doesNotThrow(() => broken.finish(response));
+});
+
+test("CSP logging keeps the violation signal without any caller URI or arbitrary report fields", async () => {
+  const { handleCspReportRequest } = await import("../../server/cspReport/handler.mjs");
+  const events = [];
+  const response = {
+    setHeader() {},
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    end() {}
+  };
+  await handleCspReportRequest(
+    {
+      method: "POST",
+      body: {
+        "csp-report": {
+          "effective-directive": "script-src-elem",
+          "document-uri": HOST + "/private-person?token=secret",
+          "blocked-uri": "https://external.invalid/credential",
+          "source-file": HOST + "/private-file",
+          disposition: "report",
+          "status-code": 200
+        }
+      }
+    },
+    response,
+    { logger: (...args) => events.push(args) }
+  );
+  assert.equal(response.statusCode, 204);
+  assert.equal(events.length, 1);
+  assert.deepEqual(events[0][1], { directive: "script-src-elem", disposition: "report", statusCode: 200 });
+  assert.doesNotMatch(JSON.stringify(events), /private|token|secret|credential|https:/);
+});

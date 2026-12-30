@@ -1,3 +1,4 @@
+import { validatePrivacyObservabilitySource } from "./observability-policy.mjs";
 // Initial private provisioning only. Never changes a route, domain, existing
 // Worker or D1. Called only by the protected main-only manual release workflow.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -17,6 +18,7 @@ function requireCondition(condition, message) {
 // ASVS 13.1.1, 4.1.3: refuse unexpected configuration or an existing target.
 // The first provisioning transaction cannot repurpose a previously routed Worker.
 export function validatePrivateReleaseConfigs() {
+  validatePrivacyObservabilitySource(candidate.observability);
   for (const config of [candidate, gateway]) {
     requireCondition(
       config.workers_dev === false &&

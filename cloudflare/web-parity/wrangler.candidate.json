@@ -16,12 +16,29 @@
     "not_found_handling": "none"
   },
   "services": [
-    { "binding": "PUBLIC_API", "service": "rcat-public-api-preview" },
-    { "binding": "CANONICAL_API", "service": "rcat-public-api-preview" }
+    {
+      "binding": "PUBLIC_API",
+      "service": "rcat-public-api-preview"
+    },
+    {
+      "binding": "CANONICAL_API",
+      "service": "rcat-public-api-preview"
+    }
   ],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.01,
-    "traces": { "enabled": true, "head_sampling_rate": 0.01 }
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 0.01,
+      "invocation_logs": false,
+      "persist": true,
+      "destinations": []
+    },
+    "traces": {
+      "enabled": false,
+      "persist": false
+    }
   }
 }

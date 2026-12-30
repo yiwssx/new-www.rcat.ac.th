@@ -1,3 +1,4 @@
+import { validatePrivacyObservability, validatePrivacyObservabilitySource } from "./observability-policy.mjs";
 // Manual provider operation. Publishes versions of the EXISTING SaaS gateway;
 // no DNS, route, Access, other Worker, canonical data, or trigger mutation.
 import { execFileSync } from "node:child_process";
@@ -58,11 +59,13 @@ export function validateLiveConfig(cfg) {
           "compatibility_flags",
           "send_metrics",
           "vars",
-          "services"
+          "services",
+          "observability"
         ].includes(k)
       ),
     "Unsafe live gateway configuration"
   );
+  validatePrivacyObservabilitySource(cfg.observability);
 }
 
 export function validateUploadedBindings(bindings, mode) {
@@ -354,10 +357,12 @@ async function main() {
     );
     const endpoint = (await get(script(GATEWAY) + "/subdomain", "worker subdomain")).result;
     for (const name of [CANDIDATE, PRIVATE_GATEWAY]) {
+      const settings = (await get(script(name) + "/settings", "worker settings")).result;
+      if (name === CANDIDATE) validatePrivacyObservability(settings?.observability);
       validatePrivateReadback(
         name,
         (await get(script(name) + "/subdomain", "worker subdomain")).result,
-        (await get(script(name) + "/settings", "worker settings")).result,
+        settings,
         (await get(script(name) + "/secrets", "worker secret metadata")).result
       );
     }
@@ -371,6 +376,7 @@ async function main() {
     });
   };
   const baseline = await snapshot();
+  validatePrivacyObservability((await get(script(GATEWAY) + "/settings", "worker settings")).result?.observability);
   requireCondition((await active()) === previous, "Expected live gateway version changed");
   const { oldMode, mode, returnToPrevious } = operation;
   if (oldMode !== "legacy")
@@ -445,6 +451,7 @@ async function main() {
         requireEServiceFallback: requireOutage
       });
       requireCondition((await snapshot()) === baseline, "Provider state changed during activation");
+      validatePrivacyObservability((await get(script(GATEWAY) + "/settings", "worker settings")).result?.observability);
     };
     await guardedTransition({
       previous,
@@ -479,7 +486,9 @@ async function main() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  main().catch(() => {
+  main().catch((error) => {
+    if (error?.message === "Privacy observability policy mismatch; separately approved settings readback required")
+      console.error("LIVE_GATEWAY_OBSERVABILITY=REFUSED; separately approved settings readback required");
     // All inputs, API bodies, raw SDK logs and provider metadata stay private.
     console.error("LIVE_GATEWAY_OPERATION=FAIL; inspect active version and rollback witness before further changes");
     process.exitCode = 1;

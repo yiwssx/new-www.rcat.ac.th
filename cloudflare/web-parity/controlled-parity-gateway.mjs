@@ -117,24 +117,45 @@ const auto = createPublicFailover({ verifyRelease: verifyPrimaryRelease });
 export function handleControlledParityGateway(
   request,
   env,
-  { fetchOrigin = globalThis.fetch, trustedClientIp, automatic = auto } = {}
+  { fetchOrigin = globalThis.fetch, trustedClientIp, automatic = auto, witness } = {}
 ) {
   if (new URL(request.url).origin !== SITE_ORIGIN) return unavailable("wrong-hostname");
-  const primary = (original, signal) => fetchPrimary(original, fetchOrigin, signal);
+  const primary = (original, signal) => {
+    const receiver = new URL(original.url).pathname === "/rcat-release.json" ? "primaryProbe" : "primary";
+    const observedFetch = witness
+      ? (outgoing, options) => witness.dispatch(receiver, () => fetchOrigin(outgoing, options))
+      : fetchOrigin;
+    return fetchPrimary(original, observedFetch, signal);
+  };
   const standby = async (original) => {
-    if (!validIngressIp(trustedClientIp)) return unavailable("standby-ingress-rejected");
-    if (!validIngressSecret(env?.PARITY_INGRESS_SECRET) || typeof env?.PARITY?.fetch !== "function")
+    if (!validIngressIp(trustedClientIp)) {
+      witness?.reject("standby-ingress-rejected");
+      return unavailable("standby-ingress-rejected");
+    }
+    if (!validIngressSecret(env?.PARITY_INGRESS_SECRET) || typeof env?.PARITY?.fetch !== "function") {
+      witness?.reject("runtime-unconfigured");
       return unavailable("runtime-unconfigured");
-    return env.PARITY.fetch(makeParityBindingRequest(original, env.PARITY_INGRESS_SECRET, trustedClientIp));
+    }
+    const forwarded = makeParityBindingRequest(original, env.PARITY_INGRESS_SECRET, trustedClientIp);
+    const send = () => env.PARITY.fetch(forwarded);
+    return witness
+      ? witness.dispatch(
+          new URL(original.url).pathname === "/assets/rcat-parity-release.json" ? "candidateProbe" : "candidate",
+          send
+        )
+      : send();
   };
   if (env?.PARITY_MODE === "auto") {
     // Protected/non-eligible requests retain exact-one-runtime dispatch.
     try {
-      return Promise.resolve(automatic(request, { primary, standby })).catch(() => unavailable("runtime-exception"));
+      return Promise.resolve(automatic(request, { primary, standby, witness })).catch(() =>
+        unavailable("runtime-exception")
+      );
     } catch {
       return unavailable("runtime-exception");
     }
   }
+  witness?.select(env?.PARITY_MODE);
   return dispatchControlledParity(request, { mode: env?.PARITY_MODE, primary, standby });
 }
 
