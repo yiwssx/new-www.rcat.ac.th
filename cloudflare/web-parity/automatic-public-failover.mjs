@@ -2,6 +2,8 @@
 // before dispatch and never replays a protected request.
 import registry from "../../config/public-routes.json" with { type: "json" };
 import vercel from "../../vercel.json" with { type: "json" };
+import { createReleaseSelection } from "./release-selection.mjs";
+import { providerPaused } from "./release-parity.mjs";
 import { SITE_ORIGIN } from "./production-boundary.mjs";
 import { isPublicReadPath } from "./ssr-transport.ts";
 
@@ -29,6 +31,7 @@ const CMS_APIS = new Set([
   "/api/apps-script-proxy",
   "/api/health-aggregation"
 ]);
+const DENIED = new Set([401, 403, 429]);
 const RETRYABLE = new Set([502, 503, 504]);
 const COOLDOWN_MS = 30_000;
 const PRIMARY_TIMEOUT_MS = 10_000;
@@ -109,14 +112,6 @@ export function isComplaintRuntimePath(request) {
   );
 }
 
-function providerPaused(response) {
-  const marker = response.headers.get("x-vercel-error");
-  return (
-    (response.status === 503 && marker === "DEPLOYMENT_PAUSED") ||
-    (response.status === 402 && marker === "DEPLOYMENT_DISABLED")
-  );
-}
-
 function unavailable() {
   return new Response(null, {
     status: 503,
@@ -144,7 +139,7 @@ async function fallback(request, kind, standby, primary, reason) {
     const contentType = result.headers.get("content-type") || "";
     if (
       result.status >= 500 ||
-      [401, 403, 429].includes(result.status) ||
+      (primary && DENIED.has(result.status)) ||
       (kind === "api" && result.ok && !/^application\/json(?:\s*;|$)/i.test(contentType)) ||
       (kind === "asset" && result.ok && /text\/html/i.test(contentType)) ||
       (reason === "asset-miss" && result.status !== 200)
@@ -163,7 +158,7 @@ async function fallback(request, kind, standby, primary, reason) {
     headers.delete("Set-Cookie");
     headers.delete("X-RCAT-Failover");
     headers.set("X-RCAT-Failover", reason);
-    if (kind !== "asset") {
+    if (kind !== "asset" || DENIED.has(result.status)) {
       for (const name of [
         "Vercel-CDN-Cache-Control",
         "CDN-Cache-Control",
@@ -189,59 +184,91 @@ export function createPublicFailover({
   now = Date.now,
   cooldown = COOLDOWN_MS,
   timeout = PRIMARY_TIMEOUT_MS,
-  verifyRelease
+  verifyRelease,
+  probeTimeout
 } = {}) {
   let retryAt = 0;
   let probing = false;
-  let releaseVerifiedUntil = 0;
-  let releaseProbe = false;
-  return async (request, { primary, standby }) => {
+  const release = verifyRelease && createReleaseSelection(verifyRelease, now, cooldown, probeTimeout);
+
+  return async (request, handlers) => {
+    const { primary, standby } = handlers;
     const kind = publicFailoverKind(request);
-    if (!kind) {
-      if (!verifyRelease || !(isCmsRuntimePath(request) || isComplaintRuntimePath(request)))
-        return primary(request, request.signal);
-      if (request.signal.aborted) return unavailable();
-      // Reuse the public release witness and cooldown. Probe only anonymous,
-      // fixed metadata endpoints, BEFORE forwarding cookies, CSRF or a body.
-      // Never retry a selected operation, even on a provider pause.
-      if (retryAt !== 0 && now() < retryAt) return standby(request);
-      if (now() >= releaseVerifiedUntil) {
-        let matched = false;
-        try {
-          matched = await verifyRelease({ primary, standby }, request.signal);
-        } catch {
-          // No trusted readiness witness: prefer the existing Candidate.
+    if (!kind && !(release && (isCmsRuntimePath(request) || isComplaintRuntimePath(request))))
+      return primary(request, request.signal);
+    if (request.signal.aborted) return unavailable();
+
+    const recovering = retryAt !== 0;
+    const circuitOpen = () => retryAt !== 0 && (now() < retryAt || probing);
+    async function selectRuntime() {
+      if (circuitOpen()) {
+        if (!kind) return standby(request);
+        const previous = retryAt;
+        const result = await fallback(request, kind, standby, undefined, "circuit-open");
+        if (!probing && previous === retryAt && !result.headers.has("X-RCAT-Failover") && !request.signal.aborted) {
+          retryAt = now();
+          release?.invalidate();
         }
-        if (request.signal.aborted) return unavailable();
-        if (!matched) {
-          releaseVerifiedUntil = 0;
-          retryAt = now() + cooldown;
-          return standby(request);
-        }
-        releaseVerifiedUntil = now() + cooldown;
-        retryAt = 0;
+        return result;
       }
+
+      // ASVS 2.3.1: choose before document rendering or forwarding any protected
+      // body. In recovery the release probe itself coordinates concurrent callers.
+      const verdict = await release.select(handlers, request.signal);
+      if (request.signal.aborted) return unavailable();
+      if (DENIED.has(verdict)) return new Response(null, { status: verdict, headers: { "Cache-Control": "no-store" } });
+      if (verdict !== "verified") {
+        const paused = verdict === 402 || verdict === 503;
+        // Leave the scalar pause witness available to callers already waiting.
+        // Its original deadline must not slide forward with each waiter.
+        if (paused) retryAt = release.deadline();
+        const version = release.generation();
+        const reason = paused
+          ? "primary-" + verdict
+          : verdict === "mismatch"
+            ? "primary-version-mismatch"
+            : "primary-release-unavailable";
+        const result = kind ? await fallback(request, kind, standby, undefined, reason) : await standby(request);
+        // A failed fallback (including local ingress rejection) must not pin
+        // subsequent visitors to an unavailable runtime. Never retry this POST.
+        if (
+          (kind ? !result.headers.has("X-RCAT-Failover") : result.status >= 500) &&
+          !request.signal.aborted &&
+          version === release.generation() &&
+          (paused || verdict === "unavailable")
+        ) {
+          if (paused) retryAt = now();
+          release.retryIfSettled();
+        }
+        return result;
+      }
+      retryAt = 0;
+      return null;
+    }
+    if (release || circuitOpen()) {
+      const selected = await selectRuntime();
+      if (selected) return selected;
+      if (request.signal.aborted) return unavailable();
+    }
+    const version = release?.generation();
+    function failed(open) {
+      if (version !== release?.generation() || request.signal.aborted) return;
+      release?.invalidate();
+      if (open) retryAt = now() + cooldown;
+    }
+
+    if (!kind) {
       try {
         const response = await primary(request, request.signal);
-        if (providerPaused(response) || RETRYABLE.has(response.status)) {
-          releaseVerifiedUntil = 0;
-          retryAt = now() + cooldown;
-        }
-        return response; // The mutation might have executed; never replay.
+        if (providerPaused(response) || RETRYABLE.has(response.status)) failed(true);
+        return response;
       } catch (error) {
-        releaseVerifiedUntil = 0;
-        retryAt = now() + cooldown;
-        throw error;
+        failed(true);
+        throw error; // The mutation might have executed. Never replay it.
       }
     }
-    if (request.signal.aborted) return unavailable();
-    const isProbe = retryAt !== 0;
-    if (isProbe && (now() < retryAt || probing)) {
-      const result = await fallback(request, kind, standby, undefined, "circuit-open");
-      // A failed standby must not mask a recovered primary for the whole cooldown.
-      if (!probing && !result.headers.has("X-RCAT-Failover")) retryAt = now();
-      return result;
-    }
+
+    const isProbe = recovering && !release;
     if (isProbe) probing = true;
     try {
       let response;
@@ -249,45 +276,27 @@ export function createPublicFailover({
       try {
         response = await primary(request, signal);
       } catch {
-        releaseVerifiedUntil = 0;
         if (request.signal.aborted) return unavailable();
-        const result = await fallback(request, kind, standby, undefined, "primary-network");
-        if ((isProbe || new URL(request.url).pathname === "/") && result.headers.has("X-RCAT-Failover"))
-          retryAt = now() + cooldown;
-        return result;
       }
-      if (providerPaused(response) || RETRYABLE.has(response.status)) {
-        releaseVerifiedUntil = 0;
-        const paused = providerPaused(response);
-        if (paused) retryAt = now() + cooldown;
-        const result = await fallback(request, kind, standby, response, "primary-" + response.status);
-        if ((isProbe || new URL(request.url).pathname === "/") && result.headers.has("X-RCAT-Failover"))
-          retryAt = now() + cooldown;
+      if (!response || providerPaused(response) || RETRYABLE.has(response.status)) {
+        const paused = response && providerPaused(response);
+        const reason = response ? "primary-" + response.status : "primary-network";
+        if (paused) failed(true);
+        const result = await fallback(request, kind, standby, response, reason);
+        if (!paused)
+          failed((recovering || new URL(request.url).pathname === "/") && result.headers.has("X-RCAT-Failover"));
         return result;
-      }
-      // Never replay an explicit authorization or rate-limit denial.
-      // Release identity is required before returning an eligible primary response.
-      // Keep only a short scalar witness; never share a request, promise or user data.
-      if (verifyRelease && ![401, 403, 429].includes(response.status) && now() >= releaseVerifiedUntil) {
-        let matched = false;
-        if (!releaseProbe) {
-          releaseProbe = true;
-          try {
-            matched = await verifyRelease({ primary, standby }, request.signal);
-            if (matched) releaseVerifiedUntil = now() + cooldown;
-          } finally {
-            releaseProbe = false;
-          }
-        }
-        if (!matched) {
-          await cancel(response);
-          // Do not return a stale primary if the Candidate also fails.
-          const result = await fallback(request, kind, standby, undefined, "primary-version-mismatch");
-          retryAt = now() + cooldown;
-          return result;
-        }
       }
       if (isProbe) retryAt = 0;
+      // A slow public read can outlive its witness. Keep explicit denials and
+      // all protected operations final, even across a release change.
+      if (release && !release.verified() && !DENIED.has(response.status)) {
+        const replacement = await selectRuntime();
+        if (replacement) {
+          await cancel(response);
+          return replacement;
+        }
+      }
       // A document served by the older standby may still request its exact
       // content-addressed asset after primary recovers. Only that namespace
       // can recover from a primary 404; ordinary 404/401/403/429 stay intact.

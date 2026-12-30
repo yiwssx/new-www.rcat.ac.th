@@ -23,6 +23,7 @@ import {
 } from "./ssr-workerd-browser-check.mjs";
 import { handlePrivateCsrCandidate, isPrivateCsrCandidatePath } from "./private-csr-candidate.mjs";
 import vercel from "../../vercel.json" with { type: "json" };
+import gatewayConfig from "./wrangler.live-gateway.json" with { type: "json" };
 import candidateConfig from "./wrangler.candidate.json" with { type: "json" };
 import {
   CANONICAL_API_ORIGIN,
@@ -38,9 +39,7 @@ const ENTRY = "ssr-workerd-entry.js";
 const INGRESS_SECRET = "fixture-ingress-not-real".repeat(2);
 const VITE_DIRECTORY = path.resolve("server-build/parity-candidate");
 
-function buildCandidate(directory) {
-  const viteDir = VITE_DIRECTORY;
-  const bundleDir = path.join(directory, "bundle");
+function runOffline(args) {
   // ASVS 1.2.2: fixed argv, no shell interpolation. Dry-run only, no account, routes or remote bindings.
   const env = {
     ...process.env,
@@ -52,8 +51,13 @@ function buildCandidate(directory) {
   delete env.CLOUDFLARE_API_KEY;
   delete env.CF_API_TOKEN;
   delete env.CF_API_KEY;
-  const run = (args) => execFileSync("pnpm", ["exec", ...args], { env, stdio: "inherit", timeout: 180_000 });
-  run(["vite", "build", "--ssr", "cloudflare/web-parity/ssr-workerd-entry.ts", "--outDir", viteDir]);
+  execFileSync("pnpm", ["exec", ...args], { env, stdio: "inherit", timeout: 180_000 });
+}
+
+function buildCandidate(directory) {
+  const viteDir = VITE_DIRECTORY;
+  const bundleDir = path.join(directory, "bundle");
+  runOffline(["vite", "build", "--ssr", "cloudflare/web-parity/ssr-workerd-entry.ts", "--outDir", viteDir]);
   assert.ok(statSync(path.join(viteDir, ENTRY)).size > 0);
   // Inspect and dry-run the actual checked-in release config, not a separate
   // fixture config. No account, route, secrets or remote deployment.
@@ -66,7 +70,7 @@ function buildCandidate(directory) {
   ]);
   assert.equal(candidateConfig.assets.not_found_handling, "none");
   assert.equal(candidateConfig.assets.run_worker_first, true);
-  run([
+  runOffline([
     "wrangler",
     "deploy",
     "--config",
@@ -82,7 +86,7 @@ function buildCandidate(directory) {
 // transitive discovery. Supply the actual dry-run output as an explicit ESModule
 // manifest with the entry first. Reject unknown module types instead of
 // silently omitting executable files or widening the module resolution root.
-function collectBundleModules(root) {
+function collectBundleModules(root, entry = ENTRY) {
   const paths = [];
   function walk(directory) {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
@@ -98,7 +102,7 @@ function collectBundleModules(root) {
     }
   }
   walk(root);
-  const main = path.join(root, ENTRY);
+  const main = path.join(root, entry);
   assert.ok(paths.includes(main), "missing Wrangler bundle entry");
   assert.ok(statSync(main).size > 0, "empty Wrangler bundle entry");
   return [main, ...paths.filter((file) => file !== main).sort()].map((file) => ({
@@ -1034,6 +1038,93 @@ test(
       await mf?.dispose();
       rmSync(directory, { recursive: true, force: true });
       rmSync(VITE_DIRECTORY, { recursive: true, force: true });
+    }
+  }
+);
+
+test(
+  "live Gateway bundle in workerd serves overlapping reads during a cold release check",
+  { timeout: 60000 },
+  async () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), "rcat-gateway-probe-"));
+    let mf;
+    try {
+      runOffline([
+        "wrangler",
+        "versions",
+        "upload",
+        "--config",
+        "cloudflare/web-parity/wrangler.live-gateway.json",
+        "--dry-run",
+        "--outdir",
+        root
+      ]);
+      const require = createRequire(import.meta.url);
+      const {
+        Miniflare,
+        convertV4MiniflareOptions,
+        Response: LocalResponse
+      } = createRequire(require.resolve("wrangler"))("miniflare");
+      const release = (provider, environment) =>
+        LocalResponse.json({
+          schemaVersion: 1,
+          repository: "yiwssx/new-www.rcat.ac.th",
+          ref: "main",
+          sha: "a".repeat(40),
+          runtimeFingerprint: "b".repeat(64),
+          provider,
+          environment
+        });
+      const calls = { primaryMarker: 0, candidateMarker: 0, primary: 0, candidate: 0 };
+      mf = new Miniflare(
+        convertV4MiniflareOptions({
+          name: "gateway-release-test",
+          unsafeRegisterWorker: false,
+          host: "127.0.0.1",
+          port: 0,
+          cf: false,
+          cacheAPI: false,
+          modulesRoot: root,
+          modules: collectBundleModules(root, gatewayConfig.main.replace(/\.mjs$/, ".js")),
+          compatibilityDate: gatewayConfig.compatibility_date,
+          compatibilityFlags: gatewayConfig.compatibility_flags,
+          bindings: { PARITY_MODE: "auto", PARITY_INGRESS_SECRET: INGRESS_SECRET },
+          async outboundService(request) {
+            const url = new URL(request.url);
+            assert.equal(url.origin, "https://new-wwwrcatacth-rcat-it-dev-team.vercel.app");
+            if (url.pathname === "/rcat-release.json") {
+              calls.primaryMarker++;
+              await new Promise((resolve) => setTimeout(resolve, 100));
+              return release("vercel", "production");
+            }
+            assert.equal(url.pathname, "/news");
+            calls.primary++;
+            return new LocalResponse("primary");
+          },
+          serviceBindings: {
+            PARITY(request) {
+              if (new URL(request.url).pathname === "/assets/rcat-parity-release.json") {
+                calls.candidateMarker++;
+                return release("cloudflare", "candidate");
+              }
+              calls.candidate++;
+              return new LocalResponse(null, { status: 503 });
+            }
+          }
+        })
+      );
+      async function dispatch() {
+        const response = await mf.dispatchFetch(ORIGIN + "/news", { headers: { "CF-Connecting-IP": "192.0.2.17" } });
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.has("X-RCAT-Failover"), false);
+        assert.equal(await response.text(), "primary");
+      }
+      await Promise.all(Array.from({ length: 10 }, dispatch));
+      await dispatch();
+      assert.deepEqual(calls, { primaryMarker: 1, candidateMarker: 1, primary: 11, candidate: 0 });
+    } finally {
+      await mf?.dispose();
+      rmSync(root, { recursive: true, force: true });
     }
   }
 );

@@ -54,15 +54,18 @@ test("version probes use fixed anonymous endpoints and reject oversized, malform
     assert.deepEqual(seen, ["/rcat-release.json", "/assets/rcat-parity-release.json"]);
     return result;
   };
-  assert.equal(await check(), true);
-  assert.equal(await check({ ...candidate, runtimeFingerprint: "0".repeat(64) }), false);
-  assert.equal(await check(new Response("x".repeat(5000), { headers: { "Content-Type": "application/json" } })), false);
-  assert.equal(await check(new Response("not-json")), false);
+  assert.equal(await check(), "verified");
+  assert.equal(await check({ ...candidate, runtimeFingerprint: "0".repeat(64) }), "mismatch");
+  assert.equal(
+    await check(new Response("x".repeat(5000), { headers: { "Content-Type": "application/json" } })),
+    "unavailable"
+  );
+  assert.equal(await check(new Response("not-json")), "unavailable");
 });
 
 test("failback stays on Candidate while primary is stale and resumes only after a matching release", async () => {
   let now = 100;
-  let matched = false;
+  let matched = true;
   let primaryStatus = 402;
   let probes = 0;
   const auto = createPublicFailover({
@@ -70,7 +73,7 @@ test("failback stays on Candidate while primary is stale and resumes only after 
     cooldown: 100,
     verifyRelease: async () => {
       probes++;
-      return matched;
+      return matched ? "verified" : "mismatch";
     }
   });
   const upstream = {
@@ -83,17 +86,18 @@ test("failback stays on Candidate while primary is stale and resumes only after 
   };
   const run = (path = "/") => auto(new Request(SITE + path), upstream);
   assert.equal((await run()).headers.get("X-RCAT-Failover"), "primary-402");
-  assert.equal(probes, 0);
+  assert.equal(probes, 1);
+  matched = false;
   now += 100;
   primaryStatus = 200;
   assert.equal((await run()).headers.get("X-RCAT-Failover"), "primary-version-mismatch");
-  assert.equal(probes, 1);
-  assert.equal((await run()).headers.get("X-RCAT-Failover"), "circuit-open");
+  assert.equal(probes, 2);
+  assert.equal((await run()).headers.get("X-RCAT-Failover"), "primary-version-mismatch");
   now += 100;
   matched = true;
   assert.equal(await (await run()).text(), "primary");
   assert.equal(await (await run("/news")).text(), "primary");
-  assert.equal(probes, 2);
+  assert.equal(probes, 3);
   now += 100;
   matched = false;
   upstream.standby = async () => new Response(null, { status: 503 });
@@ -190,7 +194,7 @@ test("CMS selects one runtime using anonymous release probes before dispatch and
 
 test("CMS auto selection remains a positive allowlist, not public replay or a caller-selected runtime", async () => {
   const calls = [];
-  const auto = createPublicFailover({ verifyRelease: async () => false });
+  const auto = createPublicFailover({ verifyRelease: async () => "mismatch" });
   const upstream = {
     primary: async (r) => {
       calls.push("primary:" + new URL(r.url).pathname);
@@ -316,3 +320,176 @@ for (const path of ["/api/complaint", "/api/cms-auth/login"]) {
     assert.deepEqual(f.counts, { primary: 0, standby: 10, primaryManifest: 1, candidateManifest: 1 });
   });
 }
+
+test("a stalled owner loses its lease and cannot publish an obsolete result in either direction", async () => {
+  for (const newerMatches of [true, false]) {
+    const delayed = Promise.withResolvers();
+    const mismatch = { ...primary, runtimeFingerprint: "4".repeat(64) };
+    const f = scenario({
+      beforeManifest: (n) => (n === 1 ? delayed.promise : Response.json(newerMatches ? primary : mismatch))
+    });
+    const old = f.run();
+    f.advance(3001);
+    const expected = newerMatches ? "primary" : "candidate";
+    assert.equal(await (await f.run()).text(), expected);
+    delayed.resolve(Response.json(newerMatches ? mismatch : primary));
+    assert.equal(await (await old).text(), expected);
+    assert.equal(await (await f.run()).text(), expected);
+    assert.equal(f.counts.primaryManifest, 2);
+    assert.equal(f.counts[newerMatches ? "standby" : "primary"], 0);
+  }
+});
+
+test("aborting a waiting reader or the probe owner never commits a denial or replays a body", async () => {
+  for (const owner of [true, false]) {
+    const first = Promise.withResolvers();
+    const f = scenario({ beforeManifest: (n) => (n === 1 ? first.promise : undefined) });
+    const controller = new AbortController();
+    const init = { method: "POST", body: "fixture", signal: controller.signal };
+    const a = owner ? f.run("/api/complaint", init) : f.run();
+    const b = owner ? f.run() : f.run("/api/complaint", init);
+    controller.abort();
+    assert.equal((await (owner ? a : b)).status, 503);
+    first.resolve(Response.json(primary));
+    assert.equal(await (await (owner ? b : a)).text(), "primary");
+    assert.equal(f.counts.primary, 1);
+    assert.equal(f.counts.standby, 0);
+    assert.equal(f.counts.primaryManifest, owner ? 2 : 1);
+  }
+});
+
+test("probe timeout is bounded and an unavailable release is not a mismatch", async () => {
+  const delayed = Promise.withResolvers();
+  const f = scenario({
+    probeTimeout: 25,
+    beforeManifest: (n) => (n === 1 ? delayed.promise : undefined),
+    standbyStatus: 503
+  });
+  const response = await f.run();
+  assert.equal(response.status, 503);
+  assert.equal(f.counts.primary, 0);
+  assert.equal(await (await f.run()).text(), "primary");
+  delayed.resolve(Response.json({ ...primary, runtimeFingerprint: "5".repeat(64) }));
+  assert.equal(await (await f.run()).text(), "primary");
+  assert.equal(f.counts.primaryManifest, 2);
+  const unavailable = scenario({ primaryManifest: { ...primary, runtimeFingerprint: undefined } });
+  assert.equal((await unavailable.run()).headers.get("X-RCAT-Failover"), "primary-release-unavailable");
+});
+
+test("metadata and actual 401/403/429 remain denials, never replayed or shared", async () => {
+  for (const status of [401, 403, 429]) {
+    for (const metadata of [true, false]) {
+      const f = scenario({ beforeManifest: (n) => (metadata && n === 1 ? new Response(null, { status }) : undefined) });
+      const primaryHandler = f.handlers.primary;
+      if (!metadata)
+        f.handlers.primary = async (r) =>
+          new URL(r.url).pathname === "/news" ? new Response(null, { status }) : primaryHandler(r);
+      assert.equal((await f.run("/news")).status, status);
+      assert.equal((await f.run("/")).status, 200);
+      assert.equal(f.counts.standby, 0);
+    }
+  }
+});
+
+test("provider pause on metadata and concurrent recovery require one bounded check per window", async () => {
+  for (const [status, marker] of [
+    [402, "DEPLOYMENT_DISABLED"],
+    [503, "DEPLOYMENT_PAUSED"]
+  ]) {
+    let paused = true;
+    const f = scenario({
+      beforeManifest: () => (paused ? new Response(null, { status, headers: { "X-Vercel-Error": marker } }) : undefined)
+    });
+    const burst = () => Promise.all(Array.from({ length: 10 }, () => f.run("/news")));
+    const results = await burst();
+    assert.ok(
+      results.every(
+        (r) => r.status === 200 && ["primary-" + status, "circuit-open"].includes(r.headers.get("X-RCAT-Failover"))
+      )
+    );
+    assert.equal(f.counts.primaryManifest, 1);
+    assert.equal(f.counts.primary, 0);
+    paused = false;
+    f.advance(30000);
+    assert.ok((await burst()).every((r) => r.status === 200 && !r.headers.has("X-RCAT-Failover")));
+    assert.equal(f.counts.primaryManifest, 2);
+    assert.equal(f.counts.primary, 10);
+  }
+});
+
+test("the pinned workerd supports manual redirect handling only and release reads never follow a redirect", async () => {
+  for (const redirected of ["primary", "candidate"]) {
+    const seen = [];
+    const read = (side) => async (request) => {
+      seen.push([side, request.redirect, new URL(request.url).pathname]);
+      return side === redirected
+        ? new Response(null, { status: 302, headers: { Location: "https://untrusted.invalid" } })
+        : Response.json(side === "primary" ? primary : candidate);
+    };
+    const verdict = await verifyPrimaryRelease(
+      { primary: read("primary"), standby: read("candidate") },
+      new AbortController().signal
+    );
+    assert.equal(verdict, "unavailable");
+    assert.deepEqual(seen, [
+      ["primary", "manual", "/rcat-release.json"],
+      ["candidate", "manual", "/assets/rcat-parity-release.json"]
+    ]);
+  }
+});
+
+test("in-flight public responses respect refreshed incompatibility without replaying denials or writes", async () => {
+  for (const [path, status, method] of [
+    ["/news", 200, "GET"],
+    ["/news", 429, "GET"],
+    ["/api/complaint", 201, "POST"]
+  ]) {
+    const entered = Promise.withResolvers();
+    const releaseResponse = Promise.withResolvers();
+    const f = scenario({
+      beforeManifest: (n) => (n === 1 ? undefined : Response.json({ ...primary, runtimeFingerprint: "9".repeat(64) }))
+    });
+    const read = f.handlers.primary;
+    let dispatches = 0;
+    f.handlers.primary = async (r) => {
+      if (new URL(r.url).pathname !== path) return read(r);
+      dispatches++;
+      entered.resolve();
+      await releaseResponse.promise;
+      return new Response("old", { status });
+    };
+    const delayed = f.run(path, { method });
+    await entered.promise;
+    f.advance(30001);
+    assert.equal(await (await f.run("/")).text(), "candidate");
+    releaseResponse.resolve();
+    const result = await delayed;
+    assert.equal(result.status, status);
+    assert.equal(await result.text(), status === 200 ? "candidate" : "old");
+    assert.equal(dispatches, 1);
+    assert.equal(f.counts.standby, status === 200 ? 2 : 1);
+    assert.equal(f.counts.primaryManifest, 2);
+  }
+});
+
+test("a local ingress rejection on a protected request cannot poison release selection for a trusted visitor", async () => {
+  const f = scenario();
+  const candidateHandler = f.handlers.standby;
+  f.handlers.standby = async () =>
+    new Response(null, { status: 503, headers: { "X-RCAT-Gateway": "standby-ingress-rejected" } });
+  assert.equal((await f.run("/api/complaint", { method: "POST" })).status, 503);
+  f.handlers.standby = candidateHandler;
+  assert.equal(await (await f.run()).text(), "primary");
+  assert.equal(f.counts.primaryManifest, 2);
+});
+
+test("when only Candidate is eligible its explicit denial is not converted to an outage", async () => {
+  for (const status of [401, 403, 429]) {
+    const f = scenario({ primaryManifest: {}, standbyStatus: status });
+    const response = await f.run("/news");
+    assert.equal(response.status, status);
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.equal(f.counts.primary, 0);
+    assert.equal(f.counts.standby, 1);
+  }
+});

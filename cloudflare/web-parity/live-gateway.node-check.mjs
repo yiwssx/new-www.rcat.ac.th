@@ -477,7 +477,11 @@ test("auto CMS Candidate dispatch retains protected headers and trusted ingress 
   let status = 201;
   let now = 100;
   const calls = [];
-  const automatic = createPublicFailover({ now: () => now, cooldown: 100, verifyRelease: async () => primaryReady });
+  const automatic = createPublicFailover({
+    now: () => now,
+    cooldown: 100,
+    verifyRelease: async () => (primaryReady ? "verified" : "mismatch")
+  });
   const env = {
     PARITY_MODE: "auto",
     PARITY_INGRESS_SECRET: SECRET,
@@ -571,7 +575,7 @@ test("complaint writes select exactly one witnessed runtime, never replay on err
     cooldown: 100,
     verifyRelease: async () => {
       probe.push("read");
-      return ready;
+      return ready ? "verified" : "mismatch";
     }
   });
   const handlers = {
@@ -614,7 +618,7 @@ test("complaint writes select exactly one witnessed runtime, never replay on err
 
 test("complaint gateway preserves real ingress and noindex without submitting a real form", async () => {
   const calls = [];
-  const auto = createPublicFailover({ verifyRelease: async () => false });
+  const auto = createPublicFailover({ verifyRelease: async () => "mismatch" });
   const env = {
     PARITY_MODE: "auto",
     PARITY_INGRESS_SECRET: SECRET,

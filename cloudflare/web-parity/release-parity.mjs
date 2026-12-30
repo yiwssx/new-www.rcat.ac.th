@@ -11,16 +11,27 @@ function valid(manifest, provider, environment) {
     manifest.environment === environment &&
     manifest.repository === REPO &&
     manifest.ref === "main" &&
+    typeof manifest.sha === "string" &&
     SHA.test(manifest.sha) &&
+    typeof manifest.runtimeFingerprint === "string" &&
     FINGERPRINT.test(manifest.runtimeFingerprint)
   );
 }
 
+function compareReleases(primary, candidate) {
+  if (!valid(primary, "vercel", "production") || !valid(candidate, "cloudflare", "candidate")) return "unavailable";
+  return primary.runtimeFingerprint === candidate.runtimeFingerprint ? "verified" : "mismatch";
+}
+
 export function releaseParity(primary, candidate) {
+  return compareReleases(primary, candidate) === "verified";
+}
+
+export function providerPaused(response) {
+  const marker = response.headers.get("x-vercel-error");
   return (
-    valid(primary, "vercel", "production") &&
-    valid(candidate, "cloudflare", "candidate") &&
-    primary.runtimeFingerprint === candidate.runtimeFingerprint
+    (response.status === 503 && marker === "DEPLOYMENT_PAUSED") ||
+    (response.status === 402 && marker === "DEPLOYMENT_DISABLED")
   );
 }
 
@@ -58,34 +69,31 @@ async function boundedManifest(response, signal) {
   }
 }
 
-// Read only two fixed release metadata endpoints, not user cookies or request headers.
-// The outer failover controller caches a positive result as a scalar per isolate.
+// Anonymous metadata only. A missing/invalid manifest cannot prove a version mismatch.
+// Keep explicit provider pauses distinct for the existing outage witnesses.
 export async function verifyPrimaryRelease({ primary, standby }, signal) {
-  const boundedSignal = AbortSignal.any([signal, AbortSignal.timeout(3000)]);
   const request = (path) =>
     new Request(SITE_ORIGIN + path, {
       headers: { Accept: "application/json", "Cache-Control": "no-cache" },
-      signal: boundedSignal,
-      redirect: "error"
+      signal,
+      redirect: "manual"
     });
-  if (boundedSignal.aborted) return false;
-  let abort;
-  const timeout = new Promise((resolve) => {
-    abort = () => resolve(false);
-    boundedSignal.addEventListener("abort", abort, { once: true });
-  });
-  try {
-    const check = Promise.all([
-      primary(request("/rcat-release.json"), boundedSignal).then((r) => boundedManifest(r, boundedSignal)),
-      standby(request("/assets/rcat-parity-release.json")).then((r) => boundedManifest(r, boundedSignal))
-    ]).then(
-      ([primaryManifest, candidateManifest]) => releaseParity(primaryManifest, candidateManifest),
-      () => false
-    );
-    return await Promise.race([check, timeout]);
-  } catch {
-    return false;
-  } finally {
-    boundedSignal.removeEventListener("abort", abort);
-  }
+  if (signal.aborted) return "unavailable";
+  const readPrimary = async () => {
+    const response = await primary(request("/rcat-release.json"), signal);
+    if (providerPaused(response) || [401, 403, 429].includes(response.status)) {
+      void response.body?.cancel().catch(() => undefined);
+      return { status: response.status };
+    }
+    return { manifest: await boundedManifest(response, signal) };
+  };
+  const readCandidate = async () => boundedManifest(await standby(request("/assets/rcat-parity-release.json")), signal);
+  const originRead = readPrimary().catch(() => null);
+  const candidateRead = readCandidate().catch(() => null);
+  const origin = await originRead;
+  if (signal.aborted) return "unavailable";
+  // A stalled Candidate must not turn an explicit Primary denial into a retry.
+  if (origin?.status) return origin.status;
+  const backup = await candidateRead;
+  return signal.aborted ? "unavailable" : compareReleases(origin?.manifest, backup);
 }
