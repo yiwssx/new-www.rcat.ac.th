@@ -447,7 +447,7 @@ describe("PublicContentDetailPage", () => {
       template: "facebook-embed",
       canonicalUrl: facebookPostUrl,
       body: "ข้อความโพสต์ Facebook ต้นฉบับที่ไม่ควรถูกแสดงเป็นบทความยาว",
-      category: "กิจกรรม",
+      category: "กิจกรรม, Facebook, กิจกรรม",
       summary: "สรุปข่าวกิจกรรมจาก Facebook"
     });
     currentSnapshot = createSnapshot(currentDetail);
@@ -461,11 +461,25 @@ describe("PublicContentDetailPage", () => {
     expect(article).toHaveAttribute("data-content-template", "facebook-embed");
     expect(pluginUrl.origin + pluginUrl.pathname).toBe("https://www.facebook.com/plugins/post.php");
     expect(pluginUrl.searchParams.get("href")).toBe(facebookPostUrl);
-    expect(screen.getByText("Facebook")).toBeInTheDocument();
-    expect(screen.getByText("กิจกรรม")).toBeInTheDocument();
+    expect(screen.queryByText("Facebook", { exact: true })).not.toBeInTheDocument();
+    expect(screen.getAllByText("กิจกรรม", { exact: true })).toHaveLength(1);
     expect(screen.getByText("สรุปข่าวกิจกรรมจาก Facebook")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "เปิดโพสต์ต้นทางบน Facebook" })).toHaveAttribute("href", facebookPostUrl);
     expect(screen.queryByText("ข้อความโพสต์ Facebook ต้นฉบับที่ไม่ควรถูกแสดงเป็นบทความยาว")).not.toBeInTheDocument();
+  });
+
+  it.each(["", "Facebook, facebook"])("shows unclassified imported news without a source badge (%s)", (category) => {
+    currentDetail = createContent({
+      type: "news",
+      template: "facebook-embed",
+      canonicalUrl: facebookPostUrl,
+      category
+    });
+    currentSnapshot = createSnapshot(currentDetail);
+    render(<PublicContentDetailPage slug={currentDetail.slug} />);
+    expect(screen.getByText("ข่าวอื่นๆ", { exact: true })).toBeInTheDocument();
+    expect(screen.queryByText("Facebook", { exact: true })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "เปิดโพสต์ต้นทางบน Facebook" })).toHaveAttribute("href", facebookPostUrl);
   });
 
   it("renders the Facebook Import summary, cover, and original link before the third-party embed", () => {

@@ -139,7 +139,7 @@ describe("public card layout regressions", () => {
     expect(image.getAttribute("srcset")).toContain("sz=w320 320w");
   });
 
-  it("shows a Facebook badge for Facebook imported content without rendering an iframe in cards", () => {
+  it("shows editorial category for imported content without a source badge or iframe in cards", () => {
     const item = createContentItem({
       template: "facebook-embed",
       canonicalUrl: "https://www.facebook.com/100063746585360/posts/111"
@@ -149,11 +149,12 @@ describe("public card layout regressions", () => {
 
     const cardLink = screen.getByRole("link", { name: /Public card title/ });
 
-    expect(within(cardLink).getByText("Facebook")).toBeInTheDocument();
+    expect(within(cardLink).queryByText("Facebook")).not.toBeInTheDocument();
+    expect(within(cardLink).getByText("General")).toBeInTheDocument();
     expect(container.querySelector("iframe")).not.toBeInTheDocument();
   });
 
-  it("shows the Facebook badge only when the resolved template is Facebook Embed", () => {
+  it("does not show a source badge regardless of resolved template", () => {
     const { rerender } = render(
       <PublicContentCard
         item={createContentItem({ template: "standard", canonicalUrl: "https://www.facebook.com/rcat/posts/111" })}
@@ -170,7 +171,8 @@ describe("public card layout regressions", () => {
       />
     );
 
-    expect(screen.getByText("Facebook")).toBeInTheDocument();
+    expect(screen.queryByText("Facebook")).not.toBeInTheDocument();
+    expect(screen.getByText("General")).toBeInTheDocument();
   });
 
   it("keeps compact announcement rows as accessible focused links inside a public card", () => {
