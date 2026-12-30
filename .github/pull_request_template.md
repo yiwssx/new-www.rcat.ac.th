@@ -1,6 +1,6 @@
 ## Summary
 
-Describe the change and why it is needed.
+Describe the change and why it is needed. Reference the existing GitHub Issue when applicable; do not create or update a Markdown work tracker. Do not auto-close a multi-step workstream before independent acceptance.
 
 ## Runtime Impact
 

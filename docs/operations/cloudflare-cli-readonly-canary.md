@@ -1,6 +1,6 @@
 # Cloudflare CLI read-only canary
 
-Status: standalone canary passed on 2026-12-09; integrated CI candidate pending exact-head checks.
+The standalone canary passed on 2026-12-09. Check the current CI Worker lane and exact-head result for integrated evidence; this guide defines the technical contract, not mutable work status.
 
 Cloudflare released cf 1.0 on 2026-12-08. Use it alongside Wrangler for resource discovery and diagnostics; keep existing Wrangler local development, build, production deploy, D1 backup/import and failover workflows unchanged.
 
@@ -20,8 +20,6 @@ After the canary passes, an operator may authenticate locally with an existing a
 
 No `cf migrate`, `cf init`, `cf dev`, `cf build`, `cf deploy`, remote SQL mutations, new infrastructure, or DNS/domain/route changes. No production workflow or dependency changes. Do not touch the existing Vercel primary / Cloudflare standby arrangement. Migration is a separate decision after parity evidence. Keep Wrangler for bulk D1 import/export because cf lacks dedicated bulk import/export commands.
 
-## Facebook incremental import (separate data operation)
+## Unrelated historical data checkpoint
 
-Resume source inventory with an overlapping time window from 2 December 2026 ICT, including the last verified source checkpoint at 15:33 ICT. Use the existing Meta Graph API exporter and authenticated CMS media path, not Facebook HTML scraping. The historical 129-item batch is complete and must not be replayed.
-
-Use the existing [Facebook Page Content Import](facebook-page-import.md) and batch tracker. Reconcile source identities across all statuses, exclude newsletters, validate original cover persistence and Thai metadata, check current D1 usage and recovery readiness, then perform only the reviewed bounded publication and exact readback. Do not use the existing facebook-apply reclassification job for new content. No source token, export or production report belongs in Git. An operator with authorized Meta access must obtain the incremental source inventory before publication can proceed.
+The original incremental Facebook checkpoint is retained in [the immutable 2026-12-09-era record](https://github.com/yiwssx/new-www.rcat.ac.th/blob/e03c17f34f78787d6ef9e7b28772543762e90851/docs/operations/cloudflare-cli-readonly-canary.md). For current Facebook import procedures, use [Facebook Import Automation](facebook-import-automation.md) and [Facebook Page Content Import](facebook-page-import.md); do not replay the completed historical batch or use a dated checkpoint as an instruction to publish.

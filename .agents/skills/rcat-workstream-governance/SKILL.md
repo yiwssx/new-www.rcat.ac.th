@@ -1,9 +1,9 @@
 ---
 name: rcat-workstream-governance
-description: RCAT-specific execution governance for multi-step, multi-PR, resumed, CI-gated, release-adjacent, or long-running repository work. Use when continuing phases/waves/tasks, creating or updating workstream trackers, reconciling branch/PR/CI state, deciding whether work is actually complete, or handing work across sessions.
+description: RCAT-specific execution governance for multi-step, multi-PR, resumed, CI-gated, release-adjacent, or long-running repository work. Use when continuing phases/waves/tasks, reconciling GitHub Issue checkpoints, reconciling branch/PR/CI state, deciding whether work is actually complete, or handing work across sessions.
 metadata:
   owner: rcat
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # RCAT Workstream Governance
@@ -16,12 +16,12 @@ Root `AGENTS.md`, the current repository/GitHub state, and current canonical pro
 
 - the user says continue/resume/finish a phase, wave, task sequence, or existing branch;
 - work spans multiple dependent steps, multiple PRs, or more than one session;
-- a tracker under `docs/workstreams/` exists or should exist;
+- an existing GitHub Issue tracks the work or the user authorizes a new issue;
 - CI, release, deployment, migration, or production verification determines completion;
 - current branch/PR/SHA/status must be reconciled before deciding the next action;
 - a previous response was interrupted and durable progress must be recovered.
 
-Do not create a tracker for a small one-shot change that can be implemented and verified atomically.
+Do not create a competing GitHub Issue or a Markdown tracker. A small one-shot change can use its PR.
 
 ## Canonical state sources
 
@@ -29,12 +29,12 @@ Read only the sources relevant to the current task, in this order:
 
 1. current GitHub branch, PR, commit, and Actions state;
 2. root `AGENTS.md`;
-3. exactly one matching active tracker under `docs/workstreams/`, when one exists;
+3. the single existing GitHub Issue matching the work, when one exists;
 4. `docs/architecture/current-project-state.md`;
 5. the current release baseline under `docs/releases/` when release state matters;
 6. the implementation, tests, workflows, and operational docs for the affected area.
 
-Historical trackers, dated audits, and old conversation state are evidence, not authority, when newer current-state sources supersede them.
+Historical tracker snapshots, dated audits, and old conversation state are evidence, not authority, when newer current-state sources supersede them.
 
 ## Bootstrap procedure
 
@@ -43,29 +43,29 @@ Before changing code or project state:
 1. Identify the current/default branch and the task branch.
 2. Inspect open PRs relevant to the task and confirm their actual heads.
 3. Inspect current CI for the exact head SHA rather than assuming an older run still applies.
-4. Search `docs/workstreams/` for a matching `Status: **ACTIVE**` tracker.
-5. If exactly one matching tracker exists, read it and reconcile it with GitHub.
-6. If the task will span multiple PRs/sessions and no tracker exists, create a concise tracker.
+4. Search GitHub Issues for the existing matching workstream and verify actual open/closed state.
+5. Read the matching issue and reconcile it with exact current source, PR/Actions and provider evidence.
+6. For a new substantial workstream with no matching issue, confirm scope and authorization before creating one. Never create a Markdown tracker or competing issue; report inaccessible GitHub evidence rather than inventing status.
 7. Establish scope, out-of-scope items, acceptance criteria, and any production boundary before implementation.
 
 Never ask the user to restate progress that can be reconstructed from these sources.
 
-## Tracker contract
+## GitHub Issue contract
 
-A workstream tracker should contain only durable execution state:
+GitHub Issues are the sole work-tracking source of truth. Use one Master Issue per active multi-step workstream, no placeholders for routine/closed/inactive work. Keep PR references without auto-closing the Master Issue before acceptance. Distinguish code, CI, deployment and owner acceptance. The issue should contain only durable execution state:
 
 - status;
 - scope and explicit out-of-scope items;
 - ordered tasks/checkpoints;
 - authoritative branch, PR, and relevant SHA references;
-- completed / in-progress / pending / blocked state;
+- Backlog, In Progress, Blocked, Paused or Done, with explicit deferred/superseded disposition;
 - decisions and constraints that affect later work;
 - verification evidence;
 - exact next action when blocked or waiting.
 
-Do not paste secrets, verbose logs, chat narrative, raw stack traces, or temporary speculation into the tracker.
+Do not paste secrets, verbose logs, chat narrative, raw stack traces, or temporary speculation into the issue.
 
-Update the tracker whenever:
+Update the issue whenever:
 
 - a task changes state;
 - a branch/PR/SHA becomes authoritative;
@@ -107,12 +107,12 @@ Follow root `AGENTS.md` bounded-wait rules.
 
 - Capture the external run/deployment identifier.
 - Avoid unbounded polling.
-- If the external system remains pending at the response boundary, write the durable waiting state and exact next check into the tracker.
+- If the external system remains pending at the response boundary, write the durable waiting state and exact next check into the issue.
 - On resume, re-read the live state; do not restart work simply because the earlier response ended.
 
 ## Completion semantics
 
-A workstream can be marked complete only when its acceptance criteria are met and the tracker contains the evidence required by that workstream.
+A workstream can be marked complete only when its acceptance criteria are met and the issue contains the evidence required by that workstream.
 
 Typical completion evidence includes:
 
@@ -120,7 +120,7 @@ Typical completion evidence includes:
 - required CI/governance green on the authoritative head;
 - migration/deployment/production verification only when explicitly in scope;
 - release/tag only when the workstream requires them;
-- tracker status updated to `COMPLETE` with final branch/PR/SHA evidence.
+- issue status and checkboxes updated with final branch/PR/SHA evidence; close only after the applicable acceptance/owner decision.
 
 Do not infer release or production completion from a successful code merge alone.
 
@@ -129,7 +129,7 @@ Do not infer release or production completion from a successful code merge alone
 Do not:
 
 - resume from conversational memory without checking GitHub;
-- maintain competing active trackers for the same scope;
+- maintain competing GitHub Issues or Markdown trackers for the same scope;
 - copy fast-changing PR or deployment state into root `AGENTS.md`;
 - merge red PRs because the failure looks unrelated without resolving or formally handling the blocker;
 - spin on CI/deploy status indefinitely;
@@ -147,4 +147,4 @@ Use together with the domain skill for the implementation area:
 
 ## Current maintenance boundary
 
-Consolidate completed workstream records into the appropriate topic archive, retaining immutable Git and PR evidence. Keep active trackers for unfinished scope and make verification limits explicit. Check file consumers before retirement; do not weaken tests. Group documentation and tracker corrections into one reviewed change set.
+Keep workstream state and acceptance in GitHub Issues, including explicit deferrals and unverified boundaries. Preserve exact historical Git/PR evidence without copying mutable progress into Markdown. Preserve technical specifications, ADRs, runbooks and machine-consumed evidence. Check file consumers before retirement; do not weaken tests or release/security controls. Group documentation corrections into a reviewed change set.

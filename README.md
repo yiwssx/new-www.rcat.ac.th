@@ -35,11 +35,11 @@ Runtime ownership is intentionally split by responsibility:
 
 Cloudflare remote structured-data runtime is production-only. The canonical production Worker and D1 retain the historical physical name `rcat-public-api-preview` and are promoted in place under `env.production`; the old empty `rcat-public-api-production` resources were deleted and are not current targets.
 
-Vercel remains the primary frontend/SSR origin. The Cloudflare SaaS gateway has guarded automatic public failover enabled (activation verified on 2026-12-04); the fallback is restricted to eligible public reads. Protected requests and ambiguous writes are not replayed. Actual natural-outage failover/recovery and full protected parity remain unverified. See the [failover tracker](docs/workstreams/cloudflare-failover-parity-tracker.md).
+Vercel remains the primary frontend/SSR origin. The Cloudflare SaaS gateway has guarded automatic public failover enabled (activation verified on 2026-12-04); the fallback is restricted to eligible public reads. Protected requests and ambiguous writes are not replayed. Natural outage failover was observed on 2026-12-24. Recovery and full protected parity require separate evidence. See [Master Issue #905](https://github.com/yiwssx/new-www.rcat.ac.th/issues/905) for current acceptance and operational work.
 
 The authoritative runtime ownership document is [`docs/architecture/current-runtime-ownership.md`](docs/architecture/current-runtime-ownership.md).
 
-Reliability Roadmap v2 is complete: Phase 0, Phase A, Phase B (B1/B2/B3), and Phase C are complete. There is no active Reliability Roadmap v2 implementation phase; future reliability development requires a new explicit scope. Current status, including later active operational maintenance, is defined by [`docs/architecture/current-project-state.md`](docs/architecture/current-project-state.md).
+Reliability Roadmap v2 is complete: Phase 0, Phase A, Phase B (B1/B2/B3), and Phase C are complete. There is no active Reliability Roadmap v2 implementation phase; future reliability development requires a new explicit scope. The architecture/release baseline is described in [`docs/architecture/current-project-state.md`](docs/architecture/current-project-state.md); live work status and acceptance are tracked exclusively in [GitHub Issues](https://github.com/yiwssx/new-www.rcat.ac.th/issues).
 
 Production environment retirement follow-ups are also complete and operator-verified as of 2026-09-11: live Vercel Production uses `COMPLAINT_API_URI`, retired `VITE_COMPLAINT_API_URI` is absent from the live Vercel environment, and legacy-only CMS-auth environment values are retired from the applicable Vercel/Cloudflare environments. See [`docs/operations/environment-retirement-verification-2026-09-11.md`](docs/operations/environment-retirement-verification-2026-09-11.md).
 
@@ -211,14 +211,14 @@ Do not restore retired `VITE_COMPLAINT_API_URI`, legacy-only CMS-auth environmen
 
 ## Current Documentation
 
-Primary current-state documents:
+Primary technical documents (not mutable work trackers):
 
 - Product history: [`docs/PROJECT_HISTORY.md`](docs/PROJECT_HISTORY.md)
 - Changelog: [`CHANGELOG.md`](CHANGELOG.md)
 - Runtime ownership: [`docs/architecture/current-runtime-ownership.md`](docs/architecture/current-runtime-ownership.md)
-- Current project state: [`docs/architecture/current-project-state.md`](docs/architecture/current-project-state.md)
+- Architecture and release baseline: [`docs/architecture/current-project-state.md`](docs/architecture/current-project-state.md)
 - v3.3.2 release baseline: [`docs/releases/v3.3.2-release-baseline.md`](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/releases/v3.3.2-release-baseline.md)
-- v3.3.2 workstream tracker: [[https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md)](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md)
+- Historical v3.3.2 workstream evidence: [[https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md)](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md)
 - Reliability Roadmap v2: [`docs/architecture/reliability-roadmap-v2.md`](docs/architecture/reliability-roadmap-v2.md)
 - Environment variables: [`docs/development/environment-variables.md`](docs/development/environment-variables.md)
 - Production environment retirement verification: [`docs/operations/environment-retirement-verification-2026-09-11.md`](docs/operations/environment-retirement-verification-2026-09-11.md)
