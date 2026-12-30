@@ -1,7 +1,6 @@
 import { ReactNode } from "react";
-import Box from "@mui/material/Box";
+import { styled } from "@mui/material/styles";
 import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import { MediaAsset, PublicContentCardItem } from "../../types";
 import { formatDisplayDate } from "../../utils/dateDisplay";
@@ -23,6 +22,21 @@ interface PublicContentCardProps {
   thumbnailSource?: MediaAsset | string | null;
   thumbnailAlt?: string;
 }
+
+// One static rule set for all thumbnail slots. Keep dimensions available
+// in isolated renders as well as in the full document stylesheet.
+const CardMediaSlot = styled("div", { skipSx: true })({
+  width: 70,
+  minWidth: 70,
+  height: 70,
+  ".rcat-content-card-layout-home > &": { width: 120, minWidth: 120, height: 90 },
+  ".rcat-content-card-layout-featured > &": {
+    width: "100%",
+    minWidth: "auto",
+    height: 150,
+    "@media (min-width: 900px)": { width: 180, minWidth: 180 }
+  }
+});
 
 // These badges are labels inside the card link, not interactive controls.
 function ContentCardBadge({
@@ -70,18 +84,15 @@ export default function PublicContentCard({
         }
       }}
     >
-      <CardContent sx={{ p: featured ? 3 : isHomeNews ? 2.25 : 2.4 }}>
+      <div
+        className={`rcat-content-card-body${featured ? " rcat-content-card-body-featured" : isHomeNews ? " rcat-content-card-body-home" : ""}`}
+      >
         <div
           className={`rcat-content-card-layout${featured ? " rcat-content-card-layout-featured" : isHomeNews ? " rcat-content-card-layout-home" : ""}`}
         >
-          <Box
+          <CardMediaSlot
             className="rcat-image-frame grid place-items-center"
             data-public-content-card-media-slot={featured ? "featured" : "regular"}
-            sx={{
-              width: featured ? { xs: "100%", md: 180 } : isHomeNews ? 120 : 70,
-              minWidth: featured ? { md: 180 } : isHomeNews ? 120 : 70,
-              height: featured ? 150 : isHomeNews ? 90 : 70
-            }}
           >
             {thumbnailMedia ? (
               <PublicResponsiveImage
@@ -94,12 +105,11 @@ export default function PublicContentCard({
                 nearViewportMargin="240px 0px"
                 fill
                 fallback={icon}
-                imageSx={{ objectFit: "cover" }}
               />
             ) : (
               icon
             )}
-          </Box>
+          </CardMediaSlot>
           <div className="min-w-0 flex-1">
             <div className={`rcat-content-card-badges${isHomeNews ? " rcat-content-card-badges-home" : ""}`}>
               <ContentCardBadge label={contentTypeLabels[item.type]} />
@@ -142,7 +152,7 @@ export default function PublicContentCard({
             </div>
           </div>
         </div>
-      </CardContent>
+      </div>
     </Card>
   );
 }

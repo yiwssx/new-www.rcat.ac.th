@@ -283,6 +283,138 @@
     }
   }
 
+  /* Desktop menu only. The Drawer keeps its MUI controls and focus management. */
+  .public-menu-item {
+    position: relative;
+    anchor-scope: --menu-trigger;
+  }
+
+  .public-menu-item > a {
+    anchor-name: --menu-trigger;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(0.8 * var(--rcat-spacing-unit));
+    min-height: 48px;
+    padding-block: calc(1.15 * var(--rcat-spacing-unit));
+    border-left: none;
+    color: var(--rcat-color-text-inverse);
+    font-weight: 800;
+    white-space: nowrap;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 1200px) {
+    .public-menu-list:not(.nested) > .public-menu-item > a {
+      padding-inline: calc(1.25 * var(--rcat-spacing-unit));
+      font-size: 0.92rem;
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .public-menu-list:not(.nested) > .public-menu-item > a {
+      padding-inline: calc(2 * var(--rcat-spacing-unit));
+      font-size: 1rem;
+    }
+  }
+
+  .public-menu-item > a:hover {
+    background-color: var(--rcat-color-navigation-hover);
+    border-color: transparent;
+  }
+
+  .public-menu-list.nested > .public-menu-item > a {
+    min-height: 42px;
+    padding: var(--rcat-spacing-unit) calc(1.5 * var(--rcat-spacing-unit));
+    color: var(--rcat-color-text);
+    font-size: inherit;
+    white-space: normal;
+    border-left: 3px solid transparent;
+  }
+
+  .public-menu-list.nested > .public-menu-item > a:hover {
+    background-color: var(--rcat-color-brand-primary-soft);
+    border-color: var(--rcat-color-brand-accent);
+  }
+
+  .public-submenu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 20;
+    width: max-content;
+    min-width: 310px;
+    max-width: 420px;
+    background-color: var(--rcat-color-surface);
+    border: 1px solid var(--rcat-color-border-subtle);
+    border-top: 3px solid var(--rcat-color-brand-accent);
+    box-shadow: var(--rcat-elevation-high);
+  }
+
+  .public-menu-item:is(:hover, :focus-within) > .public-submenu {
+    display: block;
+  }
+
+  .public-submenu .public-submenu {
+    top: 0;
+    left: 100%;
+    min-width: 300px;
+    max-width: 380px;
+    border-top: 1px solid var(--rcat-color-border-subtle);
+  }
+
+  /* Use the viewport for collision checks where anchor positioning is available. */
+  @supports (anchor-scope: --menu-trigger) and (position-try-fallbacks: flip-inline) {
+    .public-submenu {
+      position: fixed;
+      position-anchor: --menu-trigger;
+      top: anchor(bottom);
+      left: anchor(left);
+      position-try-fallbacks:
+        flip-inline,
+        flip-block,
+        flip-inline flip-block;
+    }
+
+    .public-submenu .public-submenu {
+      top: anchor(top);
+      left: anchor(right);
+    }
+  }
+
+  .rcat-content-card-body {
+    padding: calc(2.4 * var(--rcat-spacing-unit));
+  }
+
+  .rcat-content-card-body-home {
+    padding: calc(2.25 * var(--rcat-spacing-unit));
+  }
+
+  .rcat-content-card-body-featured {
+    padding: calc(3 * var(--rcat-spacing-unit));
+  }
+
+  .rcat-content-card-body:last-child {
+    padding-bottom: calc(3 * var(--rcat-spacing-unit));
+  }
+
+  .rcat-image-fill {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .rcat-image-fill > img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
   .rcat-content-card-badges {
     display: flex;
     flex-wrap: wrap;

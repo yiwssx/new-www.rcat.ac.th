@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ImgHTMLAttributes, type ReactNode } from "react";
 import BrokenImageOutlinedIcon from "@mui/icons-material/BrokenImageOutlined";
 import Box from "@mui/material/Box";
 import type { SxProps } from "@mui/material/styles";
@@ -92,21 +92,63 @@ export default function PublicResponsiveImage({
   const loading = isNearViewportMode ? "lazy" : "eager";
   const fetchPriority = loadMode === "critical" ? "high" : isNearViewportMode ? "low" : "auto";
   const usesIntrinsicSizing = intrinsic && !fill;
+  const rootAttributes = {
+    "data-public-responsive-image": "true",
+    "data-public-image-intent": intent,
+    "data-public-image-load-mode": loadMode,
+    "data-public-image-active": shouldRenderImage ? "true" : "false",
+    "data-public-image-aspect-ratio": aspectRatio,
+    "data-public-image-fill": fill ? "true" : "false",
+    "data-public-image-layout": fill ? "fill" : usesIntrinsicSizing ? "intrinsic" : "responsive",
+    "data-public-image-fallback-active": usingFallback ? "true" : "false"
+  };
+  const imageProps: ImgHTMLAttributes<HTMLImageElement> = {
+    className: imageClassName,
+    src: activeSource.src,
+    srcSet: activeSource.srcSet || undefined,
+    sizes: activeSource.srcSet ? sizes : undefined,
+    alt: resolvedAlt,
+    width,
+    height,
+    loading,
+    decoding,
+    fetchPriority,
+    onLoad,
+    onError: () => {
+      if (!usingFallback && resolvedFallbackSource.src && resolvedFallbackSource.src !== resolvedSource.src) {
+        setFallbackSourceKey(sourceKey);
+        return;
+      }
+      setFailedSourceKey(activeSourceKey);
+      onError?.();
+    }
+  };
+
+  // Class-styled fill images need no per-instance sx processing. Dynamic
+  // sizing, placeholders and the accessible error state retain their MUI path.
+  if (
+    shouldRenderImage &&
+    fill &&
+    imageClassName &&
+    !sx &&
+    !imageSx &&
+    aspectRatio === undefined &&
+    reservedMinHeight === undefined
+  ) {
+    const Root = rootComponent;
+    return (
+      <Root {...rootAttributes} className={className ? `rcat-image-fill ${className}` : "rcat-image-fill"}>
+        <img key={activeSourceKey} {...imageProps} data-public-responsive-image-element="true" />
+      </Root>
+    );
+  }
   const rootSxItems = Array.isArray(sx) ? sx : sx ? [sx] : [];
   const imageSxItems = Array.isArray(imageSx) ? imageSx : imageSx ? [imageSx] : [];
-
   return (
     <Box
       component={rootComponent}
       className={className}
-      data-public-responsive-image="true"
-      data-public-image-intent={intent}
-      data-public-image-load-mode={loadMode}
-      data-public-image-active={shouldRenderImage ? "true" : "false"}
-      data-public-image-aspect-ratio={aspectRatio}
-      data-public-image-fill={fill ? "true" : "false"}
-      data-public-image-layout={fill ? "fill" : usesIntrinsicSizing ? "intrinsic" : "responsive"}
-      data-public-image-fallback-active={usingFallback ? "true" : "false"}
+      {...rootAttributes}
       sx={[
         {
           position: "relative",
@@ -125,27 +167,8 @@ export default function PublicResponsiveImage({
       {shouldRenderImage ? (
         <PublicImageElement
           key={activeSourceKey}
-          className={imageClassName}
-          src={activeSource.src}
-          srcSet={activeSource.srcSet || undefined}
-          sizes={activeSource.srcSet ? sizes : undefined}
-          alt={resolvedAlt}
-          width={width}
-          height={height}
-          loading={loading}
-          decoding={decoding}
-          fetchPriority={fetchPriority}
+          {...imageProps}
           data-public-responsive-image-element="true"
-          onLoad={onLoad}
-          onError={() => {
-            if (!usingFallback && resolvedFallbackSource.src && resolvedFallbackSource.src !== resolvedSource.src) {
-              setFallbackSourceKey(sourceKey);
-              return;
-            }
-
-            setFailedSourceKey(activeSourceKey);
-            onError?.();
-          }}
           sx={[
             fill
               ? {

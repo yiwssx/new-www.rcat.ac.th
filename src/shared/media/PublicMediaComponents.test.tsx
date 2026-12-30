@@ -79,6 +79,38 @@ describe("PublicResponsiveImage", () => {
     expect(image).toHaveAttribute("height", "800");
   });
 
+  it("keeps a class-styled card image behind the page gate and handles failures and source changes", () => {
+    const onError = vi.fn();
+    const source = { previewUrl: "/one.jpg", altText: "ภาพกิจกรรม" };
+    const view = (allowed: boolean, url: string) => (
+      <PublicMediaLoadingProvider pageMediaAllowed={allowed}>
+        <PublicResponsiveImage
+          fill
+          source={{ ...source, previewUrl: url }}
+          intent="content-card"
+          imageClassName="h-full w-full object-cover"
+          alt="Card"
+          onError={onError}
+        />
+      </PublicMediaLoadingProvider>
+    );
+    const { container, rerender } = render(view(false, "/one.jpg"));
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("[data-public-image-placeholder]")).toBeInTheDocument();
+    rerender(view(true, "/one.jpg"));
+    const image = screen.getByRole("img", { name: source.altText });
+    expect(image).toHaveAttribute("loading", "lazy");
+    expect(image).toHaveAttribute("fetchpriority", "low");
+    expect(image).toHaveClass("object-cover");
+    fireEvent.error(image);
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("img", { name: source.altText })).toHaveAttribute("data-public-image-fallback", "true");
+    rerender(view(true, "/two.jpg"));
+    expect(screen.getByRole("img", { name: source.altText })).toHaveAttribute("src", "/two.jpg");
+    rerender(view(true, "javascript:alert(1)"));
+    expect(container.querySelector("img")).toBeNull();
+  });
+
   it("fills a parent with explicit geometry and gives the rendered image the same intended dimensions", () => {
     const { container } = render(
       <div data-testid="fixed-parent" style={{ width: 70, height: 70 }}>

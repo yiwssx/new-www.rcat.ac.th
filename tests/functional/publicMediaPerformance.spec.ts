@@ -515,6 +515,11 @@ test.describe("Public media request budgets", () => {
     await page.goto("/");
     const homeCard = page.getByRole("link", { name: /Regular media news/ });
     await expect(homeCard).toBeVisible();
+    const homeSlot = homeCard.locator("[data-public-content-card-media-slot]");
+    await expect(homeSlot).toHaveCSS("width", "120px");
+    await expect(homeSlot).toHaveCSS("height", "90px");
+    await expect(homeSlot.locator("img")).toHaveCSS("object-fit", "cover");
+    await expect(homeSlot.locator("img")).toHaveCSS("position", "absolute");
     const homeLayout = homeCard.locator(".rcat-content-card-layout");
     const homeMeta = homeCard.locator(".rcat-content-card-meta");
     await expect(homeLayout).toHaveCSS("flex-direction", "row");
