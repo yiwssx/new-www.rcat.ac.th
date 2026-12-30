@@ -211,36 +211,50 @@ Do not restore retired `VITE_COMPLAINT_API_URI`, legacy-only CMS-auth environmen
 
 ## Current Documentation
 
-Primary technical documents (not mutable work trackers):
+GitHub Issues own work status and acceptance; Markdown owns technical guidance, product history and evidence. Use [Master Issue #905](https://github.com/yiwssx/new-www.rcat.ac.th/issues/905) for the website runtime work, [Issue #933](https://github.com/yiwssx/new-www.rcat.ac.th/issues/933) for personnel data semantics, and [Issue #713](https://github.com/yiwssx/new-www.rcat.ac.th/issues/713) for the independent security audit. These links are navigation, not a duplicate status report.
 
-- Product history: [`docs/PROJECT_HISTORY.md`](docs/PROJECT_HISTORY.md)
-- Changelog: [`CHANGELOG.md`](CHANGELOG.md)
-- Runtime ownership: [`docs/architecture/current-runtime-ownership.md`](docs/architecture/current-runtime-ownership.md)
-- Architecture and release baseline: [`docs/architecture/current-project-state.md`](docs/architecture/current-project-state.md)
-- v3.3.2 release baseline: [`docs/releases/v3.3.2-release-baseline.md`](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/releases/v3.3.2-release-baseline.md)
-- Historical v3.3.2 workstream evidence: [[https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md)](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md)
-- Reliability Roadmap v2: [`docs/architecture/reliability-roadmap-v2.md`](docs/architecture/reliability-roadmap-v2.md)
-- Environment variables: [`docs/development/environment-variables.md`](docs/development/environment-variables.md)
-- Production environment retirement verification: [`docs/operations/environment-retirement-verification-2026-09-11.md`](docs/operations/environment-retirement-verification-2026-09-11.md)
-- Phase A operating context: [`docs/operations/phase-a-field-qa-foundation.md`](docs/operations/phase-a-field-qa-foundation.md)
-- Phase B closure/operating context: [`docs/operations/phase-b-operational-visibility.md`](docs/operations/phase-b-operational-visibility.md)
-- Phase C closure/operating context: [`docs/operations/phase-c-deep-field-verification.md`](docs/operations/phase-c-deep-field-verification.md)
-- D1 recovery drill: [`docs/operations/d1-recovery-drill.md`](docs/operations/d1-recovery-drill.md)
-- Runtime deployment: [`docs/deployment/runtime-deployment-guide.md`](docs/deployment/runtime-deployment-guide.md)
-- Dependency status: [`docs/maintenance/dependency-current-status.md`](docs/maintenance/dependency-current-status.md)
-- CMS session lifecycle: [`docs/cms-auth-session-lifecycle.md`](docs/cms-auth-session-lifecycle.md)
-- Public SSR verification: [`docs/operations/public-ssr-cutover.md`](docs/operations/public-ssr-cutover.md)
-- Production readiness: [`docs/production-readiness-checklist.md`](docs/production-readiness-checklist.md)
-- Production smoke checklist: [`docs/production-smoke-checklist.md`](docs/production-smoke-checklist.md)
-- Apps Script media bridge deployment: [`docs/deployment/apps-script-deployment-checklist.md`](docs/deployment/apps-script-deployment-checklist.md)
+### Product and architecture
+
+- Architecture and release baseline: [Project state](docs/architecture/current-project-state.md).
+- Ownership and boundaries: [Runtime ownership](docs/architecture/current-runtime-ownership.md), [production environment convergence](docs/architecture/production-environment-convergence-2026-08-16.md), [public route registry](docs/architecture/public-route-registry-v1-2026-09-27.md).
+- Release governance: [Reliability Roadmap v2](docs/architecture/reliability-roadmap-v2.md), [runtime deployment guide](docs/deployment/runtime-deployment-guide.md), [gateway release selection](docs/architecture/gateway-release-selection.md). The gateway decision is not release authority.
+- Product history: [Product History](docs/PROJECT_HISTORY.md), [Changelog](CHANGELOG.md), [v3.3.2 release baseline](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/releases/v3.3.2-release-baseline.md), [historical v3.3.2 workstream evidence](https://github.com/yiwssx/new-www.rcat.ac.th/blob/40a48e1f92d3b975b55d594f6b77c92fcd77e60d/docs/workstreams/v3.3.2-content-editor-performance-tracker.md).
+
+### Design, content and public features
+
+- Design system, semantic tokens and ownership: [MUI and Tailwind boundary](docs/design/mui-tailwind-boundary.md), [application icons](docs/design/icon-system.md), [social brand icons](docs/design/social-brand-icons.md), [E-Service design and reachability contract](docs/design/eservice-theme-alignment.md).
+- Administration: [menu management](docs/admin/admin-menu-management.md), [server pagination](docs/operations/admin-server-pagination.md), [public pagination](docs/operations/public-pagination.md).
+- Content: [Public documents](docs/features/public-documents.md), [privacy and consent](docs/features/public-cookie-consent.md), [legal notices editorial policy](docs/features/public-legal-notices-editorial.md), [site view tracking](docs/features/site-view-tracking.md).
+- News import: [protected operational configuration and discovery](docs/operations/facebook-import-automation.md), [Worker publication contract](docs/operations/facebook-news-automation.md), [separate local historical batch import tooling](docs/operations/facebook-page-import.md). Approval of one path does not authorize another.
+- Performance: [performance governance and analytics](docs/performance/performance-governance-and-analytics.md), [RUM SLO](docs/performance/rum-slo.md), [public media performance](docs/performance/public-media-performance.md), [bounded image delivery rollout](docs/performance/image-delivery-rollout-2026-09-27.md), [public shell and Footer CLS](docs/performance/public-shell-footer-cls-stability.md).
+
+### Operations, security and release verification
+
+- [Environment variables](docs/development/environment-variables.md), [environment retirement evidence](docs/operations/environment-retirement-verification-2026-09-11.md), [Apps Script deployment checklist](docs/deployment/apps-script-deployment-checklist.md).
+- [Public SSR verification](docs/operations/public-ssr-cutover.md), [emergency public failover runbook](docs/operations/cloudflare-web-failover-emergency.md), [production readiness checklist](docs/production-readiness-checklist.md), [production smoke checklist](docs/production-smoke-checklist.md), [smoke report template](docs/production-smoke-test-report-template.md).
+- [Deployment-driven field QA](docs/operations/phase-a-field-qa-foundation.md), [operational visibility](docs/operations/phase-b-operational-visibility.md), [deep field verification](docs/operations/phase-c-deep-field-verification.md). Legacy phase filenames preserve existing automation and evidence references.
+- [Production observability](docs/operations/p6a-production-observability.md), [security enforcement](docs/operations/p6b-security-enforcement.md), [recovery and reliability](docs/operations/p6c-recovery-reliability.md), [D1 recovery drill](docs/operations/d1-recovery-drill.md), [admin backup](docs/operations/admin-backup.md).
+- [CMS session lifecycle](docs/cms-auth-session-lifecycle.md), [security hardening](docs/operations/security-hardening.md), [request correlation](docs/operations/request-correlation.md), [security audit sandbox](docs/security/audit-sandbox.md), [automated audit preflight](docs/security/automated-audit-preflight.md).
+
+### Development and maintenance
+
+- [Commit convention](docs/development/commit-convention.md), [Git hooks](docs/development/git-hooks.md), [UI testing policy](docs/development/ui-testing-policy.md), [Vite Checker](docs/development/vite-checker.md).
+- [Dependency governance](docs/maintenance/dependencies.md), [warning cleanup workflow](docs/development/dependency-update-and-warning-cleanup.md), [warning inventory](docs/development/current-warning-inventory.md). [Dependency status](docs/maintenance/dependency-current-status.md) is generated evidence, not a manually maintained tracker or live registry report.
+- Provider and component-local instructions stay with their owners: [Apps Script](apps-script/README.md), [Worker](cloudflare/public-api/README.md), [local seed](cloudflare/public-api/seed/README.md), [image Worker](cloudflare/image-production/README.md). Agent guidance remains in [AGENTS.md](AGENTS.md) and [.github/copilot-instructions.md](.github/copilot-instructions.md).
 
 ## Historical Documentation
 
-M-series, P-series, migration, preview, replacement, cutover, stabilization, dated audit, and pre-activation implementation documents are retained when they describe historical work that actually occurred. They are engineering/audit evidence and are not automatically rewritten to current terminology.
+Historical narratives are indexed by subject rather than implementation phase:
 
-When historical text conflicts with present runtime ownership, project/reliability status, product identity, toolchain, security policy, environment state, or release governance, the current documents listed above take precedence. Dated historical files should carry an explicit historical/snapshot marker when their old status language could otherwise be mistaken for current guidance.
+- [Migration and architecture](docs/archive/migration-and-architecture-history.md): original M-series evidence and closed architecture decisions.
+- [Development and release](docs/archive/development-and-release-history.md): toolchain and release checkpoints.
+- [Reliability and QA](docs/archive/reliability-and-qa-history.md): closed operational and failover evidence.
+- [Product and UX](docs/archive/closed-product-workstreams.md): completed design, editorial and product work with residual acceptance limitations.
+- [Agent skills and security](docs/archive/agent-and-security-history.md): agent and security checkpoints.
 
-The full Git history is intentionally preserved. Product history is curated; engineering history remains auditable.
+The archive indexes preserve immutable commit links. M-series, P-series, migration, preview, replacement, cutover, stabilization, dated audit and pre-activation implementation records may also remain at their original paths where a checked-in test, gate, runbook, or tool still references them. Examples include the M19/M20 readiness records and runbook, post-P5H snapshot, and [dated reconciliation audit manifest](docs/workstreams/documentation-reconciliation-audit-manifest.md). These are compatibility evidence or enduring contracts, not competing trackers. Do not relocate them without a separately reviewed consumer migration.
+
+When historical text conflicts with present runtime ownership, project/reliability status, product identity, toolchain, security policy, environment state or release governance, the authoritative technical documents and GitHub Issues above take precedence. Dated measurements and acceptance evidence do not certify a new runtime or release. The full Git history is intentionally preserved.
 
 ---
 

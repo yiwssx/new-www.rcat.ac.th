@@ -139,3 +139,15 @@ split centrally.
 ## Permanent cascade regression review
 
 Preserve one Emotion cache and identical server/client layer order. Review unlayered CSS precedence, unauthorized Tailwind overrides of MUI internals, CssBaseline/preflight focus behavior, portal styling, duplicated token bridges and conflicting Tailwind className/MUI sx declarations. Do not mix broad UI refactors into cascade infrastructure changes. These are the permanent review checks from the completed October 2026 cascade audit; the dated audit is retained in [closed product workstreams](../archive/closed-product-workstreams.md).
+
+## Permanent accessibility and component boundaries
+
+Use the canonical semantic roles and current values from `src/design-system/tokens.ts`, the shared `componentStyles.ts` focus/surface helpers, and `accessibility.ts` contrast calculation. Preserve Thai heading and body readability, stable control dimensions, responsive dialog actions, visible contextual focus, and reduced-motion behavior. Status and feedback must include meaningful text, not color alone; loading placeholders must remain non-focusable, and empty/error presentations retain semantic regions.
+
+Reuse the existing `PageHeader`, `SectionHeader`, `ActionBar`, `FormActions`, `ResponsiveDialogActions`, `AuthPageLayout`, `SemanticStatusChip`, and `EmptyState` primitives where applicable. Do not introduce an eager design-system barrel, import Admin implementations into Public-safe primitives, or pull Public shell or telemetry into Auth/Admin foundations. Keep the documented media geometry, carousel/Intro Gate, third-party embed, Messenger brand-color and decorative artwork exceptions narrow. `pnpm design:check`, `media:check` and `layout:check` govern those boundaries; do not substitute old measurement tables for the current checked-in budgets.
+
+## Public mobile header field acceptance boundary
+
+Preserve the accepted scope: full Thai/English institutional names and royal-award introduction, two primary actions with mobile search below, supplied mourning-ribbon artwork and clearance without horizontal indentation. The reviewed `public/mourning-ribbon.svg` blob was `4e0add4cc734e487eb1ed9d44c65a6cb589ccf73`. PR #691 verified source, CI and read-only production QA, not independent final subjective visual acceptance.
+
+The [original design-system cleanup report](https://github.com/yiwssx/new-www.rcat.ac.th/blob/e93715714708d421e11ebfaf89b980fd60cb6bdc/docs/design/design-system-ui-ux-cleanup.md) preserves the full dated token matrix, historical measured audit, contrast and focus correction, responsive and bundle evidence, validation and limitations. Its deterministic fixtures are not production content or a usability study; no Lighthouse, live Core Web Vitals or full WCAG conformance claim is made. Current source and governance checks remain authoritative.
