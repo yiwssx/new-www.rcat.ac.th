@@ -113,6 +113,9 @@ test.describe("Public mobile institutional header layout", () => {
       await page.setViewportSize({ width, height: 820 });
       await expect(primary).toBeVisible();
       await expect(primary.getByText(siteSettings.siteName, { exact: true })).toBeVisible();
+      await expect(primary.getByText(siteSettings.siteName, { exact: true })).toHaveCSS("font-size", "12px");
+      await expect(primary.getByText(siteSettings.siteName, { exact: true })).toHaveCSS("font-weight", "700");
+      await expect(primary.getByText(siteSettings.campus, { exact: true })).toHaveCSS("white-space", "normal");
       await expect(primary.getByText(siteSettings.campus, { exact: true })).toBeVisible();
       await expect(primary.getByRole("link", { name: siteSettings.phone })).toBeVisible();
       await expect(primary.getByRole("link", { name: siteSettings.email })).toBeVisible();
@@ -138,6 +141,8 @@ test.describe("Public mobile institutional header layout", () => {
     const desktopTopBar = page.getByTestId("public-desktop-topbar");
     await expect(desktopTopBar).toBeVisible();
     await expect(desktopTopBar.getByText(siteSettings.campus, { exact: true })).toBeVisible();
+    await expect(desktopTopBar.getByText(siteSettings.campus, { exact: true })).toHaveCSS("text-overflow", "ellipsis");
+    await expect(desktopTopBar.getByText(siteSettings.campus, { exact: true })).toHaveCSS("font-size", "14px");
     await expect(desktopTopBar.getByText(siteSettings.email, { exact: true })).toBeVisible();
   });
 });

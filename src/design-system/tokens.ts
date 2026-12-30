@@ -20,6 +20,8 @@ export const designTokens = {
     linkHover: "#174522",
     borderSubtle: "#cbd9cd",
     borderStrong: "#78917d",
+    // Preserve the existing MUI outlined Chip border for non-interactive card labels.
+    staticBadgeOutline: "#bdbdbd",
     focusRing: "#9a7000",
     focusSeparation: "#ffffff",
     success: "#2f7a39",
@@ -203,6 +205,7 @@ export const designTokenCssVariables = {
   "--rcat-color-link": designTokens.color.link,
   "--rcat-color-border-subtle": designTokens.color.borderSubtle,
   "--rcat-color-border-strong": designTokens.color.borderStrong,
+  "--rcat-color-static-badge-outline": designTokens.color.staticBadgeOutline,
   "--rcat-color-focus": designTokens.color.focusRing,
   "--rcat-color-focus-separation": designTokens.color.focusSeparation,
   "--rcat-focus-ring-shadow": `0 0 0 ${designTokens.control.focusRingOffset}px ${designTokens.color.focusSeparation}, 0 0 0 ${designTokens.control.focusRingExtent}px ${designTokens.color.focusRing}`,

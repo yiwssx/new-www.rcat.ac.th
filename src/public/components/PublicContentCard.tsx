@@ -2,9 +2,6 @@ import { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
-import Chip from "@mui/material/Chip";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import { MediaAsset, PublicContentCardItem } from "../../types";
 import { formatDisplayDate } from "../../utils/dateDisplay";
@@ -25,6 +22,21 @@ interface PublicContentCardProps {
   presentation?: "default" | "home-news";
   thumbnailSource?: MediaAsset | string | null;
   thumbnailAlt?: string;
+}
+
+// These badges are labels inside the card link, not interactive controls.
+function ContentCardBadge({
+  label,
+  variant = "default"
+}: {
+  label: string;
+  variant?: "default" | "outlined" | "featured";
+}) {
+  return (
+    <span className={`rcat-content-card-badge rcat-content-card-badge-${variant}`}>
+      <span className="rcat-content-card-badge-label">{label}</span>
+    </span>
+  );
 }
 
 export default function PublicContentCard({
@@ -89,111 +101,44 @@ export default function PublicContentCard({
             )}
           </Box>
           <div className="min-w-0 flex-1">
-            <Stack
-              direction="row"
-              spacing={isHomeNews ? 0.75 : 1}
-              useFlexGap
-              sx={{
-                flexWrap: "wrap",
-                mb: isHomeNews ? 0.75 : 1,
-                ...(isHomeNews
-                  ? {
-                      "& .MuiChip-root": {
-                        height: 24,
-                        fontSize: "0.6875rem"
-                      },
-                      "& .MuiChip-label": {
-                        px: 1
-                      }
-                    }
-                  : {})
-              }}
-            >
-              <Chip label={contentTypeLabels[item.type]} size="small" />
-              {item.featured && <Chip label="แนะนำ" size="small" color="secondary" />}
+            <div className={`rcat-content-card-badges${isHomeNews ? " rcat-content-card-badges-home" : ""}`}>
+              <ContentCardBadge label={contentTypeLabels[item.type]} />
+              {item.featured && <ContentCardBadge label="แนะนำ" variant="featured" />}
               {categories.slice(0, 2).map((category) => (
-                <Chip key={category} label={category} size="small" variant="outlined" />
+                <ContentCardBadge key={category} label={category} variant="outlined" />
               ))}
               {!isHomeNews && !!item.readingMinutes && (
-                <Chip label={`อ่าน ${item.readingMinutes} นาที`} size="small" variant="outlined" />
+                <ContentCardBadge label={`อ่าน ${item.readingMinutes} นาที`} variant="outlined" />
               )}
-            </Stack>
-            <Typography
-              variant="h3"
-              sx={{
-                fontSize: featured ? "1.45rem" : isHomeNews ? "0.9375rem" : "1.05rem",
-                ...(isHomeNews
-                  ? {
-                      fontWeight: 600,
-                      lineHeight: 1.45,
-                      display: "-webkit-box",
-                      overflow: "hidden",
-                      WebkitBoxOrient: "vertical",
-                      WebkitLineClamp: 3
-                    }
-                  : {})
-              }}
+            </div>
+            <h3
+              className={`rcat-content-card-title${featured ? " rcat-content-card-title-featured" : isHomeNews ? " rcat-content-card-title-home" : ""}`}
             >
               <FlagEmojiText text={item.title} />
-            </Typography>
-            <Typography
-              className="content-summary mt-2"
-              sx={{
-                color: "text.secondary",
-                ...(isHomeNews
-                  ? {
-                      fontSize: "0.8125rem",
-                      lineHeight: 1.5
-                    }
-                  : {})
-              }}
+            </h3>
+            <p
+              className={`rcat-content-card-summary content-summary mt-2${isHomeNews ? " rcat-content-card-summary-home" : ""}`}
             >
               <FlagEmojiText text={item.summary} />
-            </Typography>
+            </p>
             {!!item.tags?.length && (
-              <Typography
-                variant="caption"
-                className="mt-2 block"
-                sx={{
-                  color: "text.secondary",
-                  ...(isHomeNews
-                    ? {
-                        fontSize: "0.71875rem",
-                        lineHeight: 1.4
-                      }
-                    : {})
-                }}
-              >
+              <span className={`rcat-content-card-tags mt-2 block${isHomeNews ? " rcat-content-card-tags-home" : ""}`}>
                 {item.tags
                   .slice(0, 4)
                   .map((tag) => `#${tag}`)
                   .join(" ")}
-              </Typography>
+              </span>
             )}
             <div className={`rcat-content-card-meta${isHomeNews ? " rcat-content-card-meta-home" : ""}`}>
               {(publicAuthor || (isHomeNews && !!item.readingMinutes)) && (
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: "text.secondary",
-                    ...(isHomeNews ? { fontSize: "0.75rem" } : {})
-                  }}
-                >
+                <p className="rcat-content-card-meta-text">
                   {publicAuthor}
                   {isHomeNews && !!item.readingMinutes
                     ? `${publicAuthor ? " · " : ""}อ่าน ${item.readingMinutes} นาที`
                     : ""}
-                </Typography>
+                </p>
               )}
-              <Typography
-                variant="body2"
-                sx={{
-                  color: "text.secondary",
-                  ...(isHomeNews ? { fontSize: "0.75rem" } : {})
-                }}
-              >
-                {formatDisplayDate(item.publishAt)}
-              </Typography>
+              <p className="rcat-content-card-meta-text">{formatDisplayDate(item.publishAt)}</p>
             </div>
           </div>
         </div>
