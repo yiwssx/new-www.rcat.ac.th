@@ -7,6 +7,8 @@ import {
   SITE_ORIGIN,
   INGRESS_SECRET_HEADER,
   INGRESS_IP_HEADER,
+  PUBLIC_API_RECEIVER_HEADER,
+  stripPublicApiReceiver,
   makeParityBindingRequest,
   validIngressIp,
   validIngressSecret
@@ -73,7 +75,14 @@ async function fetchPrimary(original, fetchOrigin, signal = original.signal) {
   // query, remove untrusted routing metadata, then set our own bridge marker.
   const target = PRIMARY_ORIGIN + incoming.pathname + incoming.search;
   const outgoing = new Request(target, original);
-  for (const header of ["Host", "X-Forwarded-Host", "Forwarded", INGRESS_SECRET_HEADER, INGRESS_IP_HEADER]) {
+  for (const header of [
+    "Host",
+    "X-Forwarded-Host",
+    "Forwarded",
+    INGRESS_SECRET_HEADER,
+    INGRESS_IP_HEADER,
+    PUBLIC_API_RECEIVER_HEADER
+  ]) {
     outgoing.headers.delete(header);
   }
   outgoing.headers.set("X-RCAT-Origin-Bridge", "rcat-origin-v1");
@@ -106,7 +115,7 @@ async function fetchPrimary(original, fetchOrigin, signal = original.signal) {
       });
     }
   }
-  return restorePublicIndexing(original, response);
+  return stripPublicApiReceiver(restorePublicIndexing(original, response));
 }
 
 // Only the actual Cloudflare edge handler may supply the client IP. Caller
@@ -117,24 +126,46 @@ const auto = createPublicFailover({ verifyRelease: verifyPrimaryRelease });
 export function handleControlledParityGateway(
   request,
   env,
-  { fetchOrigin = globalThis.fetch, trustedClientIp, automatic = auto } = {}
+  { fetchOrigin = globalThis.fetch, trustedClientIp, automatic = auto, witness } = {}
 ) {
   if (new URL(request.url).origin !== SITE_ORIGIN) return unavailable("wrong-hostname");
-  const primary = (original, signal) => fetchPrimary(original, fetchOrigin, signal);
+  const primary = (original, signal) => {
+    const receiver = new URL(original.url).pathname === "/rcat-release.json" ? "primaryProbe" : "primary";
+    const observedFetch = witness
+      ? (outgoing, options) => witness.dispatch(receiver, () => fetchOrigin(outgoing, options))
+      : fetchOrigin;
+    return fetchPrimary(original, observedFetch, signal);
+  };
   const standby = async (original) => {
-    if (!validIngressIp(trustedClientIp)) return unavailable("standby-ingress-rejected");
-    if (!validIngressSecret(env?.PARITY_INGRESS_SECRET) || typeof env?.PARITY?.fetch !== "function")
+    if (!validIngressIp(trustedClientIp)) {
+      witness?.reject("standby-ingress-rejected");
+      return unavailable("standby-ingress-rejected");
+    }
+    if (!validIngressSecret(env?.PARITY_INGRESS_SECRET) || typeof env?.PARITY?.fetch !== "function") {
+      witness?.reject("runtime-unconfigured");
       return unavailable("runtime-unconfigured");
-    return env.PARITY.fetch(makeParityBindingRequest(original, env.PARITY_INGRESS_SECRET, trustedClientIp));
+    }
+    const forwarded = makeParityBindingRequest(original, env.PARITY_INGRESS_SECRET, trustedClientIp);
+    const send = () => env.PARITY.fetch(forwarded);
+    const response = await (witness
+      ? witness.dispatch(
+          new URL(original.url).pathname === "/assets/rcat-parity-release.json" ? "candidateProbe" : "candidate",
+          send
+        )
+      : send());
+    return stripPublicApiReceiver(response);
   };
   if (env?.PARITY_MODE === "auto") {
     // Protected/non-eligible requests retain exact-one-runtime dispatch.
     try {
-      return Promise.resolve(automatic(request, { primary, standby })).catch(() => unavailable("runtime-exception"));
+      return Promise.resolve(automatic(request, { primary, standby, witness })).catch(() =>
+        unavailable("runtime-exception")
+      );
     } catch {
       return unavailable("runtime-exception");
     }
   }
+  witness?.select(env?.PARITY_MODE);
   return dispatchControlledParity(request, { mode: env?.PARITY_MODE, primary, standby });
 }
 

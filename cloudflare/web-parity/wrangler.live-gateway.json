@@ -5,6 +5,29 @@
   "compatibility_date": "2026-10-29",
   "compatibility_flags": ["nodejs_compat"],
   "send_metrics": false,
-  "vars": { "PARITY_MODE": "primary" },
-  "services": [{ "binding": "PARITY", "service": "rcat-web-parity-candidate" }]
+  "vars": {
+    "PARITY_MODE": "primary"
+  },
+  "services": [
+    {
+      "binding": "PARITY",
+      "service": "rcat-web-parity-candidate"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.01,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 0.01,
+      "invocation_logs": false,
+      "persist": true,
+      "destinations": []
+    },
+    "traces": {
+      "enabled": false,
+      "persist": false
+    }
+  }
 }

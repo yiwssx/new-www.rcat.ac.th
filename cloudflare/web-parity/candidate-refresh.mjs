@@ -1,3 +1,4 @@
+import { validatePrivacyObservability } from "./observability-policy.mjs";
 // Refresh only the existing private SSR Candidate, using the protected main checkout.
 // No gateway mode/route, D1, secret, standby or Vercel changes.
 import { execFileSync } from "node:child_process";
@@ -187,6 +188,10 @@ const witnessFailureCodes = new Map([
   ["Missing automatic fallback provenance", "FAILOVER_PROVENANCE"],
   ["Canonical site unavailable", "CANONICAL_HTTP"],
   ["Provider state changed outside reviewed Candidate", "PROVIDER_DRIFT"],
+  [
+    "Privacy observability policy mismatch; separately approved settings readback required",
+    "OBSERVABILITY_POLICY_REFUSED"
+  ],
   ["Candidate deployment failed", "DEPLOY_HTTP"],
   ["Gateway activation readback mismatch", "ACTIVATION_READBACK"],
   ["Active gateway changed during verification", "ACTIVE_CHANGED"],
@@ -369,6 +374,7 @@ async function main() {
       return;
     }
   }
+  validatePrivacyObservability((await get(script + "/settings", "worker settings")).result?.observability);
   const oldEntry = await witness(secret);
   emit("CANDIDATE_REFRESH_PREFLIGHT=PASS; previous version " + previous);
 
@@ -427,6 +433,7 @@ async function main() {
             () => emit("CANDIDATE_REFRESH_PROPAGATION=PENDING")
           );
           validateRefreshSnapshot(baseline, await snapshot(), next);
+          validatePrivacyObservability((await get(script + "/settings", "worker settings")).result?.observability);
         } catch (error) {
           emit("CANDIDATE_REFRESH_VERIFY=FAIL; reason " + candidateFailureCode(error));
           throw error;

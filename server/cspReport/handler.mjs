@@ -80,7 +80,46 @@ async function readRawBody(request) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
-export async function handleCspReportRequest(request, response) {
+const CSP_DIRECTIVES = new Set([
+  "default-src",
+  "script-src",
+  "script-src-elem",
+  "script-src-attr",
+  "style-src",
+  "style-src-elem",
+  "style-src-attr",
+  "img-src",
+  "connect-src",
+  "font-src",
+  "frame-src",
+  "frame-ancestors",
+  "form-action",
+  "object-src",
+  "base-uri",
+  "worker-src",
+  "media-src",
+  "manifest-src",
+  "child-src",
+  "sandbox",
+  "trusted-types",
+  "require-trusted-types-for"
+]);
+
+// Keep the CSP signal without logging any document/source/blocked URL or caller
+// text. Normalization and response semantics remain unchanged.
+function safeViolationTelemetry(report) {
+  const directive = report.effectiveDirective || report.violatedDirective.split(" ", 1)[0];
+  return {
+    directive: CSP_DIRECTIVES.has(directive) ? directive : "other",
+    disposition: ["enforce", "report"].includes(report.disposition) ? report.disposition : "other",
+    statusCode:
+      Number.isInteger(report.statusCode) && report.statusCode >= 100 && report.statusCode <= 599
+        ? report.statusCode
+        : 0
+  };
+}
+
+export async function handleCspReportRequest(request, response, { logger = console.warn } = {}) {
   response.setHeader("Cache-Control", "no-store");
   response.setHeader("X-Content-Type-Options", "nosniff");
 
@@ -95,7 +134,7 @@ export async function handleCspReportRequest(request, response) {
     const report = normalizeCspReportPayload(payload);
 
     if (report) {
-      console.warn("CSP report-only violation", report);
+      logger("CSP report-only violation", safeViolationTelemetry(report));
     }
 
     response.status(204).end();
@@ -105,9 +144,7 @@ export async function handleCspReportRequest(request, response) {
       return;
     }
 
-    console.warn("Rejected malformed CSP report", {
-      message: error instanceof Error ? error.message : String(error)
-    });
+    logger("Rejected malformed CSP report", { reason: "invalid-report" });
     response.status(204).end();
   }
 }

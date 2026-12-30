@@ -1,3 +1,4 @@
+import { validatePrivacyObservability, validatePrivacyObservabilitySource } from "./observability-policy.mjs";
 // Manual provider operation. Publishes versions of the EXISTING SaaS gateway;
 // no DNS, route, Access, other Worker, canonical data, or trigger mutation.
 import { execFileSync } from "node:child_process";
@@ -6,7 +7,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createProviderReader, validatePrivateReadback } from "./private-release.mjs";
-import { validIngressSecret, SITE_ORIGIN } from "./production-boundary.mjs";
+import {
+  validIngressSecret,
+  SITE_ORIGIN,
+  PUBLIC_API_RECEIVER_HEADER,
+  PUBLIC_API_RECEIVER_VALUE
+} from "./production-boundary.mjs";
 import {
   ESERVICE_STATUS_PATH,
   ESERVICE_STATUS_MAX_AGE_MS,
@@ -58,11 +64,13 @@ export function validateLiveConfig(cfg) {
           "compatibility_flags",
           "send_metrics",
           "vars",
-          "services"
+          "services",
+          "observability"
         ].includes(k)
       ),
     "Unsafe live gateway configuration"
   );
+  validatePrivacyObservabilitySource(cfg.observability);
 }
 
 export function validateUploadedBindings(bindings, mode) {
@@ -156,12 +164,16 @@ const FALLBACK_REASONS = [
   "primary-network",
   "circuit-open"
 ];
-export async function validateEServiceFallbackWitness(response, now = Date.now()) {
+export async function validateEServiceCanonicalApiWitness(response, now = Date.now()) {
   requireCondition(
     response.status === 200 &&
       /^application\/json(?:\s*;|$)/i.test(response.headers.get("content-type") || "") &&
-      FALLBACK_REASONS.includes(response.headers.get("x-rcat-failover")),
-    "E-Service fallback response unavailable"
+      response.headers.get(PUBLIC_API_RECEIVER_HEADER) === PUBLIC_API_RECEIVER_VALUE &&
+      response.headers.get("Cache-Control") === "no-store" &&
+      !response.headers.has("X-RCAT-Failover") &&
+      !response.headers.has("X-RCAT-Gateway") &&
+      !response.headers.has("X-Vercel-Error"),
+    "E-Service canonical Public API response unavailable"
   );
   const snapshot = parseEServiceStatusSnapshot(JSON.parse((await readBounded(response)).toString("utf8")));
   requireCondition(
@@ -169,7 +181,7 @@ export async function validateEServiceFallbackWitness(response, now = Date.now()
       now - snapshot.checkedAt <= ESERVICE_STATUS_MAX_AGE_MS &&
       snapshot.checkedAt <= now + 60000 &&
       Object.keys(snapshot.statuses).length > 0,
-    "E-Service fallback snapshot missing or stale"
+    "E-Service canonical Public API snapshot missing or stale"
   );
 }
 
@@ -179,7 +191,7 @@ async function liveWitness(
     allowPrimaryOutage = false,
     requireIndexablePrimary = false,
     requireCandidateOutage = false,
-    requireEServiceFallback = false
+    requireEServiceCanonicalApi = false
   } = {}
 ) {
   // Operational readback only. No browser script, cookies, protected fixture or writes.
@@ -257,14 +269,14 @@ async function liveWitness(
             FALLBACK_REASONS.includes(home.headers.get("x-rcat-failover")),
           "Natural outage Candidate witness required"
         );
-      if (requireEServiceFallback) {
+      if (requireEServiceCanonicalApi) {
         const status = await fetch(SITE_ORIGIN + ESERVICE_STATUS_PATH, {
           headers: { "Cache-Control": "no-cache" },
           redirect: "error",
           signal: AbortSignal.timeout(20000)
         });
         try {
-          await validateEServiceFallbackWitness(status);
+          await validateEServiceCanonicalApiWitness(status);
         } finally {
           if (!status.bodyUsed) await status.body?.cancel().catch(() => undefined);
         }
@@ -354,10 +366,12 @@ async function main() {
     );
     const endpoint = (await get(script(GATEWAY) + "/subdomain", "worker subdomain")).result;
     for (const name of [CANDIDATE, PRIVATE_GATEWAY]) {
+      const settings = (await get(script(name) + "/settings", "worker settings")).result;
+      if (name === CANDIDATE) validatePrivacyObservability(settings?.observability);
       validatePrivateReadback(
         name,
         (await get(script(name) + "/subdomain", "worker subdomain")).result,
-        (await get(script(name) + "/settings", "worker settings")).result,
+        settings,
         (await get(script(name) + "/secrets", "worker secret metadata")).result
       );
     }
@@ -371,6 +385,7 @@ async function main() {
     });
   };
   const baseline = await snapshot();
+  validatePrivacyObservability((await get(script(GATEWAY) + "/settings", "worker settings")).result?.observability);
   requireCondition((await active()) === previous, "Expected live gateway version changed");
   const { oldMode, mode, returnToPrevious } = operation;
   if (oldMode !== "legacy")
@@ -442,9 +457,10 @@ async function main() {
         allowPrimaryOutage: action === AUTO && expected === oldMode,
         requireIndexablePrimary,
         requireCandidateOutage: requireOutage,
-        requireEServiceFallback: requireOutage
+        requireEServiceCanonicalApi: requireOutage
       });
       requireCondition((await snapshot()) === baseline, "Provider state changed during activation");
+      validatePrivacyObservability((await get(script(GATEWAY) + "/settings", "worker settings")).result?.observability);
     };
     await guardedTransition({
       previous,
@@ -479,7 +495,9 @@ async function main() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  main().catch(() => {
+  main().catch((error) => {
+    if (error?.message === "Privacy observability policy mismatch; separately approved settings readback required")
+      console.error("LIVE_GATEWAY_OBSERVABILITY=REFUSED; separately approved settings readback required");
     // All inputs, API bodies, raw SDK logs and provider metadata stay private.
     console.error("LIVE_GATEWAY_OPERATION=FAIL; inspect active version and rollback witness before further changes");
     process.exitCode = 1;

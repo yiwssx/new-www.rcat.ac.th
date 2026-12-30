@@ -73,6 +73,30 @@ describe("server request correlation", () => {
     expect(logger.mock.calls[0][0]).not.toContain("user@example.test");
   });
 
+  it("does not log dynamic admin identifiers and arbitrary exception names", () => {
+    const logger = vi.fn();
+    const error = new Error("raw data");
+    error.name = "personal-name";
+    logOperationalError({
+      component: "admin-proxy",
+      event: "upstream_failed",
+      error,
+      logger,
+      method: "GET",
+      pathname: "/api/admin/users/private-person?token=secret",
+      requestId: REQUEST_ID
+    });
+    const line = logger.mock.calls[0][0];
+    expect(JSON.parse(line)).toMatchObject({
+      pathname: "/api/admin/users/:path",
+      errorName: "Error",
+      requestId: REQUEST_ID
+    });
+    expect(line).not.toContain("private-person");
+    expect(line).not.toContain("personal-name");
+    expect(line).not.toContain("token");
+  });
+
   it("normalizes invalid request URLs to a finite placeholder", () => {
     expect(getSafeRequestPathname("http://[")).toBe("/invalid-request-url");
   });

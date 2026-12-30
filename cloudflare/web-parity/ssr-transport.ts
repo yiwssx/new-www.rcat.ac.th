@@ -40,7 +40,8 @@ export function isPublicReadPath(pathname: string) {
 
 export function createSsrPublicReadTransport(
   publicApi: PublicApiServiceBinding,
-  requestSignal: AbortSignal
+  requestSignal: AbortSignal,
+  observeLimit?: (value: string) => void
 ): PublicReadTransport {
   let totalBytes = 0;
   let reads = 0;
@@ -51,7 +52,10 @@ export function createSsrPublicReadTransport(
     const url = new URL(path, PUBLIC_API_ORIGIN);
     if (url.origin !== PUBLIC_API_ORIGIN || url.pathname !== path.split("?", 1)[0] || !isPublicReadPath(url.pathname))
       throw new Error("Unsupported SSR read path");
-    if (++reads > MAX_READS) throw new Error("SSR read budget exceeded");
+    if (++reads > MAX_READS) {
+      observeLimit?.("ssr-read-count");
+      throw new Error("SSR read budget exceeded");
+    }
     const combinedSignal = AbortSignal.any([requestSignal, signal]);
     combinedSignal.throwIfAborted();
     const response = await publicApi.fetch(
@@ -79,8 +83,10 @@ export function createSsrPublicReadTransport(
         transform(chunk, controller) {
           bytes += chunk.byteLength;
           totalBytes += chunk.byteLength;
-          if (bytes > MAX_SNAPSHOT_BYTES || totalBytes > MAX_TOTAL_BYTES)
+          if (bytes > MAX_SNAPSHOT_BYTES || totalBytes > MAX_TOTAL_BYTES) {
+            observeLimit?.(bytes > MAX_SNAPSHOT_BYTES ? "ssr-snapshot-bytes" : "ssr-total-bytes");
             throw new Error("SSR snapshot byte budget exceeded");
+          }
           controller.enqueue(chunk);
         }
       })
@@ -99,6 +105,10 @@ const ANALYTICS_PATHS = new Set([
   "/api/public/runtime-incident"
 ]);
 const MAX_ANALYTICS_BYTES = 16 * 1024;
+
+export function isPublicAnalyticsPath(pathname: string) {
+  return ANALYTICS_PATHS.has(pathname);
+}
 
 function publicApiError(status: number, error: string, headers?: Record<string, string>) {
   return Response.json(
@@ -136,10 +146,11 @@ async function boundedAnalyticsBody(request: Request) {
 export async function handlePublicApiCandidate(
   request: Request,
   env: { PUBLIC_API?: PublicApiServiceBinding },
-  trustedClientIp?: string
+  trustedClientIp?: string,
+  observeLimit?: (value: string) => void
 ): Promise<Response> {
   const url = new URL(request.url);
-  const write = ANALYTICS_PATHS.has(url.pathname);
+  const write = isPublicAnalyticsPath(url.pathname);
   const read = isPublicReadPath(url.pathname);
   if (
     url.origin !== SITE_ORIGIN ||
@@ -218,7 +229,10 @@ export async function handlePublicApiCandidate(
       new TransformStream<Uint8Array, Uint8Array>({
         transform(chunk, controller) {
           bytes += chunk.byteLength;
-          if (bytes > MAX_TOTAL_BYTES) throw new Error("Public API response budget exceeded");
+          if (bytes > MAX_TOTAL_BYTES) {
+            observeLimit?.("public-api-response-bytes");
+            throw new Error("Public API response budget exceeded");
+          }
           controller.enqueue(chunk);
         }
       })

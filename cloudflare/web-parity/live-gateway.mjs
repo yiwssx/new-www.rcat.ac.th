@@ -3,9 +3,11 @@
 import { handleControlledParityGateway } from "./controlled-parity-gateway.mjs";
 import { SITE_ORIGIN, validIngressIp, validIngressSecret } from "./production-boundary.mjs";
 
+import { createRoutingWitness } from "./routing-observability.mjs";
+
 const LEGACY_HEALTH_ORIGIN = "https://rcat-saas-gateway.rcat-digital.workers.dev";
 
-export function handleLiveGateway(request, env, { fetchOrigin = globalThis.fetch, automatic } = {}) {
+function dispatchLiveGateway(request, env, { fetchOrigin = globalThis.fetch, automatic, witness } = {}) {
   const url = new URL(request.url);
   const trustedClientIp =
     request.cf && !request.cf.worker && validIngressIp(request.headers.get("CF-Connecting-IP"))
@@ -44,7 +46,27 @@ export function handleLiveGateway(request, env, { fetchOrigin = globalThis.fetch
       status: 503,
       headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "X-RCAT-Gateway": "wrong-hostname" }
     });
-  return handleControlledParityGateway(request, env, { fetchOrigin, trustedClientIp, automatic });
+  return handleControlledParityGateway(request, env, { fetchOrigin, trustedClientIp, automatic, witness });
 }
 
-export default { fetch: handleLiveGateway };
+export function handleLiveGateway(request, env, options = {}) {
+  if (!options.diagnostic) return dispatchLiveGateway(request, env, options);
+  const witness = createRoutingWitness(request, "gateway", env?.PARITY_MODE, options.diagnostic);
+  return (async () => {
+    try {
+      const response = await dispatchLiveGateway(request, env, { ...options, witness });
+      witness.finish(response);
+      return response;
+    } catch (error) {
+      witness.reject("runtime-exception");
+      witness.finish();
+      throw error;
+    }
+  })();
+}
+
+export default {
+  fetch(request, env) {
+    return handleLiveGateway(request, env, { diagnostic: (event) => console.info(event) });
+  }
+};

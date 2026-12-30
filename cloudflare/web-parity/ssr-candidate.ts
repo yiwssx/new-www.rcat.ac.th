@@ -76,7 +76,11 @@ function finalizeCandidate(request: Request, response: Response) {
   });
 }
 
-export async function handlePublicSsrCandidate(request: Request, env: { PUBLIC_API?: PublicApiServiceBinding }) {
+export async function handlePublicSsrCandidate(
+  request: Request,
+  env: { PUBLIC_API?: PublicApiServiceBinding },
+  observeLimit?: (value: string) => void
+) {
   const url = new URL(request.url);
   // ASVS 2.2.1 / 4.2: direct canonical URL only; never interpret Vercel rewrite or proxy markers.
   if (url.origin !== CANONICAL_ORIGIN || INTERNAL_MARKERS.some((name) => url.searchParams.has(name)))
@@ -93,13 +97,18 @@ export async function handlePublicSsrCandidate(request: Request, env: { PUBLIC_A
       headers: { Accept: "text/html" },
       signal: request.signal
     });
-    const transport = createSsrPublicReadTransport(env.PUBLIC_API, request.signal);
+    const transport = createSsrPublicReadTransport(env.PUBLIC_API, request.signal, observeLimit);
     const rendered = await renderPublicSsrDocument(publicRequest, {
       publicReadTransport: transport,
       maximumHtmlBytes: MAXIMUM_HTML_BYTES
     });
     return finalizeCandidate(publicRequest, rendered);
-  } catch {
+  } catch (error) {
+    if (
+      error instanceof RangeError &&
+      ["SSR HTML byte budget exceeded", "Final SSR HTML byte budget exceeded"].includes(error.message)
+    )
+      observeLimit?.("ssr-html-bytes");
     return safeError(503);
   }
 }

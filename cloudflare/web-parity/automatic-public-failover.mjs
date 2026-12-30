@@ -4,8 +4,13 @@ import registry from "../../config/public-routes.json" with { type: "json" };
 import vercel from "../../vercel.json" with { type: "json" };
 import { createReleaseSelection } from "./release-selection.mjs";
 import { providerPaused } from "./release-parity.mjs";
-import { SITE_ORIGIN } from "./production-boundary.mjs";
-import { isPublicReadPath } from "./ssr-transport.ts";
+import {
+  SITE_ORIGIN,
+  PUBLIC_API_RECEIVER_HEADER,
+  PUBLIC_API_RECEIVER_VALUE,
+  stripPublicApiReceiver
+} from "./production-boundary.mjs";
+import { isPublicAnalyticsPath, isPublicReadPath } from "./ssr-transport.ts";
 
 const STATIC_ROUTES = new Set(registry.routes.map(({ path }) => path));
 const RESERVED = new Set([
@@ -112,6 +117,51 @@ export function isComplaintRuntimePath(request) {
   );
 }
 
+// ASVS 2.2.1 / 4.1.3: same-origin browser calls from an existing Candidate
+// tab must keep using the canonical Cloudflare Public API after Primary recovery.
+// The primary SSR deployment is not the owner of these endpoints.
+function isCanonicalPublicApiRequest(request, kind) {
+  if (kind === "api") return true;
+  const url = new URL(request.url);
+  const origin = request.headers.get("Origin");
+  return (
+    url.origin === SITE_ORIGIN &&
+    isPublicAnalyticsPath(url.pathname) &&
+    ["POST", "OPTIONS"].includes(request.method) &&
+    !url.search &&
+    !request.headers.has("Authorization") &&
+    !request.headers.has("Range") &&
+    (origin === null || origin === SITE_ORIGIN)
+  );
+}
+
+function publicApiRequest(request) {
+  const headers = new Headers({ Accept: "application/json" });
+  for (const name of ["Origin", "Content-Type"]) {
+    const value = request.headers.get(name);
+    if (value !== null) headers.set(name, value);
+  }
+  // No caller cookies, credentials, forwarding or ingress assertions. The
+  // binding adapter supplies trusted ingress; the existing API owns validation.
+  return new Request(request, { headers, redirect: "manual" });
+}
+
+// CSP reporting is a separate handler, not a JSON analytics or complaint write.
+// Like complaint, select its handler before dispatch without any write replay.
+function isCspReportRuntimePath(request) {
+  const url = new URL(request.url);
+  const origin = request.headers.get("Origin");
+  return (
+    url.origin === SITE_ORIGIN &&
+    url.pathname === "/api/csp-report" &&
+    !url.search &&
+    request.method === "POST" &&
+    !request.headers.has("Range") &&
+    !request.headers.has("Authorization") &&
+    (origin === null || origin === SITE_ORIGIN)
+  );
+}
+
 function unavailable() {
   return new Response(null, {
     status: 503,
@@ -192,16 +242,45 @@ export function createPublicFailover({
   const release = verifyRelease && createReleaseSelection(verifyRelease, now, cooldown, probeTimeout);
 
   return async (request, handlers) => {
-    const { primary, standby } = handlers;
+    const { primary, standby, witness } = handlers;
     const kind = publicFailoverKind(request);
-    if (!kind && !(release && (isCmsRuntimePath(request) || isComplaintRuntimePath(request))))
+    // No runtime probe or fallback for the shared API receiver. In particular,
+    // a 429/5xx or ambiguous analytics outcome is final, not a second write.
+    if (release && isCanonicalPublicApiRequest(request, kind)) {
+      if (request.signal.aborted) return unavailable();
+      witness?.select("canonical-public-api");
+      const response = stripPublicApiReceiver(await standby(publicApiRequest(request)));
+      // The canonical receiver is not an outage fallback. Only the selected
+      // existing private binding's successful, no-store JSON response may
+      // carry this gateway-owned provenance (not an upstream/caller assertion).
+      if (
+        response.ok &&
+        /^application\/json(?:\s*;|$)/i.test(response.headers.get("Content-Type") || "") &&
+        response.headers.get("Cache-Control") === "no-store" &&
+        !response.headers.has("X-RCAT-Gateway") &&
+        !response.headers.has("X-RCAT-Failover") &&
+        !response.headers.has("X-Vercel-Error")
+      ) {
+        const headers = new Headers(response.headers);
+        headers.set(PUBLIC_API_RECEIVER_HEADER, PUBLIC_API_RECEIVER_VALUE);
+        return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+      }
+      return response;
+    }
+    if (
+      !kind &&
+      !(release && (isCmsRuntimePath(request) || isComplaintRuntimePath(request) || isCspReportRuntimePath(request)))
+    ) {
+      witness?.select("primary-only");
       return primary(request, request.signal);
+    }
     if (request.signal.aborted) return unavailable();
 
     const recovering = retryAt !== 0;
     const circuitOpen = () => retryAt !== 0 && (now() < retryAt || probing);
     async function selectRuntime() {
       if (circuitOpen()) {
+        witness?.select("circuit-open");
         if (!kind) return standby(request);
         const previous = retryAt;
         const result = await fallback(request, kind, standby, undefined, "circuit-open");
@@ -216,7 +295,10 @@ export function createPublicFailover({
       // body. In recovery the release probe itself coordinates concurrent callers.
       const verdict = await release.select(handlers, request.signal);
       if (request.signal.aborted) return unavailable();
-      if (DENIED.has(verdict)) return new Response(null, { status: verdict, headers: { "Cache-Control": "no-store" } });
+      if (DENIED.has(verdict)) {
+        witness?.select("release-denied");
+        return new Response(null, { status: verdict, headers: { "Cache-Control": "no-store" } });
+      }
       if (verdict !== "verified") {
         const paused = verdict === 402 || verdict === 503;
         // Leave the scalar pause witness available to callers already waiting.
@@ -228,6 +310,7 @@ export function createPublicFailover({
           : verdict === "mismatch"
             ? "primary-version-mismatch"
             : "primary-release-unavailable";
+        witness?.select(reason);
         const result = kind ? await fallback(request, kind, standby, undefined, reason) : await standby(request);
         // A failed fallback (including local ingress rejection) must not pin
         // subsequent visitors to an unavailable runtime. Never retry this POST.
@@ -243,6 +326,7 @@ export function createPublicFailover({
         return result;
       }
       retryAt = 0;
+      witness?.select("primary-verified");
       return null;
     }
     if (release || circuitOpen()) {
@@ -281,6 +365,7 @@ export function createPublicFailover({
       if (!response || providerPaused(response) || RETRYABLE.has(response.status)) {
         const paused = response && providerPaused(response);
         const reason = response ? "primary-" + response.status : "primary-network";
+        witness?.select(reason);
         if (paused) failed(true);
         const result = await fallback(request, kind, standby, response, reason);
         if (!paused)
@@ -304,8 +389,10 @@ export function createPublicFailover({
         kind === "asset" &&
         response.status === 404 &&
         /^\/assets\/[^/]+-[A-Za-z0-9_-]{8,}\.[A-Za-z0-9]+$/.test(new URL(request.url).pathname)
-      )
+      ) {
+        witness?.select("asset-miss");
         return fallback(request, kind, standby, response, "asset-miss");
+      }
       return response;
     } finally {
       if (isProbe) probing = false;

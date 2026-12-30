@@ -658,3 +658,343 @@ test("complaint gateway preserves real ingress and noindex without submitting a 
     ["POST", "/api/complaint"]
   ]);
 });
+
+test("auto keeps same-origin public API on its canonical receiver after runtime recovery", async () => {
+  const calls = [];
+  let release = "verified";
+  const auto = createPublicFailover({
+    verifyRelease: async () => {
+      calls.push("probe");
+      return release;
+    }
+  });
+  const handlers = {
+    primary: async () => {
+      calls.push("primary");
+      return new Response(null, { status: 402 });
+    },
+    standby: async (r) => {
+      calls.push(new URL(r.url).pathname);
+      assert.equal(r.headers.get("Cookie"), null);
+      assert.equal(r.headers.get("X-Forwarded-For"), null);
+      assert.equal(r.headers.get("Authorization"), null);
+      if (r.method === "POST") {
+        assert.equal(r.headers.get("Origin"), HOST);
+        assert.equal(await r.text(), '{"fixture":true}');
+      }
+      return Response.json({ fixture: true }, { status: 429, headers: { "Retry-After": "60" } });
+    }
+  };
+  for (const state of ["verified", "mismatch", 402]) {
+    release = state;
+    for (const path of [
+      "/api/public/home",
+      "/api/public/shell",
+      "/api/public/site-view",
+      "/api/public/presence",
+      "/api/public/content-view",
+      "/api/public/runtime-incident"
+    ]) {
+      const read = path.endsWith("/home") || path.endsWith("/shell");
+      const r = new Request(HOST + path, {
+        method: read ? "GET" : "POST",
+        ...(read ? {} : { body: '{"fixture":true}' }),
+        headers: {
+          Origin: HOST,
+          Cookie: "private",
+          "X-Forwarded-For": "203.0.113.9",
+          "Content-Type": "application/json"
+        }
+      });
+      const result = await auto(r, handlers);
+      assert.equal(result.status, 429, path);
+      assert.equal(result.headers.get("Retry-After"), "60");
+      assert.equal(calls.at(-1), path);
+    }
+  }
+  assert.equal(calls.length, 18);
+  assert.equal(calls.includes("primary"), false);
+  assert.equal(calls.includes("probe"), false);
+});
+
+test("CSP report selects one canonical handler before dispatch and never replays an uncertain result", async () => {
+  for (const [verdict, expected] of [
+    [402, "candidate"],
+    ["verified", "primary"]
+  ]) {
+    const calls = [];
+    const auto = createPublicFailover({ verifyRelease: async () => verdict });
+    const makeHandler = (name) => async (r) => {
+      calls.push(name);
+      assert.equal(new URL(r.url).pathname, "/api/csp-report");
+      assert.equal(r.headers.get("Content-Type"), "application/csp-report");
+      assert.equal(await r.text(), '{"csp-report":{}}');
+      return new Response(null, { status: 502 });
+    };
+    const result = await auto(
+      new Request(HOST + "/api/csp-report", {
+        method: "POST",
+        body: '{"csp-report":{}}',
+        headers: { "Content-Type": "application/csp-report" }
+      }),
+      { primary: makeHandler("primary"), standby: makeHandler("candidate") }
+    );
+    assert.equal(result.status, 502);
+    assert.deepEqual(calls, [expected]);
+  }
+});
+
+test("auto shared API dispatch retains trusted binding ingress, HEAD and final outcome without fallback", async () => {
+  const calls = [];
+  let status = 200;
+  const env = {
+    PARITY_MODE: "auto",
+    PARITY_INGRESS_SECRET: SECRET,
+    PARITY: {
+      async fetch(r) {
+        calls.push([r.method, new URL(r.url).pathname]);
+        assert.equal(r.headers.get("X-RCAT-Parity-Ingress"), SECRET);
+        assert.equal(r.headers.get("X-RCAT-Parity-Client-IP"), "192.0.2.17");
+        assert.equal(r.headers.get("Cookie"), null);
+        assert.equal(r.headers.get("X-Forwarded-For"), null);
+        if (r.method === "POST") assert.equal(await r.text(), "{}");
+        return new Response(null, { status, headers: { "Retry-After": "30" } });
+      }
+    }
+  };
+  const opts = {
+    automatic: createPublicFailover({ verifyRelease: async () => assert.fail("unexpected probe") }),
+    fetchOrigin: async () => assert.fail("unexpected Primary dispatch")
+  };
+  assert.equal(
+    (await handleLiveGateway(request(HOST + "/api/public/shell", { method: "HEAD" }), env, opts)).status,
+    200
+  );
+  status = 503;
+  const make = (cf = {}) =>
+    request(
+      HOST + "/api/public/site-view",
+      {
+        method: "POST",
+        body: "{}",
+        headers: {
+          Origin: HOST,
+          Cookie: "private",
+          "X-Forwarded-For": "203.0.113.8",
+          "X-RCAT-Parity-Ingress": "spoof",
+          "Content-Type": "application/json"
+        }
+      },
+      cf
+    );
+  const failed = await handleLiveGateway(make(), env, opts);
+  assert.equal(failed.status, 503);
+  assert.equal(failed.headers.get("Retry-After"), "30");
+  const rejected = await handleLiveGateway(make({ worker: { name: "untrusted" } }), env, opts);
+  assert.equal(rejected.status, 503);
+  assert.equal(rejected.headers.get("X-RCAT-Gateway"), "standby-ingress-rejected");
+  assert.deepEqual(calls, [
+    ["HEAD", "/api/public/shell"],
+    ["POST", "/api/public/site-view"]
+  ]);
+});
+
+test("routing diagnostics distinguish zero-subrequest rejection from provider pause without private data", async () => {
+  const events = [];
+  const env = { PARITY_MODE: "auto" };
+  const response = await handleLiveGateway(
+    request("https://foreign.invalid/content/private-person?private=secret", {
+      headers: { Cookie: "cookie-secret", Authorization: "Bearer credential" }
+    }),
+    env,
+    { diagnostic: (event) => events.push(event), fetchOrigin: () => assert.fail("unexpected dispatch") }
+  );
+  assert.equal(response.status, 503);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].route, "/content/:slug");
+  assert.equal(events[0].reason, "wrong-hostname");
+  assert.equal(events[0].outcome, "denied");
+  assert.equal(events[0].observedDispatches, 0);
+  assert.doesNotMatch(JSON.stringify(events), /private-person|foreign\.invalid|secret|credential|192\.0\.2/);
+});
+
+test("routing diagnostics retain primary pause, candidate failure and actual dispatch counts", async () => {
+  const events = [];
+  const automatic = createPublicFailover();
+  const env = {
+    PARITY_MODE: "auto",
+    PARITY_INGRESS_SECRET: SECRET,
+    PARITY: { fetch: async () => new Response(null, { status: 503 }) }
+  };
+  const response = await handleLiveGateway(request(HOST + "/content/fixture-slug?secret=fixture"), env, {
+    diagnostic: (event) => events.push(event),
+    automatic,
+    fetchOrigin: async () => new Response(null, { status: 402, headers: { "X-Vercel-Error": "DEPLOYMENT_DISABLED" } })
+  });
+  assert.equal(response.status, 402);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].route, "/content/:slug");
+  assert.equal(events[0].selection, "primary-402");
+  assert.equal(events[0].outcome, "provider-pause");
+  assert.equal(events[0].receivers.primary.status, 402);
+  assert.equal(events[0].receivers.primary.paused, true);
+  assert.equal(events[0].receivers.candidate.status, 503);
+  assert.equal(events[0].observedDispatches, 2);
+  assert.doesNotMatch(JSON.stringify(events), /fixture-slug|secret=fixture/);
+});
+
+test("routing diagnostics record unconfigured and rejected ingress with zero dispatch, and do not retry", async () => {
+  for (const [cf, env, reason] of [
+    [
+      { worker: { name: "foreign" } },
+      { PARITY_MODE: "standby", PARITY_INGRESS_SECRET: SECRET },
+      "standby-ingress-rejected"
+    ],
+    [{}, { PARITY_MODE: "standby" }, "runtime-unconfigured"]
+  ]) {
+    const events = [];
+    const response = await handleLiveGateway(request(HOST + "/news", {}, cf), env, {
+      diagnostic: (event) => events.push(event),
+      fetchOrigin: () => assert.fail("primary dispatched")
+    });
+    assert.equal(response.status, 503);
+    assert.equal(events.length, 1);
+    assert.equal(events[0].reason, reason);
+    assert.equal(events[0].observedDispatches, 0);
+  }
+});
+
+test("diagnostics classify shared API and finite limits without retaining request data", async () => {
+  const { createRoutingWitness } = await import("./routing-observability.mjs");
+  const events = [];
+  const r = new Request(HOST + "/api/public/content/person-secret?keyword=secret", {
+    method: "GET",
+    headers: { "X-Forwarded-For": "203.0.113.5", Cookie: "private-cookie" }
+  });
+  const witness = createRoutingWitness(r, "candidate", "untrusted-mode", (event) => events.push(event));
+  witness.select("untrusted-selector");
+  const response = await witness.dispatch("publicApi", async () => new Response(null, { status: 429 }));
+  witness.finish(response);
+  witness.limit("ssr-total-bytes");
+  witness.limit("raw-secret");
+  witness.finish(response);
+  assert.equal(events.length, 2);
+  assert.equal(events[0].route, "/api/public/content/:slug");
+  assert.equal(events[0].outcome, "denied");
+  assert.equal(events[0].selection, "none");
+  assert.equal(events[0].observedDispatches, 1);
+  assert.equal(events[1].limit, "ssr-total-bytes");
+  assert.doesNotMatch(JSON.stringify(events), /secret|203\.0\.113\.5|private-cookie|untrusted-/);
+  const broken = createRoutingWitness(r, "candidate", "none", () => {
+    throw new Error("diagnostic sink failed");
+  });
+  assert.doesNotThrow(() => broken.finish(response));
+});
+
+test("CSP logging keeps the violation signal without any caller URI or arbitrary report fields", async () => {
+  const { handleCspReportRequest } = await import("../../server/cspReport/handler.mjs");
+  const events = [];
+  const response = {
+    setHeader() {},
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    end() {}
+  };
+  await handleCspReportRequest(
+    {
+      method: "POST",
+      body: {
+        "csp-report": {
+          "effective-directive": "script-src-elem",
+          "document-uri": HOST + "/private-person?token=secret",
+          "blocked-uri": "https://external.invalid/credential",
+          "source-file": HOST + "/private-file",
+          disposition: "report",
+          "status-code": 200
+        }
+      }
+    },
+    response,
+    { logger: (...args) => events.push(args) }
+  );
+  assert.equal(response.statusCode, 204);
+  assert.equal(events.length, 1);
+  assert.deepEqual(events[0][1], { directive: "script-src-elem", disposition: "report", statusCode: 200 });
+  assert.doesNotMatch(JSON.stringify(events), /private|token|secret|credential|https:/);
+});
+
+test("actual auto E-Service path carries canonical receiver provenance for release validation", async () => {
+  const { validateEServiceCanonicalApiWitness } = await import("./live-gateway-release.mjs");
+  const { ESERVICE_PROBE_ORIGINS } = await import("../../shared/eserviceReachability.ts");
+  const now = Date.now();
+  const statuses = Object.fromEntries(ESERVICE_PROBE_ORIGINS.map((origin) => [origin, "unknown"]));
+  const calls = [];
+  const response = await handleLiveGateway(
+    request(HOST + "/api/public/eservice-status"),
+    {
+      PARITY_MODE: "auto",
+      PARITY_INGRESS_SECRET: SECRET,
+      PARITY: {
+        fetch: async (r) => {
+          calls.push(new URL(r.url).pathname);
+          assert.equal(r.headers.get("X-RCAT-Parity-Ingress"), SECRET);
+          return Response.json({ checkedAt: now, statuses }, { headers: { "Cache-Control": "no-store" } });
+        }
+      }
+    },
+    {
+      automatic: createPublicFailover({ verifyRelease: async () => assert.fail("no probe on canonical API") }),
+      fetchOrigin: () => assert.fail("no primary dispatch")
+    }
+  );
+  assert.equal(response.headers.get("X-RCAT-Public-API-Receiver"), "candidate");
+  assert.equal(response.headers.has("X-RCAT-Failover"), false);
+  await validateEServiceCanonicalApiWitness(response, now);
+  assert.deepEqual(calls, ["/api/public/eservice-status"]);
+});
+
+test("canonical API provenance is gateway-owned and cannot be supplied by caller or another route", async () => {
+  const marker = "X-RCAT-Public-API-Receiver";
+  const calls = [];
+  const env = {
+    PARITY_MODE: "primary",
+    PARITY_INGRESS_SECRET: SECRET,
+    PARITY: {
+      fetch: async (r) => {
+        calls.push(["candidate", new URL(r.url).pathname]);
+        assert.equal(r.headers.get(marker), null);
+        return Response.json({ fixture: true }, { headers: { [marker]: "spoof", "Cache-Control": "no-store" } });
+      }
+    }
+  };
+  const opts = {
+    fetchOrigin: async (r) => {
+      calls.push(["primary", new URL(r.url).pathname]);
+      assert.equal(r.headers.get(marker), null);
+      return Response.json({}, { headers: { [marker]: "candidate", "Cache-Control": "no-store" } });
+    }
+  };
+  const make = (path) => request(HOST + path, { headers: { [marker]: "candidate" } });
+  assert.equal((await handleLiveGateway(make("/api/public/home"), env, opts)).headers.has(marker), false);
+  env.PARITY_MODE = "standby";
+  assert.equal((await handleLiveGateway(make("/api/public/home"), env, opts)).headers.has(marker), false);
+  env.PARITY_MODE = "auto";
+  const auto = { ...opts, automatic: createPublicFailover({ verifyRelease: async () => "mismatch" }) };
+  assert.equal((await handleLiveGateway(make("/news"), env, auto)).headers.has(marker), false);
+  assert.equal((await handleLiveGateway(make("/api/public/home"), env, auto)).headers.get(marker), "candidate");
+  const denied = await handleLiveGateway(
+    request(HOST + "/api/public/home", {}, { worker: { name: "untrusted" } }),
+    env,
+    auto
+  );
+  assert.equal(denied.status, 503);
+  assert.equal(denied.headers.has(marker), false);
+  assert.deepEqual(calls, [
+    ["primary", "/api/public/home"],
+    ["candidate", "/api/public/home"],
+    ["candidate", "/news"],
+    ["candidate", "/api/public/home"]
+  ]);
+});
