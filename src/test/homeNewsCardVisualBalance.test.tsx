@@ -50,6 +50,12 @@ describe("home news card visual balance", () => {
     expect(mediaSlot).toHaveStyle({ width: "120px", height: "90px" });
     expect(image).toBeInTheDocument();
     expect(readingMeta.closest(".MuiChip-root")).toBeNull();
+    expect(readingMeta.closest(".rcat-content-card-badge")).toBeNull();
+    expect(within(card).getByRole("heading", { level: 3 })).toHaveTextContent(createContentItem().title);
+    const badge = within(card).getByText("ข่าวประชาสัมพันธ์", { exact: true }).closest(".rcat-content-card-badge");
+    expect(badge).toHaveClass("rcat-content-card-badge-outlined");
+    expect(badge).not.toHaveAttribute("tabindex");
+    expect(within(card).queryByRole("button")).not.toBeInTheDocument();
     expect(within(card).queryByText("Admin")).not.toBeInTheDocument();
   });
 });

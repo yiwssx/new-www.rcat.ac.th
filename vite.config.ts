@@ -145,6 +145,9 @@ export default defineConfig(({ command, mode, isSsrBuild }) => {
       environment: "jsdom",
       globals: true,
       setupFiles: "./src/test/setup.ts",
+      // Process the application stylesheet only for suites that import it.
+      // Vitest otherwise replaces CSS imports with empty modules.
+      css: { include: [/\/src\/styles\.css$/] },
       // Node.js test-runner suites are verified in dedicated CI steps, not by Vitest.
       exclude: [
         "tests/functional/**",

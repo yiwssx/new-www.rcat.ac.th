@@ -515,6 +515,11 @@ test.describe("Public media request budgets", () => {
     await page.goto("/");
     const homeCard = page.getByRole("link", { name: /Regular media news/ });
     await expect(homeCard).toBeVisible();
+    const homeSlot = homeCard.locator("[data-public-content-card-media-slot]");
+    await expect(homeSlot).toHaveCSS("width", "120px");
+    await expect(homeSlot).toHaveCSS("height", "90px");
+    await expect(homeSlot.locator("img")).toHaveCSS("object-fit", "cover");
+    await expect(homeSlot.locator("img")).toHaveCSS("position", "absolute");
     const homeLayout = homeCard.locator(".rcat-content-card-layout");
     const homeMeta = homeCard.locator(".rcat-content-card-meta");
     await expect(homeLayout).toHaveCSS("flex-direction", "row");
@@ -522,6 +527,10 @@ test.describe("Public media request budgets", () => {
     await expect(homeMeta).toHaveCSS("margin-top", "12px");
     await expect(homeMeta).toHaveCSS("gap", "4px");
     await expect(homeMeta).toHaveCSS("flex-direction", "column");
+    await expect(homeCard.getByRole("heading", { level: 3 })).toHaveCSS("font-size", "15px");
+    const homeBadge = homeCard.locator(".rcat-content-card-badge").first();
+    await expect(homeBadge).toHaveCSS("font-size", "11px");
+    await expect(homeBadge).toHaveCSS("min-height", "26px");
     await page.setViewportSize({ width: 600, height: 844 });
     await expect(homeMeta).toHaveCSS("flex-direction", "row");
 
@@ -537,6 +546,8 @@ test.describe("Public media request budgets", () => {
     await expect(regularLayout).toHaveCSS("gap", "16px");
     await expect(regularLayout).toHaveCSS("flex-direction", "row");
     await expect(regularMeta).toHaveCSS("margin-top", "16px");
+    await expect(regularCard.getByRole("heading", { level: 3 })).toHaveCSS("font-size", "16.8px");
+    await expect(regularCard.locator(".rcat-content-card-badge").first()).toHaveCSS("font-size", "13px");
     await page.setViewportSize({ width: 899, height: 900 });
     await expect(featuredLayout).toHaveCSS("flex-direction", "column");
     await page.setViewportSize({ width: 900, height: 900 });

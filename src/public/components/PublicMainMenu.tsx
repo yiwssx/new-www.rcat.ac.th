@@ -47,42 +47,8 @@ function PublicMenuList({ items, nested = false }: { items: PublicMenuItem[]; ne
       }}
     >
       {items.map((item) => (
-        <Box
-          component="li"
-          key={item.id}
-          className="public-menu-item"
-          sx={{
-            position: "relative",
-            anchorScope: "--menu-trigger",
-            "&:hover > .public-submenu, &:focus-within > .public-submenu": {
-              display: "block"
-            }
-          }}
-        >
-          <Box
-            component="a"
-            href={normalizeSafeHref(item.href)}
-            sx={(theme) => ({
-              anchorName: "--menu-trigger",
-              minHeight: nested ? 42 : 48,
-              px: nested ? 1.5 : { lg: 1.25, xl: 2 },
-              py: nested ? 1 : 1.15,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 0.8,
-              color: nested ? "text.primary" : "white",
-              fontWeight: 800,
-              fontSize: nested ? "inherit" : { lg: "0.92rem", xl: "1rem" },
-              whiteSpace: nested ? "normal" : "nowrap",
-              overflowWrap: "anywhere",
-              borderLeft: nested ? "3px solid transparent" : "none",
-              "&:hover": {
-                bgcolor: nested ? "primary.light" : alpha(theme.palette.common.white, 0.14),
-                borderColor: nested ? "secondary.main" : "transparent"
-              }
-            })}
-          >
+        <li key={item.id} className="public-menu-item">
+          <a href={normalizeSafeHref(item.href)}>
             <span>{item.label}</span>
             {item.children?.length ? (
               nested ? (
@@ -91,41 +57,13 @@ function PublicMenuList({ items, nested = false }: { items: PublicMenuItem[]; ne
                 <KeyboardArrowDownOutlinedIcon sx={{ fontSize: 18 }} />
               )
             ) : null}
-          </Box>
+          </a>
           {Boolean(item.children?.length) && (
-            <Box
-              className="public-submenu"
-              sx={{
-                position: "absolute",
-                top: nested ? 0 : "100%",
-                left: nested ? "100%" : 0,
-                // Use the viewport for collision checks, not the narrow parent link.
-                "@supports (anchor-scope: --menu-trigger) and (position-try-fallbacks: flip-inline)": {
-                  position: "fixed",
-                  positionAnchor: "--menu-trigger",
-                  top: nested ? "anchor(top)" : "anchor(bottom)",
-                  left: nested ? "anchor(right)" : "anchor(left)",
-                  positionTryFallbacks: "flip-inline, flip-block, flip-inline flip-block"
-                },
-                zIndex: 20,
-                width: "max-content",
-                minWidth: nested ? 300 : 310,
-                maxWidth: nested ? 380 : 420,
-                bgcolor: "background.paper",
-                border: "1px solid",
-                borderColor: "divider",
-                borderTopWidth: nested ? 1 : 3,
-                borderTopStyle: "solid",
-                borderTopColor: nested ? "divider" : "secondary.main",
-                boxShadow: designTokens.elevation.high,
-                // Invisible absolute flyouts still contribute to document scrollWidth.
-                display: "none"
-              }}
-            >
+            <div className="public-submenu">
               <PublicMenuList items={item.children ?? []} nested />
-            </Box>
+            </div>
           )}
-        </Box>
+        </li>
       ))}
     </Box>
   );

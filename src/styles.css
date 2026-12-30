@@ -192,8 +192,346 @@
     @apply mx-auto w-full max-w-[1040px];
   }
 
-  /* Static content-card layout, with the existing MUI spacing and breakpoints.
-     Interactive card, media, chip and typography styles remain MUI-owned. */
+  /* Static, non-interactive text and layout use the same spacing and breakpoints.
+     The Card, media, and interactive controls remain MUI-owned. */
+  .rcat-topbar-info {
+    display: flex;
+    align-items: center;
+    gap: calc(0.45 * var(--rcat-spacing-unit));
+    min-width: max-content;
+    max-width: 100%;
+    flex: 0 0 auto;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .rcat-topbar-info-shrink {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .rcat-topbar-info-icon {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .rcat-topbar-info-text {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1.18;
+    white-space: nowrap;
+  }
+
+  .rcat-topbar-info-shrink .rcat-topbar-info-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rcat-topbar-info-multiline .rcat-topbar-info-text {
+    line-height: 1.35;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+
+  .rcat-topbar-info-compact .rcat-topbar-info-icon svg {
+    font-size: 0.82rem;
+  }
+
+  .rcat-topbar-info-compact .rcat-topbar-info-text {
+    font-size: 0.71875rem;
+  }
+
+  .rcat-topbar-info-prominent .rcat-topbar-info-text {
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  @media (min-width: 600px) {
+    .rcat-topbar-info {
+      gap: calc(0.55 * var(--rcat-spacing-unit));
+    }
+
+    .rcat-topbar-info-compact .rcat-topbar-info-icon svg {
+      font-size: 0.96rem;
+    }
+
+    .rcat-topbar-info-compact .rcat-topbar-info-text {
+      font-size: 0.75rem;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .rcat-topbar-info {
+      gap: calc(0.75 * var(--rcat-spacing-unit));
+    }
+
+    .rcat-topbar-info .rcat-topbar-info-icon svg {
+      font-size: 1.05rem;
+    }
+
+    .rcat-topbar-info .rcat-topbar-info-text {
+      font-size: 0.875rem;
+    }
+
+    .rcat-topbar-info-prominent .rcat-topbar-info-text {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Desktop menu only. The Drawer keeps its MUI controls and focus management. */
+  .public-menu-item {
+    position: relative;
+    anchor-scope: --menu-trigger;
+  }
+
+  .public-menu-item > a {
+    anchor-name: --menu-trigger;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(0.8 * var(--rcat-spacing-unit));
+    min-height: 48px;
+    padding-block: calc(1.15 * var(--rcat-spacing-unit));
+    border-left: none;
+    color: var(--rcat-color-text-inverse);
+    font-weight: 800;
+    white-space: nowrap;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 1200px) {
+    .public-menu-list:not(.nested) > .public-menu-item > a {
+      padding-inline: calc(1.25 * var(--rcat-spacing-unit));
+      font-size: 0.92rem;
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .public-menu-list:not(.nested) > .public-menu-item > a {
+      padding-inline: calc(2 * var(--rcat-spacing-unit));
+      font-size: 1rem;
+    }
+  }
+
+  .public-menu-item > a:hover {
+    background-color: var(--rcat-color-navigation-hover);
+    border-color: transparent;
+  }
+
+  .public-menu-list.nested > .public-menu-item > a {
+    min-height: 42px;
+    padding: var(--rcat-spacing-unit) calc(1.5 * var(--rcat-spacing-unit));
+    color: var(--rcat-color-text);
+    font-size: inherit;
+    white-space: normal;
+    border-left: 3px solid transparent;
+  }
+
+  .public-menu-list.nested > .public-menu-item > a:hover {
+    background-color: var(--rcat-color-brand-primary-soft);
+    border-color: var(--rcat-color-brand-accent);
+  }
+
+  .public-submenu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 20;
+    width: max-content;
+    min-width: 310px;
+    max-width: 420px;
+    background-color: var(--rcat-color-surface);
+    border: 1px solid var(--rcat-color-border-subtle);
+    border-top: 3px solid var(--rcat-color-brand-accent);
+    box-shadow: var(--rcat-elevation-high);
+  }
+
+  .public-menu-item:is(:hover, :focus-within) > .public-submenu {
+    display: block;
+  }
+
+  .public-submenu .public-submenu {
+    top: 0;
+    left: 100%;
+    min-width: 300px;
+    max-width: 380px;
+    border-top: 1px solid var(--rcat-color-border-subtle);
+  }
+
+  /* Use the viewport for collision checks where anchor positioning is available. */
+  @supports (anchor-scope: --menu-trigger) and (position-try-fallbacks: flip-inline) {
+    .public-submenu {
+      position: fixed;
+      position-anchor: --menu-trigger;
+      top: anchor(bottom);
+      left: anchor(left);
+      position-try-fallbacks:
+        flip-inline,
+        flip-block,
+        flip-inline flip-block;
+    }
+
+    .public-submenu .public-submenu {
+      top: anchor(top);
+      left: anchor(right);
+    }
+  }
+
+  .rcat-content-card-body {
+    padding: calc(2.4 * var(--rcat-spacing-unit));
+  }
+
+  .rcat-content-card-body-home {
+    padding: calc(2.25 * var(--rcat-spacing-unit));
+  }
+
+  .rcat-content-card-body-featured {
+    padding: calc(3 * var(--rcat-spacing-unit));
+  }
+
+  .rcat-content-card-body:last-child {
+    padding-bottom: calc(3 * var(--rcat-spacing-unit));
+  }
+
+  .rcat-image-fill {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .rcat-image-fill > img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .rcat-content-card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rcat-spacing-unit);
+    margin-bottom: var(--rcat-spacing-unit);
+  }
+
+  .rcat-content-card-badges-home {
+    gap: calc(0.75 * var(--rcat-spacing-unit));
+    margin-bottom: calc(0.75 * var(--rcat-spacing-unit));
+  }
+
+  .rcat-content-card-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    min-height: 26px;
+    height: 24px;
+    border: 0;
+    border-radius: var(--rcat-radius-pill);
+    vertical-align: middle;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--rcat-color-text);
+    background-color: color-mix(in srgb, var(--rcat-color-brand-primary) 12%, transparent);
+    transition:
+      background-color var(--rcat-motion-standard) var(--rcat-motion-easing),
+      border-color var(--rcat-motion-standard) var(--rcat-motion-easing),
+      color var(--rcat-motion-standard) var(--rcat-motion-easing);
+  }
+
+  .rcat-content-card-badge-outlined {
+    background-color: transparent;
+    border: 1px solid var(--rcat-color-static-badge-outline);
+  }
+
+  .rcat-content-card-badge-featured {
+    color: var(--rcat-color-text-on-accent);
+    background-color: var(--rcat-color-brand-accent);
+  }
+
+  .rcat-content-card-badge-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-inline: var(--rcat-spacing-unit);
+  }
+
+  .rcat-content-card-badge-outlined .rcat-content-card-badge-label {
+    padding-inline: calc(var(--rcat-spacing-unit) - 1px);
+  }
+
+  .rcat-content-card-badges-home .rcat-content-card-badge {
+    font-size: 0.6875rem;
+  }
+
+  .rcat-content-card-badges-home .rcat-content-card-badge-label {
+    padding-inline: var(--rcat-spacing-unit);
+  }
+
+  .rcat-content-card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .rcat-content-card-title-featured {
+    font-size: 1.45rem;
+  }
+
+  .rcat-content-card-title-home {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.45;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .rcat-content-card-summary {
+    color: var(--rcat-color-text-secondary);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .rcat-content-card-summary-home {
+    font-size: 0.8125rem;
+  }
+
+  .rcat-content-card-tags {
+    color: var(--rcat-color-text-secondary);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .rcat-content-card-tags-home {
+    font-size: 0.71875rem;
+    line-height: 1.4;
+  }
+
+  .rcat-content-card-meta-text {
+    margin: 0;
+    color: var(--rcat-color-text-secondary);
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .rcat-content-card-meta-home .rcat-content-card-meta-text {
+    font-size: 0.75rem;
+  }
+
   .rcat-content-card-layout {
     display: flex;
     flex-direction: row;

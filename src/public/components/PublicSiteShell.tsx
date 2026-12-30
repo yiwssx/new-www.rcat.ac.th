@@ -283,84 +283,29 @@ function TopBarInfoItem({
   multiline = false,
   prominent = false
 }: TopBarInfoItemProps) {
+  const className = [
+    "rcat-topbar-info",
+    "rcat-focus-ring",
+    compact && "rcat-topbar-info-compact",
+    (allowShrink || multiline) && "rcat-topbar-info-shrink",
+    multiline && "rcat-topbar-info-multiline",
+    prominent && "rcat-topbar-info-prominent"
+  ]
+    .filter(Boolean)
+    .join(" ");
   const content = (
     <>
-      <Box
-        component="span"
-        sx={{
-          display: "inline-flex",
-          alignItems: "center",
-          flexShrink: 0,
-          "& svg": {
-            fontSize: compact ? { xs: "0.82rem", sm: "0.96rem", md: "1.05rem" } : { md: "1.05rem" }
-          }
-        }}
-      >
-        {icon}
-      </Box>
-      <Typography
-        variant="body2"
-        sx={{
-          minWidth: allowShrink || multiline ? 0 : undefined,
-          fontSize: prominent
-            ? "0.75rem"
-            : compact
-              ? { xs: "0.71875rem", sm: "0.75rem", md: "0.875rem" }
-              : { md: "0.875rem" },
-          fontWeight: prominent ? 700 : undefined,
-          lineHeight: multiline ? 1.35 : 1.18,
-          overflow: allowShrink && !multiline ? "hidden" : "visible",
-          overflowWrap: multiline ? "anywhere" : undefined,
-          textOverflow: allowShrink && !multiline ? "ellipsis" : "clip",
-          whiteSpace: multiline ? "normal" : "nowrap"
-        }}
-      >
-        {text}
-      </Typography>
+      <span className="rcat-topbar-info-icon">{icon}</span>
+      <p className="rcat-topbar-info-text">{text}</p>
     </>
   );
 
-  const sx = {
-    color: "inherit",
-    textDecoration: "none",
-    minWidth: allowShrink || multiline ? 0 : "max-content",
-    maxWidth: "100%",
-    flex: allowShrink || multiline ? "1 1 auto" : "0 0 auto",
-    ...focusVisibleSx
-  };
-
-  if (href) {
-    return (
-      <Stack
-        component="a"
-        href={normalizeSafeHref(href)}
-        direction="row"
-        spacing={{ xs: 0.45, sm: 0.55, md: 0.75 }}
-        sx={[
-          {
-            alignItems: "center"
-          },
-          ...(Array.isArray(sx) ? sx : [sx])
-        ]}
-      >
-        {content}
-      </Stack>
-    );
-  }
-
-  return (
-    <Stack
-      direction="row"
-      spacing={{ xs: 0.45, sm: 0.55, md: 0.75 }}
-      sx={[
-        {
-          alignItems: "center"
-        },
-        ...(Array.isArray(sx) ? sx : [sx])
-      ]}
-    >
+  return href ? (
+    <a className={className} href={normalizeSafeHref(href)}>
       {content}
-    </Stack>
+    </a>
+  ) : (
+    <div className={className}>{content}</div>
   );
 }
 
