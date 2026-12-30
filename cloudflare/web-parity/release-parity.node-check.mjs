@@ -229,3 +229,90 @@ test("CMS auto selection remains a positive allowlist, not public replay or a ca
     assert.equal(calls.at(-1), "primary:" + new URL(r.url).pathname);
   }
 });
+
+// #905: anonymous release reads and real dispatches are separate counters.
+function scenario({ primaryManifest = primary, standbyStatus = 200, beforeManifest, ...options } = {}) {
+  const counts = { primary: 0, standby: 0, primaryManifest: 0, candidateManifest: 0 };
+  let clock = 1000;
+  const auto = createPublicFailover({ now: () => clock, verifyRelease: verifyPrimaryRelease, ...options });
+  const handlers = {
+    primary: async (request) => {
+      if (new URL(request.url).pathname === "/rcat-release.json") {
+        const attempt = ++counts.primaryManifest;
+        const response = await beforeManifest?.(attempt, request);
+        return response ?? Response.json(primaryManifest);
+      }
+      counts.primary++;
+      return new Response("primary");
+    },
+    standby: async (request) => {
+      if (new URL(request.url).pathname === "/assets/rcat-parity-release.json") {
+        counts.candidateManifest++;
+        return Response.json(candidate);
+      }
+      counts.standby++;
+      return new Response("candidate", { status: standbyStatus, headers: { "Content-Type": "text/html" } });
+    }
+  };
+  return {
+    counts,
+    handlers,
+    advance: (ms) => (clock += ms),
+    run: (path = "/", init) => auto(new Request(SITE + path, init), handlers)
+  };
+}
+
+for (const concurrency of [1, 2, 10]) {
+  for (const standbyStatus of [200, 503]) {
+    test(`#905 concurrent matching release x${concurrency}, Candidate ${standbyStatus}, cold and warm`, async () => {
+      const started = Promise.withResolvers();
+      const release = Promise.withResolvers();
+      const f = scenario({
+        standbyStatus,
+        beforeManifest: () => {
+          started.resolve();
+          return release.promise;
+        }
+      });
+      const first = f.run();
+      await started.promise;
+      const others = Array.from({ length: concurrency - 1 }, () => f.run("/news"));
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      release.resolve();
+      const responses = await Promise.all([first, ...others]);
+      responses.push(await f.run("/privacy-policy"));
+      assert.deepEqual(
+        responses.map((r) => [r.status, r.headers.get("X-RCAT-Failover")]),
+        Array.from({ length: concurrency + 1 }, () => [200, null])
+      );
+      assert.deepEqual(f.counts, { primary: concurrency + 1, standby: 0, primaryManifest: 1, candidateManifest: 1 });
+    });
+  }
+}
+
+for (const runtimeFingerprint of ["2".repeat(64), undefined]) {
+  test(`#905 ${runtimeFingerprint ? "mismatched" : "missing"} fingerprint avoids discarded documents in cold and warm isolates`, async () => {
+    const primaryManifest = { ...primary, runtimeFingerprint };
+    const warm = scenario({ primaryManifest });
+    let coldDispatches = 0;
+    for (let i = 0; i < 120; i++) {
+      const cold = scenario({ primaryManifest });
+      for (const f of [cold, warm]) assert.equal(await (await f.run()).text(), "candidate");
+      warm.advance(1000);
+      coldDispatches += cold.counts.primary;
+    }
+    assert.deepEqual([warm.counts.primary, coldDispatches], [0, 0]);
+    assert.equal(warm.counts.primaryManifest, 4);
+    assert.equal(warm.counts.candidateManifest, 4);
+  });
+}
+for (const path of ["/api/complaint", "/api/cms-auth/login"]) {
+  test(`#905 ten concurrent ${path} writes share only the verdict and each dispatch once`, async () => {
+    const f = scenario({ primaryManifest: { ...primary, runtimeFingerprint: "2".repeat(64) }, standbyStatus: 503 });
+    const responses = await Promise.all(
+      Array.from({ length: 10 }, (_, i) => f.run(path, { method: "POST", body: String(i) }))
+    );
+    assert.ok(responses.every((r) => r.status === 503));
+    assert.deepEqual(f.counts, { primary: 0, standby: 10, primaryManifest: 1, candidateManifest: 1 });
+  });
+}
