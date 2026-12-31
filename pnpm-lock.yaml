@@ -416,7 +416,7 @@ importers:
         version: 3.10.2
       sigmap:
         specifier: ^8.62.0
-        version: 8.88.0
+        version: 8.89.0
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.5
@@ -3399,8 +3399,8 @@ packages:
     resolution: {integrity: sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==}
     engines: {node: '>=8'}
 
-  sigmap@8.88.0:
-    resolution: {integrity: sha512-GVfxZgFIwv4fLnbleLvOB2kq5HGdzpmfajDSLfsYkDbvqm0alHhMg5YX/dkb42kp7rIc/o7XO3kTVxw0M0c1+Q==}
+  sigmap@8.89.0:
+    resolution: {integrity: sha512-3GJwLVN+Pa2E/kA9NQEb7nXyZOr44L0rUU1oRLQ1SIlqqkuci+Q5HPp8pqnaSXc4odzoQhZAnmuY8Wl7wzgr4Q==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -6508,7 +6508,7 @@ snapshots:
 
   shebang-regex@3.0.0: {}
 
-  sigmap@8.88.0: {}
+  sigmap@8.89.0: {}
 
   signal-exit@3.0.7: {}
 
