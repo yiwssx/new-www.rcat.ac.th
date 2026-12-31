@@ -1,4 +1,4 @@
-import { ACHIEVEMENT_PAGE_SIZE, readAchievementPage } from "../db/achievementArchive";
+import { ACHIEVEMENT_PAGE_SIZE, parseAchievementArchivePage, readAchievementPage } from "../db/achievementArchive";
 import { createPublicSearchSnapshot } from "../adapters/publicSearchAdapter";
 import { createPublicMetadata } from "../adapters/publicMetadataAdapter";
 import { searchPublishedContentRows, type PublicContentSummaryReadRow } from "../db/contentRepository";
@@ -59,13 +59,8 @@ export async function publicSearch(request: Request, env: Env) {
   const query = url.searchParams.get("q")?.trim() ?? "";
   const paginationInput = getOptionalPaginationInput(url);
   const achievements = url.searchParams.get("archive") === "achievements";
-  if (
-    achievements &&
-    (query ||
-      !paginationInput ||
-      !Number.isSafeInteger(paginationInput.page) ||
-      paginationInput.pageSize !== ACHIEVEMENT_PAGE_SIZE)
-  ) {
+  const achievementPage = parseAchievementArchivePage(url.searchParams);
+  if (achievements && achievementPage === null) {
     return jsonError("invalid achievement page", 400, { resource: RESOURCE });
   }
 
@@ -75,8 +70,8 @@ export async function publicSearch(request: Request, env: Env) {
     let rows: PublicContentSummaryReadRow[];
     let pagination: ReturnType<typeof createPagination> | undefined;
 
-    if (achievements && paginationInput) {
-      const result = await readAchievementPage(env, paginationInput.page);
+    if (achievementPage !== null) {
+      const result = await readAchievementPage(env, achievementPage);
       rows = result.rows;
       pagination = createPagination({ page: result.page, pageSize: ACHIEVEMENT_PAGE_SIZE }, result.totalItems);
     } else if (paginationInput) {

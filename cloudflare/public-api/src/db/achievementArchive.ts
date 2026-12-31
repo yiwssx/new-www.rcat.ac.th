@@ -4,6 +4,16 @@ import { requireD1Database } from "./documentsRepository";
 import { PUBLIC_PUBLISHED_CONTENT_FILTER_SQL, publicPublishedContentBindings } from "./publicContentVisibility";
 
 export const ACHIEVEMENT_PAGE_SIZE = 12;
+
+// One parser for the opt-in archive handler and its cache key. Ordinary search
+// still retains the original query semantics and cache key.
+export function parseAchievementArchivePage(params: URLSearchParams): number | null {
+  if (params.get("archive") !== "achievements" || params.get("q")?.trim()) return null;
+  const page = Number(params.get("page"));
+  return Number.isSafeInteger(page) && page > 0 && Number(params.get("pageSize")) === ACHIEVEMENT_PAGE_SIZE
+    ? page
+    : null;
+}
 const KEY_BATCH = 512;
 const terms = ["achievement", "award", "รางวัล", "ผลงาน", "ความสำเร็จ", "ความภาคภูมิใจ", "ชนะเลิศ", "รองชนะเลิศ", "เหรียญ"];
 

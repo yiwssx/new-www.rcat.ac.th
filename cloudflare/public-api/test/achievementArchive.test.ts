@@ -144,6 +144,13 @@ describe("bounded achievement archive", () => {
     const normal = "?page=1&pageSize=12";
     expect((await (await get(normal)).json<PublicSearchSnapshotContract>()).items).toHaveLength(1);
     expect((await (await get(archive + 1)).json<PublicSearchSnapshotContract>()).items).toHaveLength(0);
+    f.queries.length = 0;
+    const equivalent = await get("?q=+&q=ignored&page=01&page=2&pageSize=012&archive=achievements&archive=x");
+    expect(equivalent.status).toBe(200);
+    expect(equivalent.headers.get("X-RCAT-Public-Cache")).toBe("HIT");
+    expect(f.queries).toHaveLength(0);
+    expect((await equivalent.json<PublicSearchSnapshotContract>()).items).toHaveLength(0);
+    expect((await get(archive + 2)).headers.get("X-RCAT-Public-Cache")).toBe("MISS");
     const repeated = await get(normal + "&archive=achievements&archive=x");
     expect(repeated.headers.get("X-RCAT-Public-Cache")).toBe("HIT");
     expect(repeated.headers.get("Cache-Control")).toBe("public, s-maxage=120");
