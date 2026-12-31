@@ -83,6 +83,65 @@ test("redirects and invalid success bodies fail closed, but meaningful 404/503 s
   assert.equal(unavailable.body, null);
 });
 
+test("published-content 308 alias follows one verified relative GET within the SSR read budget", async () => {
+  const target = "/api/public/content/" + encodeURIComponent("ข่าว-ใหม่");
+  const { transport, calls } = fixture((request) =>
+    new URL(request.url).pathname === "/api/public/content/old-news"
+      ? new Response(null, { status: 308, headers: { Location: target } })
+      : Response.json({ item: { slug: "ข่าว-ใหม่" } })
+  );
+  const response = await transport("/api/public/content/old-news", signal);
+  assert.deepEqual(await response.json(), { item: { slug: "ข่าว-ใหม่" } });
+  assert.deepEqual(
+    calls.map((request) => new URL(request.url).pathname),
+    ["/api/public/content/old-news", target]
+  );
+
+  const budget = fixture((request) =>
+    new URL(request.url).pathname === "/api/public/content/old-news"
+      ? new Response(null, { status: 308, headers: { Location: target } })
+      : Response.json({ ok: true })
+  );
+  for (let i = 0; i < 15; i++) await (await budget.transport("/api/public/home", signal)).json();
+  await assert.rejects(() => budget.transport("/api/public/content/old-news", signal), /read budget exceeded/);
+  assert.equal(budget.calls.length, 16);
+});
+
+test("content redirect exceptions remain limited to one canonical target and never follow unsafe or chained redirects", async () => {
+  for (const [path, status, location] of [
+    ["/api/public/content/old-news", 302, "/api/public/content/new-news"],
+    ["/api/public/content/old-news", 308, "https://attacker.invalid/api/public/content/new-news"],
+    ["/api/public/content/old-news", 308, "//attacker.invalid/api/public/content/new-news"],
+    ["/api/public/content/old-news", 308, "/api/public/content/%2Fadmin"],
+    ["/api/public/content/old-news", 308, "/api/public/content/new-news%0A"],
+    ["/api/public/content/old-news", 308, "/api/public/content/new-news?x=1"],
+    ["/api/public/content/old-news", 308, "/api/public/content/new-news#fragment"],
+    ["/api/public/content/old-news", 308, "/api/public/content/%6Eew-news"],
+    ["/api/public/content/old-news", 308, "/api/public/content/old-news"],
+    ["/api/public/content/old-news", 308, "/api/public/organization/new-news"],
+    ["/api/public/content/old-news", 308, "/api/admin/users"],
+    ["/api/public/content/old-news?x=1", 308, "/api/public/content/new-news"],
+    ["/api/public/home", 308, "/api/public/content/new-news"]
+  ]) {
+    const { transport, calls } = fixture(() => new Response(null, { status, headers: { Location: location } }));
+    await assert.rejects(() => transport(path, signal), /Unexpected public API redirect/);
+    assert.equal(calls.length, 1, location);
+  }
+  const chain = fixture(
+    (request) =>
+      new Response(null, {
+        status: 308,
+        headers: {
+          Location: new URL(request.url).pathname.endsWith("/old-news")
+            ? "/api/public/content/new-news"
+            : "/api/public/content/third-news"
+        }
+      })
+  );
+  await assert.rejects(() => chain.transport("/api/public/content/old-news", signal), /Unexpected public API redirect/);
+  assert.equal(chain.calls.length, 2);
+});
+
 test("streamed byte cap rejects large responses regardless of supplied length", async () => {
   let canceled = false;
   const payload = new ReadableStream({
@@ -269,6 +328,47 @@ test("public API GET/HEAD/OPTIONS use canonical reads without credentials and ke
     assert.equal(request.method, "GET");
     assert.deepEqual([...request.headers], [["accept", "application/json"]]);
   }
+});
+
+test("browser public content aliases resolve once without exposing redirects or credentials", async () => {
+  for (const method of ["GET", "HEAD"]) {
+    const fixture = publicFixture((request) =>
+      new URL(request.url).pathname.endsWith("/old-news")
+        ? new Response(null, { status: 308, headers: { Location: "/api/public/content/new-news" } })
+        : Response.json({ item: { slug: "new-news" } })
+    );
+    const response = await handlePublicApiCandidate(
+      publicRequest("content/old-news", { method, headers: { Cookie: "private", Authorization: "Bearer ignored" } }),
+      fixture.env
+    );
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("location"), null);
+    assert.equal(await response.text(), method === "HEAD" ? "" : '{"item":{"slug":"new-news"}}');
+    assert.equal(fixture.calls.length, 2);
+    for (const sent of fixture.calls) {
+      assert.equal(sent.method, "GET");
+      assert.equal(sent.redirect, "manual");
+      assert.deepEqual([...sent.headers], [["accept", "application/json"]]);
+    }
+  }
+
+  for (const location of ["https://attacker.invalid", "/api/admin/users", "/api/public/content/old-news"]) {
+    const fixture = publicFixture(() => new Response(null, { status: 308, headers: { Location: location } }));
+    const response = await handlePublicApiCandidate(publicRequest("content/old-news"), fixture.env);
+    assert.equal(response.status, 502);
+    assert.equal(response.headers.get("location"), null);
+    assert.equal(fixture.calls.length, 1);
+  }
+  const chain = publicFixture(
+    () =>
+      new Response(null, {
+        status: 308,
+        headers: { Location: "/api/public/content/new-news" }
+      })
+  );
+  assert.equal((await handlePublicApiCandidate(publicRequest("content/old-news"), chain.env)).status, 502);
+  assert.equal(chain.calls.length, 2);
 });
 
 test("public API preserves canonical rate-limit failures and never retries redirect or uncertain writes", async () => {

@@ -173,4 +173,32 @@ describe("Vercel Public SSR runtime optimization", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(binding).toHaveBeenCalledTimes(1);
   });
+
+  it("redirects legacy aliases directly to the current canonical content slug", async () => {
+    const oldSlug = "old-news";
+    const newSlug = "ข่าว-ใหม่";
+    const target = `/content/${encodeURIComponent(newSlug)}`;
+    const fetchMock = vi.fn(async () => detailFixture(newSlug));
+    vi.stubGlobal("fetch", fetchMock);
+    const vercel = await handleVercelPublicSsrRequest(legacyVercelRequest(`/${oldSlug}`));
+    expect(vercel.status).toBe(301);
+    expect(vercel.headers.get("Location")).toBe(target);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const binding = vi.fn(async (request: Request) =>
+      new URL(request.url).pathname.endsWith(`/${oldSlug}`)
+        ? new Response(null, {
+            status: 308,
+            headers: { Location: `/api/public/content/${encodeURIComponent(newSlug)}` }
+          })
+        : detailFixture(newSlug)
+    );
+    const candidate = await handlePublicSsrCandidate(new Request(publicOrigin + "/" + oldSlug), {
+      PUBLIC_API: { fetch: binding }
+    });
+    expect(candidate.status).toBe(301);
+    expect(candidate.headers.get("Location")).toBe(target);
+    expect(candidate.headers.get("Cache-Control")).toBe("no-store");
+    expect(binding).toHaveBeenCalledTimes(2);
+  });
 });

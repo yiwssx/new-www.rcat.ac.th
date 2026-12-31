@@ -517,6 +517,12 @@ test(
                   updatedAt: now
                 });
               }
+              if (url.pathname === "/api/public/content/renamed-news") {
+                return new LocalResponse(null, {
+                  status: 308,
+                  headers: { Location: "/api/public/content/published-news" }
+                });
+              }
               if (url.pathname === "/api/public/content/unavailable-news") {
                 return LocalResponse.json({ error: "fixture unavailable" }, { status: 503 });
               }
@@ -674,6 +680,21 @@ test(
       const legacy = await dispatch("/published-news");
       assert.equal(legacy.status, 301);
       assert.equal(legacy.headers.get("location"), "/content/published-news");
+      // A real workerd-bound published alias must never become an SSR 503.
+      for (const pathname of ["/renamed-news", "/content/renamed-news"]) {
+        const beforeAlias = apiCalls.length;
+        const renamed = await dispatch(pathname);
+        assert.equal(renamed.status, 301);
+        assert.equal(new URL(renamed.headers.get("location"), ORIGIN).pathname, "/content/published-news");
+        assert.equal(renamed.headers.get("cache-control"), "no-store");
+        const reads = apiCalls.slice(beforeAlias);
+        assert.equal(reads.filter((path) => path === "/api/public/content/renamed-news").length, 1);
+        assert.equal(reads.filter((path) => path === "/api/public/content/published-news").length, 1);
+      }
+      const aliasApi = await dispatch("/api/public/content/renamed-news");
+      assert.equal(aliasApi.status, 200);
+      assert.equal((await aliasApi.json()).item.slug, "published-news");
+
       const missing = await dispatch("/organization/draft-unit");
       assert.equal(missing.status, 404);
       assert.equal(missing.headers.get("x-robots-tag"), "noindex, nofollow");
