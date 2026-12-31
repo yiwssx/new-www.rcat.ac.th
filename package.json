@@ -119,7 +119,7 @@
     "@tiptap/pm": "^3.31.4",
     "@tiptap/react": "^3.31.4",
     "@vercel/analytics": "^2.0.1",
-    "@vercel/functions": "^3.9.11",
+    "@vercel/functions": "^4.0.0",
     "@vercel/speed-insights": "^2.0.0",
     "bcryptjs": "^3.0.3",
     "dayjs": "^1.11.23",
