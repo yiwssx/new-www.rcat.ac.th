@@ -1,6 +1,7 @@
 import { ESERVICE_STATUS_PATH } from "../../../shared/eserviceReachability";
 import { getPublishedContentCacheIdentityBySlug, type PublishedContentCacheIdentity } from "./db/contentRepository";
 import { getContentRedirectTarget } from "./db/contentRedirectRepository";
+import { ACHIEVEMENT_PAGE_SIZE, parseAchievementArchivePage } from "./db/achievementArchive";
 import type { Env } from "./env";
 
 const DEFAULT_PUBLIC_READ_TTL_SECONDS = 300;
@@ -113,10 +114,18 @@ function canonicalQuery(params: URLSearchParams, names: readonly string[]) {
 export function createPublicReadCacheKey(request: Request) {
   const url = new URL(request.url);
   if (url.pathname === "/api/public/search") {
-    url.search = canonicalQuery(
-      url.searchParams,
-      url.searchParams.get("archive") === "achievements" ? ACHIEVEMENT_PARAMS : SEARCH_PARAMS
-    );
+    const achievementPage = parseAchievementArchivePage(url.searchParams);
+    url.search =
+      achievementPage === null
+        ? canonicalQuery(
+            url.searchParams,
+            url.searchParams.get("archive") === "achievements" ? ACHIEVEMENT_PARAMS : SEARCH_PARAMS
+          )
+        : new URLSearchParams({
+            page: String(achievementPage),
+            pageSize: String(ACHIEVEMENT_PAGE_SIZE),
+            archive: "achievements"
+          }).toString();
   } else if (url.pathname === "/api/public/content") {
     // Match publicContentList's mode selection without rewriting the supplied kind.
     const announcements = url.searchParams.get("kind")?.trim().toLowerCase() === "announcements";
