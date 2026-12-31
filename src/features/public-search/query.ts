@@ -5,7 +5,12 @@ import {
   PUBLIC_QUERY_GC_TIME_MS,
   type PublicQueryRuntimeOptions
 } from "../public-read/queryPolicy";
-import { getPublicSearchIndexSnapshot, getPublicSearchPageSnapshot, type PublicSearchPageInput } from "./api";
+import {
+  getPublicAchievementPage,
+  getPublicSearchIndexSnapshot,
+  getPublicSearchPageSnapshot,
+  type PublicSearchPageInput
+} from "./api";
 
 export const publicSearchIndexQueryKey = ["public-search-index"] as const;
 
@@ -54,4 +59,15 @@ export function publicSearchPageQueryOptions(
   runtimeOptions: PublicQueryRuntimeOptions = {}
 ) {
   return publicSearchIndexQueryOptions(query, runtimeOptions, pageInput);
+}
+
+export function publicAchievementPageQueryOptions(page: number, runtimeOptions: PublicQueryRuntimeOptions = {}) {
+  return queryOptions({
+    queryKey: [...publicSearchIndexQueryKey, "achievements", page] as const,
+    queryFn: (context) => getPublicAchievementPage(page, getPublicQueryRequestOptions(context, runtimeOptions)),
+    staleTime: PUBLIC_CACHE_FRESHNESS_MS.collection,
+    gcTime: PUBLIC_QUERY_GC_TIME_MS,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true
+  });
 }

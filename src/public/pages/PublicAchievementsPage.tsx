@@ -1,47 +1,29 @@
-import { useMemo } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Grid from "@mui/material/Grid";
 import EmojiEventsOutlinedIcon from "@mui/icons-material/EmojiEventsOutlined";
 import EmptyState from "../../shared/components/EmptyState";
-import type { ContentItem } from "../../types";
+import { normalizePublicPageSearchValue } from "../routing/searchParams";
 import PublicContentCard from "../components/PublicContentCard";
 import PublicErrorState from "../components/PublicErrorState";
 import PublicLoadingState, { PublicBackgroundProgress } from "../components/PublicLoadingState";
 import { PublicPagination } from "../components/PublicPagination";
 import PublicSiteShell from "../components/PublicSiteShell";
 import { usePublicPagination } from "../hooks/usePublicPagination";
-import { usePublicSearchIndex } from "../hooks/usePublicSearchIndex";
+import { usePublicAchievementPage } from "../hooks/usePublicSearchIndex";
 
 const ACHIEVEMENTS_PAGE_SIZE = 12;
-const ACHIEVEMENT_PATTERN = /achievement|award|รางวัล|ผลงาน|ความสำเร็จ|ความภาคภูมิใจ|ชนะเลิศ|รองชนะเลิศ|เหรียญ/i;
-
-function getAchievementHaystack(item: ContentItem) {
-  return [item.title, item.summary, item.category, ...(item.tags ?? [])].join(" ");
-}
-
-function isAchievementItem(item: ContentItem) {
-  return item.status === "published" && ACHIEVEMENT_PATTERN.test(getAchievementHaystack(item));
-}
-
-function compareContentPublishAtDesc(left: ContentItem, right: ContentItem) {
-  const leftTime = Date.parse(left.publishAt);
-  const rightTime = Date.parse(right.publishAt);
-
-  if (Number.isFinite(leftTime) && Number.isFinite(rightTime) && leftTime !== rightTime) {
-    return rightTime - leftTime;
-  }
-
-  return String(right.publishAt || "").localeCompare(String(left.publishAt || "")) || right.id.localeCompare(left.id);
-}
 
 export default function PublicAchievementsPage() {
-  const { data, isLoading, isFetching, isError, refetch } = usePublicSearchIndex();
-  const achievementItems = useMemo(
-    () => [...(data?.items ?? [])].filter(isAchievementItem).sort(compareContentPublishAtDesc),
-    [data?.items]
-  );
+  const requestedPage = useRouterState({
+    select: (state) => normalizePublicPageSearchValue(state.location.search.page) ?? 1
+  });
+  const { data, isLoading, isFetching, isError, refetch } = usePublicAchievementPage(requestedPage);
+  const achievementItems = data?.items ?? [];
   const achievementsPagination = usePublicPagination(achievementItems, {
+    serverPagination: data?.pagination,
+    serverPaginationPending: !data || isFetching,
     pageSize: ACHIEVEMENTS_PAGE_SIZE,
     scrollTargetId: "achievements-list-heading"
   });

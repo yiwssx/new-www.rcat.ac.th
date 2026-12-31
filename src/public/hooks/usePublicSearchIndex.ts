@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { publicSearchIndexQueryOptions } from "../../features/public-search";
+import { publicAchievementPageQueryOptions, publicSearchIndexQueryOptions } from "../../features/public-search";
 
 export function usePublicSearchIndex(query = "", page?: number, pageSize?: number, enabled = true) {
   const normalizedQuery = query.trim();
@@ -18,4 +18,8 @@ export function usePublicSearchIndex(query = "", page?: number, pageSize?: numbe
     ),
     enabled
   });
+}
+
+export function usePublicAchievementPage(page: number) {
+  return useQuery(publicAchievementPageQueryOptions(page, { consumeAbortSignal: false }));
 }

@@ -179,10 +179,10 @@ export async function loadPublicEventListData(context: PublicRouteLoaderContext)
   );
 }
 
-export async function loadPublicSearchIndexData(context: PublicRouteLoaderContext) {
-  const { publicSearchIndexQueryOptions } = await import("../../features/public-search");
+export async function loadPublicAchievementsData(context: PublicRouteLoaderContext, page: number) {
+  const { publicAchievementPageQueryOptions } = await import("../../features/public-search");
   return prefetchPublicQuery(() =>
-    context.queryClient.ensureQueryData(publicSearchIndexQueryOptions("", getPublicQueryRuntimeOptions(context)))
+    context.queryClient.ensureQueryData(publicAchievementPageQueryOptions(page, getPublicQueryRuntimeOptions(context)))
   );
 }
 

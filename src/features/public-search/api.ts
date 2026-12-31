@@ -18,3 +18,5 @@ export function getPublicSearchPageSnapshot(
 }
 
 export type { PublicSearchPageInput };
+
+export { getPublicAchievementPageFromCloudflare as getPublicAchievementPage } from "../public-read/cloudflareApi";
