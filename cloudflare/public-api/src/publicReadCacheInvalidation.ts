@@ -1,5 +1,6 @@
 import { requireD1Database } from "./db/documentsRepository";
 import type { Env } from "./env";
+import { createPublicReadCacheKey } from "./publicReadCache";
 
 const PUBLIC_CONTENT_KINDS = {
   news: "news",
@@ -19,20 +20,13 @@ function getDefaultCache() {
   return typeof caches === "undefined" ? null : caches.default;
 }
 
-function cacheKey(origin: string, path: string) {
-  return new Request(new URL(path, origin).toString(), {
-    method: "GET",
-    headers: { Accept: "application/json" }
-  });
-}
-
 async function deleteCachePaths(origin: string, paths: Iterable<string>) {
   const cache = getDefaultCache();
   if (!cache) return;
   const unique = [...new Set(paths)];
   await Promise.all(
     unique.map((path) =>
-      cache.delete(cacheKey(origin, path)).catch((error) => {
+      cache.delete(createPublicReadCacheKey(new Request(new URL(path, origin)))).catch((error) => {
         console.warn("public read cache invalidation failed", {
           path,
           errorName: error instanceof Error ? error.name : "Error"
