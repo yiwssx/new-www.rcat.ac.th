@@ -1,3 +1,4 @@
+import { ACHIEVEMENT_PAGE_SIZE, readAchievementPage } from "../db/achievementArchive";
 import { createPublicSearchSnapshot } from "../adapters/publicSearchAdapter";
 import { createPublicMetadata } from "../adapters/publicMetadataAdapter";
 import { searchPublishedContentRows, type PublicContentSummaryReadRow } from "../db/contentRepository";
@@ -57,6 +58,16 @@ export async function publicSearch(request: Request, env: Env) {
   const url = new URL(request.url);
   const query = url.searchParams.get("q")?.trim() ?? "";
   const paginationInput = getOptionalPaginationInput(url);
+  const achievements = url.searchParams.get("archive") === "achievements";
+  if (
+    achievements &&
+    (query ||
+      !paginationInput ||
+      !Number.isSafeInteger(paginationInput.page) ||
+      paginationInput.pageSize !== ACHIEVEMENT_PAGE_SIZE)
+  ) {
+    return jsonError("invalid achievement page", 400, { resource: RESOURCE });
+  }
 
   try {
     const shellMetadataPromise = readPublicShellMetadataRows(env);
@@ -64,7 +75,11 @@ export async function publicSearch(request: Request, env: Env) {
     let rows: PublicContentSummaryReadRow[];
     let pagination: ReturnType<typeof createPagination> | undefined;
 
-    if (paginationInput) {
+    if (achievements && paginationInput) {
+      const result = await readAchievementPage(env, paginationInput.page);
+      rows = result.rows;
+      pagination = createPagination({ page: result.page, pageSize: ACHIEVEMENT_PAGE_SIZE }, result.totalItems);
+    } else if (paginationInput) {
       const result = await searchPublishedContentPageWithCountRows(env, query, paginationInput);
       rows = result.rows;
       pagination = createPagination(
@@ -93,7 +108,8 @@ export async function publicSearch(request: Request, env: Env) {
       events: []
     });
 
-    return json(createPublicSearchSnapshot(query, rows, metadata, new Date(), pagination, organizationItems));
+    const snapshot = createPublicSearchSnapshot(query, rows, metadata, new Date(), pagination, organizationItems);
+    return json(achievements ? { ...snapshot, archive: "achievements" } : snapshot);
   } catch {
     return jsonError("Unable to load search", 500, {
       resource: RESOURCE,

@@ -108,7 +108,12 @@ async function invalidateContentMutation(request: Request, env: Env, response: R
     readCurrentContentIdentity(env, contentId),
     readPreviousContentIdentity(env, contentId)
   ]);
-  const paths = new Set<string>(["/api/public/home", "/api/public/search", "/api/public/content"]);
+  const paths = new Set<string>([
+    "/api/public/home",
+    "/api/public/search",
+    "/api/public/search?archive=achievements&page=1&pageSize=12",
+    "/api/public/content"
+  ]);
 
   for (const identity of [current, previous]) {
     if (!identity) continue;
