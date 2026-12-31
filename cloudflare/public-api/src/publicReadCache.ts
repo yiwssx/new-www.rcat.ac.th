@@ -8,7 +8,7 @@ const HOME_PUBLIC_READ_TTL_SECONDS = 15 * 60;
 const VISITOR_STATS_TTL_SECONDS = 5 * 60;
 const SEARCH_TTL_SECONDS = 120;
 const CONTENT_NOT_FOUND_TTL_SECONDS = 60;
-// Only exact paths whose handlers ignore the query. Search and content lists need the full URL.
+// Only exact paths whose handlers ignore the query.
 const QUERY_INDEPENDENT_PUBLIC_PATHS = new Set([
   "/api/public/home",
   "/api/public/shell",
@@ -18,6 +18,9 @@ const QUERY_INDEPENDENT_PUBLIC_PATHS = new Set([
   "/api/public/visitor-stats",
   ESERVICE_STATUS_PATH
 ]);
+const SEARCH_PARAMS = ["q", "page", "pageSize"];
+const CONTENT_LIST_PARAMS = ["kind", "page", "pageSize", "tag", "category"];
+const ANNOUNCEMENT_LIST_PARAMS = [...CONTENT_LIST_PARAMS, "pagesPage", "pagesPageSize"];
 // Internal-only envelope metadata; never forward it to the caller or trust a request header.
 const CONTENT_CACHE_IDENTITY_HEADER = "X-RCAT-Internal-Content-Cache-Identity";
 
@@ -95,9 +98,28 @@ function getDefaultCache() {
   return typeof caches === "undefined" ? null : caches.default;
 }
 
-function createCacheKey(request: Request) {
+function canonicalQuery(params: URLSearchParams, names: readonly string[]) {
+  // ASVS 2.2.1, 15.3.7: allowlist in fixed order and use the first value, as both handlers do.
+  // Keep case, empty values and pagination inputs intact. Only an absent field is omitted.
+  const query = new URLSearchParams();
+  for (const name of names) {
+    const value = params.get(name);
+    if (value !== null) query.set(name, value);
+  }
+  return query.toString();
+}
+
+export function createPublicReadCacheKey(request: Request) {
   const url = new URL(request.url);
-  if (QUERY_INDEPENDENT_PUBLIC_PATHS.has(url.pathname) || getContentDetailSlug(request) !== null) url.search = "";
+  if (url.pathname === "/api/public/search") {
+    url.search = canonicalQuery(url.searchParams, SEARCH_PARAMS);
+  } else if (url.pathname === "/api/public/content") {
+    // Match publicContentList's mode selection without rewriting the supplied kind.
+    const announcements = url.searchParams.get("kind")?.trim().toLowerCase() === "announcements";
+    url.search = canonicalQuery(url.searchParams, announcements ? ANNOUNCEMENT_LIST_PARAMS : CONTENT_LIST_PARAMS);
+  } else if (QUERY_INDEPENDENT_PUBLIC_PATHS.has(url.pathname) || getContentDetailSlug(request) !== null) {
+    url.search = "";
+  }
   return new Request(url, {
     method: "GET",
     headers: {
@@ -123,7 +145,7 @@ export async function readPublicReadCache(request: Request, env: Env): Promise<R
     return null;
   }
 
-  const cached = await cache.match(createCacheKey(request));
+  const cached = await cache.match(createPublicReadCacheKey(request));
   if (!cached) return null;
   const slug = getContentDetailSlug(request);
   if (slug === null) return cached;
@@ -172,7 +194,7 @@ export function storePublicReadCache(request: Request, env: Env, response: Respo
   });
   cachedResponse.headers.set("Cache-Control", `public, s-maxage=${ttlSeconds}`);
 
-  const write = cache.put(createCacheKey(request), cachedResponse).catch((error) => {
+  const write = cache.put(createPublicReadCacheKey(request), cachedResponse).catch((error) => {
     console.warn("public read cache write failed", error);
   });
 
