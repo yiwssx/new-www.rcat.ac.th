@@ -53,8 +53,25 @@ export function applyVercelPublicSsrCachePolicy(request: Request, response: Resp
   const url = new URL(request.url);
   const headers = new Headers(response.headers);
   const isDynamicDetail = /^\/(?:content|organization)\/[^/]+$/.test(url.pathname);
+  const contentType = headers.get("Content-Type") || "";
+  const isHtmlDocument = /^(?:text\/html|application\/xhtml\+xml)(?:\s*;|$)/i.test(contentType);
+  const hasNoncePolicy = /'nonce-/i.test(headers.get("Content-Security-Policy") || "");
 
-  if (isDynamicDetail && (response.status === 200 || response.status === 404)) {
+  // CSP nonces are per-response: never share a rendered document or nonce through a CDN.
+  // HEAD has the same policy before its body is removed. Cacheable non-document redirects
+  // and independent static assets / public JSON retain their existing ownership.
+  if (isHtmlDocument || hasNoncePolicy) {
+    headers.set("Cache-Control", "no-store");
+    for (const name of [
+      "Vercel-CDN-Cache-Control",
+      "CDN-Cache-Control",
+      "Cloudflare-CDN-Cache-Control",
+      "Surrogate-Control"
+    ]) {
+      headers.delete(name);
+    }
+    if (response.status === 404) headers.set("X-Robots-Tag", "noindex, nofollow");
+  } else if (isDynamicDetail && (response.status === 200 || response.status === 404)) {
     headers.set("Cache-Control", "no-store");
     headers.delete("Vercel-CDN-Cache-Control");
     if (response.status === 404) headers.set("X-Robots-Tag", "noindex, nofollow");
