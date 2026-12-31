@@ -1,5 +1,5 @@
 import type { PublicReadTransport } from "./features/public-read/request";
-import { PUBLIC_ROUTE_REGISTRY } from "./public/routing/publicRouteRegistry";
+import { isReservedPublicRootSlug, PUBLIC_ROUTE_REGISTRY } from "./public/routing/publicRouteRegistry";
 import { finalizeSlug } from "./utils/slug";
 
 // The public registry is authoritative for static SSR routes and reserved slugs.
@@ -18,6 +18,8 @@ const RESERVED_SINGLE_SEGMENT_PATHS = new Set([
 const BLOCKED_LEGACY_PERMALINK_PATHS = new Set(["/ip", "/null", "/undefined"]);
 const LEGACY_FILE_PROBE_PATTERN = /\.(?:asp|aspx|bak|cgi|css|env|git|gz|ico|ini|js|json|map|php|sql|tar|txt|xml|zip)$/i;
 const MAX_LEGACY_SLUG_LENGTH = 160;
+// Each UTF-16 code unit needs at most nine percent-encoded characters (three UTF-8 bytes).
+const MAX_ENCODED_LEGACY_SLUG_LENGTH = MAX_LEGACY_SLUG_LENGTH * 9;
 
 function isLegacyPermalinkPath(pathname: string) {
   return (
@@ -25,31 +27,37 @@ function isLegacyPermalinkPath(pathname: string) {
   );
 }
 
-function decodePathSegment(value: string) {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return value;
-  }
-}
-
-function shouldRejectLegacyPermalink(pathname: string) {
-  if (BLOCKED_LEGACY_PERMALINK_PATHS.has(pathname)) {
-    return true;
-  }
-
+function readLegacyPermalinkSlug(pathname: string) {
   const segment = pathname.slice(1);
+  // ASVS 2.2.1: bound the encoded input before decoding; URL encoding must not reduce the slug limit.
   if (
     !segment ||
-    segment.length > MAX_LEGACY_SLUG_LENGTH ||
+    segment.length > MAX_ENCODED_LEGACY_SLUG_LENGTH ||
     segment.startsWith(".") ||
     LEGACY_FILE_PROBE_PATTERN.test(segment)
   ) {
-    return true;
+    return null;
   }
 
-  const decodedSegment = decodePathSegment(segment);
-  return !decodedSegment || decodedSegment !== finalizeSlug(decodedSegment);
+  // ASVS 1.1.1: decode once; malformed input is never a content identifier.
+  let slug: string;
+  try {
+    slug = decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
+
+  if (
+    slug.length > MAX_LEGACY_SLUG_LENGTH ||
+    !/^[\p{L}\p{N}][\p{L}\p{N}\p{M}-]*$/u.test(slug) ||
+    slug !== finalizeSlug(slug) ||
+    isReservedPublicRootSlug(slug) ||
+    BLOCKED_LEGACY_PERMALINK_PATHS.has(`/${slug}`)
+  ) {
+    return null;
+  }
+
+  return slug;
 }
 
 export function isPublicSsrPath(pathname: string) {
@@ -80,11 +88,11 @@ async function resolveLegacyPermalinkResponse(request: Request, publicReadTransp
     return null;
   }
 
-  if (shouldRejectLegacyPermalink(url.pathname)) {
+  const slug = readLegacyPermalinkSlug(url.pathname);
+  if (!slug) {
     return createPublicNotFoundResponse();
   }
 
-  const slug = decodePathSegment(url.pathname.slice(1));
   const { getPublicContentDetailSnapshot, isPublicContentNotFoundError } =
     await import("./features/public-content/api");
 
