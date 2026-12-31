@@ -13,6 +13,7 @@ import {
 } from "./candidate-refresh.mjs";
 import { readVersionOutput } from "./live-gateway-release.mjs";
 
+const { URL, Response } = globalThis;
 const candidate = "rcat-web-parity-candidate";
 const gateway = "rcat-saas-gateway";
 const previous = "00000000-0000-0000-0000-000000000001";
@@ -148,7 +149,7 @@ test("known old entry can converge within a strict four-attempt read-only budget
     (error) => candidateFailureCode(error) === "PROPAGATION_TIMEOUT"
   );
   assert.equal(attempts, 4);
-  assert.deepEqual(waits, [5000, 5000, 5000]);
+  assert.deepEqual(waits, [5000, 10000, 15000]);
 });
 
 test("unexpected source and failed security or asset witnesses are not retried", async () => {
@@ -216,20 +217,22 @@ test("post-activation witness checks exact Candidate marker even when the client
       : new Response("asset", {
           headers: { "Content-Type": path === entry ? "text/javascript" : "text/css", "X-RCAT-SSR-Asset": "candidate" }
         });
-  assert.equal(await candidateWitness(document(), request(expected), entry, entry, expected, oldSha), entry);
+  assert.equal(
+    await candidateWitness(document(), request(expected), entry, entry, expected, { ...expected, sha: oldSha }),
+    entry
+  );
   await assert.rejects(
-    candidateWitness(document(), request({ ...expected, sha: oldSha }), entry, entry, expected, oldSha),
+    candidateWitness(document(), request({ ...expected, sha: oldSha }), entry, entry, expected, {
+      ...expected,
+      sha: oldSha
+    }),
     (error) => candidateFailureCode(error) === "PROPAGATION_TIMEOUT"
   );
   await assert.rejects(
-    candidateWitness(
-      document(),
-      request({ ...expected, runtimeFingerprint: "2".repeat(64) }),
-      entry,
-      entry,
-      expected,
-      oldSha
-    ),
+    candidateWitness(document(), request({ ...expected, runtimeFingerprint: "2".repeat(64) }), entry, entry, expected, {
+      ...expected,
+      sha: oldSha
+    }),
     (error) => candidateFailureCode(error) === "RELEASE_MARKER_MISMATCH"
   );
 });
@@ -258,9 +261,9 @@ test("public asset witnesses use fresh cache keys without relaxing provenance or
     assert.equal(await candidateWitness(document(), request, entry, entry, expected), entry);
   assert.deepEqual(
     seen.map((url) => url.pathname),
-    [entry, css, marker, entry, css, marker]
+    [marker, entry, css, marker, marker, entry, css, marker]
   );
-  assert.equal(new Set(seen.map((url) => url.searchParams.get("rcat_verify"))).size, 6);
+  assert.equal(new Set(seen.map((url) => url.searchParams.get("rcat_verify"))).size, 8);
   await request("/");
   await request("/_rcat/saas-health");
   assert.ok(seen.slice(-2).every((url) => !url.search));
@@ -319,4 +322,136 @@ test("asset diagnostics distinguish JS and CSS HTTP, provenance and media failur
       assert.deepEqual(paths, kind === "JS" ? [entry] : [entry, css]);
     }
   }
+});
+
+const markerPath = "/assets/rcat-parity-release.json";
+const current = { sha, runtimeFingerprint: "1".repeat(64) };
+const prior = { sha: "b".repeat(40), runtimeFingerprint: "2".repeat(64) };
+const priorEntry = "/assets/index-previous.js";
+function fieldAsset(path) {
+  return new Response("asset", {
+    headers: { "Content-Type": path === css ? "text/css" : "text/javascript", "X-RCAT-SSR-Asset": "candidate" }
+  });
+}
+function fieldMarker(value) {
+  return Response.json(value, { headers: { "X-RCAT-SSR-Asset": "candidate" } });
+}
+
+test("activation and rollback wait on an exact alternate marker before touching a different asset set", async () => {
+  for (const [target, alternate, js, other] of [
+    [current, prior, entry, priorEntry],
+    [prior, current, priorEntry, entry],
+    [current, prior, entry, entry]
+  ]) {
+    const calls = [];
+    let visible = alternate;
+    const request = async (path) => {
+      calls.push(path);
+      if (path === markerPath) return fieldMarker(visible);
+      return visible === target ? fieldAsset(path) : new Response(null, { status: 404 });
+    };
+    const result = await awaitCandidateWitness(
+      () => candidateWitness(document(js), request, js, other, target, alternate),
+      async () => {
+        assert.deepEqual(calls, [markerPath]);
+        visible = target;
+      }
+    );
+    assert.equal(result, js);
+    assert.deepEqual(calls, [markerPath, markerPath, js, css, markerPath]);
+  }
+});
+
+test("an unchanged entry cannot hide marker changes during a witness or a forged alternate fingerprint", async () => {
+  for (const invalid of [
+    { ...prior, runtimeFingerprint: current.runtimeFingerprint },
+    { ...current, sha: "c".repeat(40) }
+  ]) {
+    let reads = 0;
+    await assert.rejects(
+      awaitCandidateWitness(
+        () =>
+          candidateWitness(
+            document(),
+            async (p) => {
+              if (p !== markerPath) return fieldAsset(p);
+              return fieldMarker(++reads === 1 ? current : invalid);
+            },
+            entry,
+            entry,
+            current,
+            prior
+          ),
+        () => assert.fail("unknown marker must not retry")
+      ),
+      (e) => candidateFailureCode(e) === "RELEASE_MARKER_MISMATCH"
+    );
+    assert.equal(reads, 2);
+  }
+});
+
+test("both phases fail closed on absent markers and never retry non-200 assets or disclose response data", async () => {
+  for (const [failed, status, code] of [
+    [markerPath, 404, "RELEASE_MARKER_HTTP"],
+    [entry, 404, "ASSET_JS_HTTP"],
+    [entry, 403, "ASSET_JS_HTTP"],
+    [css, 503, "ASSET_CSS_HTTP"]
+  ]) {
+    const evidence = [];
+    const calls = [];
+    const request = async (path) => {
+      calls.push(path);
+      if (path === failed)
+        return new Response("sensitive", {
+          status,
+          headers: {
+            "CF-Cache-Status": "sensitive",
+            "X-RCAT-Failover": "sensitive",
+            "X-RCAT-Gateway": "sensitive",
+            "Content-Type": "sensitive",
+            "Set-Cookie": "sensitive",
+            "X-RCAT-SSR-Asset": "sensitive"
+          }
+        });
+      return path === markerPath ? fieldMarker(current) : fieldAsset(path);
+    };
+    await assert.rejects(
+      awaitCandidateWitness(
+        () => candidateWitness(document(), request, entry, priorEntry, current, prior, (line) => evidence.push(line)),
+        () => assert.fail("must not retry")
+      ),
+      (error) => candidateFailureCode(error) === code
+    );
+    assert.deepEqual(calls, [markerPath, entry, css].slice(0, [markerPath, entry, css].indexOf(failed) + 1));
+    assert.match(evidence.at(-1), new RegExp("http=" + status + "( |$)"));
+    assert.doesNotMatch(evidence.join(" "), /sensitive|\/assets\/|\n/);
+  }
+});
+
+test("known alternate lasting through the original 15 s window gets no more than four observations", async () => {
+  const times = [];
+  let elapsed = 0;
+  const js = await awaitCandidateWitness(
+    () => {
+      times.push(elapsed);
+      const stale = elapsed <= 20000;
+      return candidateWitness(
+        document(stale ? priorEntry : entry),
+        async (path) => {
+          if (path === markerPath) return fieldMarker(stale ? prior : current);
+          assert.ok(!stale);
+          return fieldAsset(path);
+        },
+        entry,
+        priorEntry,
+        current,
+        prior
+      );
+    },
+    async (ms) => {
+      elapsed += ms;
+    }
+  );
+  assert.equal(js, entry);
+  assert.deepEqual(times, [0, 5000, 15000, 30000]);
 });

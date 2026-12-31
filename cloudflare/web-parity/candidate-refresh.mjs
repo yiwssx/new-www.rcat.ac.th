@@ -5,13 +5,15 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { randomUUID } from "node:crypto";
+import process from "node:process";
+import { URL, fileURLToPath } from "node:url";
+import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { createProviderReader, validatePrivateReleaseConfigs } from "./private-release.mjs";
 import { guardedTransition, readVersionOutput } from "./live-gateway-release.mjs";
 import { buildFieldRequest, documentWitness, extractAsset, providerSnapshot, readBounded } from "./private-field.mjs";
 import { SITE_ORIGIN, validIngressSecret } from "./production-boundary.mjs";
+import { runtimeFingerprint } from "../../scripts/public-release-fingerprint.mjs";
 import { isVercelRuntimeImpactingPath } from "../../scripts/vercel-ignore-build.mjs";
 import { standbyEntryPath } from "../web-failover/standby-release.mjs";
 
@@ -95,24 +97,79 @@ export function validateRefreshBindings(oldBindings, newBindings) {
 
 class CandidatePropagationPending extends Error {}
 
-export async function candidateWitness(home, request, expectedEntry, previousEntry, expectedRelease, previousSha) {
+// ASVS 16.2.1, 16.2.5: only report closed categories and HTTP status. Never echo paths, query strings,
+// request IDs, cookies, provider headers, error bodies or untrusted marker values.
+function responseEvidence(kind, response) {
+  const cache = response.headers.get("cf-cache-status");
+  const knownCache = ["HIT", "MISS", "BYPASS", "DYNAMIC", "EXPIRED", "REVALIDATED", "STALE"].includes(cache);
+  const candidate = response.headers.get("x-rcat-ssr-asset") === "candidate";
+  const gateway = response.headers.has("x-rcat-gateway");
+  const failover = response.headers.has("x-rcat-failover");
+  return `kind=${kind} http=${response.status} candidate=${candidate} cache=${knownCache ? cache : "unknown"} gateway=${gateway} failover=${failover}`;
+}
+
+async function checkMarker(request, expected, alternate, stage, report) {
+  const response = await request("/assets/rcat-parity-release.json");
+  try {
+    report(responseEvidence(stage, response));
+    need(
+      response.status === 200 &&
+        response.headers.get("x-rcat-ssr-asset") === "candidate" &&
+        /^application\/json(?:\s*;|$)/i.test(response.headers.get("content-type") || ""),
+      "Candidate release marker unavailable"
+    );
+    const body = await readBounded(response);
+    let actual;
+    try {
+      actual = JSON.parse(body.toString("utf8"));
+    } catch {
+      throw new Error("Candidate release marker mismatch");
+    }
+    const matches = (release) => release && Object.keys(release).every((key) => actual?.[key] === release[key]);
+    const identity = matches(expected) ? "expected" : matches(alternate) ? "alternate" : "unknown";
+    report(`kind=${stage} identity=${identity}`);
+    if (identity === "alternate") throw new CandidatePropagationPending("Known previous Candidate still visible");
+    need(identity === "expected", "Candidate release marker mismatch");
+  } finally {
+    if (!response.bodyUsed) await response.body?.cancel().catch(() => undefined);
+  }
+}
+
+export async function candidateWitness(
+  home,
+  request,
+  expectedEntry,
+  previousEntry,
+  expectedRelease,
+  alternateRelease,
+  report = () => {}
+) {
+  report(`kind=HTML http=${home.status}`);
   need(home.status === 200, "Candidate document unavailable");
   const html = (await readBounded(home)).toString("utf8");
   documentWitness(home, html);
   const entry = extractAsset(html, /<script\b[^>]*>/gi, 'data-rcat-client-entry="true"', /\bsrc="([^"]+)"/);
   const css = extractAsset(html, /<link\b[^>]*>/gi, 'data-rcat-client-stylesheet="true"', /\bhref="([^"]+)"/);
-  if (expectedEntry && expectedEntry !== entry && entry === previousEntry) {
-    throw new CandidatePropagationPending("Known previous Candidate still visible");
-  }
-  need(!expectedEntry || entry === expectedEntry, "Candidate build asset does not match reviewed source");
+  const identity = !expectedEntry
+    ? "baseline"
+    : entry === expectedEntry
+      ? "expected"
+      : entry === previousEntry
+        ? "alternate"
+        : "unknown";
+  report(`kind=HTML entry=${identity} entryHash=${createHash("sha256").update(entry).digest("hex")}`);
+  need(identity !== "unknown", "Candidate build asset does not match reviewed source");
+  // Service binding requests are independently routed. A valid HTML entry alone
+  // cannot prove which release's asset set is visible, even during rollback.
+  if (expectedRelease) await checkMarker(request, expectedRelease, alternateRelease, "BEFORE", report);
+  if (identity === "alternate") throw new CandidatePropagationPending("Known previous Candidate still visible");
   for (const [kind, path, media] of [
     ["JS", entry, /javascript/i],
     ["CSS", css, /text\/css/i]
   ]) {
     const r = await request(path);
     try {
-      // Report only fixed kinds and failure categories; never response payloads
-      // or raw headers. These remain strict, non-retryable asset checks.
+      report(responseEvidence(kind, r));
       need(r.status === 200, `Candidate ${kind} asset HTTP witness failed`);
       need(r.headers.get("x-rcat-ssr-asset") === "candidate", `Candidate ${kind} asset provenance witness failed`);
       need(media.test(r.headers.get("content-type") || ""), `Candidate ${kind} asset media witness failed`);
@@ -121,45 +178,22 @@ export async function candidateWitness(home, request, expectedEntry, previousEnt
       if (!r.bodyUsed) await r.body?.cancel().catch(() => undefined);
     }
   }
-  if (expectedRelease) {
-    const marker = await request("/assets/rcat-parity-release.json");
-    try {
-      if (marker.status === 404) {
-        // Bootstrap from the previously reviewed release that has no manifest.
-        throw new CandidatePropagationPending("Known previous Candidate still visible");
-      }
-      need(
-        marker.status === 200 &&
-          marker.headers.get("x-rcat-ssr-asset") === "candidate" &&
-          /^application\/json(?:\s*;|$)/i.test(marker.headers.get("content-type") || ""),
-        "Candidate release marker unavailable"
-      );
-      const actual = JSON.parse((await readBounded(marker)).toString("utf8"));
-      if (actual.sha === previousSha && actual.sha !== expectedRelease.sha) {
-        throw new CandidatePropagationPending("Known previous Candidate still visible");
-      }
-      need(
-        Object.keys(expectedRelease).every((key) => actual[key] === expectedRelease[key]),
-        "Candidate release marker mismatch"
-      );
-    } finally {
-      if (!marker.bodyUsed) await marker.body?.cancel().catch(() => undefined);
-    }
-  }
+  if (expectedRelease) await checkMarker(request, expectedRelease, alternateRelease, "AFTER", report);
   return entry;
 }
 
-// Only retry a fully validated SSR document carrying the exact known alternate
-// release entry. Unexpected content, CSP, ingress, provider drift and asset
-// failures are never retried or accepted. The same bound applies to rollback.
+// #905: four observations in 15 s exhausted during a 20.45 s transition.
+// Keep four observations, spreading only known alternate visibility over 30 s.
+// HTTP, provenance, media, unknown identities and security failures are final.
 export async function awaitCandidateWitness(check, sleep = delay, onPending = () => {}) {
-  for (let attempt = 0; attempt < 4; attempt++) {
+  const waits = [5000, 10000, 15000];
+  for (let attempt = 0; attempt <= waits.length; attempt++) {
     try {
-      return await check();
+      return await check(attempt + 1);
     } catch (error) {
-      if (!(error instanceof CandidatePropagationPending) || attempt === 3) throw error;
+      if (!(error instanceof CandidatePropagationPending) || attempt >= waits.length) throw error;
       onPending();
-      await sleep(5000);
+      await sleep(waits[attempt]);
     }
   }
 }
@@ -202,7 +236,7 @@ export function candidateFailureCode(error) {
   return witnessFailureCodes.get(error?.message) ?? "UNCLASSIFIED";
 }
 
-export function publicWitnessRequest(path, fetcher = fetch) {
+export function publicWitnessRequest(path, fetcher = globalThis.fetch) {
   // A normal CDN HIT may omit the Candidate provenance header even when
   // the bytes match. Use a unique cache key only for the reviewed assets and
   // release marker; all HTTP, provenance and content checks remain strict.
@@ -213,11 +247,21 @@ export function publicWitnessRequest(path, fetcher = fetch) {
   return fetcher(url.href, {
     headers: { "Cache-Control": "no-cache" },
     redirect: "error",
-    signal: AbortSignal.timeout(30000)
+    signal: globalThis.AbortSignal.timeout(30000)
   });
 }
 
-async function witness(secret, expectedEntry, previousEntry, expectedRelease, previousSha) {
+async function witness(secret, phase, attempt, expected, alternate) {
+  const report = (line) =>
+    emit(`CANDIDATE_REFRESH_OBSERVATION utc=${new Date().toISOString()} phase=${phase} attempt=${attempt} ${line}`);
+  // The provider readback precedes this phase. It does not pin individual edge GETs.
+  report(
+    `controlVersion=${expected.version} targetSha=${expected.release.sha} fingerprint=${expected.release.runtimeFingerprint}`
+  );
+  const inspect = (home, get, route) =>
+    candidateWitness(home, get, expected.entry, alternate?.entry, expected.release, alternate?.release, (line) =>
+      report(`route=${route} ${line}`)
+    );
   const request = (path) => publicWitnessRequest(path);
   const health = await request("/_rcat/saas-health");
   need(health.ok, "Live gateway unavailable");
@@ -240,7 +284,7 @@ async function witness(secret, expectedEntry, previousEntry, expectedRelease, pr
       ].includes(home.headers.get("x-rcat-failover")),
       "Missing automatic fallback provenance"
     );
-    return candidateWitness(home, request, expectedEntry, previousEntry, expectedRelease, previousSha);
+    return inspect(home, request, "public");
   }
   // When Vercel has recovered, do not force it offline. Use the same temporary remote
   // Service Binding mechanism as the existing private-field check; no persistent preview.
@@ -274,14 +318,7 @@ async function witness(secret, expectedEntry, previousEntry, expectedRelease, pr
         signal: r.signal
       });
     };
-    return await candidateWitness(
-      await direct("/"),
-      direct,
-      expectedEntry,
-      previousEntry,
-      expectedRelease,
-      previousSha
-    );
+    return await inspect(await direct("/"), direct, "private");
   } finally {
     try {
       await platform?.dispose();
@@ -327,6 +364,7 @@ async function main() {
   };
   checkCurrentMain();
   const expectedEntry = standbyEntryPath(readFileSync("dist/index.html", "utf8"));
+  emit("CANDIDATE_REFRESH_TARGET_ENTRY_HASH=" + createHash("sha256").update(expectedEntry).digest("hex"));
   const expectedRelease = JSON.parse(readFileSync("dist/assets/rcat-parity-release.json", "utf8"));
   need(
     expectedRelease.schemaVersion === 1 &&
@@ -363,8 +401,8 @@ async function main() {
   need(old.id === previous, "Rollback version missing");
   validateRefreshBindings(old.resources?.bindings, old.resources?.bindings);
   const oldSha = /^Private parity candidate ([a-f0-9]{40})$/.exec(old.annotations?.["workers/message"] || "")?.[1];
+  need(oldSha, "Active Candidate release source is unverified");
   if (automatic) {
-    need(oldSha, "Active Candidate release source is unverified");
     execFileSync("git", ["merge-base", "--is-ancestor", oldSha, sha], { stdio: "ignore" });
     const paths = execFileSync("git", ["diff", "--name-only", "-z", oldSha, sha], { encoding: "utf8" })
       .split("\0")
@@ -375,7 +413,16 @@ async function main() {
     }
   }
   validatePrivacyObservability((await get(script + "/settings", "worker settings")).result?.observability);
-  const oldEntry = await witness(secret);
+  // Full Git history is already required for the trusted-main impact check.
+  // Pin restoration to the annotated source, not merely its JS filename.
+  const oldRelease = {
+    ...expectedRelease,
+    sha: oldSha,
+    runtimeFingerprint: runtimeFingerprint(execFileSync("git", ["ls-tree", "-rz", oldSha], { encoding: "utf8" }))
+  };
+  const baselineTarget = { version: previous, release: oldRelease };
+  const oldEntry = await witness(secret, "preflight", 1, baselineTarget);
+  const rollbackTarget = { ...baselineTarget, entry: oldEntry };
   emit("CANDIDATE_REFRESH_PREFLIGHT=PASS; previous version " + previous);
 
   const dir = mkdtempSync(join(tmpdir(), "rcat-candidate-refresh-"));
@@ -406,16 +453,17 @@ async function main() {
     );
     validateRefreshBindings(old.resources?.bindings, uploaded.resources?.bindings);
     validateRefreshSnapshot(baseline, await snapshot(), previous);
+    const target = { version: next, entry: expectedEntry, release: expectedRelease };
     emit("CANDIDATE_REFRESH_UPLOADED=" + next);
     const deploy = async (id) => {
       need([previous, next].includes(id), "Unexpected deployment version");
       if (id === next) checkCurrentMain();
-      const r = await fetch("https://api.cloudflare.com/client/v4" + script + "/deployments", {
+      const r = await globalThis.fetch("https://api.cloudflare.com/client/v4" + script + "/deployments", {
         method: "POST",
         headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
         body: JSON.stringify({ strategy: "percentage", versions: [{ version_id: id, percentage: 100 }] }),
         redirect: "error",
-        signal: AbortSignal.timeout(30000)
+        signal: globalThis.AbortSignal.timeout(30000)
       });
       need(r.ok && (await r.json()).success === true, "Candidate deployment failed");
     };
@@ -428,7 +476,7 @@ async function main() {
       verify: async () => {
         try {
           await awaitCandidateWitness(
-            () => witness(secret, expectedEntry, oldEntry, expectedRelease, oldSha),
+            (attempt) => witness(secret, "activation", attempt, target, rollbackTarget),
             delay,
             () => emit("CANDIDATE_REFRESH_PROPAGATION=PENDING")
           );
@@ -442,7 +490,7 @@ async function main() {
       restoreVerify: async () => {
         try {
           await awaitCandidateWitness(
-            () => witness(secret, oldEntry, expectedEntry),
+            (attempt) => witness(secret, "rollback", attempt, rollbackTarget, target),
             delay,
             () => emit("CANDIDATE_REFRESH_ROLLBACK_PROPAGATION=PENDING")
           );
