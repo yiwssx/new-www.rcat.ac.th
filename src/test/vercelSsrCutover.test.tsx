@@ -64,7 +64,8 @@ describe("Vercel Public SSR production cutover", () => {
       expect(html).toContain("<!DOCTYPE html>");
       expect(html).toContain(`https://www.rcat.ac.th${path}`);
       expect(response.headers.get("X-Robots-Tag")).not.toBe("noindex, nofollow");
-      expect(response.headers.get("Cache-Control")).toBe(PUBLIC_SSR_BROWSER_CACHE_CONTROL);
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+      expect(response.headers.get("Vercel-CDN-Cache-Control")).toBeNull();
     }
 
     const requestedPaths = vi
@@ -143,23 +144,88 @@ describe("Vercel Public SSR production cutover", () => {
     expect(requestedPaths).not.toContain("/api/public/home");
   });
 
-  it("caps the homepage CDN cache at 60 seconds without stale-while-revalidate", async () => {
-    const response = await renderVercelPublicSsrRequest(new Request("https://www.rcat.ac.th/api/ssr?_rcatPath=/"));
+  it("does not share nonce-bearing homepage or news documents and generates a fresh matching nonce", async () => {
+    const nonces = new Set<string>();
+    for (const path of ["/", "/news", "/news"]) {
+      const response = await renderVercelPublicSsrRequest(
+        new Request(`https://www.rcat.ac.th/api/ssr?_rcatPath=${path}`)
+      );
+      const html = await response.text();
+      const nonce = html.match(/nonce="([^"]+)"/)?.[1];
 
-    expect(response.status).toBe(200);
-    expect(response.headers.get("Cache-Control")).toBe(PUBLIC_SSR_BROWSER_CACHE_CONTROL);
-    expect(response.headers.get("Vercel-CDN-Cache-Control")).toBe(PUBLIC_HOME_SSR_CDN_CACHE_CONTROL);
-    expect(PUBLIC_HOME_SSR_CDN_CACHE_CONTROL).toBe("public, max-age=60");
+      expect(response.status, `SSR response for ${path}`).toBe(200);
+      if (path === "/news") expect(html).toContain("ข่าว SSR Production");
+      if (!nonce) throw new Error("Missing document nonce");
+      expect(response.headers.get("Content-Security-Policy")).toContain(`'nonce-${nonce}'`);
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+      expect(response.headers.get("Vercel-CDN-Cache-Control")).toBeNull();
+      expect(response.headers.get("CDN-Cache-Control")).toBeNull();
+      expect(nonces.has(nonce)).toBe(false);
+      nonces.add(nonce);
+    }
+    expect(nonces.size).toBe(3);
   });
 
-  it("keeps other stable public index pages on the standard CDN policy", () => {
-    const response = applyVercelPublicSsrCachePolicy(
-      new Request("https://www.rcat.ac.th/news"),
-      new Response("ok", { status: 200 })
-    );
+  it.each([
+    { path: "/", method: "GET", status: 200, contentType: "text/html; charset=utf-8", nonce: true },
+    { path: "/news", method: "HEAD", status: 200, contentType: "text/html", nonce: true },
+    { path: "/missing", method: "GET", status: 404, contentType: "text/html", nonce: true },
+    { path: "/news", method: "GET", status: 503, contentType: "text/html", nonce: true },
+    { path: "/content/old-news", method: "GET", status: 301, contentType: "text/plain", nonce: true },
+    { path: "/news", method: "GET", status: 200, contentType: "text/html", nonce: false },
+    { path: "/news", method: "GET", status: 200, contentType: "application/xhtml+xml", nonce: false }
+  ])(
+    "removes all shared cache overrides for $method $path status $status",
+    async ({ path, method, status, contentType, nonce }) => {
+      const csp = nonce ? "script-src 'self' 'nonce-test-fixture'; frame-ancestors 'none'" : "script-src 'self'";
+      const body = method === "HEAD" || status === 301 ? null : "fixture";
+      const response = applyVercelPublicSsrCachePolicy(
+        new Request(`https://www.rcat.ac.th${path}`, { method }),
+        new Response(body, {
+          status,
+          headers: {
+            "Content-Type": contentType,
+            "Content-Security-Policy": csp,
+            "Cache-Control": "public, max-age=600",
+            "Vercel-CDN-Cache-Control": "public, max-age=600",
+            "CDN-Cache-Control": "public, max-age=600",
+            "Cloudflare-CDN-Cache-Control": "public, max-age=600",
+            "Surrogate-Control": "max-age=600",
+            ...(status === 301 ? { Location: "/content/current-news" } : {}),
+            ...(status === 503 ? { "Retry-After": "300" } : {})
+          }
+        })
+      );
+      expect(response.status).toBe(status);
+      expect(response.headers.get("Content-Security-Policy")).toBe(csp);
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+      for (const name of [
+        "Vercel-CDN-Cache-Control",
+        "CDN-Cache-Control",
+        "Cloudflare-CDN-Cache-Control",
+        "Surrogate-Control"
+      ]) {
+        expect(response.headers.get(name)).toBeNull();
+      }
+      if (status === 404) expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+      if (status === 503) expect(response.headers.get("Retry-After")).toBe("300");
+      if (status === 301) expect(response.headers.get("Location")).toBe("/content/current-news");
+      expect(await response.text()).toBe(body ?? "");
+    }
+  );
 
-    expect(response.headers.get("Cache-Control")).toBe(PUBLIC_SSR_BROWSER_CACHE_CONTROL);
-    expect(response.headers.get("Vercel-CDN-Cache-Control")).toBe(PUBLIC_SSR_CDN_CACHE_CONTROL);
+  it("preserves existing non-document CDN policies; cached SSR HTML is not admitted", () => {
+    for (const [path, expectedCdn] of [
+      ["/", PUBLIC_HOME_SSR_CDN_CACHE_CONTROL],
+      ["/news", PUBLIC_SSR_CDN_CACHE_CONTROL]
+    ]) {
+      const response = applyVercelPublicSsrCachePolicy(
+        new Request(`https://www.rcat.ac.th${path}`),
+        new Response("ok", { status: 200, headers: { "Content-Type": "text/plain" } })
+      );
+      expect(response.headers.get("Cache-Control")).toBe(PUBLIC_SSR_BROWSER_CACHE_CONTROL);
+      expect(response.headers.get("Vercel-CDN-Cache-Control")).toBe(expectedCdn);
+    }
   });
 
   it("keeps Search out of CDN cache and index", async () => {
@@ -193,6 +259,8 @@ describe("Vercel Public SSR production cutover", () => {
     );
 
     expect(headResponse.status).toBe(200);
+    expect(headResponse.headers.get("Cache-Control")).toBe("no-store");
+    expect(headResponse.headers.get("Vercel-CDN-Cache-Control")).toBeNull();
     expect(await headResponse.text()).toBe("");
     expect(postResponse.status).toBe(405);
     expect(postResponse.headers.get("Allow")).toBe("GET, HEAD");

@@ -121,6 +121,23 @@ export function publicSsrFixtureResponse(url: URL): Response {
     return Response.json(createHomePayload());
   }
 
+  if (
+    url.pathname === "/api/public/content" &&
+    url.searchParams.get("kind") === "news" &&
+    (url.searchParams.get("page") ?? "1") === "1" &&
+    (url.searchParams.get("pageSize") ?? "12") === "12" &&
+    !url.searchParams.has("tag") &&
+    !url.searchParams.has("category")
+  ) {
+    return Response.json({
+      ...createShellPayload(),
+      kind: "news",
+      items: [publishedSummary],
+      media: [],
+      pagination: { page: 1, pageSize: 12, totalItems: 1, totalPages: 1 }
+    });
+  }
+
   if (url.pathname === "/api/public/content/published-news") {
     return Response.json({ item: publishedItem, media: [], relatedItems: [], generatedAt });
   }
