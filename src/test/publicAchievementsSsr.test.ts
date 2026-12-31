@@ -42,7 +42,7 @@ describe("public achievement pages", () => {
     expect(html).toContain('rel="canonical" href="' + origin + '/achievements?page=2"');
     expect(html).toContain("ผลงานทั้งหมด");
     expect(html).toContain(item.title);
-    expect(html.replaceAll("<!-- -->", "")).toContain("แสดง 13–13 จากทั้งหมด 13 รายการ");
+    expect(html.replace(/<!-- -->/g, "")).toContain("แสดง 13–13 จากทั้งหมด 13 รายการ");
     expect(html).not.toContain("<!--$!-->");
   });
   it("hydrates the same isolated page key without refetching or populating normal search", async () => {
