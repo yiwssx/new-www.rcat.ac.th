@@ -153,7 +153,8 @@ describe("Vercel Public SSR production cutover", () => {
       const html = await response.text();
       const nonce = html.match(/nonce="([^"]+)"/)?.[1];
 
-      expect(response.status).toBe(200);
+      expect(response.status, `SSR response for ${path}`).toBe(200);
+      if (path === "/news") expect(html).toContain("ข่าว SSR Production");
       if (!nonce) throw new Error("Missing document nonce");
       expect(response.headers.get("Content-Security-Policy")).toContain(`'nonce-${nonce}'`);
       expect(response.headers.get("Cache-Control")).toBe("no-store");
