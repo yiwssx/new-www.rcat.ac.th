@@ -9,6 +9,7 @@ import {
   storePublicReadCache,
   withPublicReadCacheStatus
 } from "../src/publicReadCache";
+import { invalidatePublicReadCacheAfterAdminMutation } from "../src/publicReadCacheInvalidation";
 
 const originalCachesDescriptor = Object.getOwnPropertyDescriptor(globalThis, "caches");
 
@@ -19,6 +20,9 @@ function installFakeCache(entries = new Map<string, Response>()) {
     },
     async put(request: Request, response: Response) {
       entries.set(request.url, response.clone());
+    },
+    async delete(request: Request) {
+      return entries.delete(request.url);
     }
   } as unknown as Cache;
 
@@ -108,6 +112,79 @@ describe("public D1 read cache", () => {
     expect(
       isPublicReadCacheEligible(new Request("https://worker.test/api/public/home"), { ENVIRONMENT: "preview" } as Env)
     ).toBe(false);
+  });
+
+  it.each([
+    ["home", 900],
+    ["shell", 900],
+    ["programs", 900],
+    ["documents", 300],
+    ["events", 300],
+    ["visitor-stats", 300]
+  ] as const)("shares one %s key per origin across irrelevant queries for %i seconds", async (path, ttl) => {
+    const entries = installFakeCache();
+    const canonical = `https://worker.test/api/public/${path}`;
+    const original = new Request(canonical + "?utm_source=one");
+    storePublicReadCache(original, productionEnv, new Response(path));
+
+    expect(original.url).toBe(canonical + "?utm_source=one");
+    expect([...entries.keys()]).toEqual([canonical]);
+    for (const query of ["", "?utm_source=two", "?x=1&x=2", "?x=%E0%B8%81&page=2"]) {
+      const hit = await readPublicReadCache(new Request(canonical + query), productionEnv);
+      expect(await hit?.text()).toBe(path);
+      expect(hit?.headers.get("Cache-Control")).toBe(`public, s-maxage=${ttl}`);
+    }
+    for (const origin of ["https://other.test", "https://worker.test:8443", "http://worker.test"]) {
+      const other = new Request(`${origin}/api/public/${path}?utm_source=one`);
+      await expect(readPublicReadCache(other, productionEnv)).resolves.toBeNull();
+    }
+    await expect(readPublicReadCache(new Request(canonical, { method: "POST" }), productionEnv)).resolves.toBeNull();
+  });
+
+  it("invalidates query-warmed home and documents only for the origin of a successful document write", async () => {
+    installFakeCache();
+    const home = new Request("https://worker.test/api/public/home?source=menu");
+    const documents = new Request("https://worker.test/api/public/documents?source=home");
+    const other = new Request("https://other.test/api/public/documents?source=home");
+    for (const request of [home, documents, other]) {
+      storePublicReadCache(request, productionEnv, new Response("snapshot"));
+    }
+    const mutation = new Request("https://worker.test/api/admin/documents/sample", { method: "PATCH" });
+    await invalidatePublicReadCacheAfterAdminMutation(mutation, productionEnv, new Response(null, { status: 403 }));
+    expect((await readPublicReadCache(documents, productionEnv))?.status).toBe(200);
+    await invalidatePublicReadCacheAfterAdminMutation(mutation, productionEnv, new Response(null, { status: 204 }));
+    await expect(readPublicReadCache(documents, productionEnv)).resolves.toBeNull();
+    await expect(readPublicReadCache(home, productionEnv)).resolves.toBeNull();
+    expect((await readPublicReadCache(other, productionEnv))?.status).toBe(200);
+  });
+
+  it("keeps exact search, archive filter and pagination keys and bypasses organization views", async () => {
+    const entries = installFakeCache();
+    const paths = [
+      "search?q=rice&page=1&pageSize=10",
+      "search?q=rice&page=2&pageSize=10",
+      "search?q=rice&page=1&pageSize=20",
+      "search?q=tea&page=1&pageSize=10",
+      "content?kind=news&page=1&pageSize=12",
+      "content?kind=news&page=2&pageSize=12",
+      "content?kind=blog&page=1&pageSize=12",
+      "content?kind=news&category=rice",
+      "content?kind=news&tag=rice",
+      "content?kind=announcements&pagesPage=1&pagesPageSize=12",
+      "content?kind=announcements&pagesPage=2&pagesPageSize=12"
+    ];
+    const urls = paths.map((path) => "https://worker.test/api/public/" + path);
+    for (const url of urls) storePublicReadCache(new Request(url), productionEnv, new Response(url));
+    expect([...entries.keys()]).toEqual(urls);
+    for (const url of urls) {
+      const hit = await readPublicReadCache(new Request(url), productionEnv);
+      expect(await hit?.text()).toBe(url);
+    }
+    for (const path of ["organization", "organization?view=index", "home/", "events/archive"]) {
+      expect(isPublicReadCacheEligible(new Request("https://worker.test/api/public/" + path), productionEnv)).toBe(
+        false
+      );
+    }
   });
 
   it("caches only one bounded E-Service snapshot key and never stores a failed read", async () => {
