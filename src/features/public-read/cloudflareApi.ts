@@ -249,10 +249,19 @@ async function getPublicContentListAtPath(
   return payload as unknown as PublicContentListSnapshot;
 }
 
+const ACHIEVEMENT_PAGE_SIZE = 12;
+
+export function getPublicAchievementPageFromCloudflare(page: number, options: PublicReadRequestOptions = {}) {
+  const requested = Math.min(page, Number.MAX_SAFE_INTEGER);
+  const path = buildSearchPath("", { page: requested, pageSize: ACHIEVEMENT_PAGE_SIZE });
+  return getPublicSearchAtPath("", path + "&archive=achievements", options, requested);
+}
+
 async function getPublicSearchAtPath(
   normalizedQuery: string,
   path: string,
-  options: PublicReadRequestOptions
+  options: PublicReadRequestOptions,
+  achievementPage?: number
 ): Promise<PublicSearchIndexSnapshot> {
   const payload = await getPublicJson(path, "search", options);
   assertPublicSnapshot(payload, "search", ["items", "menu"]);
@@ -264,6 +273,28 @@ async function getPublicSearchAtPath(
       kind: "invalid-response",
       resource: "search"
     });
+  }
+
+  if (achievementPage !== undefined) {
+    // Older Workers ignore archive and return ordinary search hits. Never hydrate those as achievements.
+    const pagination = payload.pagination;
+    const total = isRecord(pagination) && typeof pagination.totalItems === "number" ? pagination.totalItems : -1;
+    const pages = Math.max(1, Math.ceil(total / ACHIEVEMENT_PAGE_SIZE));
+    const page = Math.min(achievementPage, pages);
+    if (
+      payload.archive !== "achievements" ||
+      payload.query !== "" ||
+      !isRecord(pagination) ||
+      !Number.isSafeInteger(total) ||
+      total < 0 ||
+      pagination.pageSize !== ACHIEVEMENT_PAGE_SIZE ||
+      pagination.totalPages !== pages ||
+      pagination.page !== page ||
+      !Array.isArray(payload.items) ||
+      payload.items.length !== Math.min(ACHIEVEMENT_PAGE_SIZE, total - (page - 1) * ACHIEVEMENT_PAGE_SIZE)
+    ) {
+      throw new PublicReadError("Invalid achievement page", { kind: "invalid-response", resource: "search" });
+    }
   }
 
   persistDisplaySettings(payload.displaySettings as DisplaySettings | undefined);

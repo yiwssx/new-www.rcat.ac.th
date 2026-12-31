@@ -159,6 +159,10 @@ vi.mock("../public/hooks/usePublicEventList", () => ({
 }));
 
 vi.mock("../public/hooks/usePublicSearchIndex", () => ({
+  usePublicAchievementPage: (page: number) => {
+    expect(page).toBe(routerMocks.search.page ?? 1);
+    return { data: currentSearchIndexSnapshot, ...currentSearchIndexQueryState };
+  },
   usePublicSearchIndex: () => ({
     data: currentSearchIndexSnapshot,
     ...currentSearchIndexQueryState
@@ -1139,23 +1143,17 @@ describe("public data-driven pages", () => {
 
   it("renders the public achievements archive and paginates at twelve items", () => {
     currentSearchIndexSnapshot = createSearchIndexSnapshot({
-      items: [
-        ...createNumberedContentItems({
-          count: 13,
-          prefix: "achievement-archive",
-          titlePrefix: "ผลงานเกียรติยศ",
-          type: "page",
-          category: "รางวัล",
-          summary: "award achievement"
-        }),
-        createContentItem({
-          id: "regular-news",
-          title: "ข่าวทั่วไป",
-          slug: "regular-news",
-          category: "ข่าว",
-          summary: "general news"
-        })
-      ]
+      pagination: { page: 1, pageSize: 12, totalItems: 13, totalPages: 2 },
+      items: createNumberedContentItems({
+        count: 13,
+        prefix: "achievement-archive",
+        titlePrefix: "ผลงานเกียรติยศ",
+        type: "page",
+        category: "รางวัล",
+        summary: "award achievement"
+      })
+        .reverse()
+        .slice(0, 12)
     });
 
     render(<PublicAchievementsPage />);
@@ -1177,7 +1175,8 @@ describe("public data-driven pages", () => {
         titlePrefix: "ผลงานหน้าที่",
         type: "page",
         category: "ผลงาน"
-      })
+      }).slice(0, 1),
+      pagination: { page: 2, pageSize: 12, totalItems: 13, totalPages: 2 }
     });
 
     render(<PublicAchievementsPage />);

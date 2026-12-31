@@ -8,6 +8,7 @@ export {
   setPublicSearchIndexCache
 } from "./cache";
 export {
+  publicAchievementPageQueryOptions,
   getPublicSearchPageQueryKey,
   getPublicSearchQueryKey,
   publicSearchIndexQueryKey,

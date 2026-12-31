@@ -66,7 +66,7 @@ import {
   loadPublicEventListData,
   loadPublicHomeData,
   loadPublicProgramListData,
-  loadPublicSearchIndexData,
+  loadPublicAchievementsData,
   loadPublicSearchResultsData,
   loadPublicShellData
 } from "./public/routing/publicRouteLoaders";
@@ -146,7 +146,8 @@ const publicAchievementsRoute = createRoute({
   getParentRoute: () => publicLayoutRoute,
   path: "achievements",
   validateSearch: validatePublicPaginatedSearch,
-  loader: ({ context }) => loadPublicSearchIndexData(context),
+  loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
+  loader: ({ context, deps }) => loadPublicAchievementsData(context, deps.page),
   head: ({ match }) => getStaticPublicRouteHead("/achievements", match.search),
   component: PublicAchievementsPage
 });
