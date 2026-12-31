@@ -96,7 +96,7 @@ async function resolveLegacyPermalinkResponse(request: Request, publicReadTransp
   const { getPublicContentDetailSnapshot, isPublicContentNotFoundError } =
     await import("./features/public-content/api");
 
-  let canonicalSlug = slug;
+  let canonicalSlug: string;
   try {
     const snapshot = await getPublicContentDetailSnapshot(
       { slug },
