@@ -84,7 +84,7 @@ Build-tool updates require the production build, unit and integration tests, det
 
 ## 14. Cloudflare Worker tooling alignment
 
-Keep Wrangler and `@cloudflare/workers-types` within their declared compatibility range. Renovate groups compatible Cloudflare patch/minor updates into one PR. Worker tooling updates require both Worker type projects, Worker tests, and `pnpm worker:deploy:dry`.
+Keep Wrangler and `@cloudflare/workers-types` within their project manifest ranges. When Wrangler declares a types peer, the project types must satisfy that peer range. [Wrangler 4.172.0](https://github.com/cloudflare/workers-sdk/releases/tag/wrangler%404.172.0) replaced the optional peer with an exact dependency for its own CLI declarations, independent of project Worker types. For that metadata shape, verify the exact dependency resolved from Wrangler's actual installation; absent, non-exact, or mismatched declarations fail closed. Renovate groups compatible Cloudflare patch/minor updates into one PR. Worker tooling updates still require both Worker type projects, Worker tests, and `pnpm worker:deploy:dry`.
 
 ## 15. Supply-chain minimum release age
 

@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { validatePnpmRuntime } from "./pnpm-toolchain-policy.mjs";
 import { validateCompatibilityExceptionPackages } from "./dependency-status-policy.mjs";
+import { validateWranglerOwnedTypes } from "./wrangler-types-policy.mjs";
 
 const auditLevel = process.argv.find((argument) => argument.startsWith("--audit-level="))?.split("=", 2)[1] || "high";
 const prodAuditLevel =
@@ -366,6 +367,10 @@ const workersTypesPackage = readInstalledPackage("@cloudflare/workers-types");
 const workersTypesSpecifier = directSpecifier("@cloudflare/workers-types");
 const workersTypesInstalledVersion = parseVersion(workersTypesPackage?.version);
 const workersTypesPeerRange = wrangler?.peerDependencies?.["@cloudflare/workers-types"];
+const hasWorkersTypesPeer = Object.hasOwn(wrangler?.peerDependencies ?? {}, "@cloudflare/workers-types");
+const ownedWorkersTypes = hasWorkersTypesPeer
+  ? null
+  : validateWranglerOwnedTypes(wrangler, resolve("node_modules/wrangler/package.json"));
 record(
   "Wrangler and Cloudflare Worker types compatibility",
   Boolean(
@@ -375,11 +380,17 @@ record(
     workersTypesInstalledVersion &&
     satisfiesRange(wranglerInstalledVersion, wranglerSpecifier) &&
     satisfiesRange(workersTypesInstalledVersion, workersTypesSpecifier) &&
-    satisfiesRange(workersTypesInstalledVersion, workersTypesPeerRange)
+    (hasWorkersTypesPeer
+      ? satisfiesRange(workersTypesInstalledVersion, workersTypesPeerRange)
+      : ownedWorkersTypes?.valid === true)
   ),
   `wrangler ${wranglerSpecifier || "missing"}/${wrangler?.version || "missing"}; workers types ${
     workersTypesSpecifier || "missing"
-  }/${workersTypesPackage?.version || "missing"}; peer ${workersTypesPeerRange || "missing"}`
+  }/${workersTypesPackage?.version || "missing"}; ${
+    hasWorkersTypesPeer
+      ? `peer ${workersTypesPeerRange || "missing"}`
+      : `Wrangler-owned types ${ownedWorkersTypes?.declared || "missing"}/${ownedWorkersTypes?.installed || "missing"}`
+  }`
 );
 
 record(
