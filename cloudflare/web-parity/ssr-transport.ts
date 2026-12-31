@@ -38,6 +38,28 @@ export function isPublicReadPath(pathname: string) {
   return STATIC_READ_PATHS.has(pathname) || isDetailRead(pathname);
 }
 
+// Only the canonical published-content endpoint has a documented 308 alias contract.
+// ASVS 1.2.2 / 2.2.1: allow one exact relative content-detail target, never general redirect following.
+function contentAliasTarget(source: URL, response: Response) {
+  if (response.status !== 308 || response.redirected || source.search) return null;
+  const sourceMatch = /^\/api\/public\/content\/([^/]+)$/.exec(source.pathname);
+  const location = response.headers.get("Location");
+  if (!sourceMatch || !location || location.length > 4096) return null;
+  const targetMatch = /^\/api\/public\/content\/([^/?#]+)$/.exec(location);
+  if (!targetMatch || !isDetailRead(location)) return null;
+
+  const targetSlug = decodeURIComponent(targetMatch[1]);
+  if (
+    /[^\p{L}\p{N}\p{M}-]/u.test(targetSlug) ||
+    targetMatch[1] !== encodeURIComponent(targetSlug) ||
+    targetSlug === decodeURIComponent(sourceMatch[1])
+  ) {
+    return null;
+  }
+
+  return new URL(location, PUBLIC_API_ORIGIN);
+}
+
 export function createSsrPublicReadTransport(
   publicApi: PublicApiServiceBinding,
   requestSignal: AbortSignal,
@@ -52,21 +74,30 @@ export function createSsrPublicReadTransport(
     const url = new URL(path, PUBLIC_API_ORIGIN);
     if (url.origin !== PUBLIC_API_ORIGIN || url.pathname !== path.split("?", 1)[0] || !isPublicReadPath(url.pathname))
       throw new Error("Unsupported SSR read path");
-    if (++reads > MAX_READS) {
-      observeLimit?.("ssr-read-count");
-      throw new Error("SSR read budget exceeded");
-    }
     const combinedSignal = AbortSignal.any([requestSignal, signal]);
-    combinedSignal.throwIfAborted();
-    const response = await publicApi.fetch(
-      new Request(url, {
-        method: "GET",
-        headers: { Accept: "application/json" },
-        redirect: "manual",
-        signal: combinedSignal
-      })
-    );
-    if (response.status >= 300 && response.status < 400) {
+    const read = (target: URL) => {
+      if (++reads > MAX_READS) {
+        observeLimit?.("ssr-read-count");
+        throw new Error("SSR read budget exceeded");
+      }
+      combinedSignal.throwIfAborted();
+      return publicApi.fetch(
+        new Request(target, {
+          method: "GET",
+          headers: { Accept: "application/json" },
+          redirect: "manual",
+          signal: combinedSignal
+        })
+      );
+    };
+    let response = await read(url);
+    const alias = contentAliasTarget(url, response);
+    if (alias) {
+      await response.body?.cancel();
+      // The second read consumes the same request-local budget and deadline.
+      response = await read(alias);
+    }
+    if (response.redirected || (response.status >= 300 && response.status < 400)) {
       await response.body?.cancel();
       throw new Error("Unexpected public API redirect");
     }
@@ -190,8 +221,9 @@ export async function handlePublicApiCandidate(
 
   try {
     request.signal.throwIfAborted();
-    // Exactly one dispatch. HEAD maps to the canonical GET-only read routes.
-    const response = await env.PUBLIC_API.fetch(
+    // Writes still dispatch exactly once; only verified content-alias reads may dispatch once more.
+    // HEAD maps to the canonical GET-only read routes.
+    let response = await env.PUBLIC_API.fetch(
       new Request(PUBLIC_API_ORIGIN + url.pathname + url.search, {
         method: write ? "POST" : "GET",
         headers,
@@ -200,6 +232,19 @@ export async function handlePublicApiCandidate(
         signal: request.signal
       })
     );
+    const alias = write ? null : contentAliasTarget(url, response);
+    if (alias) {
+      await response.body?.cancel();
+      request.signal.throwIfAborted();
+      response = await env.PUBLIC_API.fetch(
+        new Request(alias, {
+          method: "GET",
+          headers: { Accept: "application/json" },
+          redirect: "manual",
+          signal: request.signal
+        })
+      );
+    }
     const contentType = response.headers.get("content-type") || "";
     if (
       response.redirected ||

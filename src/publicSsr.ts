@@ -96,8 +96,22 @@ async function resolveLegacyPermalinkResponse(request: Request, publicReadTransp
   const { getPublicContentDetailSnapshot, isPublicContentNotFoundError } =
     await import("./features/public-content/api");
 
+  let canonicalSlug: string;
   try {
-    await getPublicContentDetailSnapshot({ slug }, { signal: request.signal, transport: publicReadTransport });
+    const snapshot = await getPublicContentDetailSnapshot(
+      { slug },
+      { signal: request.signal, transport: publicReadTransport }
+    );
+    const target = snapshot.item.slug;
+    if (
+      typeof target !== "string" ||
+      target.length > MAX_LEGACY_SLUG_LENGTH ||
+      !/^[\p{L}\p{N}][\p{L}\p{N}\p{M}-]*$/u.test(target) ||
+      /[^\p{L}\p{N}\p{M}-]/u.test(target)
+    ) {
+      throw new Error("Invalid canonical content slug");
+    }
+    canonicalSlug = target;
   } catch (error) {
     if (isPublicContentNotFoundError(error)) {
       return createPublicNotFoundResponse();
@@ -108,7 +122,7 @@ async function resolveLegacyPermalinkResponse(request: Request, publicReadTransp
   return new Response(null, {
     status: 301,
     headers: {
-      Location: `/content/${encodeURIComponent(slug)}`
+      Location: `/content/${encodeURIComponent(canonicalSlug)}`
     }
   });
 }
