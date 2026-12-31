@@ -11,6 +11,30 @@ const request = (url, options = {}, cf = {}) => {
   return r;
 };
 
+test("Thai permalink admission uses decoded length and retains the bounded request contract", () => {
+  for (const length of [17, 18, 32, 160]) {
+    const segment = encodeURIComponent("ก".repeat(length));
+    assert.equal(publicFailoverKind(request(HOST + "/" + segment)), "document");
+    assert.equal(publicFailoverKind(request(HOST + "/content/" + segment)), "document");
+    assert.equal(publicFailoverKind(request(HOST + "/api/public/content/" + segment)), "api");
+  }
+  const tooLong = encodeURIComponent("ก".repeat(161));
+  for (const path of [
+    "/" + tooLong,
+    "/content/" + tooLong,
+    "/api/public/content/" + tooLong,
+    "/%E0%A1",
+    "/a%2Fb",
+    "/a%5Cb",
+    "/a%252Fb",
+    "/%61dmin",
+    "/%69p",
+    "/news?q=" + "a".repeat(4096)
+  ]) {
+    assert.equal(publicFailoverKind(request(HOST + path)), null);
+  }
+});
+
 test("live identity preserves exact host and health without credentials or visitor IP", async () => {
   const env = { PARITY_MODE: "primary", PARITY_INGRESS_SECRET: SECRET, PARITY: { fetch: () => assert.fail() } };
   const data = await (await handleLiveGateway(request(HOST + "/_rcat/saas-health"), env)).json();
@@ -260,7 +284,13 @@ test("primary generated Vercel noindex is removed only from canonical public SSR
   const automatic = createPublicFailover();
   for (const mode of ["auto", "primary"]) {
     env.PARITY_MODE = mode;
-    for (const path of ["/", "/news?page=2", "/announcements", "/content/rcat-data-part1", "/organization/ฝ่ายวิชาการ"]) {
+    for (const path of [
+      "/",
+      "/news?page=2",
+      "/announcements",
+      "/content/rcat-data-part1",
+      "/organization/ฝ่ายวิชาการ"
+    ]) {
       for (const method of ["GET", "HEAD"]) {
         const response = await handleLiveGateway(request(HOST + path, { method }), env, {
           automatic,
