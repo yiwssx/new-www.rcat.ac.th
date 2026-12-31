@@ -8,6 +8,16 @@ const HOME_PUBLIC_READ_TTL_SECONDS = 15 * 60;
 const VISITOR_STATS_TTL_SECONDS = 5 * 60;
 const SEARCH_TTL_SECONDS = 120;
 const CONTENT_NOT_FOUND_TTL_SECONDS = 60;
+// Only exact paths whose handlers ignore the query. Search and content lists need the full URL.
+const QUERY_INDEPENDENT_PUBLIC_PATHS = new Set([
+  "/api/public/home",
+  "/api/public/shell",
+  "/api/public/programs",
+  "/api/public/documents",
+  "/api/public/events",
+  "/api/public/visitor-stats",
+  ESERVICE_STATUS_PATH
+]);
 // Internal-only envelope metadata; never forward it to the caller or trust a request header.
 const CONTENT_CACHE_IDENTITY_HEADER = "X-RCAT-Internal-Content-Cache-Identity";
 
@@ -87,8 +97,7 @@ function getDefaultCache() {
 
 function createCacheKey(request: Request) {
   const url = new URL(request.url);
-  // Content detail does not use query parameters; keep a single cache key per path.
-  if (getContentDetailSlug(request) !== null || url.pathname === ESERVICE_STATUS_PATH) url.search = "";
+  if (QUERY_INDEPENDENT_PUBLIC_PATHS.has(url.pathname) || getContentDetailSlug(request) !== null) url.search = "";
   return new Request(url, {
     method: "GET",
     headers: {
