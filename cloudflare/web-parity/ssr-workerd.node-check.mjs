@@ -656,6 +656,13 @@ test(
       const detailBytes = await assertDocument("/content/published-news", "เนื้อหาที่ crawler ต้องเห็นโดยไม่ใช้ JavaScript");
       assert.ok(detailBytes <= 192 * 1024, "existing representative SSR detail document budget");
       await assertDocument("/organization/rcat-2569-business", "แผนกวิชาบริหารธุรกิจ");
+      const largeOrganizationBytes = await assertDocument(
+        "/organization/fixture-large-division",
+        "บุคลากรสังเคราะห์ 222-1"
+      );
+      // Prior matched large-division SSR was ~1.6 MB. The selected scope and
+      // hydrated data remain complete; the chart previews bound initial HTML.
+      assert.ok(largeOrganizationBytes <= 768 * 1024, "large organization progressive SSR response budget");
       await assertDocument("/privacy-policy", "ประกาศเกี่ยวกับความเป็นส่วนตัวในการใช้เว็บไซต์");
       await assertDocument("/complaint", "แบบฟอร์มแจ้งเรื่องร้องเรียน");
       const complaintHead = await dispatch("/complaint", { method: "HEAD" });

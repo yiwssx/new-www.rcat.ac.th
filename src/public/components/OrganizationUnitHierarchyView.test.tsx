@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { renderToString } from "react-dom/server";
 import type { PublicOrganizationPosition, PublicOrganizationUnit } from "../../features/public-organization/api";
 import { buildPublicOrganizationHierarchy } from "../../features/public-organization/hierarchy";
 import OrganizationUnitHierarchyView from "./OrganizationUnitHierarchyView";
@@ -364,5 +365,140 @@ describe("Organization V2.2 Phase 3 position composition", () => {
     );
     expect(screen.getByText("ยังไม่มีผู้ดำรงตำแหน่ง")).toBeInTheDocument();
     expect(screen.queryByText("บุคลากรคนเดียวกัน")).not.toBeInTheDocument();
+  });
+});
+
+describe("large organization SSR progressive personnel charts", () => {
+  it("keeps all 510 assignments while bounding initial heavy SSR output for a realistic division", () => {
+    const units = [
+      { ...unit("root", null), unitKind: "division", chartMode: "rows" as const },
+      ...Array.from({ length: 58 }, (_, i) => ({
+        ...unit("branch-" + i, "root", i),
+        chartMode: "rows" as const
+      }))
+    ];
+    const positions = new Map<string, PublicOrganizationPosition[]>();
+    for (let i = 0; i < 223; i++) {
+      const owner = units[i % units.length];
+      const p = position("position-" + i, owner.contentId, "person-" + i);
+      p.assignments = Array.from(
+        { length: i < 64 ? 3 : 2 },
+        (_, j) =>
+          position(
+            "position-" + i + "-" + j,
+            owner.contentId,
+            "person-" + i + "-" + j,
+            "synthetic-person-" + i + "-" + j
+          ).assignments[0]
+      );
+      positions.set(owner.contentId, [...(positions.get(owner.contentId) ?? []), p]);
+    }
+    const html = renderToString(
+      <OrganizationUnitHierarchyView
+        hierarchy={buildPublicOrganizationHierarchy(units, "root")}
+        positionsByUnit={positions}
+      />
+    );
+    const eager = (html.match(/data-org-assignment="/g) ?? []).length;
+    const preview = (html.match(/data-org-preview-assignment="/g) ?? []).length;
+    expect(eager).toBeLessThanOrEqual(48);
+    expect(eager + preview).toBe(510);
+    expect(html).toContain("synthetic-person-222-1");
+    expect((html.match(/data-org-unit-navigation-card="true"/g) ?? []).length).toBe(59);
+    // The prior realistic division produced ~1.6 MB for the whole SSR response.
+    // Bound the component's HTML independently, leaving room for hydration data.
+    expect(new TextEncoder().encode(html).length).toBeLessThan(400_000);
+  });
+
+  it("bounds initial cards, preserves every selected name in HTML and enhances a nearby unit without hydration mismatch", async () => {
+    const observed = new Map<Element, () => void>();
+    class Observer {
+      constructor(private callback: IntersectionObserverCallback) {}
+      observe(element: Element) {
+        observed.set(element, () =>
+          this.callback(
+            [{ target: element, isIntersecting: true } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver
+          )
+        );
+      }
+      disconnect() {}
+      unobserve() {}
+    }
+    vi.stubGlobal("IntersectionObserver", Observer);
+    try {
+      const units = [
+        { ...unit("root", null), unitKind: "division" },
+        ...Array.from({ length: 4 }, (_, i) => unit("child-" + i, "root", i))
+      ];
+      const positions = new Map(
+        units.map((u) => [
+          u.contentId,
+          Array.from({ length: 20 }, (_, i) =>
+            position(u.contentId + "-" + i, u.contentId, "person-" + i, u.contentId + " name " + i)
+          )
+        ])
+      );
+      const root = (
+        <OrganizationUnitHierarchyView
+          hierarchy={buildPublicOrganizationHierarchy(units, "root")}
+          positionsByUnit={positions}
+        />
+      );
+      const container = document.createElement("div");
+      document.body.appendChild(container);
+      container.innerHTML = renderToString(root);
+      expect(container.querySelectorAll("[data-org-assignment]")).toHaveLength(40);
+      expect(container.querySelectorAll("[data-org-preview-assignment]")).toHaveLength(60);
+      expect(container.textContent).toContain("child-3 name 19");
+      const errors: unknown[] = [];
+      const view = render(root, {
+        container,
+        hydrate: true,
+        onRecoverableError: (error) => errors.push(error)
+      });
+      expect(errors).toEqual([]);
+      const unit2 = container.querySelector('[data-org-personnel-unit="child-2"]')!;
+      const unit3 = container.querySelector('[data-org-personnel-unit="child-3"]')!;
+      const trigger = unit2.querySelector("[data-org-personnel-enhanced]")!;
+      act(() => observed.get(trigger)?.());
+      expect(unit2.querySelectorAll("[data-org-assignment]")).toHaveLength(20);
+      expect(unit3.querySelectorAll("[data-org-preview-assignment]")).toHaveLength(20);
+      const button = within(unit3 as HTMLElement).getByRole("button", { name: "แสดงผังบุคลากร หน่วยงาน child-3" });
+      button.focus();
+      act(() => observed.get(unit3.querySelector("[data-org-personnel-enhanced]")!)?.());
+      expect(button).toHaveFocus();
+      fireEvent.click(button);
+      expect(unit3.querySelectorAll("[data-org-assignment]")).toHaveLength(20);
+      expect(unit3.querySelector("[data-org-personnel-enhanced]")).toHaveFocus();
+      view.unmount();
+      container.remove();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps vacant positions and offers a manual enhancement when intersection observation is unavailable", () => {
+    vi.stubGlobal("IntersectionObserver", undefined);
+    try {
+      const root = { ...unit("root", null), chartMode: "rows" as const };
+      const positions = Array.from({ length: 50 }, (_, i) => ({
+        ...position(String(i), "root", String(i)),
+        assignments: []
+      }));
+      render(
+        <OrganizationUnitHierarchyView
+          hierarchy={buildPublicOrganizationHierarchy([root], "root")}
+          positionsByUnit={new Map([["root", positions]])}
+        />
+      );
+      expect(screen.getAllByText("ยังไม่มีผู้ดำรงตำแหน่ง")).toHaveLength(50);
+      expect(screen.getByText("ตำแหน่ง 49")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "แสดงผังบุคลากร หน่วยงาน root" }));
+      expect(screen.getAllByText("ยังไม่มีผู้ดำรงตำแหน่ง")).toHaveLength(50);
+      expect(screen.queryByRole("button", { name: "แสดงผังบุคลากร หน่วยงาน root" })).not.toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
