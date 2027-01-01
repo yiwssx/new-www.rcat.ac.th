@@ -1,3 +1,4 @@
+import type { PersonnelProfile } from "../../../shared/personnelProfile";
 import type { OrganizationChartLayout } from "../../../shared/organizationChartLayout";
 import { requestCloudflareAdmin } from "../admin-write/cloudflareApi";
 
@@ -22,6 +23,9 @@ export interface OrganizationUnitListRow {
 }
 
 export interface OrganizationPersonnelRow {
+  profile?: PersonnelProfile;
+  profileReviewRequired?: boolean;
+  publicLabels?: { personnelType: string; employmentPosition: string };
   id: string;
   display_name: string;
   personnel_type: string;
@@ -102,6 +106,7 @@ export type OrganizationUnitWrite = {
 };
 
 export type OrganizationPersonnelWrite = {
+  profile?: PersonnelProfile;
   displayName: string;
   personnelType?: string;
   employmentPosition?: string;

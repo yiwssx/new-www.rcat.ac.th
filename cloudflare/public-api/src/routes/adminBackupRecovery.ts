@@ -1,3 +1,4 @@
+import { readProfile } from "../db/personnelProfiles";
 import { authenticateAdminRequest, type AdminIdentity } from "../auth/adminAccess";
 import { requireAdminCapability } from "../auth/adminCapabilities";
 import { hasRecentAdminAssurance } from "../auth/adminStepUp";
@@ -18,6 +19,7 @@ const RECOVERY_TABLES = [
   "media_assets",
   "organization_units",
   "personnel",
+  "personnel_profiles",
   "organization_positions",
   "organization_assignments",
   "documents",
@@ -127,6 +129,15 @@ export function buildRecoveryUpsertSql(table: string, columns: string[], primary
   const conflictAction = updateAssignments.length ? `DO UPDATE SET ${updateAssignments.join(", ")}` : "DO NOTHING";
 
   return `INSERT INTO ${quotedTable} (${quotedColumns.join(", ")}) VALUES (${placeholders}) ON CONFLICT (${conflictTarget}) ${conflictAction}`;
+}
+
+// A restored profile must accompany its revision-guarded parent. A partial
+// profile import must never overwrite HR data behind a live editor's revision.
+export function reviewedRecoveryProfile(row: JsonRecord, parents: ReadonlySet<string>) {
+  if (typeof row.personnel_id !== "string" || !parents.has(row.personnel_id))
+    throw new TypeError("profile requires personnel snapshot");
+  readProfile(row);
+  return { ...row, publish: 0, review_required: 1 };
 }
 
 async function authenticateRecoveryRequest(request: Request, env: Env): Promise<AdminIdentity | Response> {
@@ -248,6 +259,7 @@ async function recoverBackup(request: Request, env: Env, identity: AdminIdentity
   const db = requireD1Database(env);
   const prepared: D1PreparedStatement[] = [];
   const restoredCounts: Record<string, number> = {};
+  const parents = new Set<string>();
 
   try {
     for (const table of RECOVERY_TABLES) {
@@ -270,9 +282,12 @@ async function recoverBackup(request: Request, env: Env, identity: AdminIdentity
       const orderedRows =
         table === "organization_units" ? orderOrganizationUnitsForRestore(rows as JsonRecord[]) : rows;
       for (const rawRow of orderedRows) {
-        const row = parseJsonRecord(rawRow);
+        let row = parseJsonRecord(rawRow);
         if (!row) throw new TypeError(`${table}: backup row is invalid`);
 
+        if (table === "personnel" && typeof row.id === "string" && typeof row.display_name === "string")
+          parents.add(row.id);
+        if (table === "personnel_profiles") row = reviewedRecoveryProfile(row, parents);
         const columns = Object.keys(row).filter((column) => schema.columns.has(column));
         if (!columns.length) continue;
         const missingPrimaryKey = schema.primaryKey.find((column) => !columns.includes(column));

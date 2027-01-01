@@ -1,3 +1,5 @@
+import { profileSearch, profileProjection } from "./personnelProfiles";
+import { fieldKeys } from "../../../../shared/personnelProfile";
 import type { Env } from "../env";
 import { requireD1Database } from "./documentsRepository";
 import {
@@ -9,6 +11,7 @@ import {
 export type OrganizationSearchCollection = "units" | "personnel" | "positions" | "assignments";
 
 export interface OrganizationPageSearch {
+  includeProfile?: boolean;
   limit: number;
   offset: number;
   search?: string;
@@ -23,7 +26,7 @@ export interface OrganizationPageSearch {
 export async function searchAdminOrganizationPage(
   env: Env,
   collection: OrganizationSearchCollection,
-  { limit, offset, search = "", unitContentId, positionId }: OrganizationPageSearch
+  { limit, offset, search = "", unitContentId, positionId, includeProfile }: OrganizationPageSearch
 ) {
   const columns = {
     units: `u.content_id, u.parent_content_id, u.unit_kind, u.sort_order,
@@ -31,7 +34,10 @@ export async function searchAdminOrganizationPage(
       COALESCE(json_extract(u.settings_json, '$.chartLayout'), '{}') AS chart_layout,
       u.revision AS unit_revision, c.slug, c.title, c.summary, c.status, c.publish_at, c.unpublish_at,
       c.revision AS content_revision`,
-    personnel: PERSONNEL_ROW_COLUMNS.map((column) => `r.${column}`).join(", "),
+    personnel:
+      PERSONNEL_ROW_COLUMNS.map((column) => `r.${column}`).join(", ") +
+      ", " +
+      profileProjection(Boolean(includeProfile)),
     positions: ORGANIZATION_POSITION_ROW_COLUMNS.map((column) => `r.${column}`).join(", "),
     assignments: ORGANIZATION_ASSIGNMENT_ROW_COLUMNS.map((column) => `r.${column}`).join(", ")
   };
@@ -57,8 +63,13 @@ export async function searchAdminOrganizationPage(
   const values: string[] = [];
   if (search.trim()) {
     const fields = searchFields[collection];
-    clauses.push("(" + fields.map((field) => `instr(lower(COALESCE(${field}, '')), lower(?)) > 0`).join(" OR ") + ")");
+    const terms = fields.map((field) => `instr(lower(COALESCE(${field}, '')), lower(?)) > 0`);
     values.push(...fields.map(() => search.trim()));
+    if (collection === "personnel" && includeProfile) {
+      terms.push(profileSearch);
+      values.push(...fieldKeys.map(() => search.trim()));
+    }
+    clauses.push("(" + terms.join(" OR ") + ")");
   }
   if (unitContentId) {
     if (collection === "personnel") {

@@ -2169,7 +2169,7 @@ export async function adminWrite(request: Request, env: Env): Promise<Response |
       return organizationWriteResponse;
     }
 
-    const organizationResponse = await handleAdminOrganizationRead(request, env, segments);
+    const organizationResponse = await handleAdminOrganizationRead(request, env, segments, authResult.identity);
     if (organizationResponse) {
       return organizationResponse;
     }

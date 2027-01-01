@@ -1,3 +1,5 @@
+import type { AdminIdentity } from "../auth/adminAccess";
+import { mayVerifyPersonnel, personnelResponse } from "../db/personnelProfiles";
 import {
   listAdminOrganizationAssignments,
   listAdminOrganizationPositions,
@@ -53,12 +55,21 @@ function readPageParams(request: Request): {
  * mutations, admin rate limit, and the organization.read route capability.
  * No generic-content or public endpoint has access to this private DTO.
  */
-export async function handleAdminOrganizationRead(request: Request, env: Env, segments: readonly string[]) {
+export async function handleAdminOrganizationRead(
+  request: Request,
+  env: Env,
+  segments: readonly string[],
+  identity?: AdminIdentity
+) {
   if (segments[0] !== "organization") return null;
   const collection = segments[1];
   if (!isCollection(collection) || request.method !== "GET") {
     return jsonError("not found", 404, { resource: "organization" });
   }
+  const decorate = (items: unknown[]) =>
+    collection === "personnel" ? items.map((item) => personnelResponse(item, identity)) : items;
+  const verify = mayVerifyPersonnel(identity);
+  const projection: [boolean] | [] = identity ? [verify] : [];
   if (segments.length === 3 && collection !== "units") {
     const id = segments[2];
     if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/.test(id)) {
@@ -66,12 +77,12 @@ export async function handleAdminOrganizationRead(request: Request, env: Env, se
     }
     const item =
       collection === "personnel"
-        ? await getAdminPersonnelById(env, id)
+        ? await getAdminPersonnelById(env, id, ...projection)
         : collection === "positions"
           ? await getAdminOrganizationPositionById(env, id)
           : await getAdminOrganizationAssignmentById(env, id);
     return item
-      ? json({ item }, { headers: { "Cache-Control": "no-store" } })
+      ? json({ item: decorate([item])[0] }, { headers: { "Cache-Control": "no-store" } })
       : jsonError("organization record not found", 404, { resource: "organization" });
   }
   if (segments.length !== 2) {
@@ -93,11 +104,13 @@ export async function handleAdminOrganizationRead(request: Request, env: Env, se
       offset,
       search,
       unitContentId,
-      positionId
+      positionId,
+      ...(verify ? { includeProfile: true } : {})
     });
     return json(
       {
         ...result,
+        items: decorate(result.items),
         maximumItems: limit,
         nextOffset: offset + result.items.length < result.total ? offset + result.items.length : null,
         generatedAt: new Date().toISOString()
@@ -110,14 +123,14 @@ export async function handleAdminOrganizationRead(request: Request, env: Env, se
     collection === "units"
       ? await listAdminOrganizationContentUnits(env, limit, offset)
       : collection === "personnel"
-        ? await listAdminPersonnel(env, limit, offset)
+        ? await listAdminPersonnel(env, limit, offset, ...projection)
         : collection === "positions"
           ? await listAdminOrganizationPositions(env, limit, offset)
           : await listAdminOrganizationAssignments(env, limit, offset);
 
   return json(
     {
-      items,
+      items: decorate(items),
       maximumItems: limit,
       nextOffset: items.length === limit ? offset + limit : null,
       generatedAt: new Date().toISOString()

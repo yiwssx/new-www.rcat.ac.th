@@ -37,6 +37,7 @@ const backupTableNames = [
   "media_assets",
   "organization_units",
   "personnel",
+  "personnel_profiles",
   "organization_positions",
   "organization_assignments",
   "documents",
@@ -213,6 +214,7 @@ describe("M21 admin D1 backup routes", () => {
         content_redirects: 0,
         organization_units: 0,
         personnel: 0,
+        personnel_profiles: 0,
         organization_positions: 0,
         organization_assignments: 0
       },
@@ -281,6 +283,7 @@ describe("M21 admin D1 backup routes", () => {
           media_assets: [],
           organization_units: [{ content_id: "root", parent_content_id: null, revision: 0 }],
           personnel: [{ id: "person-1", display_name: "Example" }],
+          personnel_profiles: [{ personnel_id: "person-1", publish: 0 }],
           organization_positions: [{ id: "position-1", unit_content_id: "root" }],
           organization_assignments: [{ id: "assignment-1", personnel_id: "person-1", position_id: "position-1" }]
         })
@@ -291,12 +294,14 @@ describe("M21 admin D1 backup routes", () => {
     expect(payload.counts).toMatchObject({
       organization_units: 1,
       personnel: 1,
+      personnel_profiles: 1,
       organization_positions: 1,
       organization_assignments: 1
     });
     expect(payload.tables).toMatchObject({
       organization_units: { rows: [expect.objectContaining({ content_id: "root" })] },
       personnel: { rows: [expect.objectContaining({ id: "person-1" })] },
+      personnel_profiles: { rows: [expect.objectContaining({ personnel_id: "person-1" })] },
       organization_positions: { rows: [expect.objectContaining({ id: "position-1" })] },
       organization_assignments: { rows: [expect.objectContaining({ id: "assignment-1" })] }
     });

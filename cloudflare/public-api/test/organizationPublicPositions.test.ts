@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import profileMigration from "../migrations/0024_personnel_profiles.sql?raw";
 import migrationSql from "../migrations/0020_organization_content_foundation.sql?raw";
 import qualificationsMigrationSql from "../migrations/0021_organization_education_qualifications.sql?raw";
 import {
@@ -88,6 +89,7 @@ beforeEach(() => {
   `);
   db.exec(migrationSql);
   db.exec(qualificationsMigrationSql);
+  db.exec(profileMigration);
 });
 
 afterEach(() => {

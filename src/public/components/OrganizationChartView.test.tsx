@@ -136,3 +136,21 @@ describe("public organization chart A/B", () => {
     expect(within(details).getByText(/ปริญญาโท/)).toBeVisible();
   });
 });
+it.each(["ครูชำนาญการพิเศษ", ""])(
+  "keeps role and approved public projection distinct in card and dialog (%s)",
+  (label) => {
+    const role = position("role", "หัวหน้างาน", "บุคลากรทดสอบ");
+    const person = role.assignments[0].person;
+    person.personnelType = label ? "ครู" : "";
+    person.employmentPosition = label;
+    render(
+      <OrganizationChartView mode="rows" positions={[role]} media={new Map()} showEducationQualifications={false} />
+    );
+    expect(screen.getByText(role.title)).toBeVisible();
+    if (label) expect(screen.getByText(label)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "ดูรายละเอียด " + person.displayName }));
+    const details = screen.getByRole("dialog", { name: person.displayName });
+    if (label) expect(details).toHaveTextContent(label);
+    else expect(details).not.toHaveTextContent(/ประเภทบุคลากร|ตำแหน่งงาน/);
+  }
+);
