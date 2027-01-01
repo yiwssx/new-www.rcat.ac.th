@@ -333,7 +333,7 @@ importers:
         version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       sweetalert2:
         specifier: ^11.26.25
-        version: 11.26.42
+        version: 11.26.43
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -3354,8 +3354,8 @@ packages:
     resolution: {integrity: sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w==}
     engines: {node: '>= 0.4'}
 
-  sweetalert2@11.26.42:
-    resolution: {integrity: sha512-br9B5FpMMaRDZWWEq6eB22V7Dar6akkcqDGnXFvL1pO2B8M1RXh/K3hzwwQMjsDJnWDwkqc5JJnPY07Iy3qzxA==}
+  sweetalert2@11.26.43:
+    resolution: {integrity: sha512-Ukk/gASDS1n3QEUn5SPAu5gqxPFr/fPYRfrYSVEjOiP64lM2bEX0Mf+6pLYLLbaz7uhpc/axfLKMTs1w0UV91g==}
 
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
@@ -6302,7 +6302,7 @@ snapshots:
 
   supports-preserve-symlinks-flag@1.0.0: {}
 
-  sweetalert2@11.26.42: {}
+  sweetalert2@11.26.43: {}
 
   tailwindcss@4.3.5: {}
 
