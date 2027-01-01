@@ -93,7 +93,7 @@ const organizationPageHeadings: Record<
 };
 
 export default function OrganizationPage({ view = "legacy" }: { view?: OrganizationManagementView }) {
-  const { capabilities } = useAuth();
+  const { capabilities, session } = useAuth();
   const canManage = hasCmsCapability(capabilities, "organization.manage");
   const canBrowseMedia = hasCmsCapability(capabilities, "media.read");
   const client = useQueryClient();
@@ -519,7 +519,11 @@ export default function OrganizationPage({ view = "legacy" }: { view?: Organizat
         </Card>
       )}
       {(view === "personnel" || view === "legacy") && (
-        <OrganizationPersonnelDirectory canManage={canManage} canBrowseMedia={canBrowseMedia} />
+        <OrganizationPersonnelDirectory
+          canVerify={canManage && session?.user.role === "admin"}
+          canManage={canManage}
+          canBrowseMedia={canBrowseMedia}
+        />
       )}
       {showBuilder && !showUnits && units.hasNextPage && (
         <Button variant="outlined" onClick={() => void units.fetchNextPage()} disabled={units.isFetchingNextPage}>

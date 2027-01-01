@@ -1,3 +1,4 @@
+import PersonnelProfileFields from "./PersonnelProfileFields";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -28,6 +29,7 @@ interface Props {
   busy: boolean;
   error: string;
   canBrowseMedia: boolean;
+  canVerify?: boolean;
   onClose: () => void;
   onSave: (value: OrganizationPersonnelWrite) => Promise<void>;
 }
@@ -38,6 +40,7 @@ export default function OrganizationPersonnelEditorDialog({
   busy,
   error,
   canBrowseMedia,
+  canVerify,
   onClose,
   onSave
 }: Props) {
@@ -115,8 +118,24 @@ export default function OrganizationPersonnelEditorDialog({
                 </Alert>
               )}
               {input("displayName", "ชื่อ-นามสกุล")}
-              {input("personnelType", "ประเภทบุคลากร")}
-              {input("employmentPosition", "ตำแหน่งงาน/วิชาการ")}
+              {input("personnelType", initial?.publicLabels ? "ประเภทบุคลากร (ข้อมูลเดิม)" : "ประเภทบุคลากร")}
+              {input("employmentPosition", initial?.publicLabels ? "ตำแหน่งงาน/วิชาการ (ข้อมูลเดิม)" : "ตำแหน่งงาน/วิชาการ")}
+              {canVerify && (
+                <Controller
+                  name="profile"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <PersonnelProfileFields
+                      current={initial?.profile}
+                      reviewRequired={initial?.profileReviewRequired}
+                      busy={busy}
+                      value={field.value}
+                      onChange={field.onChange}
+                      error={fieldState.error?.message}
+                    />
+                  )}
+                />
+              )}
               {input("educationQualifications", "วุฒิการศึกษา (ไม่บังคับ แสดงเฉพาะแผนกวิชา)")}
               <Controller
                 name="photoMediaId"

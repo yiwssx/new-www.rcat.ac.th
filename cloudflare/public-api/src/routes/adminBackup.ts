@@ -7,6 +7,7 @@ const BACKUP_TABLES = [
   "media_assets",
   "organization_units",
   "personnel",
+  "personnel_profiles",
   "organization_positions",
   "organization_assignments",
   "documents",

@@ -1,3 +1,5 @@
+import { saveProfile, profileProjection } from "./personnelProfiles";
+import type { PersonnelProfile } from "../../../../shared/personnelProfile";
 import type { Env } from "../env";
 import { requireD1Database } from "./documentsRepository";
 import {
@@ -89,21 +91,29 @@ async function updateRow(
   const mutableColumns = columns.filter((column) => ![model.key, "created_at", "revision"].includes(column));
   const values = toRecord(row);
 
-  const result = await requireD1Database(env)
+  const statement = requireD1Database(env)
     .prepare(
       `UPDATE ${model.table}
        SET ${mutableColumns.map((column) => `${column} = ?`).join(", ")},
            revision = revision + 1
-       WHERE ${model.key} = ? AND revision = ?`
+       WHERE ${model.key} = ? AND revision = ?${kind === "person" ? " RETURNING id, revision" : ""}`
     )
-    .bind(...mutableColumns.map((column) => values[column]), values[model.key], expectedRevision)
-    .run();
+    .bind(...mutableColumns.map((column) => values[column]), values[model.key], expectedRevision);
+  if (kind === "person") {
+    const result = await statement.all();
+    return confirmedPersonUpdate(result.results, values[model.key], expectedRevision);
+  }
+  return (await statement.run()).meta.changes === 1;
+}
 
-  return result.meta.changes === 1;
+// D1 counts trigger writes in meta.changes. RETURNING identifies only the
+// intended parent, independently of any profile suspension in the same batch.
+function confirmedPersonUpdate(rows: Record<string, unknown>[], id: unknown, expected: number) {
+  return rows.length === 1 && rows[0].id === id && rows[0].revision === expected + 1;
 }
 
 /** Bounded internal dataset until the Phase 3 Admin route exposes pagination. */
-async function listRows<T>(env: Env, kind: OrganizationTableKind, limit = 100, offset = 0) {
+async function listRows<T>(env: Env, kind: OrganizationTableKind, limit = 100, offset = 0, verify?: boolean) {
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 500) {
     throw new RangeError("organization page size must be between 1 and 500");
   }
@@ -112,8 +122,11 @@ async function listRows<T>(env: Env, kind: OrganizationTableKind, limit = 100, o
   }
   const model = MODELS[kind];
 
+  const projection = kind === "person" && verify !== undefined ? ", " + profileProjection(verify) : "";
   const result = await requireD1Database(env)
-    .prepare(`SELECT ${model.columns.join(", ")} FROM ${model.table} ORDER BY ${model.order} LIMIT ? OFFSET ?`)
+    .prepare(
+      `SELECT ${model.columns.join(", ")}${projection} FROM ${model.table}${projection ? " r" : ""} ORDER BY ${model.order} LIMIT ? OFFSET ?`
+    )
     .bind(limit, offset)
     .all<T>();
 
@@ -168,8 +181,8 @@ export function listAdminOrganizationUnits(env: Env, limit?: number) {
   return listRows<OrganizationUnitRow>(env, "unit", limit);
 }
 
-export function listAdminPersonnel(env: Env, limit?: number, offset = 0) {
-  return listRows<PersonnelRow>(env, "person", limit, offset);
+export function listAdminPersonnel(env: Env, limit = 100, offset = 0, verify?: boolean) {
+  return listRows<PersonnelRow>(env, "person", limit, offset, verify);
 }
 
 export function listAdminOrganizationPositions(env: Env, limit?: number, offset = 0) {
@@ -213,7 +226,12 @@ export function updateOrganizationAssignmentRow(env: Env, row: OrganizationAssig
 }
 
 /** The audit insert and personnel creation run as a single D1 transaction. */
-export async function createAuditedPersonnelRow(env: Env, row: PersonnelRow, actor: string) {
+export async function createAuditedPersonnelRow(
+  env: Env,
+  row: PersonnelRow,
+  actor: string,
+  profile?: PersonnelProfile
+) {
   const db = requireD1Database(env);
   const insert = db
     .prepare(
@@ -221,13 +239,20 @@ export async function createAuditedPersonnelRow(env: Env, row: PersonnelRow, act
        VALUES (${PERSONNEL_ROW_COLUMNS.map(() => "?").join(", ")})`
     )
     .bind(...PERSONNEL_ROW_COLUMNS.map((column) => (column === "revision" ? 0 : row[column])));
+  const auditId = `audit-${crypto.randomUUID()}`;
   const audit = db
     .prepare(
       `INSERT INTO admin_audit_log (id, entity_type, entity_id, action, actor, created_at, metadata_json)
-       VALUES (?, 'personnel', ?, 'create', ?, ?, '{}')`
+       VALUES (?, 'personnel', ?, 'create', ?, ?, ?)`
     )
-    .bind(`audit-${crypto.randomUUID()}`, row.id, actor, row.created_at);
-  await db.batch([insert, audit]);
+    .bind(
+      auditId,
+      row.id,
+      actor,
+      row.created_at,
+      profile ? JSON.stringify({ changedFields: ["profile"], publish: profile.publish }) : "{}"
+    );
+  await db.batch([insert, audit, ...(profile ? [saveProfile(db, row.id, profile, auditId)] : [])]);
 }
 
 /**
@@ -240,10 +265,12 @@ export async function updateAuditedPersonnelRow(
   row: PersonnelRow,
   expectedRevision: number,
   actor: string,
-  changedFields: readonly string[]
+  changedFields: readonly string[],
+  profile?: PersonnelProfile
 ): Promise<boolean> {
   validateExpectedRevision(expectedRevision);
   const db = requireD1Database(env);
+  const auditId = `audit-${crypto.randomUUID()}`;
   const audit = db
     .prepare(
       `INSERT INTO admin_audit_log (id, entity_type, entity_id, action, actor, created_at, metadata_json)
@@ -251,11 +278,11 @@ export async function updateAuditedPersonnelRow(
        WHERE EXISTS (SELECT 1 FROM personnel WHERE id = ? AND revision = ?)`
     )
     .bind(
-      `audit-${crypto.randomUUID()}`,
+      auditId,
       row.id,
       actor,
       row.updated_at,
-      JSON.stringify({ changedFields, expectedRevision }),
+      JSON.stringify({ changedFields, expectedRevision, ...(profile ? { publish: profile.publish } : {}) }),
       row.id,
       expectedRevision
     );
@@ -265,7 +292,7 @@ export async function updateAuditedPersonnelRow(
        SET display_name = ?, personnel_type = ?, employment_position = ?, education_qualifications = ?, photo_media_id = ?,
            public_email = ?, public_phone = ?, show_public_email = ?, show_public_phone = ?,
            active = ?, updated_at = ?, revision = revision + 1
-       WHERE id = ? AND revision = ?`
+       WHERE id = ? AND revision = ? RETURNING id, revision`
     )
     .bind(
       row.display_name,
@@ -282,13 +309,19 @@ export async function updateAuditedPersonnelRow(
       row.id,
       expectedRevision
     );
-  const results = await db.batch([audit, update]);
-  return Number(results[1]?.meta.changes ?? 0) === 1;
+  const results = await db.batch<Record<string, unknown>>([
+    audit,
+    update,
+    ...(profile ? [saveProfile(db, row.id, profile, auditId)] : [])
+  ]);
+  return results[0]?.meta.changes === 1 && confirmedPersonUpdate(results[1].results, row.id, expectedRevision);
 }
 
-export function getAdminPersonnelById(env: Env, id: string) {
+export function getAdminPersonnelById(env: Env, id: string, verify?: boolean) {
   return requireD1Database(env)
-    .prepare(`SELECT ${PERSONNEL_ROW_COLUMNS.join(", ")} FROM personnel WHERE id = ? LIMIT 1`)
+    .prepare(
+      `SELECT ${PERSONNEL_ROW_COLUMNS.join(", ")}${verify === undefined ? "" : ", " + profileProjection(verify)} FROM personnel r WHERE id = ? LIMIT 1`
+    )
     .bind(id)
     .first<PersonnelRow>();
 }

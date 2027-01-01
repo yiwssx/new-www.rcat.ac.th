@@ -35,6 +35,7 @@ import OrganizationPersonnelEditorDialog from "./OrganizationPersonnelEditorDial
 
 interface Props {
   canManage: boolean;
+  canVerify?: boolean;
   canBrowseMedia: boolean;
 }
 
@@ -42,7 +43,7 @@ function messageFor(error: unknown) {
   return error instanceof Error ? error.message : "ไม่สามารถดำเนินการได้ กรุณาลองอีกครั้ง";
 }
 
-export default function OrganizationPersonnelDirectory({ canManage, canBrowseMedia }: Props) {
+export default function OrganizationPersonnelDirectory({ canManage, canBrowseMedia, canVerify = false }: Props) {
   const client = useQueryClient();
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
@@ -56,7 +57,7 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const list = useInfiniteQuery({
-    queryKey: ["admin-organization", "personnel", "pages", query],
+    queryKey: ["admin-organization", "personnel", "pages", query, canVerify],
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
       getOrganizationCollection("personnel", 100, pageParam, { includeTotal: true, search: query }),
@@ -110,6 +111,7 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
     await invalidateOrganizationQueries(client, "personnel").catch(() => {
       setError("บันทึกสำเร็จแล้ว แต่โหลดทะเบียนบุคลากรล่าสุดไม่สำเร็จ กรุณารีเฟรช");
     });
+    void client.invalidateQueries({ queryKey: ["public-organization-detail"] });
     setDialogOpen(false);
     setEditing(null);
     setNotice(wasEditing ? "อัปเดตประวัติบุคลากรแล้ว" : "เพิ่มบุคลากรในทะเบียนกลางแล้ว");
@@ -121,7 +123,9 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
     if (!canManage || remove.isPending) return;
     const confirmed = await appSwal.fire({
       title: "ลบบุคลากรจากทะเบียนกลาง?",
-      text: `ต้องการลบ "${row.display_name}" หรือไม่? หากมีหน้าที่หรือหน่วยงานที่เชื่อมอยู่ ต้องนำการมอบหมายออกก่อน ระบบจะไม่ลบข้อมูลที่เชื่อมโยงอัตโนมัติ`,
+      text: row.publicLabels
+        ? `ต้องการลบ "${row.display_name}" และข้อมูล HR ของบุคคลนี้หรือไม่? ต้องนำการมอบหมายออกก่อน`
+        : `ต้องการลบ "${row.display_name}" หรือไม่? หากมีหน้าที่หรือหน่วยงานที่เชื่อมอยู่ ต้องนำการมอบหมายออกก่อน ระบบจะไม่ลบข้อมูลที่เชื่อมโยงอัตโนมัติ`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonText: "ยืนยันลบ",
@@ -225,8 +229,12 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
                   <Box sx={{ minWidth: 0 }}>
                     <Typography sx={organizationTypography.adminPrimary}>{row.display_name}</Typography>
                     <Typography color="text.secondary" sx={organizationTypography.adminSecondary}>
-                      {[personnelTypeLabel(row.personnel_type), row.employment_position].filter(Boolean).join(" · ") ||
-                        "ยังไม่ระบุประเภทและตำแหน่ง"}
+                      {[
+                        personnelTypeLabel(row.publicLabels?.personnelType ?? row.personnel_type),
+                        row.publicLabels?.employmentPosition ?? row.employment_position
+                      ]
+                        .filter(Boolean)
+                        .join(" · ") || "ยังไม่ระบุประเภทและตำแหน่ง"}
                     </Typography>
                     <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap", mt: 0.5 }}>
                       <Chip
@@ -236,6 +244,19 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
                         color={row.active === 1 ? "success" : "default"}
                         variant="outlined"
                       />
+                      {canVerify && row.profile && (
+                        <Chip
+                          sx={organizationChipSx}
+                          size="small"
+                          label={
+                            row.profileReviewRequired
+                              ? "รอทบทวน"
+                              : row.profile.publish
+                                ? "เผยแพร่ข้อมูลที่ตรวจแล้ว"
+                                : "ข้อมูลภายใน"
+                          }
+                        />
+                      )}
                       {!!row.photo_media_id && (
                         <Chip sx={organizationChipSx} size="small" label="มีรูปจากคลังสื่อ" variant="outlined" />
                       )}
@@ -256,7 +277,7 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
                       color="error"
                       sx={{ color: "error.dark" }}
                       onClick={() => void handleRemove(row)}
-                      disabled={save.isPending || remove.isPending}
+                      disabled={save.isPending || remove.isPending || (Boolean(row.publicLabels) && !canVerify)}
                     >
                       ลบ
                     </Button>
@@ -291,6 +312,7 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
         <OrganizationPersonnelEditorDialog
           open={dialogOpen}
           initial={editing}
+          canVerify={canVerify}
           busy={save.isPending}
           error={editorError}
           canBrowseMedia={canBrowseMedia}

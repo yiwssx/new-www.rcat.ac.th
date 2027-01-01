@@ -41,8 +41,10 @@ function sqliteD1(): D1Database {
           return this;
         },
         async run() {
-          const result = database.prepare(query).run(...(values as never[]));
-          return { success: true, meta: { changes: Number(result.changes) } };
+          const count = () => Number(database.prepare("SELECT total_changes() AS n").get()?.n);
+          const before = count();
+          const results = database.prepare(query).all(...(values as never[]));
+          return { success: true, results, meta: { changes: count() - before } };
         },
         async first<T>() {
           return (database.prepare(query).get(...(values as never[])) ?? null) as T | null;

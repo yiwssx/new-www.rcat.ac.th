@@ -1,8 +1,10 @@
+import { isPersonnelProfile, type PersonnelProfile } from "../../../shared/personnelProfile";
 import { z } from "zod";
 import type { OrganizationPersonnelRow, OrganizationPersonnelWrite } from "../../features/organization-admin/api";
 
 export const personnelEditorSchema = z
   .object({
+    profile: z.custom<PersonnelProfile>(isPersonnelProfile, "กรุณาตรวจสอบสถานะและค่าตำแหน่งให้ตรงกับหลักฐาน").optional(),
     displayName: z.string().trim().min(1, "กรุณาระบุชื่อบุคลากร").max(200),
     personnelType: z.string().trim().max(120),
     employmentPosition: z.string().trim().max(200),

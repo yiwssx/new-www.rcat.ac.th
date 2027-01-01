@@ -1,3 +1,5 @@
+import { isPersonnelProfile } from "../../../../shared/personnelProfile";
+import { mayVerifyPersonnel } from "../db/personnelProfiles";
 import type { AdminIdentity } from "../auth/adminAccess";
 import {
   createAuditedPersonnelRow,
@@ -95,12 +97,17 @@ export async function handleAdminOrganizationWrite(
 
   if (segments.length === 2 && request.method === "POST") {
     try {
-      const payload = parsePersonnelWrite(await bodyRecord(request));
+      const { profile, ...legacy } = await bodyRecord(request);
+      if (profile !== undefined) {
+        if (!mayVerifyPersonnel(identity)) return fail("permission denied", 403);
+        if (!isPersonnelProfile(profile)) return fail("invalid personnel profile", 400);
+      }
+      const payload = parsePersonnelWrite(legacy);
       if (!(await photoIsValid(env, payload.photoMediaId)))
         return fail("selected personnel photo is not a Media Library image", 400);
       const row = makePersonnelRow(payload, `person-${crypto.randomUUID()}`, new Date().toISOString());
-      await createAuditedPersonnelRow(env, row, identity.actor);
-      return noStore({ item: row }, 201);
+      await createAuditedPersonnelRow(env, row, identity.actor, profile);
+      return noStore({ item: { ...row, profile } }, 201);
     } catch (error) {
       if (error instanceof OrganizationInputError) return fail(error.message, 400);
       throw error;
@@ -120,13 +127,35 @@ export async function handleAdminOrganizationWrite(
 
     try {
       const changes = await bodyRecord(request);
-      const payload = parsePersonnelWrite({ ...currentPersonnelInput(current), ...changes });
+      const { profile, ...legacy } = changes;
+      if (profile !== undefined) {
+        if (!mayVerifyPersonnel(identity)) return fail("permission denied", 403);
+        if (!isPersonnelProfile(profile)) return fail("invalid personnel profile", 400);
+      }
+      const payload = parsePersonnelWrite({ ...currentPersonnelInput(current), ...legacy });
       if (!(await photoIsValid(env, payload.photoMediaId)))
         return fail("selected personnel photo is not a Media Library image", 400);
       const row = { ...makePersonnelRow(payload, id, new Date().toISOString()), created_at: current.created_at };
-      const updated = await updateAuditedPersonnelRow(env, row, revision, identity.actor, Object.keys(changes).sort());
+      if (profile) {
+        // Do not trim or rewrite archival labels during verification.
+        if (legacy.personnelType === undefined || payload.personnelType === current.personnel_type.trim())
+          row.personnel_type = current.personnel_type;
+        if (
+          legacy.employmentPosition === undefined ||
+          payload.employmentPosition === current.employment_position.trim()
+        )
+          row.employment_position = current.employment_position;
+      }
+      const updated = await updateAuditedPersonnelRow(
+        env,
+        row,
+        revision,
+        identity.actor,
+        Object.keys(changes).sort(),
+        profile
+      );
       if (!updated) return fail("stale revision", 409);
-      return noStore({ item: { ...row, revision: revision + 1 } });
+      return noStore({ item: { ...row, revision: revision + 1, profile } });
     } catch (error) {
       if (error instanceof OrganizationInputError) return fail(error.message, 400);
       throw error;

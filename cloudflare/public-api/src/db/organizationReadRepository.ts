@@ -1,3 +1,4 @@
+import { publicGroupSql, publicPositionSql } from "./personnelProfiles";
 import { parseOrganizationChartLayout, type OrganizationChartLayout } from "../../../../shared/organizationChartLayout";
 import type { Env } from "../env";
 import { logD1QueryUsage } from "./d1QueryUsage";
@@ -91,8 +92,8 @@ function publicOrganizationPositionsSql(scoped: boolean) {
     assignment.sort_order AS assignment_sort_order,
     person.id AS person_id,
     person.display_name,
-    person.personnel_type,
-    person.employment_position,
+    CASE WHEN pf.personnel_id IS NULL THEN person.personnel_type ELSE ${publicGroupSql} END AS personnel_type,
+    CASE WHEN pf.personnel_id IS NULL THEN person.employment_position ELSE ${publicPositionSql} END AS employment_position,
     CASE WHEN unit.unit_kind = 'department' THEN COALESCE(person.education_qualifications, '') ELSE '' END AS education_qualifications,
     person.photo_media_id,
     CASE WHEN person.show_public_email = 1 THEN person.public_email ELSE '' END AS public_email,
@@ -103,6 +104,7 @@ function publicOrganizationPositionsSql(scoped: boolean) {
     ON assignment.position_id = position.id
     AND assignment.enabled = 1
   LEFT JOIN personnel AS person ON person.id = assignment.personnel_id AND person.active = 1
+  LEFT JOIN personnel_profiles pf ON pf.personnel_id = person.id
   ${scoped ? "WHERE unit.in_scope = 1" : ""}
   ORDER BY unit.depth ASC, unit.sort_order ASC, unit.content_id ASC,
            position.group_sort_order ASC, position.sort_order ASC, position.id ASC,

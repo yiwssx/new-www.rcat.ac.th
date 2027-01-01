@@ -122,9 +122,9 @@ export default function OrganizationChartLayoutEditor({
                 person: {
                   id: person.id,
                   displayName: person.display_name,
-                  personnelType: person.personnel_type,
-                  employmentPosition: person.employment_position,
-                  educationQualifications: person.education_qualifications,
+                  personnelType: person.publicLabels?.personnelType ?? person.personnel_type,
+                  employmentPosition: person.publicLabels?.employmentPosition ?? person.employment_position,
+                  educationQualifications: unit.unit_kind === "department" ? person.education_qualifications : "",
                   photoMediaId: person.photo_media_id,
                   publicEmail: person.show_public_email === 1 ? person.public_email : "",
                   publicPhone: person.show_public_phone === 1 ? person.public_phone : ""
@@ -133,7 +133,7 @@ export default function OrganizationChartLayoutEditor({
             ];
           })
       })),
-    [positions, assignments, byPerson]
+    [positions, assignments, byPerson, unit.unit_kind]
   );
 
   function patch(id: string, key: "level" | "row" | "order" | "parentPositionId", value: number | string | null) {

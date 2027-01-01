@@ -1,3 +1,4 @@
+import { mayVerifyPersonnel } from "../db/personnelProfiles";
 import type { AdminIdentity } from "../auth/adminAccess";
 import { getAdminPersonnelById } from "../db/organizationAdminRepository";
 import { getAdminOrganizationAssignmentById, getAdminOrganizationPositionById } from "../db/organizationDutyRepository";
@@ -12,7 +13,7 @@ function fail(message: string, status: number) {
 }
 
 /**
- * No implicit cascade. To delete a person or position, the caller must
+ * The optional HR extension follows its parent only for an authorized admin. To delete a person or position, the caller must
  * individually revoke/reassign each related assignment first. A unit must
  * remove its child units and positions before unit deletion is allowed.
  */
@@ -43,11 +44,18 @@ export async function handleAdminOrganizationDelete(
   const expectedRevision = Number(raw);
   const current =
     kind === "personnel"
-      ? await getAdminPersonnelById(env, id)
+      ? await getAdminPersonnelById(env, id, false)
       : kind === "position"
         ? await getAdminOrganizationPositionById(env, id)
         : await getAdminOrganizationAssignmentById(env, id);
   if (!current) return fail("organization record not found", 404);
+  if (
+    kind === "personnel" &&
+    "profile_json" in current &&
+    current.profile_json !== null &&
+    !mayVerifyPersonnel(identity)
+  )
+    return fail("permission denied", 403);
   if (current.revision !== expectedRevision) return fail("stale revision", 409);
 
   try {
