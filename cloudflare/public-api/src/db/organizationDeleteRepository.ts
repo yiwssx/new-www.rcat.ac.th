@@ -9,7 +9,7 @@ const TABLE = {
 } as const;
 
 /**
- * No cascades: D1 foreign keys reject deletion of personnel or positions
+ * D1 foreign keys reject deletion of personnel or positions
  * referenced by assignments. Assignments are removable individually, with
  * a revision-specific audit event. The batch rolls back if constraints fail.
  */
@@ -42,7 +42,13 @@ export async function deleteAuditedOrganizationEntity(
       id,
       expectedRevision
     );
-  const deletion = db.prepare(`DELETE FROM ${table} WHERE id = ? AND revision = ?`).bind(id, expectedRevision);
-  const results = await db.batch([audit, deletion]);
+  // A dependent personnel profile follows its parent. Count only the
+  // directly deleted personnel row, never the additional FK write.
+  const deletion = db
+    .prepare(`DELETE FROM ${table} WHERE id = ? AND revision = ?${kind === "personnel" ? " RETURNING id" : ""}`)
+    .bind(id, expectedRevision);
+  const results = await db.batch<Record<string, unknown>>([audit, deletion]);
+  if (kind === "personnel")
+    return results[0]?.meta.changes === 1 && results[1].results.length === 1 && results[1].results[0].id === id;
   return Number(results[1]?.meta.changes ?? 0) === 1;
 }

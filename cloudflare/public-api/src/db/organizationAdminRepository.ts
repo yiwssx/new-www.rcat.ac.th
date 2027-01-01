@@ -91,17 +91,25 @@ async function updateRow(
   const mutableColumns = columns.filter((column) => ![model.key, "created_at", "revision"].includes(column));
   const values = toRecord(row);
 
-  const result = await requireD1Database(env)
+  const statement = requireD1Database(env)
     .prepare(
       `UPDATE ${model.table}
        SET ${mutableColumns.map((column) => `${column} = ?`).join(", ")},
            revision = revision + 1
-       WHERE ${model.key} = ? AND revision = ?`
+       WHERE ${model.key} = ? AND revision = ?${kind === "person" ? " RETURNING id, revision" : ""}`
     )
-    .bind(...mutableColumns.map((column) => values[column]), values[model.key], expectedRevision)
-    .run();
+    .bind(...mutableColumns.map((column) => values[column]), values[model.key], expectedRevision);
+  if (kind === "person") {
+    const result = await statement.all();
+    return confirmedPersonUpdate(result.results, values[model.key], expectedRevision);
+  }
+  return (await statement.run()).meta.changes === 1;
+}
 
-  return result.meta.changes === 1;
+// D1 counts trigger writes in meta.changes. RETURNING identifies only the
+// intended parent, independently of any profile suspension in the same batch.
+function confirmedPersonUpdate(rows: Record<string, unknown>[], id: unknown, expected: number) {
+  return rows.length === 1 && rows[0].id === id && rows[0].revision === expected + 1;
 }
 
 /** Bounded internal dataset until the Phase 3 Admin route exposes pagination. */
@@ -284,7 +292,7 @@ export async function updateAuditedPersonnelRow(
        SET display_name = ?, personnel_type = ?, employment_position = ?, education_qualifications = ?, photo_media_id = ?,
            public_email = ?, public_phone = ?, show_public_email = ?, show_public_phone = ?,
            active = ?, updated_at = ?, revision = revision + 1
-       WHERE id = ? AND revision = ?`
+       WHERE id = ? AND revision = ? RETURNING id, revision`
     )
     .bind(
       row.display_name,
@@ -301,8 +309,12 @@ export async function updateAuditedPersonnelRow(
       row.id,
       expectedRevision
     );
-  const results = await db.batch([audit, update, ...(profile ? [saveProfile(db, row.id, profile, auditId)] : [])]);
-  return Number(results[1]?.meta.changes ?? 0) === 1;
+  const results = await db.batch<Record<string, unknown>>([
+    audit,
+    update,
+    ...(profile ? [saveProfile(db, row.id, profile, auditId)] : [])
+  ]);
+  return results[0]?.meta.changes === 1 && confirmedPersonUpdate(results[1].results, row.id, expectedRevision);
 }
 
 export function getAdminPersonnelById(env: Env, id: string, verify?: boolean) {

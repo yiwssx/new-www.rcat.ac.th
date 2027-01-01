@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { buildRecoveryUpsertSql, reviewedRecoveryProfile } from "../src/routes/adminBackupRecovery";
+import { handleAdminOrganizationDelete } from "../src/routes/adminOrganizationDelete";
+import { deleteAuditedOrganizationEntity } from "../src/db/organizationDeleteRepository";
 import { getAdminPersonnelById, updateAuditedPersonnelRow } from "../src/db/organizationAdminRepository";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, readdirSync } from "node:fs";
@@ -101,8 +103,11 @@ function sqliteD1(): D1Database {
           return { success: true, results: db.prepare(query).all(...(values as never[])) };
         },
         async run() {
-          const result = db.prepare(query).run(...(values as never[]));
-          return { success: true, meta: { changes: Number(result.changes) } };
+          // D1 counts trigger and cascading FK writes as well as the parent row.
+          const count = () => Number(db.prepare("SELECT total_changes() AS n").get()?.n);
+          const before = count();
+          const results = db.prepare(query).all(...(values as never[]));
+          return { success: true, results, meta: { changes: count() - before } };
         },
         async first<T>() {
           return (db.prepare(query).get(...(values as never[])) ?? null) as T | null;
@@ -212,4 +217,26 @@ it("guards the profile on a lost compare-and-swap and a repeated backup replay",
   expect(db.prepare("SELECT * FROM personnel_profiles").get()).toEqual({ ...snapshot, publish: 0, review_required: 1 });
   expect((await readPublishedOrganization(env)).positions[0].assignments[0].person.employmentPosition).toBe("");
   expect(db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
+});
+
+it("confirms only the intended parent when a dependent profile is also removed", async () => {
+  db.exec(migration());
+  db.exec(
+    "INSERT INTO personnel(id,display_name) VALUES('unassigned','Synthetic'); INSERT INTO personnel_profiles(personnel_id) VALUES('unassigned');"
+  );
+  const denied = await handleAdminOrganizationDelete(
+    new Request("https://local.invalid/", { method: "DELETE", headers: { "X-RCAT-Expected-Revision": "0" } }),
+    env,
+    ["organization", "personnel", "unassigned"],
+    editor
+  );
+  expect(denied?.status).toBe(403);
+  const remove = (rev: number) =>
+    deleteAuditedOrganizationEntity(env, "personnel", "unassigned", rev, admin.actor, new Date().toISOString());
+  expect(await remove(1)).toBe(false);
+  expect(await remove(0)).toBe(true);
+  expect(await remove(0)).toBe(false);
+  expect(db.prepare("SELECT count(*) n FROM personnel_profiles").get()?.n).toBe(0);
+  expect(db.prepare("SELECT count(*) n FROM organization_assignments").get()?.n).toBe(2);
+  expect(db.prepare("SELECT count(*) n FROM admin_audit_log WHERE entity_type='personnel'").get()?.n).toBe(1);
 });

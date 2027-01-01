@@ -123,7 +123,9 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
     if (!canManage || remove.isPending) return;
     const confirmed = await appSwal.fire({
       title: "ลบบุคลากรจากทะเบียนกลาง?",
-      text: `ต้องการลบ "${row.display_name}" หรือไม่? หากมีหน้าที่หรือหน่วยงานที่เชื่อมอยู่ ต้องนำการมอบหมายออกก่อน ระบบจะไม่ลบข้อมูลที่เชื่อมโยงอัตโนมัติ`,
+      text: row.publicLabels
+        ? `ต้องการลบ "${row.display_name}" และข้อมูล HR ของบุคคลนี้หรือไม่? ต้องนำการมอบหมายออกก่อน`
+        : `ต้องการลบ "${row.display_name}" หรือไม่? หากมีหน้าที่หรือหน่วยงานที่เชื่อมอยู่ ต้องนำการมอบหมายออกก่อน ระบบจะไม่ลบข้อมูลที่เชื่อมโยงอัตโนมัติ`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonText: "ยืนยันลบ",
@@ -275,7 +277,7 @@ export default function OrganizationPersonnelDirectory({ canManage, canBrowseMed
                       color="error"
                       sx={{ color: "error.dark" }}
                       onClick={() => void handleRemove(row)}
-                      disabled={save.isPending || remove.isPending}
+                      disabled={save.isPending || remove.isPending || (Boolean(row.publicLabels) && !canVerify)}
                     >
                       ลบ
                     </Button>
