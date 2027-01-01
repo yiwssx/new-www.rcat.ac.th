@@ -112,6 +112,60 @@ function createHomePayload() {
 }
 
 // Shared fixture data for Node SSR tests and the workerd-local service binding.
+// Public workload fixture only: all names, slugs, media and assignments are synthetic.
+// Counts mirror the aggregate large-division shape, never a real personnel record.
+export function createLargeOrganizationFixture() {
+  const units = Array.from({ length: 59 }, (_, i) => ({
+    contentId: "fixture-unit-" + i,
+    parentContentId: i === 0 ? null : "fixture-unit-" + Math.floor((i - 1) / 3),
+    unitKind: i === 0 ? "division" : "work",
+    sortOrder: i,
+    slug: i === 0 ? "fixture-large-division" : "fixture-org-" + i,
+    title: "หน่วยงานสังเคราะห์ " + i,
+    summary: "รายละเอียดหน่วยงานสังเคราะห์",
+    depth: i === 0 ? 0 : Math.floor(Math.log(i + 1) / Math.log(3)) + 1,
+    chartMode: "rows"
+  }));
+  const media = Array.from({ length: 111 }, (_, i) => ({
+    id: "org-photo-" + i,
+    fileId: "org-photo-" + i,
+    name: "ภาพสังเคราะห์ " + i,
+    type: "image",
+    size: "10 KB",
+    owner: "fixture",
+    driveUrl: "https://drive.google.com/file/d/synthetic-" + i + "/view",
+    previewUrl: "https://drive.google.com/thumbnail?id=synthetic-" + i + "&sz=w640",
+    embedUrl: "",
+    updatedAt: generatedAt,
+    altText: "ภาพสังเคราะห์"
+  }));
+  const positions = Array.from({ length: 223 }, (_, i) => ({
+    id: "fixture-position-" + i,
+    unitContentId: units[i % units.length].contentId,
+    title: "ตำแหน่งสังเคราะห์ " + i,
+    groupLabel: "กลุ่มงาน",
+    groupSortOrder: 0,
+    sortOrder: i,
+    displayStyle: "default",
+    assignments: Array.from({ length: i < 64 ? 3 : 2 }, (_, j) => ({
+      id: "fixture-assignment-" + i + "-" + j,
+      dutyDetail: "ภารกิจสังเคราะห์",
+      sortOrder: j,
+      person: {
+        id: "fixture-person-" + ((i * 3 + j) % 118),
+        displayName: "บุคลากรสังเคราะห์ " + i + "-" + j,
+        personnelType: "ครู",
+        employmentPosition: "ตำแหน่งทางราชการสังเคราะห์",
+        educationQualifications: "",
+        photoMediaId: media[(i * 3 + j) % media.length].id,
+        publicEmail: "",
+        publicPhone: ""
+      }
+    }))
+  }));
+  return { unit: units[0], ancestors: [], units, positions, media };
+}
+
 export function publicSsrFixtureResponse(url: URL): Response {
   if (url.pathname === "/api/public/shell") {
     return Response.json(createShellPayload());
@@ -123,6 +177,10 @@ export function publicSsrFixtureResponse(url: URL): Response {
 
   if (url.pathname === "/api/public/content/published-news") {
     return Response.json({ item: publishedItem, media: [], relatedItems: [], generatedAt });
+  }
+
+  if (url.pathname === "/api/public/organization/fixture-large-division") {
+    return Response.json(createLargeOrganizationFixture());
   }
 
   if (url.pathname === "/api/public/organization/rcat-2569-business") {

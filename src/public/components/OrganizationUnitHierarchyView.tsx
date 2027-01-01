@@ -20,6 +20,7 @@ import type {
   PublicOrganizationUnitBranch
 } from "../../features/public-organization/hierarchy";
 import OrganizationUnitPositionContent from "./OrganizationUnitPositionContent";
+import DeferredOrganizationUnitPositionContent from "./DeferredOrganizationUnitPositionContent";
 import OrganizationChartViewport from "./OrganizationChartViewport";
 import { useOrganizationChartFit } from "./useOrganizationChartFit";
 import { organizationBranchConnectors } from "./organizationBranchConnectors";
@@ -39,6 +40,10 @@ interface Props {
 
 /** Independently bound the public DOM; the data model validates a larger ceiling. */
 const MAX_RENDERED_DIAGRAM_UNITS = 500;
+// The 510-assignment synthetic division produced ~1.6 MB of SSR HTML.
+// Bound the initial expensive card/viewports to 48 whole-position cards;
+// every remaining selected unit still emits semantic names and positions.
+const MAX_EAGER_PERSONNEL_CARDS = 48;
 
 function UnitBranch({ branch }: { branch: PublicOrganizationUnitBranch }) {
   const { unit, children } = branch;
@@ -148,6 +153,18 @@ export default function OrganizationUnitHierarchyView({
   const positionedUnits = visibleBranches.filter(
     ({ unit }) => scopedIds.has(unit.contentId) && (positionsByUnit.get(unit.contentId)?.length ?? 0) > 0
   );
+  // Count vacant positions as cards too. Preserve scope and traversal order;
+  // once the initial budget is exhausted, later charts enhance independently.
+  let eagerCards = 0;
+  const eagerUnitIds = new Set<string>();
+  for (const { unit } of positionedUnits) {
+    const cards = (positionsByUnit.get(unit.contentId) ?? []).reduce(
+      (total, position) => total + Math.max(1, position.assignments.length),
+      0
+    );
+    eagerCards += cards;
+    if (eagerCards <= MAX_EAGER_PERSONNEL_CARDS) eagerUnitIds.add(unit.contentId);
+  }
   const usedDepartmentIds = new Set(visibleBranches.map(({ unit }) => unit.contentId));
   const otherDepartments = departmentLinks.filter((unit) => !usedDepartmentIds.has(unit.contentId));
   // A leaf page already names the selected unit above its personnel chart.
@@ -293,11 +310,19 @@ export default function OrganizationUnitHierarchyView({
                           {unit.title}
                         </Typography>
                       )}
-                      <OrganizationUnitPositionContent
-                        unit={unit}
-                        positions={positionsByUnit.get(unit.contentId) ?? []}
-                        media={media}
-                      />
+                      {eagerUnitIds.has(unit.contentId) ? (
+                        <OrganizationUnitPositionContent
+                          unit={unit}
+                          positions={positionsByUnit.get(unit.contentId) ?? []}
+                          media={media}
+                        />
+                      ) : (
+                        <DeferredOrganizationUnitPositionContent
+                          unit={unit}
+                          positions={positionsByUnit.get(unit.contentId) ?? []}
+                          media={media}
+                        />
+                      )}
                     </Box>
                   ))}
                 </Stack>
