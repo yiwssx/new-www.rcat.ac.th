@@ -2,7 +2,11 @@
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import migrationSql from "../migrations/0020_organization_content_foundation.sql?raw";
-import { buildRecoveryUpsertSql, orderOrganizationUnitsForRestore } from "../src/routes/adminBackupRecovery";
+import {
+  buildRecoveryUpsertSql,
+  orderOrganizationUnitsForRestore,
+  planRecoveryBatches
+} from "../src/routes/adminBackupRecovery";
 
 describe("backup recovery UPSERT builder", () => {
   it("sorts organization restore parent before child even from unordered exports", () => {
@@ -95,6 +99,23 @@ describe("backup recovery UPSERT builder", () => {
     } finally {
       database.close();
     }
+  });
+
+  it("keeps a personnel revision and its classification in one bounded transaction across the batch boundary", () => {
+    const fillers = Array.from({ length: 99 }, (_, n) => ({
+      table: "contents" as const,
+      statement: `content-${n}`
+    }));
+    const parent = { table: "personnel" as const, personnelId: "p", statement: "parent" };
+    const other = { table: "personnel" as const, personnelId: "q", statement: "other" };
+    const profile = { table: "personnel_profiles" as const, personnelId: "p", statement: "profile" };
+    const batches = planRecoveryBatches([...fillers, parent, other, profile]);
+    expect(batches.map((batch) => batch.length)).toEqual([99, 3]);
+    expect(batches[1]).toEqual(["parent", "profile", "other"]);
+    expect(batches.flat()).toHaveLength(102);
+    expect(() => planRecoveryBatches([profile])).toThrow(/profile recovery pair/);
+    expect(() => planRecoveryBatches([parent, parent, profile])).toThrow(/duplicate personnel/);
+    expect(() => planRecoveryBatches([parent, profile, profile])).toThrow(/duplicate profile/);
   });
 
   it("rejects unsafe identifiers instead of interpolating them", () => {

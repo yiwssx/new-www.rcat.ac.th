@@ -140,6 +140,50 @@ export function reviewedRecoveryProfile(row: JsonRecord, parents: ReadonlySet<st
   return { ...row, publish: 0, review_required: 1 };
 }
 
+interface RecoveryStatement<T> {
+  table: RecoveryTable;
+  personnelId?: string;
+  statement: T;
+}
+
+// ASVS 15.4.2: restore each profile in the same D1 transaction as the
+// parent upsert that advances its revision. A boundary between the two
+// would let another editor commit a newer profile before the restore
+// overwrote it without advancing the live parent revision.
+export function planRecoveryBatches<T>(prepared: readonly RecoveryStatement<T>[]): T[][] {
+  const groups: T[][] = [];
+  const parents = new Map<string, T[]>();
+  const profiles = new Set<string>();
+  for (const { table, personnelId, statement } of prepared) {
+    if (table === "personnel_profiles") {
+      const parent = personnelId === undefined ? undefined : parents.get(personnelId);
+      if (!parent || personnelId === undefined || profiles.has(personnelId)) {
+        throw new TypeError("invalid or duplicate profile recovery pair");
+      }
+      profiles.add(personnelId);
+      parent.push(statement);
+    } else {
+      const group = [statement];
+      if (table === "personnel" && personnelId !== undefined) {
+        if (parents.has(personnelId)) throw new TypeError("duplicate personnel recovery parent");
+        parents.set(personnelId, group);
+      }
+      groups.push(group);
+    }
+  }
+  const batches: T[][] = [];
+  let batch: T[] = [];
+  for (const group of groups) {
+    if (batch.length + group.length > RECOVERY_BATCH_SIZE) {
+      batches.push(batch);
+      batch = [];
+    }
+    batch.push(...group);
+  }
+  if (batch.length) batches.push(batch);
+  return batches;
+}
+
 async function authenticateRecoveryRequest(request: Request, env: Env): Promise<AdminIdentity | Response> {
   const auth = await authenticateAdminRequest(request, env);
   if (auth.response || !auth.identity) return auth.response ?? jsonError("admin authentication failed", 403);
@@ -257,7 +301,8 @@ async function recoverBackup(request: Request, env: Env, identity: AdminIdentity
   }
 
   const db = requireD1Database(env);
-  const prepared: D1PreparedStatement[] = [];
+  const prepared: RecoveryStatement<D1PreparedStatement>[] = [];
+  let batches: D1PreparedStatement[][];
   const restoredCounts: Record<string, number> = {};
   const parents = new Set<string>();
 
@@ -296,11 +341,22 @@ async function recoverBackup(request: Request, env: Env, identity: AdminIdentity
         }
 
         const values = columns.map((column) => normalizeRecoveryBinding(row[column]));
-        prepared.push(db.prepare(buildRecoveryUpsertSql(table, columns, schema.primaryKey)).bind(...values));
+        const personnelId =
+          table === "personnel" && typeof row.id === "string"
+            ? row.id
+            : table === "personnel_profiles" && typeof row.personnel_id === "string"
+              ? row.personnel_id
+              : undefined;
+        prepared.push({
+          table,
+          personnelId,
+          statement: db.prepare(buildRecoveryUpsertSql(table, columns, schema.primaryKey)).bind(...values)
+        });
         accepted += 1;
       }
       restoredCounts[table] = accepted;
     }
+    batches = planRecoveryBatches(prepared);
   } catch {
     return noStore(
       jsonError("backup validation failed", 400, {
@@ -311,8 +367,8 @@ async function recoverBackup(request: Request, env: Env, identity: AdminIdentity
   }
 
   try {
-    for (let offset = 0; offset < prepared.length; offset += RECOVERY_BATCH_SIZE) {
-      await db.batch(prepared.slice(offset, offset + RECOVERY_BATCH_SIZE));
+    for (const batch of batches) {
+      await db.batch(batch);
     }
 
     await db

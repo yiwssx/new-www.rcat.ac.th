@@ -1,5 +1,9 @@
 // @vitest-environment node
-import { buildRecoveryUpsertSql, reviewedRecoveryProfile } from "../src/routes/adminBackupRecovery";
+import {
+  buildRecoveryUpsertSql,
+  planRecoveryBatches,
+  reviewedRecoveryProfile
+} from "../src/routes/adminBackupRecovery";
 import { handleAdminOrganizationDelete } from "../src/routes/adminOrganizationDelete";
 import { deleteAuditedOrganizationEntity } from "../src/db/organizationDeleteRepository";
 import { getAdminPersonnelById, updateAuditedPersonnelRow } from "../src/db/organizationAdminRepository";
@@ -216,6 +220,51 @@ it("guards the profile on a lost compare-and-swap and a repeated backup replay",
   });
   expect(db.prepare("SELECT * FROM personnel_profiles").get()).toEqual({ ...snapshot, publish: 0, review_required: 1 });
   expect((await readPublishedOrganization(env)).positions[0].assignments[0].person.employmentPosition).toBe("");
+  expect(db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
+});
+
+it("keeps restore parent and profile revision atomic at the 100-statement boundary", async () => {
+  db.exec(migration());
+  expect((await patch({ profile }))?.status).toBe(200);
+  const parent = db.prepare("SELECT * FROM personnel").get()!;
+  const stored = db.prepare("SELECT * FROM personnel_profiles").get()!;
+  const safe = reviewedRecoveryProfile(stored, new Set(["sample"]));
+  const d1 = env.DB!;
+  const groups = planRecoveryBatches([
+    ...Array.from({ length: 99 }, () => ({
+      table: "contents" as const,
+      statement: d1.prepare("SELECT 1")
+    })),
+    {
+      table: "personnel" as const,
+      personnelId: "sample",
+      statement: d1
+        .prepare(buildRecoveryUpsertSql("personnel", Object.keys(parent), ["id"]))
+        .bind(...Object.values(parent))
+    },
+    {
+      table: "personnel_profiles" as const,
+      personnelId: "sample",
+      statement: d1
+        .prepare(buildRecoveryUpsertSql("personnel_profiles", Object.keys(safe), ["personnel_id"]))
+        .bind(...Object.values(safe))
+    }
+  ]);
+  expect(groups.map((group) => group.length)).toEqual([99, 2]);
+  await d1.batch(groups[0]);
+  db.exec(
+    "CREATE TRIGGER test_restore_abort BEFORE UPDATE ON personnel_profiles BEGIN SELECT RAISE(ABORT,'restore rollback'); END;"
+  );
+  await expect(d1.batch(groups[1])).rejects.toThrow("restore rollback");
+  expect(db.prepare("SELECT * FROM personnel").get()).toEqual(parent);
+  expect(db.prepare("SELECT * FROM personnel_profiles").get()).toEqual(stored);
+  db.exec("DROP TRIGGER test_restore_abort;");
+  await d1.batch(groups[1]);
+  expect(db.prepare("SELECT revision FROM personnel").get()?.revision).toBe(2);
+  expect(db.prepare("SELECT * FROM personnel_profiles").get()).toEqual({ ...stored, publish: 0, review_required: 1 });
+  expect((await patch({ profile }, 1))?.status).toBe(409);
+  expect((await patch({ profile }, 2))?.status).toBe(200);
+  expect(db.prepare("SELECT revision FROM personnel").get()?.revision).toBe(3);
   expect(db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
 });
 

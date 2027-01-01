@@ -7,6 +7,7 @@ import qualificationsMigrationSql from "../migrations/0021_organization_educatio
 import {
   mapPublicOrganizationPositions,
   PUBLIC_ORGANIZATION_POSITIONS_SQL,
+  PUBLIC_ORGANIZATION_DETAIL_POSITIONS_SQL,
   type PublicOrganizationPositionRow
 } from "../src/db/organizationReadRepository";
 
@@ -97,6 +98,23 @@ afterEach(() => {
 });
 
 describe("Organization Chart public positions and assignments", () => {
+  it("preserves the #796 indexed hierarchy, assignment and profile lookup paths", () => {
+    for (const [sql, parameters] of [
+      [PUBLIC_ORGANIZATION_POSITIONS_SQL, [NOW]],
+      [PUBLIC_ORGANIZATION_DETAIL_POSITIONS_SQL, [NOW, "scope"]]
+    ] as const) {
+      const plan = db
+        .prepare("EXPLAIN QUERY PLAN " + sql)
+        .all(...parameters)
+        .map((row) => String(row.detail));
+      expect(plan.some((line) => line.includes("idx_organization_units_parent_order"))).toBe(true);
+      expect(plan.some((line) => line.includes("idx_organization_positions_unit_order"))).toBe(true);
+      expect(plan.some((line) => line.includes("idx_organization_assignments_position_order"))).toBe(true);
+      expect(plan.some((line) => line.includes("SEARCH pf USING PRIMARY KEY (personnel_id=?)"))).toBe(true);
+      expect(plan.some((line) => line.includes("SCAN pf"))).toBe(false);
+    }
+  });
+
   it("excludes positions under a draft ancestor and its published descendants", () => {
     addContent("division", "draft");
     addContent("work");
